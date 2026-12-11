@@ -11,8 +11,17 @@
    ───────────────────────────────────────────────────────────────────────── */
 
 :root {
-  /* Shape */
-  --radius: {{shape.radius}};
+  /* Shape — роли из Line Launcher: micro / control / item / panel / pill */
+  --radius-micro: {{shape.micro}};
+  --radius-control: {{shape.control}};
+  --radius-item: {{shape.item}};
+  --radius-panel: {{shape.panel}};
+  --radius-pill: {{shape.pill}};
+  --radius: var(--radius-item);
+  --radius-button: {{shape.buttonRole}};
+  --radius-input: {{shape.inputRole}};
+  --radius-card: {{shape.cardRole}};
+  --radius-badge: {{shape.badgeRole}};
   --border-width: {{shape.borderWidth}};
 
   /* Brand scale (primary) */
@@ -30,6 +39,16 @@
 {{/if}}
   /* Semantic (light) */
 {{tokens.light}}
+
+  /* Brand surfaces (M3 dark roles) */
+  --surface: #141218;
+  --surface-container-low: #1D1B20;
+  --surface-container: #211F26;
+  --surface-container-high: #1D192B;
+  --surface-error: #31111D;
+  --ink: #1D192B;
+  --on-dark: #F4F4F4;
+  --brand-ink: #F4F4F4;
 
   /* Elevation */
 {{tokens.shadows}}
@@ -52,10 +71,13 @@
 
 {{tokens.themeColors}}
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xs: var(--radius-micro);
+  --radius-sm: var(--radius-control);
+  --radius-md: var(--radius-control);
+  --radius-lg: var(--radius-item);
+  --radius-xl: var(--radius-panel);
+  --radius-2xl: var(--radius-panel);
+  --radius-full: var(--radius-pill);
 
 {{tokens.themeShadows}}
 }

@@ -4,6 +4,13 @@ import { Mail, ArrowRight, Search } from "lucide-react"
 
 import {
   Badge,
+{{#if logo.enabled}}
+  BrandMark,
+{{/if}}
+{{#if shader.enabled}}
+  BrandShader,
+  BrandSection,
+{{/if}}
   Button,
   Card,
   CardContent,
@@ -14,8 +21,49 @@ import {
   ColorPalette,
   Field,
   Input,
+  Label,
   Typography,
-} from "@/components/ui"
+{{extraUi.imports}}{{#if extraUi.hasToast}}
+  Toast,
+  ToastClose,
+  ToastDescription,
+  ToastProvider,
+  ToastTitle,
+  ToastViewport,
+  useToast,
+{{/if}}} from "@/components/ui"
+
+{{#if extraUi.hasToast}}
+/** Демо очереди тостов: показывает, как useToast работает с ToastViewport. */
+function ToastDemo() {
+  const { toasts, show, dismiss } = useToast()
+  return (
+    <ToastProvider swipeDirection="right">
+      <div className="flex flex-wrap gap-3">
+        <Button variant="outline" onClick={() => show({ title: "Сохранено", description: "Изменения применены." })}>
+          Нейтральный
+        </Button>
+        <Button variant="outline" onClick={() => show({ variant: "success", title: "Готово", description: "Файл загружен." })}>
+          Успех
+        </Button>
+        <Button variant="outline" onClick={() => show({ variant: "destructive", title: "Ошибка", description: "Повторите попытку." })}>
+          Ошибка
+        </Button>
+      </div>
+      {toasts.map(({ toastKey, title, description, ...props }) => (
+        <Toast key={toastKey} {...props} open onOpenChange={(next) => !next && dismiss(toastKey)}>
+          <div className="grid gap-1">
+            <ToastTitle>{title}</ToastTitle>
+            <ToastDescription>{description}</ToastDescription>
+          </div>
+          <ToastClose />
+        </Toast>
+      ))}
+      <ToastViewport />
+    </ToastProvider>
+  )
+}
+{{/if}}
 
 /**
  * DesignSystemShowcase — вся дизайн-система на одной странице.
@@ -24,11 +72,29 @@ import {
 export default function DesignSystemShowcase() {
   return (
     <main className="mx-auto max-w-6xl space-y-16 px-6 py-12">
-      <header className="space-y-2">
-        <Typography variant="caption">Design System</Typography>
-        <Typography variant="display">{{brand.name}}</Typography>
-        <Typography variant="lead">{{brand.description}}</Typography>
+      <header className="flex flex-wrap items-center gap-4">
+{{#if logo.enabled}}
+        <BrandMark size={64} />
+{{/if}}
+        <div className="space-y-2">
+          <Typography variant="caption">Design System</Typography>
+          <Typography variant="display">{{brand.name}}</Typography>
+          <Typography variant="lead">{{brand.description}}</Typography>
+        </div>
       </header>
+
+{{#if shader.enabled}}
+      <section className="space-y-4">
+        <Typography variant="h2">Живой шейдер</Typography>
+        <BrandSection className="min-h-[360px] rounded-[var(--radius-panel)]">
+          <Typography variant="h3">BrandShader</Typography>
+          <Typography variant="muted">
+            WebGL2, instanced-полосы, волновые фазы и grain — как Helium Prism.
+            Пауза вне вьюпорта, статичный кадр при prefers-reduced-motion.
+          </Typography>
+        </BrandSection>
+      </section>
+{{/if}}
 
       <section className="space-y-4">
         <Typography variant="h2">Цвета</Typography>
@@ -88,6 +154,8 @@ export default function DesignSystemShowcase() {
 {{showcase.cardVariants}}
         </div>
       </section>
+
+{{extraUi.blocks}}
     </main>
   )
 }

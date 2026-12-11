@@ -29,15 +29,27 @@ const config: Config = {
         accent: { DEFAULT: "var(--accent)", foreground: "var(--accent-foreground)" },
         popover: { DEFAULT: "var(--popover)", foreground: "var(--popover-foreground)" },
         card: { DEFAULT: "var(--card)", foreground: "var(--card-foreground)" },
+        surface: {
+          DEFAULT: "var(--surface)",
+          low: "var(--surface-container-low)",
+          container: "var(--surface-container)",
+          high: "var(--surface-container-high)",
+          error: "var(--surface-error)",
+        },
+        ink: "var(--ink)",
+        "on-dark": "var(--on-dark)",
         brand: {
 {{tokens.brandTailwindColors}}
         },
       },
       borderRadius: {
-        sm: "calc(var(--radius) - 4px)",
-        md: "calc(var(--radius) - 2px)",
-        lg: "var(--radius)",
-        xl: "calc(var(--radius) + 4px)",
+        xs: "var(--radius-micro)",
+        sm: "var(--radius-control)",
+        md: "var(--radius-control)",
+        lg: "var(--radius-item)",
+        xl: "var(--radius-panel)",
+        "2xl": "var(--radius-panel)",
+        full: "var(--radius-pill)",
       },
       fontFamily: {
         sans: [{{typography.bodyTailwind}}],

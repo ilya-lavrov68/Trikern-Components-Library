@@ -50,7 +50,12 @@ src/
 │  ├─ field.tsx                label + helper/error + aria
 │  ├─ card.tsx                 default/interactive/featured/media, padding
 │  ├─ badge.tsx, typography.tsx, color-palette.tsx, label.tsx
-│  └─ index.ts                 публичный экспорт
+│  ├─ brand-mark.tsx           логотип-сквиркл (brand/dark/light/mono/outline)
+│  ├─ brand-shader.tsx         живой WebGL2-шейдер (idle/intro/emphasize)
+│  ├─ brand-section.tsx        шейдер + стеклянная плашка
+│  ├─ alert, dialog, tabs, toast, avatar, select, checkbox, switch,
+│  │  tooltip, skeleton, separator, textarea    (по выбору в интервью)
+│  └─ index.ts                 публичный экспорт (только существующих файлов)
 ├─ design-system/
 │  ├─ tokens.ts                те же токены в TS
 │  └─ showcase.tsx             витрина (light/dark, все состояния)
@@ -100,7 +105,8 @@ Storybook-истории, `src/components/<prefix>/index.ts` (префикс к�
 ## Ограничения
 
 - Figma: только Variables (REST API), без стилей текста и компонентов.
-- Storybook: истории для Button и Card; остальные компоненты — по запросу.
+- Storybook: истории для Button и Card (остальные — по запросу);
+  зависимости Radix подключаются только под выбранные компоненты.
 - Tailwind v3: поддерживается (`tailwind.config.ts` + `tailwindcss-animate`),
   но проверялся в первую очередь v4.
 - `verify` проверяет контраст AA/AAA, `use client` для Next, отсутствие HEX в

@@ -20,9 +20,9 @@ const inputVariants = cva(
     variants: {
       variant: {
         outline:
-          "rounded-md {{input.borderWidth}} border-input bg-background shadow-xs focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+          "rounded-[var(--radius-input,var(--radius-control))] {{input.borderWidth}} border-input bg-background shadow-xs focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
         filled:
-          "rounded-md border border-transparent bg-muted focus-visible:bg-background focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+          "rounded-[var(--radius-input,var(--radius-control))] border border-transparent bg-muted focus-visible:bg-background focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
         underline:
           "rounded-none border-0 border-b-2 border-input px-0 focus-visible:border-primary",
       },

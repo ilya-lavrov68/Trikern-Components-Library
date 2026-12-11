@@ -1,3 +1,4 @@
+import type * as React from "react"
 import type { Meta, StoryObj } from "@storybook/react"
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "../card"
@@ -10,7 +11,7 @@ const meta = {
     variant: { control: "select", options: [{{card.variantsQuoted}}] },
     padding: { control: "select", options: ["compact", "normal", "spacious"] },
   },
-  render: (args) => (
+  render: (args: React.ComponentProps<typeof Card>) => (
     <Card {...args} className="max-w-sm">
       <CardHeader>
         <CardTitle>Заголовок</CardTitle>

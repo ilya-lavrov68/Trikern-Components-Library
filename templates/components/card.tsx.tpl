@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"
  * Сгенерировано brandbook. Варианты: {{card.variantsList}}
  */
 const cardVariants = cva(
-  "flex flex-col gap-{{card.gap}} rounded-xl bg-card text-card-foreground",
+  "flex flex-col gap-{{card.gap}} rounded-[var(--radius-card,var(--radius-item))] bg-card text-card-foreground",
   {
     variants: {
       variant: {
