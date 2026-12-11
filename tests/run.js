@@ -253,6 +253,20 @@ test('render: сравнение и тернарник в строках', () =>
   assert.strictEqual(render('X{{tech.framework === "next" ? "a" : "b"}}', { tech: { framework: 'vite' } }), 'Xb');
 });
 
+test('render: объектные литералы JSX не съедаются как плейсхолдеры', () => {
+  // icons={{ ... }} и style={{ ... }} — это код, а не подстановка
+  const jsx = render('<T icons={{\n  success: <X />,\n  error: <Y />,\n}} />', {});
+  assert.ok(jsx.includes('success: <X />'), 'объект в JSX разрушен');
+  assert.ok(jsx.includes('}}'), 'закрывающие скобки потеряны');
+  assert.strictEqual(render('<div style={{ width: 10 }} />', {}), '<div style={{ width: 10 }} />');
+
+  // И при этом всё настоящее продолжает работать
+  assert.strictEqual(render('{{color}}', { color: '#1957FB' }), '#1957FB');
+  assert.strictEqual(render('{{a === "n" ? "next" : "vite"}}', { a: 'n' }), 'next');
+  assert.strictEqual(render('{{#if x}}да{{/if}}', { x: true }), 'да');
+  assert.strictEqual(render('{{#each l}}[{{this}}]{{/each}}', { l: [1, 2] }), '[1][2]');
+});
+
 test('render: незаполненный путь -> пустая строка', () => {
   assert.strictEqual(render('a{{nope.missing}}b', {}), 'ab');
 });
@@ -388,13 +402,44 @@ test('sheet: 4 стороны × 4 размера дают корректные 
   assert.ok(!/right:\s*\n?\s*"inset-y-0 right-0[^"]*rounded-/.test(src), 'скругление вернулось в side');
 });
 
-test('unsupportedComponents попадают в предупреждения generate', () => {
-  // popover/sonner пока без шаблонов — они и должны попасть в предупреждение
-  const brief = normalizeBrief({ ...SAMPLE_BRIEF, extraComponents: ['table', 'popover', 'sonner'] });
-  const { ctx } = buildFileMap(brief);
-  assert.deepStrictEqual([...ctx.unsupportedComponents].sort(), ['popover', 'sonner']);
-  assert.ok(ctx.generatedComponents.includes('table'));
-  assert.ok(ctx.generatedComponents.includes('skeleton'), 'table должен привести skeleton');
+test('реестр компонентов и шаблоны синхронны: неподдерживаемых не осталось', () => {
+  const gen = fs.readFileSync(path.join(__dirname, '..', 'lib', 'generate.js'), 'utf8');
+  const registry = [...gen.match(/const EXTRA_COMPONENT_FILES = \{([\s\S]*?)\n\};/)[1].matchAll(/^\s+'?([\w-]+)'?\s*:/gm)].map(
+    (m) => m[1],
+  );
+  const tplSet = new Set(
+    gen
+      .match(/const COMPONENT_TEMPLATES = new Set\(\[([^\]]+)\]\)/s)[1]
+      .match(/'[\w-]+'/g)
+      .map((x) => x.replace(/'/g, '')),
+  );
+  const basic = ['button', 'input', 'card', 'badge', 'typography', 'color-palette'];
+  const missing = registry.filter((name) => !tplSet.has(name) && !basic.includes(name));
+  assert.deepStrictEqual(missing, [], `в реестре без шаблона: ${missing.join(', ')}`);
+
+  // Для каждого имени из реестра — реальный шаблон или внятное исключение
+  for (const name of tplSet) {
+    const file = path.join(__dirname, '..', 'templates', 'components', `${name}.tsx.tpl`);
+    assert.ok(fs.existsSync(file), `нет файла ${name}.tsx.tpl`);
+  }
+});
+
+test('полный набор компонентов генерируется без предупреждений', () => {
+  const all = normalizeBrief({
+    ...SAMPLE_BRIEF,
+    extraComponents: [
+      'alert', 'dialog', 'tabs', 'toast', 'avatar', 'select', 'checkbox', 'switch',
+      'tooltip', 'skeleton', 'separator', 'textarea', 'table', 'progress',
+      'radio-group', 'accordion', 'sheet', 'popover', 'dropdown-menu', 'sonner',
+    ],
+  });
+  const { ctx, files } = buildFileMap(all);
+  assert.deepStrictEqual(ctx.unsupportedComponents, []);
+  assert.strictEqual(ctx.generatedComponents.length >= 20, true, `сгенерировано: ${ctx.generatedComponents.length}`);
+  const index = files.find((f) => f.rel === 'src/components/ui/index.ts').content;
+  for (const name of ['popover', 'dropdown-menu', 'sonner']) {
+    assert.ok(index.includes(`export * from "./${name}"`), `нет экспорта ${name}`);
+  }
 });
 
 test('installCommand: radix-пакеты только для сгенерированных компонентов', () => {
