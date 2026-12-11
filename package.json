@@ -1,0 +1,56 @@
+{
+  "name": "trikern-brandbook",
+  "version": "0.1.0",
+  "description": "Брендовая дизайн-система на React + Tailwind + shadcn/ui: интервью по брендбуку, состояние в .brandbook/, детерминированная генерация токенов и компонентов.",
+  "keywords": [
+    "design-system",
+    "shadcn",
+    "shadcn-ui",
+    "tailwindcss",
+    "brand",
+    "brandbook",
+    "design-tokens",
+    "oklch",
+    "agent-skill",
+    "cli"
+  ],
+  "license": "MIT",
+  "author": "Trikern",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ilya-lavrov68/Trikern-Components-Library.git"
+  },
+  "homepage": "https://github.com/ilya-lavrov68/Trikern-Components-Library#readme",
+  "bugs": {
+    "url": "https://github.com/ilya-lavrov68/Trikern-Components-Library/issues"
+  },
+  "type": "commonjs",
+  "main": "lib/generate.js",
+  "bin": {
+    "brandbook": "./bin/brandbook.js",
+    "trikern-brandbook": "./bin/brandbook.js"
+  },
+  "files": [
+    "bin/",
+    "cli/",
+    "lib/",
+    "templates/",
+    "references/",
+    "tests/",
+    "SKILL.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "test": "node tests/run.js",
+    "selftest": "node bin/brandbook.js selftest",
+    "prepublishOnly": "node bin/brandbook.js selftest",
+    "pack:check": "npm pack --dry-run"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
