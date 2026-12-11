@@ -6,7 +6,16 @@
 
 @layer base {
   :root {
-    --radius: {{shape.radius}};
+    --radius-micro: {{shape.micro}};
+    --radius-control: {{shape.control}};
+    --radius-item: {{shape.item}};
+    --radius-panel: {{shape.panel}};
+    --radius-pill: {{shape.pill}};
+    --radius: var(--radius-item);
+    --radius-button: {{shape.buttonRole}};
+    --radius-input: {{shape.inputRole}};
+    --radius-card: {{shape.cardRole}};
+    --radius-badge: {{shape.badgeRole}};
     --border-width: {{shape.borderWidth}};
 
 {{tokens.brandScale}}

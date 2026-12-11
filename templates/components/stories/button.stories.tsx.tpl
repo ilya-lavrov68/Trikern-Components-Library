@@ -15,10 +15,8 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Default: Story = {}
-
 {{#each button.variants}}
-export const {{this.capitalized}}: Story = { args: { variant: "{{this}}" } }
+export const {{this.capitalized}}: Story = { args: { variant: "{{this.value}}" } }
 {{/each}}
 
 export const Loading: Story = { args: { loading: true } }

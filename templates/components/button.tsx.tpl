@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils"
 const buttonVariants = cva(
   [
     "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap",
-    "rounded-md text-sm font-medium select-none",
+    "rounded-[var(--radius-button,var(--radius-pill))] text-[0.9375rem] leading-none font-extrabold select-none",
     "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:border-ring",
     "disabled:pointer-events-none disabled:opacity-50",
     "aria-invalid:ring-destructive/20 aria-invalid:border-destructive",

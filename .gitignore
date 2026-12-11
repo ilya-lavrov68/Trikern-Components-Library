@@ -2,3 +2,9 @@ node_modules/
 .arena/
 *.tgz
 .DS_Store
+
+# Локальный результат генерации (у пользователя — свой)
+/.brandbook/
+/.brandbook/backup/
+/src/
+/docs/

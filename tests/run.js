@@ -14,7 +14,7 @@ const { normalizeBrief, DEFAULT_BRIEF } = require('../lib/brief');
 const catalog = require('../lib/catalog');
 const { validateAnswer } = require('../lib/validate');
 const { render } = require('../lib/render');
-const { buildFileMap, generate } = require('../lib/generate');
+const { buildFileMap, generate, installCommand } = require('../lib/generate');
 const { saveState, saveBrief } = require('../lib/state');
 
 let passed = 0;
@@ -211,6 +211,12 @@ test('B2.5 + B9.1 + B8.2: enum-вопросы', () => {
   assert.strictEqual(validateAnswer('B8.2', 'AAA').patch.a11y.level, 'AAA');
 });
 
+test('B4.2: «4px» и «8 px» распознаются', () => {
+  assert.strictEqual(validateAnswer('B4.2', '4px').patch.shape.spacingStep, 4);
+  assert.strictEqual(validateAnswer('B4.2', '8 px, крупнее').patch.shape.spacingStep, 8);
+  assert.strictEqual(validateAnswer('B4.2', '4').patch.shape.spacingStep, 4);
+});
+
 test('B5.1: варианты кнопок из текста', () => {
   const res = validateAnswer('B5.1', 'нужны default, outline и ghost');
   assert.deepStrictEqual(res.patch.button.variants, ['default', 'outline', 'ghost']);
@@ -257,6 +263,83 @@ test('buildFileMap: нет незаполненных плейсхолдеров
   for (const f of files) {
     assert.ok(!/\{\{/.test(f.content), `${f.rel}: ${(f.content.match(/\{\{[^}]*\}\}/g) ?? [])[0]}`);
   }
+});
+
+test('buildFileMap: index.ts экспортирует только файлы, которые реально пишутся', () => {
+  const brief = normalizeBrief({
+    ...SAMPLE_BRIEF,
+    extraComponents: ['badge', 'alert', 'dialog', 'tabs', 'toast', 'avatar', 'select', 'checkbox', 'switch', 'tooltip', 'skeleton', 'separator'],
+    input: { ...SAMPLE_BRIEF.input, extraFields: ['textarea', 'select', 'checkbox', 'switch'] },
+  });
+  const { files } = buildFileMap(brief);
+  const index = files.find((f) => f.rel === 'src/components/ui/index.ts').content;
+  const exported = [...index.matchAll(/export \* from "\.\/([\w-]+)"/g)].map((m) => m[1]);
+  const written = new Set(files.map((f) => f.rel.replace('src/components/ui/', '').replace(/\.tsx?$/, '')));
+  assert.ok(exported.length >= 12, `экспортов: ${exported.length}`);
+  for (const name of exported) {
+    assert.ok(written.has(name), `index.ts экспортирует отсутствующий ./${name}`);
+  }
+  // Новые компоненты должны попасть в карту файлов
+  for (const name of ['alert', 'dialog', 'tabs', 'toast', 'avatar', 'select', 'checkbox', 'switch', 'tooltip', 'skeleton', 'separator', 'textarea']) {
+    assert.ok(written.has(name), `нет файла компонента ${name}`);
+  }
+});
+
+test('findProjectRoot: не выходит за границу своего package.json', () => {
+  const os = require('node:os');
+  const fsx = require('node:fs');
+  const pathx = require('node:path');
+  const { findProjectRoot } = require('../lib/fsutil');
+  const base = fsx.mkdtempSync(pathx.join(os.tmpdir(), 'bb-root-'));
+  try {
+    // Внешний проект со своим .brandbook
+    fsx.mkdirSync(pathx.join(base, '.brandbook'), { recursive: true });
+    fsx.writeFileSync(pathx.join(base, '.brandbook', 'state.json'), '{}');
+    // Вложенный проект: свой package.json, но без .brandbook
+    const inner = pathx.join(base, 'inner');
+    fsx.mkdirSync(inner, { recursive: true });
+    fsx.writeFileSync(pathx.join(inner, 'package.json'), '{"name":"inner"}');
+    assert.strictEqual(findProjectRoot(inner), inner, 'вложенный проект не должен брать чужой .brandbook');
+    // А свой .brandbook подхватывается
+    fsx.mkdirSync(pathx.join(inner, '.brandbook'), { recursive: true });
+    assert.strictEqual(findProjectRoot(inner), inner);
+  } finally {
+    fsx.rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('buildFileMap: surface-токены смаплены в утилиты Tailwind', () => {
+  const brief = normalizeBrief(SAMPLE_BRIEF);
+  const { files } = buildFileMap(brief);
+  const globals = files.find((f) => f.rel === 'src/styles/globals.css').content;
+  for (const token of ['surface-container', 'surface-container-low', 'ink', 'on-dark']) {
+    assert.ok(
+      globals.includes(`--color-${token}: var(--${token});`),
+      `нет маппинга --color-${token} (утилиты bg-/text- не сгенерируются)`,
+    );
+  }
+});
+
+test('installCommand: radix-пакеты только для сгенерированных компонентов', () => {
+  const bare = installCommand(normalizeBrief({ ...SAMPLE_BRIEF, extraComponents: [] }), 'npm');
+  assert.ok(!bare.includes('@radix-ui/react-dialog'), 'dialog не запрошен, а пакет добавлен');
+  const full = installCommand(
+    normalizeBrief({ ...SAMPLE_BRIEF, extraComponents: ['dialog', 'select', 'tooltip'] }),
+    'npm',
+  );
+  assert.ok(full.includes('@radix-ui/react-dialog'));
+  assert.ok(full.includes('@radix-ui/react-select'));
+  assert.ok(full.includes('@radix-ui/react-tooltip'));
+  assert.ok(!full.includes('@radix-ui/react-tabs'), 'tabs не запрошен, а пакет добавлен');
+});
+
+test('stories: нет дубля Default и [object Object]', () => {
+  const brief = normalizeBrief({ ...SAMPLE_BRIEF, tech: { ...SAMPLE_BRIEF.tech, storybook: true } });
+  const { files } = buildFileMap(brief);
+  const stories = files.find((f) => f.rel.endsWith('button.stories.tsx')).content;
+  assert.ok(!stories.includes('[object Object]'));
+  const defaults = stories.match(/export const Default/g) ?? [];
+  assert.strictEqual(defaults.length, 1, `Default объявлен ${defaults.length} раз`);
 });
 
 test('buildFileMap: v4 globals без самоссылочных теней', () => {
