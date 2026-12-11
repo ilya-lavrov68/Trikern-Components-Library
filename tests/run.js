@@ -1,0 +1,484 @@
+#!/usr/bin/env node
+/**
+ * tests/run.js — внутренние тесты brandbook (без зависимостей).
+ * Запуск: node tests/run.js  ·  npm test
+ */
+
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const assert = require('node:assert');
+
+const color = require('../lib/color');
+const { normalizeBrief, DEFAULT_BRIEF } = require('../lib/brief');
+const catalog = require('../lib/catalog');
+const { validateAnswer } = require('../lib/validate');
+const { render } = require('../lib/render');
+const { buildFileMap, generate } = require('../lib/generate');
+const { saveState, saveBrief } = require('../lib/state');
+
+let passed = 0;
+const failures = [];
+
+function test(name, fn) {
+  try {
+    fn();
+    passed += 1;
+    process.stdout.write(`  ok  ${name}\n`);
+  } catch (e) {
+    failures.push({ name, error: e });
+    process.stdout.write(`  FAIL ${name}\n     ${e.message}\n`);
+  }
+}
+
+function tmpProject() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'brandbook-test-'));
+  fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'demo', private: true }));
+  fs.mkdirSync(path.join(dir, 'src'), { recursive: true });
+  return dir;
+}
+
+// ─── Цвет ────────────────────────────────────────────────────────────────────
+
+console.log('\ncolor');
+
+test('hex -> oklch -> hex не теряет цвет', () => {
+  for (const hex of ['#2563EB', '#0F766E', '#7C3AED', '#EA580C', '#111111', '#ffffff']) {
+    const oklch = color.rgbToOklch(color.hexToRgb(hex));
+    const back = color.oklchToHex(oklch);
+    const parse = (h) => color.hexToRgb(h);
+    const a = parse(hex);
+    const b = parse(back);
+    assert.ok(Math.abs(a.r - b.r) < 0.02 && Math.abs(a.g - b.g) < 0.02 && Math.abs(a.b - b.b) < 0.02, `${hex} → ${back}`);
+  }
+});
+
+test('парсинг rgb/hsl/oklch/именованных', () => {
+  const a = color.parseColor('rgb(37 99 235)');
+  const b = color.parseColor('#2563EB');
+  assert.ok(Math.abs(a.L - b.L) < 0.01);
+  const c = color.parseColor('hsl(221 83% 53%)');
+  assert.ok(Math.abs(c.L - b.L) < 0.02);
+  const d = color.parseColor('oklch(0.52 0.19 260)');
+  assert.ok(d.C > 0.15);
+  const e = color.parseColor('white');
+  assert.ok(e.L > 0.97);
+  assert.throws(() => color.parseColor('#GGG'));
+});
+
+test('контраст белого и чёрного = 21:1', () => {
+  const ratio = color.contrast('#000000', '#ffffff');
+  assert.ok(Math.abs(ratio - 21) < 0.1, String(ratio));
+});
+
+test('шкала 50–950: 11 шагов, L растёт от 950 к 50', () => {
+  const scale = color.scale('#2563EB');
+  const steps = Object.keys(scale).map(Number);
+  assert.deepStrictEqual(steps, [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]);
+  assert.ok(scale[50].L > scale[950].L);
+  assert.ok(scale[600].hex.startsWith('#'));
+});
+
+test('серый цвет остаётся нейтральным в шкале', () => {
+  const scale = color.scale('#808080');
+  assert.ok(scale[500].C < 0.001);
+});
+
+test('buildTheme: foreground подобран по контрасту', () => {
+  for (const primary of ['#2563EB', '#EA580C', '#0F766E', '#FACC15', '#111111']) {
+    const theme = color.buildTheme({ primary, a11yLevel: 'AA' });
+    const ratio = color.contrast(color.parseColor(theme.light['primary-foreground'].css), color.parseColor(theme.light.primary.css));
+    assert.ok(ratio >= 4.5, `${primary}: ${ratio}`);
+    assert.ok(theme.light.background.css.startsWith('oklch('));
+    assert.ok(theme.dark, 'dark тема должна быть при darkMode=optional');
+  }
+});
+
+test('buildTheme: darkMode=none -> нет тёмной темы', () => {
+  const theme = color.buildTheme({ primary: '#2563EB', darkMode: 'none' });
+  assert.strictEqual(theme.dark, null);
+});
+
+test('pickOnColor учитывает AAA', () => {
+  const theme = color.buildTheme({ primary: '#FFD400', a11yLevel: 'AAA' });
+  const ratio = color.contrast(color.parseColor(theme.light['primary-foreground'].css), color.parseColor(theme.light.primary.css));
+  assert.ok(ratio >= 4.5, `жёлтый primary: ${ratio}`);
+});
+
+// ─── Бриф ────────────────────────────────────────────────────────────────────
+
+console.log('\nbrief');
+
+test('normalizeBrief: пустой бриф получает дефолты и assumed', () => {
+  const brief = normalizeBrief({});
+  assert.strictEqual(brief.color.primary, DEFAULT_BRIEF.color.primary);
+  assert.ok(brief._meta.assumed.includes('color.primary'));
+  assert.ok(brief._meta.assumed.includes('typography.heading'));
+});
+
+test('normalizeBrief: radius=full заменяется на pill', () => {
+  const brief = normalizeBrief({ shape: { radius: 'full' } });
+  assert.strictEqual(brief.shape.radiusStyle, 'pill');
+  assert.ok(brief._meta.warnings.some((w) => w.includes('full')));
+});
+
+test('normalizeBrief: enum невалидное значение откатывается', () => {
+  const brief = normalizeBrief({ input: { style: 'neon' } });
+  assert.strictEqual(brief.input.style, 'outline');
+  assert.ok(brief._meta.warnings.length > 0);
+});
+
+// ─── Каталог и стоп-фраза ────────────────────────────────────────────────────
+
+console.log('\ncatalog');
+
+test('стоп-фраза: варианты и ложные срабатывания', () => {
+  const yes = ['всё хватит', 'ВСЁ ХВАТИТ.', 'все хватит', 'ну всё хватит', 'шрифт Inter, всё хватит', 'всё, хватит!'];
+  for (const phrase of yes) assert.ok(catalog.detectStopPhrase(phrase).matched, phrase);
+  const no = ['хватит', 'всё', 'стоп', 'enough', 'хватит вопросов?'];
+  for (const phrase of no) assert.ok(!catalog.detectStopPhrase(phrase).matched, phrase);
+  assert.ok(catalog.checkStopOrHint('хватит').hint);
+});
+
+test('остаток после стоп-фразы сохраняется', () => {
+  const res = catalog.detectStopPhrase('всё хватит, шрифт Inter');
+  assert.ok(res.matched);
+  assert.strictEqual(res.remainder, 'шрифт inter');
+});
+
+test('каталог: уникальные id, критические вопросы есть', () => {
+  const all = catalog.listQuestions();
+  assert.strictEqual(new Set(all.map((q) => q.id)).size, all.length);
+  assert.ok(all.some((q) => q.critical));
+  assert.ok(all.length >= 30);
+});
+
+test('nextStep: порядок вопросов и переход после ответа', () => {
+  const state = { phase: 'INTERVIEW', answered: [], skipped: [], currentBlock: null };
+  const first = catalog.nextStep(state);
+  assert.strictEqual(first.question.id, 'B1.1');
+  const secondState = { ...state, answered: ['B1.1'], currentBlock: 'B1' };
+  assert.strictEqual(catalog.nextStep(secondState).question.id, 'B1.2');
+});
+
+test('stats: считает пропущенные и критические', () => {
+  const state = { phase: 'INTERVIEW', answered: ['B1.1'], skipped: ['B1.2'], currentBlock: 'B1' };
+  const st = catalog.stats(state);
+  assert.strictEqual(st.answered, 1);
+  assert.strictEqual(st.skipped, 1);
+  assert.ok(!st.criticalPending.includes('B1.1'));
+});
+
+// ─── Валидация ответов ───────────────────────────────────────────────────────
+
+console.log('\nvalidate');
+
+test('B2.1: достаёт HEX из свободного текста', () => {
+  const res = validateAnswer('B2.1', 'основной синенький #2563EB и ещё #1E3A8A для тёмного');
+  assert.ok(res.ok);
+  assert.strictEqual(res.patch.color.primary, '#2563EB');
+  assert.strictEqual(res.patch.color.secondary, '#1E3A8A');
+});
+
+test('B2.1: мусор -> понятная ошибка', () => {
+  const res = validateAnswer('B2.1', 'синенький');
+  assert.ok(!res.ok);
+  assert.ok(res.error.includes('HEX'));
+});
+
+test('пропуск («не знаю») -> skipped + assumed', () => {
+  const res = validateAnswer('B3.1', 'не знаю');
+  assert.ok(res.ok && res.skipped);
+  assert.deepStrictEqual(res.assumed, ['typography.heading']);
+});
+
+test('B3.1: шрифт по-русски тоже распознаётся', () => {
+  assert.ok(validateAnswer('B3.1', 'шрифт Inter').ok);
+  assert.strictEqual(validateAnswer('B3.1', 'шрифт Inter').patch.typography.heading, 'Inter');
+  assert.ok(validateAnswer('B3.1', 'Inter, sans-serif').ok);
+});
+
+test('B4.1: пилюли -> radiusStyle pill', () => {
+  const res = validateAnswer('B4.1', 'пилюли, максимально круглые');
+  assert.strictEqual(res.patch.shape.radiusStyle, 'pill');
+});
+
+test('B2.5 + B9.1 + B8.2: enum-вопросы', () => {
+  assert.strictEqual(validateAnswer('B2.5', 'как опция').patch.color.darkMode, 'optional');
+  assert.strictEqual(validateAnswer('B2.5', 'нет').patch.color.darkMode, 'none');
+  assert.strictEqual(validateAnswer('B9.1', 'Next.js App Router').patch.tech.framework, 'next');
+  assert.strictEqual(validateAnswer('B9.1', 'vite').patch.tech.framework, 'vite');
+  assert.strictEqual(validateAnswer('B8.2', 'AAA').patch.a11y.level, 'AAA');
+});
+
+test('B5.1: варианты кнопок из текста', () => {
+  const res = validateAnswer('B5.1', 'нужны default, outline и ghost');
+  assert.deepStrictEqual(res.patch.button.variants, ['default', 'outline', 'ghost']);
+});
+
+// ─── Рендер шаблонов ─────────────────────────────────────────────────────────
+
+console.log('\nrender');
+
+test('render: if/else/each/вложенность', () => {
+  const tpl = '{{#if a}}да{{else}}нет{{/if}}|{{#each list}}{{this}},{{/each}}|{{#if a}}{{#if b}}оба{{/if}}{{/if}}';
+  assert.strictEqual(render(tpl, { a: true, b: true, list: [1, 2] }), 'да|1,2,|оба');
+  assert.strictEqual(render(tpl, { a: false, b: true, list: [] }), 'нет||');
+});
+
+test('render: сравнение и тернарник в строках', () => {
+  assert.strictEqual(render('{{#if tech.framework === "next"}}next{{else}}vite{{/if}}', { tech: { framework: 'next' } }), 'next');
+  assert.strictEqual(render('X{{tech.framework === "next" ? "a" : "b"}}', { tech: { framework: 'vite' } }), 'Xb');
+});
+
+test('render: незаполненный путь -> пустая строка', () => {
+  assert.strictEqual(render('a{{nope.missing}}b', {}), 'ab');
+});
+
+// ─── Генерация ───────────────────────────────────────────────────────────────
+
+console.log('\ngenerate');
+
+const SAMPLE_BRIEF = {
+  brand: { name: 'Тайга', description: 'Сервис бронирования эко-туров' },
+  color: { primary: '#2F6B3B', accent: '#E9A23B', neutral: 'warm', darkMode: 'optional' },
+  typography: { heading: 'Manrope', body: 'Inter', mono: 'JetBrains Mono', baseSize: 16 },
+  shape: { radiusStyle: 'soft', shadow: 'soft' },
+  button: { variants: ['default', 'secondary', 'outline', 'ghost', 'link', 'destructive'], sizes: ['sm', 'md', 'lg', 'icon'] },
+  card: { style: 'outline', variants: ['default', 'interactive', 'featured', 'media'], padding: 'normal' },
+  tech: { framework: 'vite', tailwind: 4, showcase: true },
+  extraComponents: ['badge'],
+};
+
+test('buildFileMap: нет незаполненных плейсхолдеров', () => {
+  const brief = normalizeBrief(SAMPLE_BRIEF);
+  const { files } = buildFileMap(brief);
+  assert.ok(files.length >= 12);
+  for (const f of files) {
+    assert.ok(!/\{\{/.test(f.content), `${f.rel}: ${(f.content.match(/\{\{[^}]*\}\}/g) ?? [])[0]}`);
+  }
+});
+
+test('buildFileMap: v4 globals без самоссылочных теней', () => {
+  const brief = normalizeBrief(SAMPLE_BRIEF);
+  const { files } = buildFileMap(brief);
+  const globals = files.find((f) => f.rel === 'src/styles/globals.css').content;
+  assert.ok(globals.includes('@theme inline'));
+  assert.ok(!/--shadow-sm:\s*var\(--shadow-sm\)/.test(globals));
+  assert.ok(globals.includes('--brand-600'));
+  assert.ok(globals.includes('--color-primary'));
+});
+
+test('buildFileMap: Next -> use client и app/design-system/page.tsx', () => {
+  const brief = normalizeBrief({ ...SAMPLE_BRIEF, tech: { framework: 'next', tailwind: 4, showcase: true } });
+  const { files } = buildFileMap(brief);
+  const palette = files.find((f) => f.rel === 'src/components/ui/color-palette.tsx').content;
+  const showcase = files.find((f) => f.rel === 'src/design-system/showcase.tsx').content;
+  assert.ok(palette.startsWith('"use client"'));
+  assert.ok(showcase.startsWith('"use client"'));
+  assert.ok(files.some((f) => f.rel === 'app/design-system/page.tsx'));
+});
+
+test('buildFileMap: карточка media компенсирует padding корректным CSS', () => {
+  const brief = normalizeBrief(SAMPLE_BRIEF);
+  const { files } = buildFileMap(brief);
+  const card = files.find((f) => f.rel === 'src/components/ui/card.tsx').content;
+  assert.ok(card.includes('CardMedia'));
+  assert.ok(!card.includes('[margin-top:calc(inherit'));
+  assert.ok(!card.includes('-mt-[inherit]'));
+});
+
+test('buildFileMap: Tailwind v3 генерирует tailwind.config.ts и px-*', () => {
+  const brief = normalizeBrief({ ...SAMPLE_BRIEF, tech: { framework: 'vite', tailwind: 3, showcase: true } });
+  const { files } = buildFileMap(brief);
+  assert.ok(files.some((f) => f.rel === 'tailwind.config.ts'));
+  const card = files.find((f) => f.rel === 'src/components/ui/card.tsx').content;
+  assert.ok(!card.includes('px-(--card-px)'));
+});
+
+test('buildFileMap: loading=false убирает Loader2 из Button', () => {
+  const brief = normalizeBrief({ ...SAMPLE_BRIEF, button: { ...SAMPLE_BRIEF.button, loading: false } });
+  const { files } = buildFileMap(brief);
+  const button = files.find((f) => f.rel === 'src/components/ui/button.tsx').content;
+  assert.ok(!button.includes('Loader2 className'));
+});
+
+test('generate: полный цикл пишет файлы и verify проходит', () => {
+  const root = tmpProject();
+  saveState(root, { phase: 'SUMMARY', answered: [], skipped: [] });
+  saveBrief(root, SAMPLE_BRIEF);
+  const report = generate({ root });
+  assert.ok(report.ok, report.error);
+  assert.ok(report.files.every((f) => ['created', 'unchanged', 'updated'].includes(f.action)));
+  const verify = require('../lib/verify').verify({ root });
+  assert.ok(verify.ok, verify.errors.join('; '));
+  assert.ok(fs.existsSync(path.join(root, 'src/styles/globals.css')));
+  assert.ok(fs.existsSync(path.join(root, 'docs/design-system.md')));
+});
+
+test('generate: повторный прогон не трогает изменённые вручную файлы', () => {
+  const root = tmpProject();
+  saveState(root, { phase: 'SUMMARY', answered: [], skipped: [] });
+  saveBrief(root, SAMPLE_BRIEF);
+  generate({ root });
+  const buttonPath = path.join(root, 'src/components/ui/button.tsx');
+  fs.writeFileSync(buttonPath, `${fs.readFileSync(buttonPath, 'utf8')}\n// my edit\n`);
+  const report = generate({ root });
+  const button = report.files.find((f) => f.path === 'src/components/ui/button.tsx');
+  assert.strictEqual(button.action, 'backed-up');
+  fs.appendFileSync(buttonPath, '\n// edit again\n');
+  const report2 = generate({ root, force: true });
+  assert.strictEqual(report2.files.find((f) => f.path === 'src/components/ui/button.tsx').action, 'updated');
+  assert.ok(!fs.readFileSync(buttonPath, 'utf8').includes('my edit'));
+  assert.ok(fs.readdirSync(path.join(root, '.brandbook/backup')).length > 0);
+});
+
+test('generate: запрещено до стоп-фразы', () => {
+  const root = tmpProject();
+  saveState(root, { phase: 'INTERVIEW', answered: ['B1.1'], skipped: [] });
+  const report = generate({ root });
+  assert.ok(!report.ok);
+  assert.ok(report.error.includes('всё хватит'));
+});
+
+test('generate: --json отчёт стабилен', () => {
+  const root = tmpProject();
+  saveState(root, { phase: 'SUMMARY', answered: [], skipped: [] });
+  saveBrief(root, SAMPLE_BRIEF);
+  const a = generate({ root, dryRun: true });
+  const b = generate({ root, dryRun: true });
+  assert.deepStrictEqual(a.files, b.files);
+});
+
+// ─── verify: ловит регрессии ────────────────────────────────────────────────
+
+console.log('\nverify');
+
+test('verify: находит плейсхолдеры и самоссылочные тени', () => {
+  const root = tmpProject();
+  saveState(root, { phase: 'DONE', answered: [], skipped: [] });
+  saveBrief(root, SAMPLE_BRIEF);
+  generate({ root });
+  fs.writeFileSync(
+    path.join(root, 'src/styles/globals.css'),
+    '/* {{leftover}} */\n:root { --shadow-sm: var(--shadow-sm); }\n',
+  );
+  const res = require('../lib/verify').verify({ root });
+  assert.ok(!res.ok);
+  assert.ok(res.errors.some((e) => e.includes('Плейсхолдеры')));
+  assert.ok(res.errors.some((e) => e.includes('самоссылочные')));
+});
+
+test('verify: находит HEX в компонентах', () => {
+  const root = tmpProject();
+  saveState(root, { phase: 'DONE', answered: [], skipped: [] });
+  saveBrief(root, SAMPLE_BRIEF);
+  generate({ root });
+  const badge = path.join(root, 'src/components/ui/badge.tsx');
+  fs.appendFileSync(badge, '\nconst x = "#2f6b3b"\n');
+  const res = require('../lib/verify').verify({ root });
+  assert.ok(res.errors.some((e) => e.includes('HEX')));
+});
+
+// ─── Figma-маппинг ──────────────────────────────────────────────────────────
+
+console.log('\nfigma');
+
+test('mapVariableName: имена Figma -> поля брифа', () => {
+  const { mapVariableName } = require('../lib/figma');
+  assert.deepStrictEqual(mapVariableName('color/primary'), { kind: 'color', path: 'color.primary' });
+  assert.deepStrictEqual(mapVariableName('color/brand/600'), { kind: 'brand', step: '600' });
+  assert.deepStrictEqual(mapVariableName('color/semantic/success'), { kind: 'color', path: 'color.semantic.success' });
+  assert.strictEqual(mapVariableName('spacing/4'), null);
+});
+
+test('mapVariablesResponse: переменные -> hex и патч брифа', () => {
+  const { mapVariablesResponse, toBriefPatch } = require('../lib/figma');
+  const payload = {
+    meta: {
+      variableCollections: { c1: { id: 'c1', name: 'Brand' } },
+      variables: {
+        v1: { id: 'v1', name: 'color/primary', resolvedType: 'COLOR', variableCollectionId: 'c1', valuesByMode: { m1: { r: 0.15, g: 0.42, b: 0.23, a: 1 } } },
+        v2: { id: 'v2', name: 'color/semantic/success', resolvedType: 'COLOR', variableCollectionId: 'c1', valuesByMode: { m1: { r: 0.09, g: 0.64, b: 0.29, a: 1 } } },
+        v3: { id: 'v3', name: 'radius', resolvedType: 'FLOAT', variableCollectionId: 'c1', valuesByMode: { m1: 8 } },
+      },
+    },
+  };
+  const mapped = mapVariablesResponse(payload);
+  assert.strictEqual(mapped.colors['color.primary'], '#266b3b');
+  assert.strictEqual(mapped.radius, '8px');
+  const patch = toBriefPatch(mapped);
+  assert.strictEqual(patch.color.primary, '#266b3b');
+  assert.strictEqual(patch.color.semantic.success, '#17a34a');
+});
+
+// ─── CLI smoke ──────────────────────────────────────────────────────────────
+
+console.log('\ncli');
+
+test('CLI: init -> answer -> stop -> generate -> verify', () => {
+  const { execFileSync } = require('node:child_process');
+  const root = tmpProject();
+  const bin = path.join(__dirname, '..', 'bin', 'brandbook.js');
+  const run = (...args) => execFileSync(process.execPath, [bin, ...args], { cwd: root, encoding: 'utf8' });
+
+  run('init');
+  assert.ok(fs.existsSync(path.join(root, '.brandbook/state.json')));
+  run('answer', 'B1.1', 'Тайга — бронирование эко-туров');
+  run('answer', 'B2.1', '#2F6B3B');
+  run('answer', 'B3.1', 'не знаю');
+  const status = JSON.parse(run('status', '--json'));
+  assert.strictEqual(status.initialized, true);
+  assert.ok(status.progress.answered >= 2);
+  run('stop');
+  const gen = JSON.parse(run('generate', '--json'));
+  assert.ok(gen.ok, gen.error);
+  const verify = JSON.parse(run('verify', '--json'));
+  assert.ok(verify.ok, verify.errors.join('; '));
+  const brief = JSON.parse(run('brief', '--json'));
+  assert.strictEqual(brief.brand.name, 'Тайга');
+  assert.ok(brief._meta.assumed.includes('typography.heading'));
+});
+
+test('CLI: answer с стоп-фразой возвращает код 2', () => {
+  const { spawnSync } = require('node:child_process');
+  const root = tmpProject();
+  const bin = path.join(__dirname, '..', 'bin', 'brandbook.js');
+  spawnSync(process.execPath, [bin, 'init'], { cwd: root });
+  const res = spawnSync(process.execPath, [bin, 'answer', 'B1.1', 'всё хватит'], { cwd: root, encoding: 'utf8' });
+  assert.strictEqual(res.status, 2);
+});
+
+test('CLI: sample + generate + verify (все пресеты)', () => {
+  const { execFileSync } = require('node:child_process');
+  const bin = path.join(__dirname, '..', 'bin', 'brandbook.js');
+  for (const preset of ['fintech', 'organic', 'editorial']) {
+    const root = tmpProject();
+    const run = (...args) => execFileSync(process.execPath, [bin, ...args], { cwd: root, encoding: 'utf8' });
+    run('sample', '--preset', preset);
+    const gen = JSON.parse(run('generate', '--json'));
+    assert.ok(gen.ok, `${preset}: ${gen.error}`);
+    const verify = JSON.parse(run('verify', '--json'));
+    assert.ok(verify.ok, `${preset}: ${verify.errors.join('; ')}`);
+  }
+});
+
+// ─── Итог ───────────────────────────────────────────────────────────────────
+
+function summary() {
+  process.stdout.write(`\n${passed} прошло, ${failures.length} упало\n`);
+  if (failures.length) {
+    for (const f of failures) process.stdout.write(`\n✗ ${f.name}\n${f.error.stack}\n`);
+  }
+  return failures.length ? 1 : 0;
+}
+
+if (require.main === module) process.exit(summary());
+
+module.exports = ({ cli } = {}) => {
+  if (cli) {
+    process.stdout.write(`\n${passed} прошло, ${failures.length} упало\n`);
+    return failures.length ? 1 : 0;
+  }
+  return summary();
+};

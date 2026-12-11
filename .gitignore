@@ -1,0 +1,4 @@
+node_modules/
+.arena/
+*.tgz
+.DS_Store
