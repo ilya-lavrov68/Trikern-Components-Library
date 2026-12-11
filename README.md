@@ -55,7 +55,7 @@ src/
 │  ├─ brand-section.tsx        шейдер + стеклянная плашка
 │  ├─ alert, dialog, tabs, toast, avatar, select, checkbox, switch,
 │  │  tooltip, skeleton, separator, textarea,
-│  │  table, progress, radio-group, accordion    (по выбору в интервью)
+│  │  table, progress, radio-group, accordion, sheet   (по выбору в интервью)
 │  └─ index.ts                 публичный экспорт (только существующих файлов)
 ├─ design-system/
 │  ├─ tokens.ts                те же токены в TS

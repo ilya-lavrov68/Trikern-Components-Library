@@ -356,11 +356,45 @@ test('зависимости компонентов: table тянет skeleton, 
   assert.ok(!noneRels.includes('src/components/ui/skeleton.tsx'));
 });
 
+test('sheet: 4 стороны × 4 размера дают корректные классы', () => {
+  const brief = normalizeBrief({ ...SAMPLE_BRIEF, extraComponents: ['sheet'] });
+  const { files } = buildFileMap(brief);
+  const sheet = files.find((f) => f.rel === 'src/components/ui/sheet.tsx');
+  assert.ok(sheet, 'sheet.tsx не сгенерирован');
+  const src = sheet.content;
+
+  // Стороны: каждая должна слайдить со своей кромки
+  for (const side of ['top', 'right', 'bottom', 'left']) {
+    assert.ok(
+      new RegExp(`data-\\[state=open\\]:slide-in-from-${side}`).test(src),
+      `side=${side}: нет slide-in-from-${side}`,
+    );
+  }
+  // Размеры: 8 compound-вариантов (4 размера × 2 оси)
+  const compounds = src.match(/\{ side: \[[^\]]+\], size: "\w+", className:/g) ?? [];
+  assert.strictEqual(compounds.length, 8, `compound-вариантов: ${compounds.length}, ждём 8`);
+
+  // fullscreen не должен скругляться, обычные — должны
+  const fullscreen = src.match(/\{ side: \[[^\]]+\], size: "fullscreen", className: "([^"]+)" \}/g) ?? [];
+  assert.strictEqual(fullscreen.length, 2);
+  for (const line of fullscreen) assert.ok(line.includes('rounded-none'), line);
+  for (const size of ['compact', 'default', 'wide']) {
+    const hit = (src.match(new RegExp(`size: "${size}", className: "([^"]+)"`, 'g')) ?? []);
+    assert.ok(hit.length >= 2, `size=${size}: ${hit.length} вариантов`);
+    for (const line of hit) assert.ok(!line.includes('rounded-none'), `size=${size} не должен быть без скругления`);
+  }
+
+  // radius-класс не должен конкурировать в side-вариантах
+  assert.ok(!/right:\s*\n?\s*"inset-y-0 right-0[^"]*rounded-/.test(src), 'скругление вернулось в side');
+});
+
 test('unsupportedComponents попадают в предупреждения generate', () => {
-  const brief = normalizeBrief({ ...SAMPLE_BRIEF, extraComponents: ['table', 'sheet'] });
+  // popover/sonner пока без шаблонов — они и должны попасть в предупреждение
+  const brief = normalizeBrief({ ...SAMPLE_BRIEF, extraComponents: ['table', 'popover', 'sonner'] });
   const { ctx } = buildFileMap(brief);
-  assert.deepStrictEqual(ctx.unsupportedComponents, ['sheet']);
+  assert.deepStrictEqual([...ctx.unsupportedComponents].sort(), ['popover', 'sonner']);
   assert.ok(ctx.generatedComponents.includes('table'));
+  assert.ok(ctx.generatedComponents.includes('skeleton'), 'table должен привести skeleton');
 });
 
 test('installCommand: radix-пакеты только для сгенерированных компонентов', () => {
