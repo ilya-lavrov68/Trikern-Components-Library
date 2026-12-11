@@ -51,3 +51,38 @@
     font-family: {{typography.headingStack}};
   }
 }
+
+/* Движение: неопределённый прогресс (Tailwind v3 не имеет @theme) */
+@keyframes progress-indeterminate {
+  0%   { transform: translateX(-100%); }
+  50%  { transform: translateX(50%); }
+  100% { transform: translateX(200%); }
+}
+
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.animate-progress-indeterminate { animation: progress-indeterminate 1.4s ease-in-out infinite; }
+
+@keyframes accordion-down {
+  from { height: 0; opacity: 0; }
+  to   { height: var(--radix-accordion-content-height); opacity: 1; }
+}
+
+@keyframes accordion-up {
+  from { height: var(--radix-accordion-content-height); opacity: 1; }
+  to   { height: 0; opacity: 0; }
+}
+
+.animate-accordion-down { animation: accordion-down 200ms ease-out; }
+.animate-accordion-up { animation: accordion-up 200ms ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-progress-indeterminate,
+  .animate-accordion-down,
+  .animate-accordion-up {
+    animation: none;
+  }
+}

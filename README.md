@@ -54,7 +54,8 @@ src/
 │  ├─ brand-shader.tsx         живой WebGL2-шейдер (idle/intro/emphasize)
 │  ├─ brand-section.tsx        шейдер + стеклянная плашка
 │  ├─ alert, dialog, tabs, toast, avatar, select, checkbox, switch,
-│  │  tooltip, skeleton, separator, textarea    (по выбору в интервью)
+│  │  tooltip, skeleton, separator, textarea,
+│  │  table, progress, radio-group, accordion    (по выбору в интервью)
 │  └─ index.ts                 публичный экспорт (только существующих файлов)
 ├─ design-system/
 │  ├─ tokens.ts                те же токены в TS

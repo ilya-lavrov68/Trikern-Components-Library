@@ -211,6 +211,22 @@ test('B2.5 + B9.1 + B8.2: enum-вопросы', () => {
   assert.strictEqual(validateAnswer('B8.2', 'AAA').patch.a11y.level, 'AAA');
 });
 
+test('R.1: дефисные имена (radio-group, dropdown-menu) не теряются', () => {
+  const cases = {
+    'table, progress, radio-group, accordion': ['table', 'progress', 'radio-group', 'accordion'],
+    'radio-group': ['radio-group'],
+    'dropdown-menu, popover': ['dropdown-menu', 'popover'],
+    'radio': ['radio-group'],
+    'таблица, аккордеон': ['table', 'accordion'],
+  };
+  for (const [input, expected] of Object.entries(cases)) {
+    const res = validateAnswer('R.1', input);
+    assert.ok(res.ok, `${input}: ${res.error}`);
+    assert.deepStrictEqual([...res.patch.extraComponents].sort(), [...expected].sort(), input);
+  }
+  assert.deepStrictEqual(validateAnswer('R.1', 'нет').patch.extraComponents, []);
+});
+
 test('B4.2: «4px» и «8 px» распознаются', () => {
   assert.strictEqual(validateAnswer('B4.2', '4px').patch.shape.spacingStep, 4);
   assert.strictEqual(validateAnswer('B4.2', '8 px, крупнее').patch.shape.spacingStep, 8);
@@ -318,6 +334,33 @@ test('buildFileMap: surface-токены смаплены в утилиты Tail
       `нет маппинга --color-${token} (утилиты bg-/text- не сгенерируются)`,
     );
   }
+});
+
+test('зависимости компонентов: table тянет skeleton, лишнего не тянет', () => {
+  const onlyTable = normalizeBrief({
+    ...SAMPLE_BRIEF,
+    extraComponents: ['table'],
+  });
+  const { files, ctx: c1 } = buildFileMap(onlyTable);
+  const rels = files.map((f) => f.rel);
+  assert.ok(rels.includes('src/components/ui/table.tsx'), 'нет table.tsx');
+  assert.ok(rels.includes('src/components/ui/skeleton.tsx'), 'table без skeleton не соберётся');
+  assert.ok(c1.autoAddedComponents.includes('skeleton'), 'autoAdded не отмечен');
+  const index = files.find((f) => f.rel === 'src/components/ui/index.ts').content;
+  assert.ok(index.includes('export * from "./skeleton"'), 'skeleton не экспортирован');
+
+  // Пустой набор не должен тянуть ничего лишнего
+  const none = buildFileMap(normalizeBrief({ ...SAMPLE_BRIEF, extraComponents: [] }));
+  const noneRels = none.files.map((f) => f.rel);
+  assert.ok(!noneRels.includes('src/components/ui/table.tsx'));
+  assert.ok(!noneRels.includes('src/components/ui/skeleton.tsx'));
+});
+
+test('unsupportedComponents попадают в предупреждения generate', () => {
+  const brief = normalizeBrief({ ...SAMPLE_BRIEF, extraComponents: ['table', 'sheet'] });
+  const { ctx } = buildFileMap(brief);
+  assert.deepStrictEqual(ctx.unsupportedComponents, ['sheet']);
+  assert.ok(ctx.generatedComponents.includes('table'));
 });
 
 test('installCommand: radix-пакеты только для сгенерированных компонентов', () => {
