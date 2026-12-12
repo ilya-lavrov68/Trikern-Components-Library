@@ -11,6 +11,11 @@ import OverlaysPage from "./pages/OverlaysPage"
 import FeedbackPage from "./pages/FeedbackPage"
 import TokensPage from "./pages/TokensPage"
 import TypographyPage from "./pages/TypographyPage"
+import NavigationPage from "./pages/NavigationPage"
+import LayoutPage from "./pages/LayoutPage"
+import AdvancedPage from "./pages/AdvancedPage"
+import AIPage from "./pages/AIPage"
+import ShowcasePage from "./pages/ShowcasePage"
 import { NAV, type PageId } from "./lib/nav"
 import { navigate, useHashRoute } from "./lib/ui"
 
@@ -24,6 +29,11 @@ const PAGES: Record<PageId, React.ComponentType> = {
   feedback: FeedbackPage,
   tokens: TokensPage,
   typography: TypographyPage,
+  navigation: NavigationPage,
+  layout: LayoutPage,
+  advanced: AdvancedPage,
+  ai: AIPage,
+  showcase: ShowcasePage,
 }
 
 function useTheme() {
@@ -146,7 +156,7 @@ export default function App() {
           <Page />
 
           <footer className="mt-14 flex flex-wrap items-center gap-3 border-t border-border pt-6 text-sm text-muted-foreground">
-            <BrandMark size={20} variant="mono" />
+            <BrandMark size={20} variant="white" />
             <span>© {new Date().getFullYear()} Trikern</span>
             <span className="text-muted-foreground/60">·</span>
             <a className="hover:text-foreground" href="https://github.com/ilya-lavrov68/Trikern-Components-Library">

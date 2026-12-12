@@ -443,6 +443,32 @@ test('импорт логотипов: --dry не пишет в репозито
   fs.rmSync(tmp, { recursive: true, force: true });
 });
 
+test('render: JSX-объекты не съедаются шаблонизатором', () => {
+  const { render } = require(path.join(__dirname, '..', 'lib/render.js'));
+
+  const cases = [
+    // [вход, ожидаемая подстрока, описание]
+    ['<A value={{ a: 1 }} />', 'value={{ a: 1 }}', 'объект с числом'],
+    ['<A v={{ config }} />', 'v={{ config }}', 'шорткат-объект (неотличим от плейсхолдера)'],
+    ['<A v={{ open, setOpen }} />', 'v={{ open, setOpen }}', 'объект с запятой'],
+    ['<A v={{ a: { b: 1 } }} />', 'v={{ a: { b: 1 } }}', 'вложенный объект'],
+    ['<A v={{ o: x ? "a" : "b" }} />', 'o: x ? \"a\" : \"b\"', 'объект со значением-тернарником'],
+    ['<A x={{ fn(a, b) }} />', 'fn(a, b)', 'вызов функции в JSX'],
+  ];
+
+  for (const [input, expected, label] of cases) {
+    const out = render(input, {});
+    assert.ok(out.includes(expected), `${label}: объект потерян → ${out}`);
+  }
+
+  // Настоящие плейсхолдеры обязаны работать
+  assert.strictEqual(render('{{name}}', { name: 'Имя' }), 'Имя', 'плейсхолдер сломан');
+  assert.strictEqual(render('{{#if on}}да{{/if}}', { on: true }), 'да', 'условие сломано');
+  assert.strictEqual(render('{{#if on}}да{{/if}}', { on: false }), '', 'условие не отключается');
+  // Тернарник в шаблоне — выражение, а не объект
+  assert.strictEqual(render('{{a ? "да" : "нет"}}', { a: true }), 'да', 'тернарник сломан');
+});
+
 test('BrandMark: контур не выходит за холст, глиф — три луча по 120°', () => {
   const tplPath = path.join(__dirname, '..', 'templates/components/brand-mark.tsx.tpl');
   const tpl = fs.readFileSync(tplPath, 'utf8');

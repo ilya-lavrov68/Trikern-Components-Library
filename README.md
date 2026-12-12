@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="site/assets/logo.svg" alt="Trikern" width="112" height="112" />
+<img src="site/assets/logo-original.svg" alt="Trikern" width="112" height="112" />
 
 # Trikern
 
@@ -21,7 +21,7 @@
 ---
 
 <div align="center">
-  <img src="site/assets/logo-mono.svg" alt="" width="20" height="20" />
+  <img src="site/assets/logo-white.svg" alt="" width="20" height="20" />
 </div>
 
 ## Два продукта в одном репозитории
@@ -258,7 +258,7 @@ src/
 
 <div align="center">
 
-<img src="site/assets/logo-mono.svg" alt="" width="28" height="28" />
+<img src="site/assets/logo-white.svg" alt="" width="28" height="28" />
 
 **MIT** · Сделано в Trikern
 

@@ -13,6 +13,11 @@ export type PageId =
   | "feedback"
   | "tokens"
   | "typography"
+  | "navigation"
+  | "layout"
+  | "advanced"
+  | "ai"
+  | "showcase"
 
 export interface NavItem {
   id: PageId
@@ -46,19 +51,49 @@ export const NAV: NavItem[] = [
     id: "forms",
     title: "Формы",
     description: "Ввод и выбор",
-    components: ["Field", "Input", "Textarea", "Label", "Select", "Checkbox", "Switch", "RadioGroup"],
+    components: ["Field", "Input", "Textarea", "Label", "Select", "Checkbox", "Switch", "RadioGroup", "ButtonGroup", "DirectionProvider"],
+  },
+  {
+    id: "navigation",
+    title: "Навигация",
+    description: "Путь, страницы, меню, клавиши",
+    components: ["Breadcrumb", "Pagination", "NavigationMenu", "Kbd"],
+  },
+  {
+    id: "layout",
+    title: "Компоновка",
+    description: "Каркас экрана",
+    components: ["Sidebar", "Item", "ResizablePanelGroup", "ScrollArea", "Collapsible", "AspectRatio", "Spinner", "Skeleton"],
+  },
+  {
+    id: "advanced",
+    title: "Продвинутое",
+    description: "Поиск, таблицы, даты, код",
+    components: ["Command", "Combobox", "DataTable", "Calendar", "DatePicker", "DateRangePicker", "InputOTP", "Slider", "NativeSelect", "Toggle", "ToggleGroup", "Tabs"],
+  },
+  {
+    id: "ai",
+    title: "Диалоги и агенты",
+    description: "Чат, трассировка, опросы",
+    components: ["Message", "Bubble", "MessageScroller", "Attachment", "Trace", "CodeBlock", "Questionnaire", "Marker"],
+  },
+  {
+    id: "showcase",
+    title: "Витрина",
+    description: "Графики, карусели, меню",
+    components: ["Chart", "Carousel", "Empty", "Menubar", "ContextMenu", "AlertDialog"],
   },
   {
     id: "data",
     title: "Данные",
     description: "Таблицы, прогресс, скелетоны",
-    components: ["Table", "Progress", "Avatar", "Skeleton", "Separator", "Accordion", "Tabs"],
+    components: ["Table", "Progress", "Avatar", "Skeleton", "Separator", "Accordion"],
   },
   {
     id: "overlays",
     title: "Оверлеи",
     description: "Диалоги и панели",
-    components: ["Dialog", "Sheet", "DropdownMenu", "Popover", "Tooltip", "Toast"],
+    components: ["Dialog", "Sheet", "Drawer", "DropdownMenu", "Popover", "HoverCard", "Tooltip", "Toast"],
   },
   {
     id: "feedback",
