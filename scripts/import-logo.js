@@ -261,6 +261,13 @@ function main() {
     process.exit(1);
   }
 
+  // --dry: только проверка, файлы не трогаем. Нужен тестам и CI, чтобы
+  // прогон на временной папке не перезаписывал logo-data/копии в репозитории.
+  if (process.argv.includes('--dry')) {
+    console.log('\n--dry: ничего не записано.');
+    return;
+  }
+
   // 1. Промежуточные данные
   const origin = {};
   for (const r of report) if (r.ok) origin[r.name] = r.file;

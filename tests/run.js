@@ -382,7 +382,8 @@ test('импорт логотипов: имена → варианты, цвет
   const { execFileSync } = require('node:child_process');
   const run = () => {
     try {
-      return { code: 0, out: execFileSync('node', [path.join(__dirname, '..', 'scripts/import-logo.js'), tmp], { encoding: 'utf8' }) };
+      // --dry: тест не должен писать logo-data.ts и копии в репозиторий
+      return { code: 0, out: execFileSync('node', [path.join(__dirname, '..', 'scripts/import-logo.js'), tmp, '--dry'], { encoding: 'utf8' }) };
     } catch (e) {
       return { code: e.status, out: String(e.stdout ?? '') + String(e.stderr ?? '') };
     }
@@ -406,6 +407,38 @@ test('импорт логотипов: имена → варианты, цвет
   const second = run();
   assert.notStrictEqual(second.code, 0, 'файл со <script> должен отклоняться');
   assert.ok(second.out.includes('script'), 'причина отказа не названа');
+
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test('импорт логотипов: --dry не пишет в репозиторий', () => {
+  const repo = path.join(__dirname, '..');
+  const watched = [
+    'packages/ui/src/design-system/logo-data.ts',
+    'brand/logo.json',
+    'site/assets/favicon.svg',
+  ].map((rel) => path.join(repo, rel));
+
+  const snapshot = () => watched.map((abs) => (fs.existsSync(abs) ? fs.readFileSync(abs, 'utf8') : null));
+  const before = snapshot();
+
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'logo-dry-'));
+  fs.writeFileSync(
+    path.join(tmp, 'Wavidence Black.svg'),
+    '<svg viewBox="0 0 10 10"><rect width="10" height="10" fill="#1D1B20"/></svg>',
+    'utf8',
+  );
+
+  const { execFileSync } = require('node:child_process');
+  const out = execFileSync(
+    'node',
+    [path.join(repo, 'scripts/import-logo.js'), tmp, '--dry'],
+    { encoding: 'utf8' },
+  );
+  assert.ok(out.includes('ничего не записано'), '--dry не подтвердил, что не пишет');
+
+  // Главное: реальные файлы пакета и витрины не изменились
+  assert.deepStrictEqual(snapshot(), before, '--dry изменил файлы в репозитории');
 
   fs.rmSync(tmp, { recursive: true, force: true });
 });
