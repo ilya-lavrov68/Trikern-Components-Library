@@ -37,7 +37,8 @@
     "README.md",
     "SKILL.md",
     "LICENSE",
-    "NOTICE"
+    "NOTICE",
+    "GUIDE.md"
   ],
   "sideEffects": [
     "*.css"
