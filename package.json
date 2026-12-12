@@ -48,7 +48,10 @@
     "test": "node tests/run.js",
     "selftest": "node bin/brandbook.js selftest",
     "prepublishOnly": "node bin/brandbook.js selftest",
-    "pack:check": "npm pack --dry-run"
+    "pack:check": "npm pack --dry-run",
+    "ui:build": "npm --prefix packages/ui run build",
+    "ui:check": "node scripts/build-ui-package.js --check",
+    "ui:demo": "npm --prefix packages/ui-demo run dev"
   },
   "publishConfig": {
     "access": "public"

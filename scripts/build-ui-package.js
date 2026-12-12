@@ -104,8 +104,14 @@ for (const file of files) {
       'Источник: brand/trikern.json (сборка: npm run build в packages/ui).',
     );
     content = splitCss(content);
+    // Tailwind v4 по умолчанию НЕ сканирует node_modules — классы из вариантов
+    // Button/Badge/Card (bg-primary, h-10, …) остались бы без CSS. @source
+    // указывает сканеру на собранный код пакета; путь относителен этому файлу
+    // (dist/styles.css → dist/esm + dist/cjs).
+    const sourceDirective =
+      '@source "./esm/**/*.js";\n@source "./cjs/**/*.js";\n\n';
     // Потребитель подключает Tailwind и tw-animate-css у себя; пакет даёт переменные
-    content = `/* @trikern/ui — токены и утилиты Trikern.\n   Подключение: import "@trikern/ui/styles.css"\n   Требует Tailwind v4 у потребителя (поставьте @import "tailwindcss" в свой CSS до этого файла). */\n\n${content}\n`;
+    content = `/* @trikern/ui — токены и утилиты Trikern.\n   Подключение: import "@trikern/ui/styles.css"\n   Требует Tailwind v4 у потребителя (поставьте @import "tailwindcss" в свой CSS до этого файла). */\n\n${sourceDirective}${content}\n`;
   }
 
   if (rel === 'lib/utils.ts') {

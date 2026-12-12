@@ -363,6 +363,27 @@ test('exactPrimary: акцент бренда не подменяется шаг
   assert.strictEqual(exact.light['accent-active'].hex, '#1957FB');
 });
 
+test('пакет @trikern/ui: styles.css сканирует собранные компоненты', () => {
+  // Tailwind v4 не заглядывает в node_modules. Без @source классы из вариантов
+  // Button/Badge/Card (bg-primary, h-10, …) не попадут в CSS потребителя —
+  // компоненты отрисуются без стилей. Проверяем директиву в готовом файле.
+  const repo = path.join(__dirname, '..');
+  const pkg = path.join(repo, 'packages/ui');
+  const styles = path.join(pkg, 'src/styles.css');
+  if (!fs.existsSync(styles)) return; // пакет ещё не собран — не падаем
+  const css = fs.readFileSync(styles, 'utf8');
+  assert.ok(css.includes('@source "./esm/**/*.js"'), 'нет @source на dist/esm');
+  assert.ok(css.includes('@source "./cjs/**/*.js"'), 'нет @source на dist/cjs');
+  assert.ok(!/^@import "tailwindcss";/m.test(css), 'пакет не должен импортировать tailwindcss сам');
+
+  // dist собран и содержит те же директивы
+  const dist = path.join(pkg, 'dist/styles.css');
+  if (fs.existsSync(dist)) {
+    const distCss = fs.readFileSync(dist, 'utf8');
+    assert.ok(distCss.includes('@source "./esm/**/*.js"'), 'dist/styles.css без @source');
+  }
+});
+
 test('buildFileMap: surface-токены смаплены в утилиты Tailwind', () => {
   const brief = normalizeBrief(SAMPLE_BRIEF);
   const { files } = buildFileMap(brief);

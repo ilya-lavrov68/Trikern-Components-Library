@@ -31,6 +31,12 @@ npm i github:ilya-lavrov68/Trikern-Components-Library#<branch> \
 @import "@trikern/ui/styles.css";
 ```
 
+`styles.css` сам подключает `@source "./esm/**/*.js"` — Tailwind v4 по умолчанию
+не сканирует `node_modules`, и без этого классы из вариантов (`bg-primary`,
+`h-10`, …) не попали бы в CSS. Директиву не удаляйте.
+
+**Важно:** `@import "tailwindcss"` должен идти **до** `@trikern/ui/styles.css`.
+
 ```tsx
 // любой компонент
 import { Button, Card, CardHeader, CardTitle, BrandShader } from "@trikern/ui";

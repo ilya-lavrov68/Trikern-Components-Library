@@ -2,6 +2,9 @@
    Подключение: import "@trikern/ui/styles.css"
    Требует Tailwind v4 у потребителя (поставьте @import "tailwindcss" в свой CSS до этого файла). */
 
+@source "./esm/**/*.js";
+@source "./cjs/**/*.js";
+
 @custom-variant dark (&:is(.dark *), &:is([data-theme="dark"] *));
 
 /* ─────────────────────────────────────────────────────────────────────────
