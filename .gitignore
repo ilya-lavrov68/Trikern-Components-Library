@@ -9,8 +9,5 @@ node_modules/
 /src/
 /docs/
 
-# Исходники логотипа от дизайнера — не в репозиторий, импорт: npm run logo:import
+# Промежуточные данные импорта логотипа. Сами SVG — brand/logo/*.svg — в Git.
 /brand/logo.json
-
-# SVG дизайнера не в Git: попадают в пакет через npm run logo:import
-/brand/logo/*.svg
