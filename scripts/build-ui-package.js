@@ -46,12 +46,21 @@ if (ctx.unsupportedComponents.length) {
  */
 function rewriteImports(content, rel) {
   const fromUi = rel.startsWith('components/ui/');
-  return content.replace(/from "@\/(lib|components\/ui)\/([\w-]+)"/g, (whole, area, name) => {
+  // 1. Частые случаи: lib/utils и соседние компоненты.
+  const rewritten = content.replace(/from "@\/(lib|components\/ui)\/([\w-]+)"/g, (whole, area, name) => {
     if (area === 'lib') {
       return fromUi ? 'from "../../lib/utils"' : 'from "../lib/utils"';
     }
     // components/ui/<name>
     return fromUi ? `from "./${name}"` : `from "../components/ui/${name}"`;
+  });
+  // 2. Остальные внутренние модули (design-system/*, hooks/* и т.п.) —
+  //    общим правилом. Иначе `@/` утекает в dist и падает у потребителя:
+  //    у него такого алиаса нет.
+  return rewritten.replace(/from "@\/([\w./-]+)"/g, (whole, rest) => {
+    // components/ui/x.tsx → src/: два уровня вверх (ui → components → src)
+    const relPath = fromUi ? `../../${rest}` : `../${rest}`;
+    return `from "${relPath}"`;
   });
 }
 
@@ -193,9 +202,17 @@ let updated = 0;
 let unchanged = 0;
 
 if (!checkOnly) {
-  // Чистим только то, что генерируем сами: src/components, src/lib, src/design-system
+  // Чистим только то, что генерируем сами: src/components, src/lib, src/design-system.
+  // Исключение — logo-data.ts / logo-types.ts: их пишет `npm run logo:import`,
+  // генератор про них не знает и не должен стирать.
+  const KEEP = new Set(['logo-data.ts', 'logo-types.ts']);
   for (const dir of ['components', 'lib', 'design-system']) {
-    fs.rmSync(path.join(OUT, dir), { recursive: true, force: true });
+    const abs = path.join(OUT, dir);
+    if (!fs.existsSync(abs)) continue;
+    for (const entry of fs.readdirSync(abs)) {
+      if (dir === 'design-system' && KEEP.has(entry)) continue;
+      fs.rmSync(path.join(abs, entry), { recursive: true, force: true });
+    }
   }
   // dist собирают tsc-конфиги, но старый вывод может содержать удалённые файлы
   for (const dir of [path.join(PKG, 'dist', 'esm'), path.join(PKG, 'dist', 'cjs')]) {
@@ -226,6 +243,9 @@ if (!checkOnly) {
   for (const abs of listFiles(OUT)) {
     const rel = path.relative(OUT, abs).split(path.sep).join('/');
     if (rel === 'index.ts' || rel === 'styles.css') continue;
+    // logo-data/logo-types пишет `npm run logo:import` — генератор их не знает,
+    // поэтому «нет в генерации» ≠ «устарел».
+    if (/^design-system\/logo-(data|types)\.ts$/.test(rel)) continue;
     if (!relPaths.has(rel)) {
       fs.rmSync(abs, { force: true });
       removed += 1;

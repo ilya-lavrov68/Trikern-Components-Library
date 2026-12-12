@@ -8,3 +8,9 @@ node_modules/
 /.brandbook/backup/
 /src/
 /docs/
+
+# Исходники логотипа от дизайнера — не в репозиторий, импорт: npm run logo:import
+/brand/logo.json
+
+# SVG дизайнера не в Git: попадают в пакет через npm run logo:import
+/brand/logo/*.svg

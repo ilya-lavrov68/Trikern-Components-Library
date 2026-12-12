@@ -291,7 +291,10 @@ test('buildFileMap: нет незаполненных плейсхолдеров
   const { files } = buildFileMap(brief);
   assert.ok(files.length >= 12);
   for (const f of files) {
-    assert.ok(!/\{\{/.test(f.content), `${f.rel}: ${(f.content.match(/\{\{[^}]*\}\}/g) ?? [])[0]}`);
+    // Плейсхолдер шаблона — это {{идентификатор}}. Объекты JSX вида
+    // {{ __html: … }} или {{ icon: <svg/> }} — легитимный код, а не пропуск.
+    const leftovers = f.content.match(/\{\{\s*[\w.$@-]+\s*\}\}/g) ?? [];
+    assert.strictEqual(leftovers.length, 0, `${f.rel}: ${leftovers[0]}`);
   }
 });
 
@@ -361,6 +364,50 @@ test('exactPrimary: акцент бренда не подменяется шаг
   assert.strictEqual(withActive.light['accent-active'].hex, '#487AFF');
   // без явного значения — фолбэк на primary
   assert.strictEqual(exact.light['accent-active'].hex, '#1957FB');
+});
+
+test('импорт логотипов: имена → варианты, цвета не подменяются, опасное отклоняется', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'logo-'));
+  const write = (name, body) => fs.writeFileSync(path.join(tmp, name), body, 'utf8');
+  const wrap = (fill, glyph) =>
+    `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">` +
+    `<path d="M0 0h100v100H0z" fill="${fill}"/>` +
+    `<rect x="40" y="40" width="20" height="20" fill="${glyph}"/></svg>`;
+
+  // Точные цвета брендбука: светлый — #F3F3F3, НЕ #FFFFFF; тёмный — #1D1B20.
+  write('WavidenceOriginal.svg', wrap('#1957FB', '#F3F3F3'));
+  write('Wavidence White.svg', wrap('#F3F3F3', '#1D1B20'));
+  write('Wavidence Black.svg', wrap('#1D1B20', '#F3F3F3'));
+
+  const { execFileSync } = require('node:child_process');
+  const run = () => {
+    try {
+      return { code: 0, out: execFileSync('node', [path.join(__dirname, '..', 'scripts/import-logo.js'), tmp], { encoding: 'utf8' }) };
+    } catch (e) {
+      return { code: e.status, out: String(e.stdout ?? '') + String(e.stderr ?? '') };
+    }
+  };
+
+  const first = run();
+  assert.strictEqual(first.code, 0, 'валидные файлы должны приниматься');
+  for (const name of ['original', 'black', 'white']) {
+    assert.ok(first.out.includes(name), `вариант ${name} не распознан из имени файла`);
+  }
+
+  // Конвертер не имеет права нормализовать цвета
+  const { svgToJsx } = require(path.join(__dirname, '..', 'scripts/import-logo.js'));
+  const jsx = svgToJsx(wrap('#1957FB', '#F3F3F3'), 'original').inner;
+  assert.ok(jsx.includes('#F3F3F3'), 'светлый цвет потерялся при конвертации');
+  assert.ok(!/#ffffff/i.test(jsx), 'светлый цвет подменён на чистый белый #FFFFFF');
+  assert.ok(jsx.includes('#1D1B20') || !jsx.includes('#000000'), 'тёмный цвет подменён на #000000');
+
+  // Опасные файлы: импорт падает и НИЧЕГО не пишет
+  write('evil.svg', '<svg viewBox="0 0 10 10"><script>alert(1)</script></svg>');
+  const second = run();
+  assert.notStrictEqual(second.code, 0, 'файл со <script> должен отклоняться');
+  assert.ok(second.out.includes('script'), 'причина отказа не названа');
+
+  fs.rmSync(tmp, { recursive: true, force: true });
 });
 
 test('BrandMark: контур не выходит за холст, глиф — три луча по 120°', () => {
