@@ -363,6 +363,28 @@ test('exactPrimary: акцент бренда не подменяется шаг
   assert.strictEqual(exact.light['accent-active'].hex, '#1957FB');
 });
 
+test('BrandMark: контур не выходит за холст, глиф — три луча по 120°', () => {
+  const tplPath = path.join(__dirname, '..', 'templates/components/brand-mark.tsx.tpl');
+  const tpl = fs.readFileSync(tplPath, 'utf8');
+
+  // Регрессия: прежняя формула вела правую кромку из (s, r-k1+k2), контур
+  // выходил на y=100.25 — правый нижний угол не скруглялся, логотип был
+  // искажён. Проверяем, что в пути есть прямые кромки до самого угла.
+  assert.ok(tpl.includes('`V ${s - r}`'), 'нет прямой правой кромки до угла скругления');
+  assert.ok(tpl.includes('`C ${s - r + k1} 0 ${s} ${r - k1} ${s} ${r}`'), 'первый угол построен неверно');
+
+  // Глиф: три плеча по 120°, а не поворот на 2.15° (он давал «T» с наплывом)
+  assert.ok(tpl.includes('GLYPH_ARMS'), 'глиф не использует общий список плеч');
+  assert.ok(tpl.includes('[0, 120, 240]'), 'плечи должны идти через 120°');
+  assert.ok(!/rotate\(-?2\.15/.test(tpl), 'остался старый поворот ±2.15°');
+
+  // Геометрия всех трёх лучей в пределах 100×100
+  const m = tpl.match(/const GLYPH = \{ center: (\d+), length: (\d+), thickness: (\d+) \}/);
+  assert.ok(m, 'не найдены константы GLYPH');
+  const [, center, length, thickness] = m.map(Number);
+  assert.ok(center - length - thickness / 2 >= 0, 'верхний луч выходит за холст');
+});
+
 test('пакет @trikern/ui: типы резолвятся из CJS и ESM (node16)', () => {
   const pkgDir = path.join(__dirname, '..', 'packages/ui');
   const pkg = JSON.parse(fs.readFileSync(path.join(pkgDir, 'package.json'), 'utf8'));

@@ -21,6 +21,13 @@ import { cn } from "../../lib/utils"
  * Source: Figma Ih58BdyyPcyEgJUbOi2VvM, node 1:25 «Wavidence Original».
  */
 
+/**
+ * Геометрия глифа в системе 100×100 (совпадает с Figma-источником):
+ * центр, длина и толщина луча, углы поворота двух боковых плеч.
+ */
+const GLYPH = { center: 54, length: 40, thickness: 10 } as const
+const GLYPH_ARMS = [0, 120, 240] as const
+
 const SURFACES = {
   brand: { bg: "var(--primary)", fg: "var(--primary-foreground)", ring: null },
   dark: { bg: "var(--surface-container-low)", fg: "var(--on-dark)", ring: "color-mix(in oklab, var(--on-dark) 8%, transparent)" },
@@ -40,14 +47,19 @@ function squirclePath(size: number, radius: number, smoothing: number): string {
   const m = smoothing * 0.44
   const k1 = c * (1 - m)
   const k2 = c * m
+  // Каждая сторона — прямой отрезок, каждый угол — две кубические КТ.
+  // Прежняя версия вела правую кромку из точки (s, r-k1+k2), то есть мимо
+  // угла: контур выходил за холст на y=100.25 и скруглял только 3 угла.
   const p = [
     `M ${r} 0`,
     `H ${s - r}`,
-    `C ${s - r + k1} 0 ${s - k2} ${k2} ${s} ${r - k1 + k2}`,
-    `C ${s - k2 / 2} ${s - r + k1 + k2 / 2} ${s - r + k1} ${s} ${s - r} ${s}`,
+    `C ${s - r + k1} 0 ${s} ${r - k1} ${s} ${r}`,
+    `V ${s - r}`,
+    `C ${s} ${s - r + k1} ${s - r + k1} ${s} ${s - r} ${s}`,
     `H ${r}`,
-    `C ${r - k1} ${s} ${k2} ${s - k2} 0 ${s - r + k1 - k2}`,
-    `C ${k2 / 2} ${r - k1 - k2 / 2} ${r - k1} 0 ${r} 0`,
+    `C ${r - k1} ${s} 0 ${s - r + k1} 0 ${s - r}`,
+    `V ${r}`,
+    `C 0 ${r - k1} ${r - k1} 0 ${r} 0`,
     "Z",
   ]
   return p.join(" ")
@@ -78,26 +90,21 @@ function BrandMark({
   const id = React.useId()
   const glyph = (
     <g fill={surface.fg}>
-      {/* центральная вертикаль */}
-      <rect x="45" y="34" width="10" height="34" rx="5" />
-      {/* левая волна: поворот -2.15°, скругление концов */}
-      <rect
-        x="22.5"
-        y="49"
-        width="34"
-        height="27"
-        rx="10"
-        transform="rotate(-2.15 39.5 62.5)"
-      />
-      {/* правая волна: поворот +2.15° */}
-      <rect
-        x="43.5"
-        y="49"
-        width="34"
-        height="27"
-        rx="10"
-        transform="rotate(2.15 60.5 62.5)"
-      />
+      {/* Три луча по 120° из общего центра — «Y» из брендбука.
+          Один луч (вверх) и два его поворота; капсулы со скруглёнными концами.
+          Прежняя версия поворачивала боковые плечи на ±2.15°, то есть почти
+          горизонтально, — вместо «Y» получалась «T» с наплывом. */}
+      {GLYPH_ARMS.map((rotate) => (
+        <rect
+          key={rotate}
+          x={GLYPH.center - GLYPH.thickness / 2}
+          y={GLYPH.center - GLYPH.length}
+          width={GLYPH.thickness}
+          height={GLYPH.length}
+          rx={GLYPH.thickness / 2}
+          transform={rotate ? `rotate(${rotate} ${GLYPH.center} ${GLYPH.center})` : undefined}
+        />
+      ))}
     </g>
   )
 
@@ -135,9 +142,17 @@ function BrandMark({
       )}
       {variant === "outline" ? (
         <g fill="none" stroke={surface.fg} strokeWidth="2">
-          <rect x="45" y="34" width="10" height="34" rx="5" />
-          <rect x="22.5" y="49" width="34" height="27" rx="10" transform="rotate(-2.15 39.5 62.5)" />
-          <rect x="43.5" y="49" width="34" height="27" rx="10" transform="rotate(2.15 60.5 62.5)" />
+          {GLYPH_ARMS.map((rotate) => (
+            <rect
+              key={rotate}
+              x={GLYPH.center - GLYPH.thickness / 2}
+              y={GLYPH.center - GLYPH.length}
+              width={GLYPH.thickness}
+              height={GLYPH.length}
+              rx={GLYPH.thickness / 2}
+              transform={rotate ? `rotate(${rotate} ${GLYPH.center} ${GLYPH.center})` : undefined}
+            />
+          ))}
         </g>
       ) : (
         glyph

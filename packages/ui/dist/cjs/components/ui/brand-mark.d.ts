@@ -1,20 +1,4 @@
 import * as React from "react";
-/**
- * BrandMark — логотип Trikern.
- *
- * Сквиркл 100×100 (corner smoothing 0.6) с тремя «волнами».
- * Векторно: путь сквиркла генерируетс из radius/smoothing, поэтому
- * логотип масштабируется без потерь на любой размер.
- *
- * Варианты:
- *   brand    — синий фон, светлый глиф (по умолчанию)
- *   dark     — тёмная поверхность (surface-container-low)
- *   light    — светлый фон (on-dark), тёмный глиф (ink)
- *   mono     — currentColor (для водяных знаков, пресс-китов)
- *   outline  — только контур
- *
- * Source: Figma Ih58BdyyPcyEgJUbOi2VvM, node 1:25 «Wavidence Original».
- */
 declare const SURFACES: {
     readonly brand: {
         readonly bg: "var(--primary)";
