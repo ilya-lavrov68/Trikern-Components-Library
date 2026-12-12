@@ -1,0 +1,83 @@
+name: Deploy demo to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "packages/ui-demo/**"
+      - "packages/ui/dist/**"
+      - "packages/ui/src/**"
+      - "site/**"
+      - ".github/workflows/deploy-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Одновременно — один деплой; очередь не отменяем, чтобы не терять релиз
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: packages/ui-demo/package-lock.json
+
+      - name: Install demo dependencies
+        working-directory: packages/ui-demo
+        run: npm ci
+
+      # Витрина ставит @trikern/ui тарболлом. Тарболл в репозитории не
+      # коммитится (он артефакт сборки), поэтому пакуем его здесь же из
+      # закоммиченного dist — это гарантирует, что витрина проверяет ровно
+      # тот код, что лежит в ветке.
+      - name: Pack @trikern/ui
+        working-directory: packages/ui
+        run: npm pack
+
+      - name: Install packed package into demo
+        working-directory: packages/ui-demo
+        run: |
+          npm cache clean --force
+          rm -rf node_modules/@trikern
+          npm install ../ui/trikern-ui-0.1.0.tgz
+
+      - name: Typecheck
+        working-directory: packages/ui-demo
+        run: npx tsc --noEmit
+
+      - name: Build
+        working-directory: packages/ui-demo
+        run: npm run build
+
+      - name: SPA fallback for GitHub Pages
+        # Pages отдаёт 404 на любой путь, кроме файла. Хеш-роутинг это
+        # переживает, но 404.html делает ссылки вида /#/tokens устойчивыми
+        # при прямом заходе и даёт страницу вместо белого экрана.
+        run: cp packages/ui-demo/dist/index.html packages/ui-demo/dist/404.html
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: packages/ui-demo/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -2,8 +2,12 @@ import { defineConfig } from "vite"
 import react from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
 
-// Превью-хост платформы (*.e2b.app) должен приниматься dev-сервером.
+// base — подпуть GitHub Pages: https://<owner>.github.io/<repo>/
+// Переопределяется через BASE_PATH=/ для локального превью и кастомного домена.
+const base = process.env.BASE_PATH ?? "/Trikern-Components-Library/"
+
 export default defineConfig({
+  base,
   plugins: [react(), tailwindcss()],
   server: {
     host: "0.0.0.0",
@@ -13,4 +17,22 @@ export default defineConfig({
     hmr: { clientPort: 443 },
   },
   preview: { host: "0.0.0.0", port: 5173, allowedHosts: true },
+  build: {
+    outDir: "dist",
+    // Один чанк на компонент не нужен — витрина небольшая, но вендоры
+    // выносим отдельно, чтобы кэшировались между деплоями.
+    rollupOptions: {
+      output: {
+        // Функция надёжнее списка: react живёт в node_modules/react/…,
+        // а в чанк по строковому имени попадает только то, что импортировано
+        // самим приложением напрямую — react-dom/client тянется из main.tsx.
+        manualChunks(id) {
+          if (!id.includes("node_modules")) return undefined
+          if (/[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return "react"
+          if (id.includes("@radix-ui") || id.includes("sonner") || id.includes("lucide-react")) return "radix"
+          return undefined
+        },
+      },
+    },
+  },
 })

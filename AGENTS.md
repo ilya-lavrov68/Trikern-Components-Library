@@ -9,6 +9,9 @@
 | Сделать дизайн-систему под **свой** бренд из брендбука | `trikern-brandbook` (генератор, CLI) | [`SKILL.md`](SKILL.md) |
 | Поменять/посмотреть, как выглядит дизайн-система | витрина (`packages/ui-demo`) | `npm run ui:demo` → `:5173` |
 
+**Публичная витрина:** https://ilya-lavrov68.github.io/Trikern-Components-Library/
+(деплой — `.github/workflows/deploy-pages.yml`, из `main`).
+
 ## Три вещи, на которых спотыкаются чаще всего
 
 1. **`@trikern/ui` нет в npm.** `npm i @trikern/ui` → 404. Ставится тарболлом
@@ -41,5 +44,6 @@ templates/                источник компонентов (генера�
 lib/                      ядро генератора: токены, каталог, рендер
 packages/ui/src           СГЕНЕРИРОВАНО, не править
 packages/ui/dist          СГЕНЕРИРОВАНО, коммитится для установки из git
-packages/ui-demo/         витрина (Vite + React 19 + Tailwind v4)
+packages/ui-demo/         витрина (Vite + React 19 + Tailwind v4) → GitHub Pages
+site/assets/              логотип: logo, mono, dark, outline, favicon (SVG)
 ```
