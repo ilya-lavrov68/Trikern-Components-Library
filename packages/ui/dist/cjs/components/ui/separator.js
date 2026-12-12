@@ -4,7 +4,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.Separator = Separator;
 const jsx_runtime_1 = require("react/jsx-runtime");
 const SeparatorPrimitive = require("@radix-ui/react-separator");
-const utils_1 = require("../../lib/utils");
+const utils_1 = require("../../lib/utils.js");
 /**
  * Separator — разделитель на Radix (role="separator", aria-orientation).
  * Декоративный по умолчанию: не попадает в дерево доступности,

@@ -174,6 +174,13 @@ if (finalizeOnly) {
     console.log(`ESM: .js дописан в ${fixed} файлах dist/esm`);
   }
   writeCjsPackageJson(distDir);
+  // CJS-типы (dist/cjs/*.d.ts) пишет tsc из tsconfig.cjs; их ссылки ведут к
+  // ./x (файл x.d.ts рядом), а TypeScript ищет ./x.d.ts → ошибка резолва.
+  const cjsDir = path.join(distDir, 'cjs');
+  if (fs.existsSync(cjsDir)) {
+    const typed = addJsExtensions(cjsDir);
+    if (typed) console.log(`CJS: типы поправлены в ${typed} файлах dist/cjs`);
+  }
   const maps = stripSourceMaps(path.join(distDir, 'esm')) + stripSourceMaps(path.join(distDir, 'cjs'));
   if (maps) console.log(`Карты исходников убраны из dist: ${maps} файлов (пути вели в ../../src)`);
   console.log('dist готов: esm + cjs + styles.css');
@@ -254,14 +261,18 @@ function stripSourceMaps(dir) {
 function addJsExtensions(dir) {
   let changed = 0;
   for (const abs of listFiles(dir)) {
-    if (!abs.endsWith('.js')) continue;
+    // .js — сам рантайм; .d.ts — типы. В .d.ts ссылка на "./x" резолвится в .ts,
+    // а не в лежащий рядом x.d.ts, поэтому TypeScript считает импорт сломанным.
+    if (!abs.endsWith('.js') && !abs.endsWith('.d.ts')) continue;
+    const isDts = abs.endsWith('.d.ts');
     const src = fs.readFileSync(abs, 'utf8');
-    // относительный путь, который указывает на .js-файл и ещё без расширения
-    const out = src.replace(/(from\s+["'])(\.{1,2}\/[^"']+?)(["'])/g, (whole, pre, spec, post) => {
+    // относительный путь, который указывает на существующий файл и ещё без расширения
+    const out = src.replace(/((?:(?:import|export)\s+[^"']*?from\s+)|(?:import\s*\()|(?:require\s*\())(["'])(\.{1,2}\/[^"']+?)\2/g, (whole, pre, q, spec) => {
       if (/\.(js|mjs|cjs|json|css)$/.test(spec)) return whole;
       const target = path.resolve(path.dirname(abs), spec);
-      if (fs.existsSync(`${target}.js`)) return `${pre}${spec}.js${post}`;
-      if (fs.existsSync(path.join(target, 'index.js'))) return `${pre}${spec}/index.js${post}`;
+      const ext = isDts ? '.d.ts' : '.js';
+      if (fs.existsSync(`${target}${ext}`)) return `${pre}${q}${spec}.js${q}`;
+      if (fs.existsSync(path.join(target, `index${ext}`))) return `${pre}${q}${spec}/index.js${q}`;
       return whole;
     });
     if (out !== src) {

@@ -4,7 +4,7 @@ exports.badgeVariants = void 0;
 exports.Badge = Badge;
 const jsx_runtime_1 = require("react/jsx-runtime");
 const class_variance_authority_1 = require("class-variance-authority");
-const utils_1 = require("../../lib/utils");
+const utils_1 = require("../../lib/utils.js");
 const badgeVariants = (0, class_variance_authority_1.cva)("inline-flex w-fit items-center gap-1 rounded-[var(--radius-badge,var(--radius-micro))] border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap [&>svg]:size-3", {
     variants: {
         variant: {

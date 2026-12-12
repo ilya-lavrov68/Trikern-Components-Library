@@ -6,7 +6,7 @@ exports.RadioGroupItem = RadioGroupItem;
 const jsx_runtime_1 = require("react/jsx-runtime");
 const RadioGroupPrimitive = require("@radix-ui/react-radio-group");
 const lucide_react_1 = require("lucide-react");
-const utils_1 = require("../../lib/utils");
+const utils_1 = require("../../lib/utils.js");
 /**
  * RadioGroup — группа одиночного выбора на Radix.
  * Навигация стрелками ↑/↓/←/→ переключает значение (roving tabindex),

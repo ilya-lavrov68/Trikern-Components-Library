@@ -10,7 +10,7 @@ exports.SelectTrigger = SelectTrigger;
 const jsx_runtime_1 = require("react/jsx-runtime");
 const SelectPrimitive = require("@radix-ui/react-select");
 const lucide_react_1 = require("lucide-react");
-const utils_1 = require("../../lib/utils");
+const utils_1 = require("../../lib/utils.js");
 /**
  * Select — список выбора на Radix: полная поддержка клавиатуры
  * (↑/↓, Home/End, набор с клавиатуры), typeahead и aria-activedescendant.

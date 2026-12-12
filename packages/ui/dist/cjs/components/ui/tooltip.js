@@ -5,7 +5,7 @@ exports.TooltipTrigger = exports.TooltipProvider = exports.Tooltip = void 0;
 exports.TooltipContent = TooltipContent;
 const jsx_runtime_1 = require("react/jsx-runtime");
 const TooltipPrimitive = require("@radix-ui/react-tooltip");
-const utils_1 = require("../../lib/utils");
+const utils_1 = require("../../lib/utils.js");
 /**
  * Tooltip — подсказка на Radix (Portal, collision-aware позиционирование).
  * Появляется и по hover, и по keyboard-focus; закрывается по Esc.

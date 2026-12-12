@@ -11,7 +11,7 @@ exports.CardContent = CardContent;
 exports.CardFooter = CardFooter;
 const jsx_runtime_1 = require("react/jsx-runtime");
 const class_variance_authority_1 = require("class-variance-authority");
-const utils_1 = require("../../lib/utils");
+const utils_1 = require("../../lib/utils.js");
 /**
  * Card — brand variants.
  * Сгенерировано brandbook. Варианты: default, interactive, featured, media

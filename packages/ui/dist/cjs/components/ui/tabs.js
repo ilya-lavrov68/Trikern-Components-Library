@@ -7,7 +7,7 @@ exports.TabsList = TabsList;
 exports.TabsTrigger = TabsTrigger;
 const jsx_runtime_1 = require("react/jsx-runtime");
 const TabsPrimitive = require("@radix-ui/react-tabs");
-const utils_1 = require("../../lib/utils");
+const utils_1 = require("../../lib/utils.js");
 /**
  * Tabs — переключатель разделов на Radix (roving tabindex, стрелки ←/→).
  * Активный триггер подчёркнут акцентным цветом; фокус виден с клавиатуры.

@@ -5,7 +5,7 @@ exports.Typography = Typography;
 const jsx_runtime_1 = require("react/jsx-runtime");
 const react_slot_1 = require("@radix-ui/react-slot");
 const class_variance_authority_1 = require("class-variance-authority");
-const utils_1 = require("../../lib/utils");
+const utils_1 = require("../../lib/utils.js");
 /**
  * Typography — шкала текста бренда.
  * Сгенерировано brandbook: heading Geist, body Geist,

@@ -14,7 +14,7 @@ exports.DropdownMenuSubTrigger = DropdownMenuSubTrigger;
 const jsx_runtime_1 = require("react/jsx-runtime");
 const DropdownMenuPrimitive = require("@radix-ui/react-dropdown-menu");
 const lucide_react_1 = require("lucide-react");
-const utils_1 = require("../../lib/utils");
+const utils_1 = require("../../lib/utils.js");
 /**
  * DropdownMenu — контекстное меню на Radix.
  *

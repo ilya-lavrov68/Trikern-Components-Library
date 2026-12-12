@@ -7,7 +7,7 @@ exports.AlertTitle = AlertTitle;
 const jsx_runtime_1 = require("react/jsx-runtime");
 const class_variance_authority_1 = require("class-variance-authority");
 const lucide_react_1 = require("lucide-react");
-const utils_1 = require("../../lib/utils");
+const utils_1 = require("../../lib/utils.js");
 /**
  * Alert — статичный блок статуса (в отличие от Toast не исчезает).
  * Иконка выбирается по варианту; ошибка получает role="alert",

@@ -4,7 +4,7 @@ exports.inputVariants = void 0;
 exports.Input = Input;
 const jsx_runtime_1 = require("react/jsx-runtime");
 const class_variance_authority_1 = require("class-variance-authority");
-const utils_1 = require("../../lib/utils");
+const utils_1 = require("../../lib/utils.js");
 /**
  * Input — брендовая база полей ввода.
  * Сгенерировано brandbook. Стиль по умолчанию: filled

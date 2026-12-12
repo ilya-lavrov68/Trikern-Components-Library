@@ -11,7 +11,7 @@ exports.DialogTitle = DialogTitle;
 const jsx_runtime_1 = require("react/jsx-runtime");
 const DialogPrimitive = require("@radix-ui/react-dialog");
 const lucide_react_1 = require("lucide-react");
-const utils_1 = require("../../lib/utils");
+const utils_1 = require("../../lib/utils.js");
 /**
  * Dialog — модальное окно на Radix.
  * Поверхность: surface-container (см. --surface-container), радиус — panel.

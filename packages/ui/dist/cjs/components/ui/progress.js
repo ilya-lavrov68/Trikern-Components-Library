@@ -3,7 +3,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Progress = Progress;
 const jsx_runtime_1 = require("react/jsx-runtime");
-const utils_1 = require("../../lib/utils");
+const utils_1 = require("../../lib/utils.js");
 /**
  * Progress — индикатор выполнения.
  *

@@ -10,15 +10,25 @@
   "types": "./dist/esm/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/esm/index.d.ts",
-      "import": "./dist/esm/index.js",
-      "require": "./dist/cjs/index.js"
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
     },
     "./styles.css": "./dist/styles.css",
     "./tokens": {
-      "types": "./dist/esm/design-system/tokens.d.ts",
-      "import": "./dist/esm/design-system/tokens.js",
-      "require": "./dist/cjs/design-system/tokens.js"
+      "import": {
+        "types": "./dist/esm/design-system/tokens.d.ts",
+        "default": "./dist/esm/design-system/tokens.js"
+      },
+      "require": {
+        "types": "./dist/cjs/design-system/tokens.d.ts",
+        "default": "./dist/cjs/design-system/tokens.js"
+      }
     },
     "./package.json": "./package.json"
   },
@@ -90,5 +100,8 @@
     "ui-kit",
     "tokens",
     "typescript"
-  ]
+  ],
+  "engines": {
+    "node": ">=18.17"
+  }
 }

@@ -3,7 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.Skeleton = Skeleton;
 exports.SkeletonGroup = SkeletonGroup;
 const jsx_runtime_1 = require("react/jsx-runtime");
-const utils_1 = require("../../lib/utils");
+const utils_1 = require("../../lib/utils.js");
 /**
  * Skeleton — заглушка на время загрузки.
  * Пульсация только при motion-safe (prefers-reduced-motion: no-preference),

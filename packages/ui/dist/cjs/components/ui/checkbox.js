@@ -5,7 +5,7 @@ exports.Checkbox = Checkbox;
 const jsx_runtime_1 = require("react/jsx-runtime");
 const CheckboxPrimitive = require("@radix-ui/react-checkbox");
 const lucide_react_1 = require("lucide-react");
-const utils_1 = require("../../lib/utils");
+const utils_1 = require("../../lib/utils.js");
 /**
  * Checkbox — флажок на Radix.
  * indeterminate поддерживается («частично выбрано» в древовидных списках):

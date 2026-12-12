@@ -2,7 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Textarea = Textarea;
 const jsx_runtime_1 = require("react/jsx-runtime");
-const utils_1 = require("../../lib/utils");
+const utils_1 = require("../../lib/utils.js");
 /**
  * Textarea — многострочное поле в том же ритме, что и Input.
  * Вертикальный ресайз разрешён (горизонтальный выключен, чтобы не ломать сетку).

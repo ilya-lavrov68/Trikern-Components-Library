@@ -14,7 +14,7 @@ const React = require("react");
 const ToastPrimitive = require("@radix-ui/react-toast");
 const lucide_react_1 = require("lucide-react");
 const class_variance_authority_1 = require("class-variance-authority");
-const utils_1 = require("../../lib/utils");
+const utils_1 = require("../../lib/utils.js");
 /**
  * Toast — уведомление на Radix Toast.
  * Роли live-region соблюдены (Radix выставляет aria-live сам).

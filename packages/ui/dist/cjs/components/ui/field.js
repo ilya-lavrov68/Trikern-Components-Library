@@ -4,8 +4,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.Field = Field;
 const jsx_runtime_1 = require("react/jsx-runtime");
 const React = require("react");
-const utils_1 = require("../../lib/utils");
-const label_1 = require("./label");
+const utils_1 = require("../../lib/utils.js");
+const label_1 = require("./label.js");
 /**
  * Field — Label + контрол + helper/error.
  * Наличие частей управляется брифом (`brandbook brief`).

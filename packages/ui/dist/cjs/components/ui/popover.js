@@ -7,7 +7,7 @@ exports.PopoverContent = PopoverContent;
 exports.PopoverTrigger = PopoverTrigger;
 const jsx_runtime_1 = require("react/jsx-runtime");
 const PopoverPrimitive = require("@radix-ui/react-popover");
-const utils_1 = require("../../lib/utils");
+const utils_1 = require("../../lib/utils.js");
 /**
  * Popover — всплывающая панель с произвольным содержимым.
  *

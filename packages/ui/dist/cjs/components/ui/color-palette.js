@@ -5,7 +5,7 @@ exports.ColorPalette = ColorPalette;
 exports.Swatch = Swatch;
 const jsx_runtime_1 = require("react/jsx-runtime");
 const React = require("react");
-const utils_1 = require("../../lib/utils");
+const utils_1 = require("../../lib/utils.js");
 /**
  * ColorPalette — витрина токенов.
  * Реагирует на переключение светлой/тёмной темы (MutationObserver на .dark).

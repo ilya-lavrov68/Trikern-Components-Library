@@ -363,6 +363,41 @@ test('exactPrimary: акцент бренда не подменяется шаг
   assert.strictEqual(exact.light['accent-active'].hex, '#1957FB');
 });
 
+test('пакет @trikern/ui: типы резолвятся из CJS и ESM (node16)', () => {
+  const pkgDir = path.join(__dirname, '..', 'packages/ui');
+  const pkg = JSON.parse(fs.readFileSync(path.join(pkgDir, 'package.json'), 'utf8'));
+
+  // Главный баг, который ловят publint/attw, но пропускает tsc в режиме bundler:
+  // если для require отдать ESM-декларации, потребитель на CommonJS получит
+  // типы от другого формата — «Masquerading as ESM» + нерезолвящиеся импорты.
+  const root = pkg.exports['.'];
+  assert.ok(root.import?.types && root.require?.types, 'нужны отдельные types для import и require');
+  assert.match(root.import.types, /esm/, 'types для import должны вести в dist/esm');
+  assert.match(root.require.types, /cjs/, 'types для require должны вести в dist/cjs');
+
+  const tokensExport = pkg.exports['./tokens'];
+  assert.match(tokensExport.require.types, /cjs/, 'у /tokens те же правила');
+
+  // Файлы должны существовать и содержать .js в относительных спекифайерах:
+  // "./components/ui/button" резолвится в .ts, а не в лежащий рядом .d.ts.
+  for (const rel of ['dist/esm/index.d.ts', 'dist/cjs/index.d.ts']) {
+    const abs = path.join(pkgDir, rel);
+    assert.ok(fs.existsSync(abs), `нет ${rel}`);
+    const dts = fs.readFileSync(abs, 'utf8');
+    const specifiers = [...dts.matchAll(/from\s+"(\.[^"]+)"/g)].map((m) => m[1]);
+    assert.ok(specifiers.length > 0, `${rel}: нет относительных импортов`);
+    const bad = specifiers.filter((sp) => !sp.endsWith('.js'));
+    assert.deepStrictEqual(bad, [], `${rel}: импорты без .js не резолвятся (${bad.slice(0, 3).join(', ')})`);
+  }
+
+  // CJS-декларации не должны тянуть declarationMap на несуществующие src
+  assert.strictEqual(
+    JSON.parse(fs.readFileSync(path.join(pkgDir, 'tsconfig.cjs.json'), 'utf8')).compilerOptions.declaration,
+    true,
+    'tsconfig.cjs.json должен печатать декларации — иначе у require нет типов',
+  );
+});
+
 test('пакет @trikern/ui: готов к публикации в npm', () => {
   const pkgDir = path.join(__dirname, '..', 'packages/ui');
   const pkg = JSON.parse(fs.readFileSync(path.join(pkgDir, 'package.json'), 'utf8'));

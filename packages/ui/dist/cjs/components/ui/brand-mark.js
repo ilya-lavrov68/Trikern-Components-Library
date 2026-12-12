@@ -6,7 +6,7 @@ exports.BrandMark = BrandMark;
 exports.squirclePath = squirclePath;
 const jsx_runtime_1 = require("react/jsx-runtime");
 const React = require("react");
-const utils_1 = require("../../lib/utils");
+const utils_1 = require("../../lib/utils.js");
 /**
  * BrandMark — логотип Trikern.
  *

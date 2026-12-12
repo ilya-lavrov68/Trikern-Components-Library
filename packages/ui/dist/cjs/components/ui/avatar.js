@@ -6,7 +6,7 @@ exports.AvatarFallback = AvatarFallback;
 exports.AvatarImage = AvatarImage;
 const jsx_runtime_1 = require("react/jsx-runtime");
 const React = require("react");
-const utils_1 = require("../../lib/utils");
+const utils_1 = require("../../lib/utils.js");
 /**
  * Avatar — изображение пользователя с детерминированным фолбэком.
  * Порядок: src -> onError -> инициалы (или слот AvatarFallback).

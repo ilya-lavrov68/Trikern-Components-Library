@@ -12,8 +12,8 @@ exports.TableLoading = TableLoading;
 exports.TableRow = TableRow;
 const jsx_runtime_1 = require("react/jsx-runtime");
 const lucide_react_1 = require("lucide-react");
-const utils_1 = require("../../lib/utils");
-const skeleton_1 = require("./skeleton");
+const utils_1 = require("../../lib/utils.js");
+const skeleton_1 = require("./skeleton.js");
 /**
  * Table — семантичная таблица с брендовыми стилями.
  *

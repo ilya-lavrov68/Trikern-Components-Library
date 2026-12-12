@@ -4,7 +4,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.BRAND_SHADER_DEFAULTS = exports.BrandShader = void 0;
 const jsx_runtime_1 = require("react/jsx-runtime");
 const React = require("react");
-const utils_1 = require("../../lib/utils");
+const utils_1 = require("../../lib/utils.js");
 const DEFAULTS = {
     start: "rgb(25 87 251)",
     highlight: "rgb(142 173 255)",

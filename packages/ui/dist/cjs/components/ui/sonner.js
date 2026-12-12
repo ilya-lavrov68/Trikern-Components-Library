@@ -7,7 +7,7 @@ const jsx_runtime_1 = require("react/jsx-runtime");
 const sonner_1 = require("sonner");
 Object.defineProperty(exports, "toast", { enumerable: true, get: function () { return sonner_1.toast; } });
 const lucide_react_1 = require("lucide-react");
-const utils_1 = require("../../lib/utils");
+const utils_1 = require("../../lib/utils.js");
 function Toaster({ className, toastOptions, ...props }) {
     return ((0, jsx_runtime_1.jsx)(sonner_1.Toaster
     // data-slot не годится: sonner собирает атрибуты <ol> сам и чужие data-* теряет.

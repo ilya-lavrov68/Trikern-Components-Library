@@ -12,7 +12,7 @@ const jsx_runtime_1 = require("react/jsx-runtime");
 const SheetPrimitive = require("@radix-ui/react-dialog");
 const class_variance_authority_1 = require("class-variance-authority");
 const lucide_react_1 = require("lucide-react");
-const utils_1 = require("../../lib/utils");
+const utils_1 = require("../../lib/utils.js");
 /**
  * Sheet — выезжающая панель поверх интерфейса.
  * Тот же примитив, что у Dialog (Radix Dialog): focus-trap, Esc,

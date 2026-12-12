@@ -4,7 +4,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.Switch = Switch;
 const jsx_runtime_1 = require("react/jsx-runtime");
 const SwitchPrimitive = require("@radix-ui/react-switch");
-const utils_1 = require("../../lib/utils");
+const utils_1 = require("../../lib/utils.js");
 /**
  * Switch — переключатель на Radix (role="switch", aria-checked).
  * Включённый — акцентный primary, выключенный — secondary.
