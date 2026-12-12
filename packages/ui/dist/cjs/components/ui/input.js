@@ -1,0 +1,44 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.inputVariants = void 0;
+exports.Input = Input;
+const jsx_runtime_1 = require("react/jsx-runtime");
+const class_variance_authority_1 = require("class-variance-authority");
+const utils_1 = require("../../lib/utils");
+/**
+ * Input — брендовая база полей ввода.
+ * Сгенерировано brandbook. Стиль по умолчанию: filled
+ */
+const inputVariants = (0, class_variance_authority_1.cva)([
+    "flex w-full min-w-0 bg-transparent text-base md:text-sm",
+    "placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground",
+    "file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium",
+    "outline-none disabled:cursor-not-allowed disabled:opacity-50",
+    "motion-safe:transition-[color,box-shadow,border-color]",
+    "aria-invalid:border-destructive aria-invalid:ring-destructive/20",
+], {
+    variants: {
+        variant: {
+            outline: "rounded-[var(--radius-input,var(--radius-control))] border border-input bg-background shadow-xs focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+            filled: "rounded-[var(--radius-input,var(--radius-control))] border border-transparent bg-muted focus-visible:bg-background focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+            underline: "rounded-none border-0 border-b-2 border-input px-0 focus-visible:border-primary",
+        },
+        inputSize: {
+            sm: "h-8 px-2.5 text-sm",
+            md: "h-10 px-3 py-2",
+            lg: "h-12 px-4 text-base",
+        },
+    },
+    defaultVariants: {
+        variant: "filled",
+        inputSize: "md",
+    },
+});
+exports.inputVariants = inputVariants;
+function Input({ className, variant, inputSize, startIcon, endIcon, type, ...props }) {
+    const input = ((0, jsx_runtime_1.jsx)("input", { type: type, "data-slot": "input", className: (0, utils_1.cn)(inputVariants({ variant, inputSize }), startIcon && "pl-9", endIcon && "pr-9", className), ...props }));
+    if (!startIcon && !endIcon)
+        return input;
+    return ((0, jsx_runtime_1.jsxs)("div", { "data-slot": "input-wrapper", className: "relative flex items-center", children: [startIcon && ((0, jsx_runtime_1.jsx)("span", { className: "pointer-events-none absolute left-3 text-muted-foreground [&_svg]:size-4", children: startIcon })), input, endIcon && ((0, jsx_runtime_1.jsx)("span", { className: "pointer-events-none absolute right-3 text-muted-foreground [&_svg]:size-4", children: endIcon }))] }));
+}
+//# sourceMappingURL=input.js.map

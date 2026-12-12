@@ -338,6 +338,31 @@ test('findProjectRoot: не выходит за границу своего pack
   }
 });
 
+test('exactPrimary: акцент бренда не подменяется шагом шкалы', () => {
+  const base = {
+    primary: '#1957FB',
+    accent: '#1957FB',
+    darkMode: 'default',
+    a11yLevel: 'AA',
+  };
+  // Без флага — генератор берёт рабочий шаг (так «безопаснее» по контрасту)
+  const loose = color.buildTheme({ ...base });
+  assert.notStrictEqual(loose.light.primary.hex, '#1957FB', 'без exactPrimary ожидаем шаг шкалы');
+
+  // С флагом — ровно брендовый цвет, в обеих темах
+  const exact = color.buildTheme({ ...base, exactPrimary: true });
+  assert.strictEqual(exact.light.primary.hex, '#1957FB');
+  assert.strictEqual(exact.dark.primary.hex, '#1957FB');
+  // Шкала при этом строится вокруг бренда
+  assert.ok(exact.scales.primary[600]);
+
+  // accentActive (ActiveBrandAccent) попадает в токены
+  const withActive = color.buildTheme({ ...base, exactPrimary: true, accentActive: '#487AFF' });
+  assert.strictEqual(withActive.light['accent-active'].hex, '#487AFF');
+  // без явного значения — фолбэк на primary
+  assert.strictEqual(exact.light['accent-active'].hex, '#1957FB');
+});
+
 test('buildFileMap: surface-токены смаплены в утилиты Tailwind', () => {
   const brief = normalizeBrief(SAMPLE_BRIEF);
   const { files } = buildFileMap(brief);

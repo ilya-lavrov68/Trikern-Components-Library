@@ -9,6 +9,16 @@
 контекст не теряется ни между сообщениями, ни между сессиями, а генерация
 детерминирована: один и тот же бриф всегда даёт одинаковые файлы.
 
+**Два продукта в одном репозитории:**
+
+| | Что это | Кому |
+|---|---|---|
+| `trikern-brandbook` | генератор: интервью → токены и компоненты в ваш проект | свои брендбуки |
+| [`@trikern/ui`](packages/ui) | готовый пакет дизайн-системы Trikern: 31 компонент, токены, логотип, шейдер | приложения Trikern |
+
+Пакет `@trikern/ui` собирается **из тех же шаблонов**, что и генератор, — код
+один. См. [packages/ui/README.md](packages/ui/README.md).
+
 ## Установка
 
 ```bash
@@ -66,6 +76,28 @@ src/
 
 Плюс, по брифу: `tailwind.config.ts` (v3), `app/design-system/page.tsx` (Next.js),
 Storybook-истории, `src/components/<prefix>/index.ts` (префикс компонентов).
+
+## Пакет @trikern/ui
+
+Готовые компоненты для приложений Trikern — отдельный пакет, не CLI.
+
+```bash
+cd packages/ui
+npm run build          # генерирует src из brand/trikern.json → dist/esm + dist/cjs + styles.css
+npm run typecheck
+npm pack               # trikern-ui-0.1.0.tgz
+```
+
+```tsx
+import "@trikern/ui/styles.css";
+import { Button, Card, BrandShader, cn } from "@trikern/ui";
+```
+
+- **126 экспортов**, двойной формат (ESM + CJS), типы `.d.ts`, отдельный CSS с токенами.
+- Бренд зафиксирован в [`brand/trikern.json`](brand/trikern.json): акцент `#1957FB`
+  (`exactPrimary` — не подменяется шагом шкалы), active-accent `#487AFF`.
+- Источник правды — шаблоны. `node scripts/build-ui-package.js --check` показывает,
+  не разошёлся ли `packages/ui/src` с шаблонами.
 
 ## Команды
 
