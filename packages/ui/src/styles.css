@@ -1,0 +1,258 @@
+/* @trikern/ui — токены и утилиты Trikern.
+   Подключение: import "@trikern/ui/styles.css"
+   Требует Tailwind v4 у потребителя (поставьте @import "tailwindcss" в свой CSS до этого файла). */
+
+@source "./esm/**/*.js";
+@source "./cjs/**/*.js";
+
+@custom-variant dark (&:is(.dark *), &:is([data-theme="dark"] *));
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Trikern — design tokens
+   Источник: brand/trikern.json (сборка: npm run build в packages/ui).
+   Правьте токены здесь; `brandbook generate` перезапишет файл и сделает
+   бэкап .brandbook/backup/._
+   ───────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* Shape — роли из Line Launcher: micro / control / item / panel / pill */
+  --radius-micro: 4px;
+  --radius-control: 8px;
+  --radius-item: 12px;
+  --radius-panel: 20px;
+  --radius-pill: 9999px;
+  --radius: var(--radius-item);
+  --radius-button: 9999px;
+  --radius-input: 0.5rem;
+  --radius-card: 0.75rem;
+  --radius-badge: 0.25rem;
+  --border-width: 1px;
+
+  /* Brand scale (primary) */
+  --brand-50: oklch(0.971 0.0136 263.82);
+  --brand-100: oklch(0.941 0.028 263.82);
+  --brand-200: oklch(0.885 0.0558 263.82);
+  --brand-300: oklch(0.808 0.096 263.82);
+  --brand-400: oklch(0.71 0.1507 263.82);
+  --brand-500: oklch(0.61 0.2105 263.82);
+  --brand-600: oklch(0.52 0.2454 263.82);
+  --brand-700: oklch(0.44 0.2254 263.82);
+  --brand-800: oklch(0.37 0.2003 263.82);
+  --brand-900: oklch(0.31 0.1733 263.82);
+  --brand-950: oklch(0.24 0.1342 263.82);
+
+  /* Secondary scale */
+  --secondary-50: oklch(0.971 0.0022 298.46);
+  --secondary-100: oklch(0.941 0.004 298.46);
+  --secondary-200: oklch(0.885 0.0074 298.46);
+  --secondary-300: oklch(0.808 0.0108 298.46);
+  --secondary-400: oklch(0.71 0.0128 298.46);
+  --secondary-500: oklch(0.61 0.0134 298.46);
+  --secondary-600: oklch(0.52 0.0132 298.46);
+  --secondary-700: oklch(0.44 0.0121 298.46);
+  --secondary-800: oklch(0.37 0.0108 298.46);
+  --secondary-900: oklch(0.31 0.0094 298.46);
+  --secondary-950: oklch(0.24 0.0081 298.46);
+
+  /* Accent scale */
+  --accent-50: oklch(0.971 0.0136 263.82);
+  --accent-100: oklch(0.941 0.028 263.82);
+  --accent-200: oklch(0.885 0.0558 263.82);
+  --accent-300: oklch(0.808 0.096 263.82);
+  --accent-400: oklch(0.71 0.1507 263.82);
+  --accent-500: oklch(0.61 0.2105 263.82);
+  --accent-600: oklch(0.52 0.2454 263.82);
+  --accent-700: oklch(0.44 0.2254 263.82);
+  --accent-800: oklch(0.37 0.2003 263.82);
+  --accent-900: oklch(0.31 0.1733 263.82);
+  --accent-950: oklch(0.24 0.1342 263.82);
+
+  /* Semantic (light) */
+  --background: #F4F4F4;
+  --foreground: #1D192B;
+  --card: #FFFFFF;
+  --card-foreground: #1D192B;
+  --popover: #FFFFFF;
+  --popover-foreground: #1D192B;
+  --primary: #1957FB;
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: #ECEAF1;
+  --secondary-foreground: oklch(0.37 0 250);
+  --muted: #ECEAF1;
+  --muted-foreground: oklch(0.52 0 250);
+  --accent: oklch(0.941 0.028 263.82);
+  --accent-foreground: oklch(0.37 0.2003 263.82);
+  --accent-active: #487AFF;
+  --destructive: oklch(0.52 0.1628 22.22);
+  --destructive-foreground: oklch(0.985 0 0);
+  --success: oklch(0.52 0.1377 151.71);
+  --success-foreground: oklch(0.985 0 0);
+  --warning: oklch(0.52 0.1067 84.43);
+  --warning-foreground: oklch(0.985 0 0);
+  --info: oklch(0.52 0.121 267.64);
+  --info-foreground: oklch(0.985 0 0);
+  --border: oklch(0.885 0 250);
+  --input: oklch(0.885 0 250);
+  --ring: oklch(0.61 0.2105 263.82);
+
+  /* Brand surfaces (M3 dark roles) */
+  --surface: #141218;
+  --surface-container-low: #1D1B20;
+  --surface-container: #211F26;
+  --surface-container-high: #1D192B;
+  --surface-error: #31111D;
+  --ink: #1D192B;
+  --on-dark: #F4F4F4;
+  --brand-ink: #F4F4F4;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.05);
+  --shadow-md: 0 4px 12px oklch(0 0 0 / 0.08);
+  --shadow-lg: 0 12px 32px oklch(0 0 0 / 0.12);
+}
+
+/* ── Dark theme ─────────────────────────────────────────────────────────── */
+.dark,
+[data-theme="dark"] {
+  --background: oklch(0.145 0.004 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0.004 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0.004 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: #1957FB;
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.269 0.004 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0.004 0);
+  --muted-foreground: oklch(0.71 0 250);
+  --accent: oklch(0.269 0.004 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.61 0.1661 22.22);
+  --destructive-foreground: oklch(0.985 0 0);
+  --success: oklch(0.61 0.1615 151.71);
+  --success-foreground: oklch(0.985 0 0);
+  --warning: oklch(0.61 0.1251 84.43);
+  --warning-foreground: oklch(0.985 0 0);
+  --info: oklch(0.61 0.1235 267.64);
+  --info-foreground: oklch(0.985 0 0);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: #1957FB;
+}
+
+/* Mapping в Tailwind-утилиты: bg-primary, text-muted-foreground, bg-brand-100 …
+   ВАЖНО: тени и радиусы НЕ маппим через var(--shadow-*) — в Tailwind v4 это
+   создаёт самоссылку. Значения теней заданы прямо ниже. */
+@theme inline {
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-accent-active: var(--accent-active);
+  --color-surface: var(--surface);
+  --color-surface-container-low: var(--surface-container-low);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-high: var(--surface-container-high);
+  --color-surface-error: var(--surface-error);
+  --color-ink: var(--ink);
+  --color-on-dark: var(--on-dark);
+
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-200: var(--brand-200);
+  --color-brand-300: var(--brand-300);
+  --color-brand-400: var(--brand-400);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-brand-700: var(--brand-700);
+  --color-brand-800: var(--brand-800);
+  --color-brand-900: var(--brand-900);
+  --color-brand-950: var(--brand-950);
+  --color-secondary-50: var(--secondary-50);
+  --color-secondary-100: var(--secondary-100);
+  --color-secondary-200: var(--secondary-200);
+  --color-secondary-300: var(--secondary-300);
+  --color-secondary-400: var(--secondary-400);
+  --color-secondary-500: var(--secondary-500);
+  --color-secondary-600: var(--secondary-600);
+  --color-secondary-700: var(--secondary-700);
+  --color-secondary-800: var(--secondary-800);
+  --color-secondary-900: var(--secondary-900);
+  --color-secondary-950: var(--secondary-950);
+  --color-accent-50: var(--accent-50);
+  --color-accent-100: var(--accent-100);
+  --color-accent-200: var(--accent-200);
+  --color-accent-300: var(--accent-300);
+  --color-accent-400: var(--accent-400);
+  --color-accent-500: var(--accent-500);
+  --color-accent-600: var(--accent-600);
+  --color-accent-700: var(--accent-700);
+  --color-accent-800: var(--accent-800);
+  --color-accent-900: var(--accent-900);
+  --color-accent-950: var(--accent-950);
+
+  --radius-xs: var(--radius-micro);
+  --radius-sm: var(--radius-control);
+  --radius-md: var(--radius-control);
+  --radius-lg: var(--radius-item);
+  --radius-xl: var(--radius-panel);
+  --radius-2xl: var(--radius-panel);
+  --radius-full: var(--radius-pill);
+
+  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.05);
+  --shadow-md: 0 4px 12px oklch(0 0 0 / 0.08);
+  --shadow-lg: 0 12px 32px oklch(0 0 0 / 0.12);
+
+  /* Движение: неопределённый прогресс и «дыхание» бренд-элементов */
+  --animate-progress-indeterminate: progress-indeterminate 1.4s ease-in-out infinite;
+  --animate-shimmer: shimmer 2.2s ease-in-out infinite;
+  --animate-accordion-down: accordion-down 200ms ease-out;
+  --animate-accordion-up: accordion-up 200ms ease-out;
+}
+
+@keyframes accordion-down {
+  from { height: 0; opacity: 0; }
+  to   { height: var(--radix-accordion-content-height); opacity: 1; }
+}
+
+@keyframes accordion-up {
+  from { height: var(--radix-accordion-content-height); opacity: 1; }
+  to   { height: 0; opacity: 0; }
+}
+
+@keyframes progress-indeterminate {
+  0%   { transform: translateX(-100%); }
+  50%  { transform: translateX(50%); }
+  100% { transform: translateX(200%); }
+}
+
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}

@@ -1,0 +1,103 @@
+# @trikern/ui
+
+Дизайн-система Trikern: **20 компонентов** на React + Tailwind v4, токены
+брендбука, логотип-сквиркл и живой WebGL2-шейдер.
+
+Пакет генерируется из шаблонов [`trikern-brandbook`](../../README.md), поэтому
+его код и код, который выдаёт `brandbook generate`, — один и тот же источник.
+
+## Установка
+
+Пакет пока не в npm — ставится из репозитория.
+
+Пакет подготовлен к публикации в npm, но пока не опубликован —
+`npm i @trikern/ui` вернёт 404. Порядок публикации: [PUBLISHING.md](PUBLISHING.md).
+
+```bash
+# тарболлом (единственный способ, который работает сегодня)
+npm i ./путь/до/trikern-ui-0.1.0.tgz
+```
+
+Тарболл лежит в `packages/ui/trikern-ui-0.1.0.tgz`, пересобрать:
+`npm run build && npm pack`.
+
+**Установка из git не работает для этого пакета.** `npm i github:<repo>`
+ставит корневой пакет `trikern-brandbook` (генератор), а не `@trikern/ui`;
+синтаксис подпакета (`#branch&path:packages/ui`) npm не поддерживает. Для
+распространения через реестр нужна публикация в npm (кода для неё достаточно:
+`prepublishOnly` собирает `dist`).
+
+Нужен **React 18+** и **Tailwind CSS v4** у потребителя (peer/near-peer).
+
+## Подключение
+
+```css
+/* app/globals.css */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@trikern/ui/styles.css";
+```
+
+`styles.css` сам подключает `@source "./esm/**/*.js"` — Tailwind v4 по умолчанию
+не сканирует `node_modules`, и без этого классы из вариантов (`bg-primary`,
+`h-10`, …) не попали бы в CSS. Директиву не удаляйте.
+
+**Важно:** `@import "tailwindcss"` должен идти **до** `@trikern/ui/styles.css`.
+
+```tsx
+// любой компонент
+import { Button, Card, CardHeader, CardTitle, BrandShader } from "@trikern/ui";
+```
+
+Тема — класс `.dark` или `data-theme="dark"` на `<html>`.
+
+## Что внутри
+
+| Группа | Экспорты |
+|---|---|
+| База | `Button`, `Input`, `Label`, `Field`, `Card` (+`CardHeader/Title/Description/Content/Footer/Media/Action`), `Badge`, `Typography`, `ColorPalette` |
+| Бренд | `BrandMark`, `BrandShader`, `BrandSection` |
+| Оверлеи | `Dialog`, `Sheet` (4 стороны × 4 размера), `Popover`, `DropdownMenu`, `Tooltip`, `Toast`, `Toaster` + `toast` |
+| Данные | `Table` (+`TableHeader/Row/Head/Cell/Caption/Footer/Loading/Empty`), `Progress`, `Skeleton`, `SkeletonGroup`, `Separator`, `Avatar` |
+| Формы | `Select`, `Checkbox`, `Switch`, `RadioGroup`, `Textarea`, `Accordion` |
+| Разное | `Tabs`, `Alert` |
+| Утилиты | `cn`, токены в `@trikern/ui/tokens` |
+
+**126 экспортов** в сумме.
+
+## Брендовые токены
+
+Фиксированы брендбуком и не пересчитываются:
+
+| Токен | Значение |
+|---|---|
+| `--primary` / BrandAccent | `#1957FB` |
+| `--accent-active` / ActiveBrandAccent | `#487AFF` |
+| Градиент шейдера | `#1957FB → #8EADFF → #1957FB` |
+| success / warning / destructive / info | `#4ADE80` / `#FBBF24` / `#F87171` / `#8EADFF` |
+| Светлая тема | фон `#F4F4F4`, текст `#1D192B`, карточка `#FFFFFF`, muted `#ECEAF1` |
+| Тёмная поверхность | `#141218` / `#1D1B20` / `#211F26` / `#1D192B` |
+
+Радиусы — из Line Launcher: micro 4 / control 8 / item 12 / panel 20 / pill 9999.
+Роли: button=pill, input=control, card=item, badge=micro.
+
+## Особенности
+
+- **`BrandShader`** — WebGL2, instanced-полосы, состояния `intro`/`emphasize`,
+  пауза вне вьюпорта, статичный кадр при `prefers-reduced-motion`, CSS-фолбэк
+  без WebGL.
+- **`Toaster`** (sonner) и Radix-порталы рендерятся только на клиенте — в SSR
+  их нет. В Next.js это нормально: уведомления появляются после гидрации.
+- **`DropdownMenu`** открывается по `pointerdown`, а не `click`.
+- Всё уважает `prefers-reduced-motion`.
+
+## Проверка
+
+```bash
+npm run typecheck   # tsc --noEmit
+npm run build       # генерирует src, собирает dist/esm + dist/cjs + styles.css
+```
+
+## Лицензия
+
+MIT. Шаблоны компонентов — производные от [shadcn/ui](https://ui.shadcn.com).

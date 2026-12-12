@@ -1,0 +1,153 @@
+"use client"
+
+import * as React from "react"
+import * as ToastPrimitive from "@radix-ui/react-toast"
+import { X } from "lucide-react"
+import { cva, type VariantProps } from "class-variance-authority"
+
+import { cn } from "../../lib/utils"
+
+/**
+ * Toast — уведомление на Radix Toast.
+ * Роли live-region соблюдены (Radix выставляет aria-live сам).
+ * Свайп для закрытия — на тач-устройствах, Esc — с клавиатуры.
+ * Использование:
+ *   <ToastProvider><MyToast /><ToastViewport /></ToastProvider>
+ */
+const ToastProvider = ToastPrimitive.Provider
+
+function ToastViewport({ className, ...props }: React.ComponentProps<typeof ToastPrimitive.Viewport>) {
+  return (
+    <ToastPrimitive.Viewport
+      data-slot="toast-viewport"
+      className={cn(
+        "fixed right-0 bottom-0 z-50 flex max-h-screen w-full flex-col-reverse gap-2 p-4 sm:max-w-sm",
+        className,
+      )}
+      {...props}
+    />
+  )
+}
+
+const toastVariants = cva(
+  [
+    "group pointer-events-auto relative flex w-full items-center justify-between gap-3 overflow-hidden",
+    "rounded-[var(--radius-card,var(--radius-item))] border p-4 pr-10 shadow-lg",
+    "data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none",
+    "data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)]",
+    "motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:slide-in-from-bottom-full",
+    "motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:fade-out-80",
+  ],
+  {
+    variants: {
+      variant: {
+        default: "border-border bg-[var(--surface-container)] text-foreground",
+        success: "border-transparent bg-success/15 text-success",
+        warning: "border-transparent bg-warning/15 text-warning",
+        destructive: "border-transparent bg-destructive/15 text-destructive",
+        info: "border-transparent bg-info/15 text-info",
+      },
+    },
+    defaultVariants: { variant: "default" },
+  },
+)
+
+function Toast({
+  className,
+  variant,
+  ...props
+}: React.ComponentProps<typeof ToastPrimitive.Root> & VariantProps<typeof toastVariants>) {
+  return <ToastPrimitive.Root data-slot="toast" className={cn(toastVariants({ variant }), className)} {...props} />
+}
+
+function ToastAction({ className, ...props }: React.ComponentProps<typeof ToastPrimitive.Action>) {
+  return (
+    <ToastPrimitive.Action
+      data-slot="toast-action"
+      className={cn(
+        "inline-flex h-8 shrink-0 items-center justify-center rounded-full px-3 text-sm font-bold",
+        "bg-primary text-primary-foreground outline-none hover:opacity-90",
+        "focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        className,
+      )}
+      {...props}
+    />
+  )
+}
+
+function ToastClose({ className, ...props }: React.ComponentProps<typeof ToastPrimitive.Close>) {
+  return (
+    <ToastPrimitive.Close
+      data-slot="toast-close"
+      className={cn(
+        "absolute top-3 right-3 rounded-full p-1 opacity-60 transition-opacity",
+        "hover:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
+        "[&_svg]:size-4",
+        className,
+      )}
+      {...props}
+    >
+      <X />
+    </ToastPrimitive.Close>
+  )
+}
+
+function ToastTitle({ className, ...props }: React.ComponentProps<typeof ToastPrimitive.Title>) {
+  return <ToastPrimitive.Title data-slot="toast-title" className={cn("text-sm font-bold", className)} {...props} />
+}
+
+function ToastDescription({ className, ...props }: React.ComponentProps<typeof ToastPrimitive.Description>) {
+  return (
+    <ToastPrimitive.Description
+      data-slot="toast-description"
+      className={cn("text-sm opacity-80", className)}
+      {...props}
+    />
+  )
+}
+
+type ToastProps = React.ComponentProps<typeof Toast>
+
+/**
+ * Элемент очереди. Radix Root принимает id?: string, поэтому свой
+ * числовой ключ очереди храним в toastKey — конфликта типов нет.
+ */
+type ToastInput = Omit<ToastProps, "id" | "title"> & {
+  /** Заголовок уведомления (рендерится в ToastTitle). */
+  title?: React.ReactNode
+  /** Текст уведомления (рендерится в ToastDescription). */
+  description?: React.ReactNode
+}
+
+type ToastItem = ToastInput & { toastKey: number }
+
+/** Минимальный хук-очередь: show({ title, description, variant }). */
+function useToast() {
+  const [toasts, setToasts] = React.useState<ToastItem[]>([])
+  const idRef = React.useRef(0)
+
+  const show = React.useCallback((props: ToastInput) => {
+    idRef.current += 1
+    const toastKey = idRef.current
+    setToasts((prev) => [...prev, { ...props, toastKey }])
+    return toastKey
+  }, [])
+
+  const dismiss = React.useCallback((toastKey?: number) => {
+    setToasts((prev) => (toastKey === undefined ? [] : prev.filter((t) => t.toastKey !== toastKey)))
+  }, [])
+
+  return { toasts, show, dismiss }
+}
+
+export {
+  Toast,
+  ToastAction,
+  ToastClose,
+  ToastDescription,
+  ToastProvider,
+  ToastTitle,
+  ToastViewport,
+  toastVariants,
+  useToast,
+}

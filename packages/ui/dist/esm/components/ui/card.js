@@ -1,0 +1,56 @@
+import { jsx as _jsx } from "react/jsx-runtime";
+import { cva } from "class-variance-authority";
+import { cn } from "../../lib/utils.js";
+/**
+ * Card — brand variants.
+ * Сгенерировано brandbook. Варианты: default, interactive, featured, media
+ */
+const cardVariants = cva("flex flex-col gap-6 rounded-[var(--radius-card,var(--radius-item))] bg-card text-card-foreground", {
+    variants: {
+        variant: {
+            default: "bg-muted shadow-sm",
+            interactive: "border bg-card cursor-pointer motion-safe:transition-all hover:shadow-md hover:border-primary/40 motion-safe:hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+            featured: "border-2 border-primary bg-card shadow-lg ring-4 ring-primary/10",
+            media: "overflow-hidden border bg-card p-0 gap-0",
+        },
+        padding: {
+            compact: "py-4 [--card-px:--spacing(4)] [--card-py:--spacing(4)]",
+            normal: "py-6 [--card-px:--spacing(6)] [--card-py:--spacing(6)]",
+            spacious: "py-8 [--card-px:--spacing(8)] [--card-py:--spacing(8)]",
+        },
+    },
+    defaultVariants: {
+        variant: "default",
+        padding: "normal",
+    },
+});
+function Card({ className, variant, padding, ...props }) {
+    return (_jsx("div", { "data-slot": "card", "data-variant": variant, className: cn(cardVariants({ variant, padding }), className), ...props }));
+}
+/**
+ * CardMedia — изображение от края до края.
+ * Внешние отступы компенсируют padding карточки через переменную --card-px.
+ */
+function CardMedia({ className, ...props }) {
+    return (_jsx("div", { "data-slot": "card-media", className: cn("overflow-hidden rounded-t-[inherit] [margin-inline:calc(var(--card-px)*-1)] [margin-top:calc(var(--card-py)*-1)]", className), ...props }));
+}
+function CardHeader({ className, ...props }) {
+    return (_jsx("div", { "data-slot": "card-header", className: cn("grid auto-rows-min grid-rows-[auto_auto] items-start gap-1.5 px-(--card-px) has-data-[slot=card-action]:grid-cols-[1fr_auto]", className), ...props }));
+}
+function CardTitle({ className, ...props }) {
+    return (_jsx("h3", { "data-slot": "card-title", className: cn("font-heading text-lg leading-tight font-semibold", className), ...props }));
+}
+function CardDescription({ className, ...props }) {
+    return (_jsx("p", { "data-slot": "card-description", className: cn("text-sm text-muted-foreground", className), ...props }));
+}
+function CardAction({ className, ...props }) {
+    return (_jsx("div", { "data-slot": "card-action", className: cn("col-start-2 row-span-2 row-start-1 self-start justify-self-end", className), ...props }));
+}
+function CardContent({ className, ...props }) {
+    return _jsx("div", { "data-slot": "card-content", className: cn("px-(--card-px)", className), ...props });
+}
+function CardFooter({ className, ...props }) {
+    return (_jsx("div", { "data-slot": "card-footer", className: cn("flex items-center gap-2 px-(--card-px) [.border-t]:pt-6", className), ...props }));
+}
+export { Card, CardMedia, CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter, cardVariants, };
+//# sourceMappingURL=card.js.map

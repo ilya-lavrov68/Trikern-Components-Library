@@ -1,0 +1,178 @@
+{
+  "_comment": "Канонический бриф Trikern для сборки @trikern/ui. Источник: брендбук Figma Ih58BdyyPcyEgJUbOi2VvM + ответы пользователя. Финальные элементы брендбука (BrandAccent #1957FB, логотип, шейдер) не менять.",
+  "brand": {
+    "name": "Trikern",
+    "description": "Продукт с корпоративным цифровым интерфейсом и синим акцентом #1957FB",
+    "audience": "B2B-продукт",
+    "traits": [
+      "технологичный",
+      "точный",
+      "уверенный"
+    ],
+    "references": {
+      "like": [
+        "Helium Prism",
+        "Linear"
+      ],
+      "dislike": [
+        "перегруженный материал"
+      ]
+    },
+    "logo": {
+      "enabled": true,
+      "bg": "#1957FB",
+      "fg": "#F4F4F4"
+    },
+    "shader": {
+      "enabled": true,
+      "start": "#1957FB",
+      "highlight": "#8EADFF",
+      "stripes": 5,
+      "stripeWidth": 65,
+      "speed": 0.42
+    },
+    "notes": "Логотип и шейдер — часть библиотеки. Логотип-сквиркл 100×100 r=18, smoothing 0.6."
+  },
+  "color": {
+    "primary": "#1957FB",
+    "secondary": "#211F26",
+    "accent": "#1957FB",
+    "accentActive": "#487AFF",
+    "neutral": "cool",
+    "darkMode": "default",
+    "light": {
+      "background": "#F4F4F4",
+      "foreground": "#1D192B",
+      "card": "#FFFFFF",
+      "muted": "#ECEAF1"
+    },
+    "surfaces": {
+      "background": "#000000",
+      "surface": "#141218",
+      "containerLow": "#1D1B20",
+      "container": "#211F26",
+      "containerHigh": "#1D192B",
+      "error": "#31111D",
+      "onSurface": "#F4F4F4"
+    },
+    "semantic": {
+      "success": "#4ADE80",
+      "warning": "#FBBF24",
+      "destructive": "#F87171",
+      "info": "#8EADFF"
+    },
+    "exactPrimary": true
+  },
+  "typography": {
+    "heading": "Geist",
+    "body": "Geist",
+    "mono": "JetBrains Mono",
+    "baseSize": 15,
+    "density": "normal",
+    "headingWeight": 800,
+    "headingTransform": "none",
+    "tracking": "normal"
+  },
+  "shape": {
+    "radius": "12px",
+    "radiusStyle": "moderate",
+    "radiusRoles": {
+      "micro": "4px",
+      "control": "8px",
+      "item": "12px",
+      "panel": "20px",
+      "pill": "9999px",
+      "button": "pill",
+      "input": "control",
+      "card": "item",
+      "badge": "micro"
+    },
+    "spacingStep": 4,
+    "shadow": "soft",
+    "border": "thin"
+  },
+  "button": {
+    "variants": [
+      "default",
+      "secondary",
+      "outline",
+      "ghost",
+      "link",
+      "destructive"
+    ],
+    "sizes": [
+      "sm",
+      "md",
+      "lg",
+      "icon"
+    ],
+    "loading": true,
+    "icons": true,
+    "fullWidth": true,
+    "motion": "darken"
+  },
+  "input": {
+    "style": "filled",
+    "features": [
+      "label",
+      "helper",
+      "error",
+      "icons"
+    ],
+    "extraFields": [
+      "textarea",
+      "select",
+      "checkbox",
+      "switch"
+    ]
+  },
+  "card": {
+    "style": "filled",
+    "variants": [
+      "default",
+      "interactive",
+      "featured",
+      "media"
+    ],
+    "padding": "normal"
+  },
+  "motion": {
+    "level": "moderate",
+    "reducedMotion": true
+  },
+  "a11y": {
+    "level": "AA"
+  },
+  "icons": "lucide-react",
+  "tech": {
+    "framework": "vite",
+    "typescript": true,
+    "tailwind": 4,
+    "prefix": null,
+    "showcase": false,
+    "storybook": true,
+    "pm": "npm"
+  },
+  "extraComponents": [
+    "alert",
+    "dialog",
+    "tabs",
+    "toast",
+    "avatar",
+    "select",
+    "checkbox",
+    "switch",
+    "tooltip",
+    "skeleton",
+    "separator",
+    "textarea",
+    "table",
+    "progress",
+    "radio-group",
+    "accordion",
+    "sheet",
+    "popover",
+    "dropdown-menu",
+    "sonner"
+  ]
+}

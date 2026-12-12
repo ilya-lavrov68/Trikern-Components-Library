@@ -211,6 +211,22 @@ test('B2.5 + B9.1 + B8.2: enum-вопросы', () => {
   assert.strictEqual(validateAnswer('B8.2', 'AAA').patch.a11y.level, 'AAA');
 });
 
+test('R.1: дефисные имена (radio-group, dropdown-menu) не теряются', () => {
+  const cases = {
+    'table, progress, radio-group, accordion': ['table', 'progress', 'radio-group', 'accordion'],
+    'radio-group': ['radio-group'],
+    'dropdown-menu, popover': ['dropdown-menu', 'popover'],
+    'radio': ['radio-group'],
+    'таблица, аккордеон': ['table', 'accordion'],
+  };
+  for (const [input, expected] of Object.entries(cases)) {
+    const res = validateAnswer('R.1', input);
+    assert.ok(res.ok, `${input}: ${res.error}`);
+    assert.deepStrictEqual([...res.patch.extraComponents].sort(), [...expected].sort(), input);
+  }
+  assert.deepStrictEqual(validateAnswer('R.1', 'нет').patch.extraComponents, []);
+});
+
 test('B4.2: «4px» и «8 px» распознаются', () => {
   assert.strictEqual(validateAnswer('B4.2', '4px').patch.shape.spacingStep, 4);
   assert.strictEqual(validateAnswer('B4.2', '8 px, крупнее').patch.shape.spacingStep, 8);
@@ -235,6 +251,20 @@ test('render: if/else/each/вложенность', () => {
 test('render: сравнение и тернарник в строках', () => {
   assert.strictEqual(render('{{#if tech.framework === "next"}}next{{else}}vite{{/if}}', { tech: { framework: 'next' } }), 'next');
   assert.strictEqual(render('X{{tech.framework === "next" ? "a" : "b"}}', { tech: { framework: 'vite' } }), 'Xb');
+});
+
+test('render: объектные литералы JSX не съедаются как плейсхолдеры', () => {
+  // icons={{ ... }} и style={{ ... }} — это код, а не подстановка
+  const jsx = render('<T icons={{\n  success: <X />,\n  error: <Y />,\n}} />', {});
+  assert.ok(jsx.includes('success: <X />'), 'объект в JSX разрушен');
+  assert.ok(jsx.includes('}}'), 'закрывающие скобки потеряны');
+  assert.strictEqual(render('<div style={{ width: 10 }} />', {}), '<div style={{ width: 10 }} />');
+
+  // И при этом всё настоящее продолжает работать
+  assert.strictEqual(render('{{color}}', { color: '#1957FB' }), '#1957FB');
+  assert.strictEqual(render('{{a === "n" ? "next" : "vite"}}', { a: 'n' }), 'next');
+  assert.strictEqual(render('{{#if x}}да{{/if}}', { x: true }), 'да');
+  assert.strictEqual(render('{{#each l}}[{{this}}]{{/each}}', { l: [1, 2] }), '[1][2]');
 });
 
 test('render: незаполненный путь -> пустая строка', () => {
@@ -308,6 +338,147 @@ test('findProjectRoot: не выходит за границу своего pack
   }
 });
 
+test('exactPrimary: акцент бренда не подменяется шагом шкалы', () => {
+  const base = {
+    primary: '#1957FB',
+    accent: '#1957FB',
+    darkMode: 'default',
+    a11yLevel: 'AA',
+  };
+  // Без флага — генератор берёт рабочий шаг (так «безопаснее» по контрасту)
+  const loose = color.buildTheme({ ...base });
+  assert.notStrictEqual(loose.light.primary.hex, '#1957FB', 'без exactPrimary ожидаем шаг шкалы');
+
+  // С флагом — ровно брендовый цвет, в обеих темах
+  const exact = color.buildTheme({ ...base, exactPrimary: true });
+  assert.strictEqual(exact.light.primary.hex, '#1957FB');
+  assert.strictEqual(exact.dark.primary.hex, '#1957FB');
+  // Шкала при этом строится вокруг бренда
+  assert.ok(exact.scales.primary[600]);
+
+  // accentActive (ActiveBrandAccent) попадает в токены
+  const withActive = color.buildTheme({ ...base, exactPrimary: true, accentActive: '#487AFF' });
+  assert.strictEqual(withActive.light['accent-active'].hex, '#487AFF');
+  // без явного значения — фолбэк на primary
+  assert.strictEqual(exact.light['accent-active'].hex, '#1957FB');
+});
+
+test('BrandMark: контур не выходит за холст, глиф — три луча по 120°', () => {
+  const tplPath = path.join(__dirname, '..', 'templates/components/brand-mark.tsx.tpl');
+  const tpl = fs.readFileSync(tplPath, 'utf8');
+
+  // Регрессия: прежняя формула вела правую кромку из (s, r-k1+k2), контур
+  // выходил на y=100.25 — правый нижний угол не скруглялся, логотип был
+  // искажён. Проверяем, что в пути есть прямые кромки до самого угла.
+  assert.ok(tpl.includes('`V ${s - r}`'), 'нет прямой правой кромки до угла скругления');
+  assert.ok(tpl.includes('`C ${s - r + k1} 0 ${s} ${r - k1} ${s} ${r}`'), 'первый угол построен неверно');
+
+  // Глиф: три плеча по 120°, а не поворот на 2.15° (он давал «T» с наплывом)
+  assert.ok(tpl.includes('GLYPH_ARMS'), 'глиф не использует общий список плеч');
+  assert.ok(tpl.includes('[0, 120, 240]'), 'плечи должны идти через 120°');
+  assert.ok(!/rotate\(-?2\.15/.test(tpl), 'остался старый поворот ±2.15°');
+
+  // Геометрия всех трёх лучей в пределах 100×100
+  const m = tpl.match(/const GLYPH = \{ center: (\d+), length: (\d+), thickness: (\d+) \}/);
+  assert.ok(m, 'не найдены константы GLYPH');
+  const [, center, length, thickness] = m.map(Number);
+  assert.ok(center - length - thickness / 2 >= 0, 'верхний луч выходит за холст');
+});
+
+test('пакет @trikern/ui: типы резолвятся из CJS и ESM (node16)', () => {
+  const pkgDir = path.join(__dirname, '..', 'packages/ui');
+  const pkg = JSON.parse(fs.readFileSync(path.join(pkgDir, 'package.json'), 'utf8'));
+
+  // Главный баг, который ловят publint/attw, но пропускает tsc в режиме bundler:
+  // если для require отдать ESM-декларации, потребитель на CommonJS получит
+  // типы от другого формата — «Masquerading as ESM» + нерезолвящиеся импорты.
+  const root = pkg.exports['.'];
+  assert.ok(root.import?.types && root.require?.types, 'нужны отдельные types для import и require');
+  assert.match(root.import.types, /esm/, 'types для import должны вести в dist/esm');
+  assert.match(root.require.types, /cjs/, 'types для require должны вести в dist/cjs');
+
+  const tokensExport = pkg.exports['./tokens'];
+  assert.match(tokensExport.require.types, /cjs/, 'у /tokens те же правила');
+
+  // Файлы должны существовать и содержать .js в относительных спекифайерах:
+  // "./components/ui/button" резолвится в .ts, а не в лежащий рядом .d.ts.
+  for (const rel of ['dist/esm/index.d.ts', 'dist/cjs/index.d.ts']) {
+    const abs = path.join(pkgDir, rel);
+    assert.ok(fs.existsSync(abs), `нет ${rel}`);
+    const dts = fs.readFileSync(abs, 'utf8');
+    const specifiers = [...dts.matchAll(/from\s+"(\.[^"]+)"/g)].map((m) => m[1]);
+    assert.ok(specifiers.length > 0, `${rel}: нет относительных импортов`);
+    const bad = specifiers.filter((sp) => !sp.endsWith('.js'));
+    assert.deepStrictEqual(bad, [], `${rel}: импорты без .js не резолвятся (${bad.slice(0, 3).join(', ')})`);
+  }
+
+  // CJS-декларации не должны тянуть declarationMap на несуществующие src
+  assert.strictEqual(
+    JSON.parse(fs.readFileSync(path.join(pkgDir, 'tsconfig.cjs.json'), 'utf8')).compilerOptions.declaration,
+    true,
+    'tsconfig.cjs.json должен печатать декларации — иначе у require нет типов',
+  );
+});
+
+test('пакет @trikern/ui: готов к публикации в npm', () => {
+  const pkgDir = path.join(__dirname, '..', 'packages/ui');
+  const pkg = JSON.parse(fs.readFileSync(path.join(pkgDir, 'package.json'), 'utf8'));
+
+  // Обязательное для страницы npm и для `npm i` из реестра
+  assert.strictEqual(pkg.name, '@trikern/ui');
+  assert.ok(pkg.version, 'нет version');
+  assert.ok(pkg.license, 'нет license');
+  assert.ok(pkg.repository, 'нет repository — npm не покажет ссылку на репозиторий');
+  assert.strictEqual(pkg.repository.directory, 'packages/ui', 'repository.directory для монорепо');
+  assert.ok(pkg.homepage, 'нет homepage');
+  assert.ok(pkg.bugs, 'нет bugs');
+  assert.ok(Array.isArray(pkg.keywords) && pkg.keywords.length >= 5, 'мало keywords — пакет не найдут');
+
+  // LICENSE должен лежать рядом с package.json, иначе npm не положит его в тарболл
+  assert.ok(fs.existsSync(path.join(pkgDir, 'LICENSE')), 'нет packages/ui/LICENSE');
+  assert.ok(pkg.files.includes('LICENSE'), 'LICENSE не в files');
+  assert.ok(pkg.files.includes('SKILL.md'), 'SKILL.md не в files — агенты не увидят инструкции');
+
+  // Публикация собирает dist сама
+  assert.ok(pkg.scripts.prepublishOnly, 'нет prepublishOnly');
+
+  // Карты исходников не должны попадать в публикацию: пути ведут в ../../src
+  const esmDir = path.join(pkgDir, 'dist/esm');
+  if (fs.existsSync(esmDir)) {
+    const maps = [];
+    const walk = (dir) => {
+      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+        const abs = path.join(dir, e.name);
+        if (e.isDirectory()) walk(abs);
+        else if (e.name.endsWith('.map')) maps.push(abs);
+      }
+    };
+    walk(esmDir);
+    assert.strictEqual(maps.length, 0, `в dist/esm остались .map (${maps.length}) — пути ведут в отсутствующий ../../src`);
+  }
+});
+
+test('пакет @trikern/ui: styles.css сканирует собранные компоненты', () => {
+  // Tailwind v4 не заглядывает в node_modules. Без @source классы из вариантов
+  // Button/Badge/Card (bg-primary, h-10, …) не попадут в CSS потребителя —
+  // компоненты отрисуются без стилей. Проверяем директиву в готовом файле.
+  const repo = path.join(__dirname, '..');
+  const pkg = path.join(repo, 'packages/ui');
+  const styles = path.join(pkg, 'src/styles.css');
+  if (!fs.existsSync(styles)) return; // пакет ещё не собран — не падаем
+  const css = fs.readFileSync(styles, 'utf8');
+  assert.ok(css.includes('@source "./esm/**/*.js"'), 'нет @source на dist/esm');
+  assert.ok(css.includes('@source "./cjs/**/*.js"'), 'нет @source на dist/cjs');
+  assert.ok(!/^@import "tailwindcss";/m.test(css), 'пакет не должен импортировать tailwindcss сам');
+
+  // dist собран и содержит те же директивы
+  const dist = path.join(pkg, 'dist/styles.css');
+  if (fs.existsSync(dist)) {
+    const distCss = fs.readFileSync(dist, 'utf8');
+    assert.ok(distCss.includes('@source "./esm/**/*.js"'), 'dist/styles.css без @source');
+  }
+});
+
 test('buildFileMap: surface-токены смаплены в утилиты Tailwind', () => {
   const brief = normalizeBrief(SAMPLE_BRIEF);
   const { files } = buildFileMap(brief);
@@ -317,6 +488,98 @@ test('buildFileMap: surface-токены смаплены в утилиты Tail
       globals.includes(`--color-${token}: var(--${token});`),
       `нет маппинга --color-${token} (утилиты bg-/text- не сгенерируются)`,
     );
+  }
+});
+
+test('зависимости компонентов: table тянет skeleton, лишнего не тянет', () => {
+  const onlyTable = normalizeBrief({
+    ...SAMPLE_BRIEF,
+    extraComponents: ['table'],
+  });
+  const { files, ctx: c1 } = buildFileMap(onlyTable);
+  const rels = files.map((f) => f.rel);
+  assert.ok(rels.includes('src/components/ui/table.tsx'), 'нет table.tsx');
+  assert.ok(rels.includes('src/components/ui/skeleton.tsx'), 'table без skeleton не соберётся');
+  assert.ok(c1.autoAddedComponents.includes('skeleton'), 'autoAdded не отмечен');
+  const index = files.find((f) => f.rel === 'src/components/ui/index.ts').content;
+  assert.ok(index.includes('export * from "./skeleton"'), 'skeleton не экспортирован');
+
+  // Пустой набор не должен тянуть ничего лишнего
+  const none = buildFileMap(normalizeBrief({ ...SAMPLE_BRIEF, extraComponents: [] }));
+  const noneRels = none.files.map((f) => f.rel);
+  assert.ok(!noneRels.includes('src/components/ui/table.tsx'));
+  assert.ok(!noneRels.includes('src/components/ui/skeleton.tsx'));
+});
+
+test('sheet: 4 стороны × 4 размера дают корректные классы', () => {
+  const brief = normalizeBrief({ ...SAMPLE_BRIEF, extraComponents: ['sheet'] });
+  const { files } = buildFileMap(brief);
+  const sheet = files.find((f) => f.rel === 'src/components/ui/sheet.tsx');
+  assert.ok(sheet, 'sheet.tsx не сгенерирован');
+  const src = sheet.content;
+
+  // Стороны: каждая должна слайдить со своей кромки
+  for (const side of ['top', 'right', 'bottom', 'left']) {
+    assert.ok(
+      new RegExp(`data-\\[state=open\\]:slide-in-from-${side}`).test(src),
+      `side=${side}: нет slide-in-from-${side}`,
+    );
+  }
+  // Размеры: 8 compound-вариантов (4 размера × 2 оси)
+  const compounds = src.match(/\{ side: \[[^\]]+\], size: "\w+", className:/g) ?? [];
+  assert.strictEqual(compounds.length, 8, `compound-вариантов: ${compounds.length}, ждём 8`);
+
+  // fullscreen не должен скругляться, обычные — должны
+  const fullscreen = src.match(/\{ side: \[[^\]]+\], size: "fullscreen", className: "([^"]+)" \}/g) ?? [];
+  assert.strictEqual(fullscreen.length, 2);
+  for (const line of fullscreen) assert.ok(line.includes('rounded-none'), line);
+  for (const size of ['compact', 'default', 'wide']) {
+    const hit = (src.match(new RegExp(`size: "${size}", className: "([^"]+)"`, 'g')) ?? []);
+    assert.ok(hit.length >= 2, `size=${size}: ${hit.length} вариантов`);
+    for (const line of hit) assert.ok(!line.includes('rounded-none'), `size=${size} не должен быть без скругления`);
+  }
+
+  // radius-класс не должен конкурировать в side-вариантах
+  assert.ok(!/right:\s*\n?\s*"inset-y-0 right-0[^"]*rounded-/.test(src), 'скругление вернулось в side');
+});
+
+test('реестр компонентов и шаблоны синхронны: неподдерживаемых не осталось', () => {
+  const gen = fs.readFileSync(path.join(__dirname, '..', 'lib', 'generate.js'), 'utf8');
+  const registry = [...gen.match(/const EXTRA_COMPONENT_FILES = \{([\s\S]*?)\n\};/)[1].matchAll(/^\s+'?([\w-]+)'?\s*:/gm)].map(
+    (m) => m[1],
+  );
+  const tplSet = new Set(
+    gen
+      .match(/const COMPONENT_TEMPLATES = new Set\(\[([^\]]+)\]\)/s)[1]
+      .match(/'[\w-]+'/g)
+      .map((x) => x.replace(/'/g, '')),
+  );
+  const basic = ['button', 'input', 'card', 'badge', 'typography', 'color-palette'];
+  const missing = registry.filter((name) => !tplSet.has(name) && !basic.includes(name));
+  assert.deepStrictEqual(missing, [], `в реестре без шаблона: ${missing.join(', ')}`);
+
+  // Для каждого имени из реестра — реальный шаблон или внятное исключение
+  for (const name of tplSet) {
+    const file = path.join(__dirname, '..', 'templates', 'components', `${name}.tsx.tpl`);
+    assert.ok(fs.existsSync(file), `нет файла ${name}.tsx.tpl`);
+  }
+});
+
+test('полный набор компонентов генерируется без предупреждений', () => {
+  const all = normalizeBrief({
+    ...SAMPLE_BRIEF,
+    extraComponents: [
+      'alert', 'dialog', 'tabs', 'toast', 'avatar', 'select', 'checkbox', 'switch',
+      'tooltip', 'skeleton', 'separator', 'textarea', 'table', 'progress',
+      'radio-group', 'accordion', 'sheet', 'popover', 'dropdown-menu', 'sonner',
+    ],
+  });
+  const { ctx, files } = buildFileMap(all);
+  assert.deepStrictEqual(ctx.unsupportedComponents, []);
+  assert.strictEqual(ctx.generatedComponents.length >= 20, true, `сгенерировано: ${ctx.generatedComponents.length}`);
+  const index = files.find((f) => f.rel === 'src/components/ui/index.ts').content;
+  for (const name of ['popover', 'dropdown-menu', 'sonner']) {
+    assert.ok(index.includes(`export * from "./${name}"`), `нет экспорта ${name}`);
   }
 });
 

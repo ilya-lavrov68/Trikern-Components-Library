@@ -1,0 +1,163 @@
+import * as React from "react"
+
+import { Badge, BrandMark, Button, cn, Separator, Toaster } from "@trikern/ui"
+
+import Home from "./pages/Home"
+import BrandPage from "./pages/BrandPage"
+import ButtonsPage from "./pages/ButtonsPage"
+import FormsPage from "./pages/FormsPage"
+import DataPage from "./pages/DataPage"
+import OverlaysPage from "./pages/OverlaysPage"
+import FeedbackPage from "./pages/FeedbackPage"
+import TokensPage from "./pages/TokensPage"
+import TypographyPage from "./pages/TypographyPage"
+import { NAV, type PageId } from "./lib/nav"
+import { navigate, useHashRoute } from "./lib/ui"
+
+const PAGES: Record<PageId, React.ComponentType> = {
+  home: Home,
+  brand: BrandPage,
+  buttons: ButtonsPage,
+  forms: FormsPage,
+  data: DataPage,
+  overlays: OverlaysPage,
+  feedback: FeedbackPage,
+  tokens: TokensPage,
+  typography: TypographyPage,
+}
+
+function useTheme() {
+  const [dark, setDark] = React.useState(() =>
+    typeof document !== "undefined" ? document.documentElement.classList.contains("dark") : false,
+  )
+  React.useEffect(() => {
+    document.documentElement.classList.toggle("dark", dark)
+    try {
+      localStorage.setItem("trikern-theme", dark ? "dark" : "light")
+    } catch {
+      /* приватный режим — не критично */
+    }
+  }, [dark])
+  return [dark, setDark] as const
+}
+
+export default function App() {
+  const route = useHashRoute()
+  const [dark, setDark] = useTheme()
+  const [menuOpen, setMenuOpen] = React.useState(false)
+
+  const pageId = (NAV.some((n) => n.id === route) ? route : "home") as PageId
+  const Page = PAGES[pageId]
+
+  // На чужой hash — привести к валидному, чтобы сайдбар не «терял» активный пункт
+  React.useEffect(() => {
+    if (!NAV.some((n) => n.id === route)) navigate("home")
+  }, [route])
+
+  React.useEffect(() => setMenuOpen(false), [pageId])
+
+  return (
+    <div className="min-h-dvh bg-background text-foreground">
+      <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 w-[min(94%,84rem)] items-center gap-3">
+          <button
+            onClick={() => setMenuOpen((v) => !v)}
+            className="grid size-9 place-items-center rounded-[var(--radius-control)] border border-border lg:hidden"
+            aria-label="Меню"
+            aria-expanded={menuOpen}
+          >
+            <span className="grid gap-1">
+              <span className="block h-0.5 w-4 bg-foreground" />
+              <span className="block h-0.5 w-4 bg-foreground" />
+              <span className="block h-0.5 w-4 bg-foreground" />
+            </span>
+          </button>
+
+          <button onClick={() => navigate("home")} className="flex items-center gap-2.5">
+            <BrandMark size={32} />
+            <span className="font-heading text-lg font-bold tracking-tight">Trikern UI</span>
+          </button>
+          <Badge variant="outline" className="ml-1 hidden font-mono sm:inline-flex">
+            v0.1.0
+          </Badge>
+
+          <div className="ml-auto flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={dark ? "Светлая тема" : "Тёмная тема"}
+              onClick={() => setDark(!dark)}
+            >
+              {dark ? "☀" : "☾"}
+            </Button>
+            <a
+              href="https://github.com/ilya-lavrov68/Trikern-Components-Library"
+              target="_blank"
+              rel="noreferrer"
+              className="hidden sm:block"
+            >
+              <Button variant="outline" size="sm">
+                GitHub
+              </Button>
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto flex w-[min(94%,84rem)] gap-8">
+        {/* Сайдбар */}
+        <aside
+          className={cn(
+            "w-60 shrink-0 py-8",
+            "max-lg:fixed max-lg:inset-y-16 max-lg:left-0 max-lg:z-30 max-lg:w-full max-lg:max-w-xs max-lg:overflow-y-auto max-lg:border-r max-lg:border-border max-lg:bg-background max-lg:px-4 max-lg:transition-transform",
+            menuOpen ? "max-lg:translate-x-0" : "max-lg:-translate-x-full",
+          )}
+        >
+          <nav className="grid gap-0.5">
+            {NAV.map((item) => (
+              <a
+                key={item.id}
+                href={`#/${item.id}`}
+                className={cn(
+                  "rounded-[var(--radius-control)] px-3 py-2 text-sm transition-colors",
+                  pageId === item.id
+                    ? "bg-accent text-accent-foreground font-medium"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                )}
+              >
+                <span className="block">{item.title}</span>
+                <span className="block text-[11px] opacity-70">{item.description}</span>
+              </a>
+            ))}
+          </nav>
+
+          <Separator className="my-5" />
+
+          <div className="rounded-[var(--radius-control)] border border-border bg-muted/40 p-3">
+            <p className="text-[11px] leading-relaxed text-muted-foreground">
+              Витрина на живом пакете <code className="font-mono">@trikern/ui</code>. Пакета пока нет в npm —
+              установка тарболлом.
+            </p>
+          </div>
+        </aside>
+
+        {/* Контент */}
+        <main className="min-w-0 flex-1 py-8">
+          <Page />
+
+          <footer className="mt-14 flex flex-wrap items-center gap-3 border-t border-border pt-6 text-sm text-muted-foreground">
+            <BrandMark size={20} variant="mono" />
+            <span>© {new Date().getFullYear()} Trikern</span>
+            <span className="text-muted-foreground/60">·</span>
+            <a className="hover:text-foreground" href="https://github.com/ilya-lavrov68/Trikern-Components-Library">
+              Репозиторий
+            </a>
+            <span className="ml-auto font-mono text-xs">@trikern/ui v0.1.0</span>
+          </footer>
+        </main>
+      </div>
+
+      <Toaster />
+    </div>
+  )
+}

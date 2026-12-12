@@ -1,0 +1,128 @@
+import { Badge, BrandMark, BrandSection, Button, Card, CardContent, CardHeader, CardTitle, Separator } from "@trikern/ui"
+
+import { ALL_COMPONENTS, NAV } from "../lib/nav"
+import { navigate } from "../lib/ui"
+
+const STATS = [
+  { value: "126", label: "экспортов" },
+  { value: String(ALL_COMPONENTS.length), label: "компонентов" },
+  { value: "2", label: "формата: ESM + CJS" },
+  { value: "0", label: "ошибок типов" },
+]
+
+const FEATURES = [
+  {
+    title: "Один код с генератором",
+    body: "Компоненты собраны из тех же шаблонов, что выдаёт trikern-brandbook. Пакет и генератор не расходятся.",
+  },
+  {
+    title: "Бренд зафиксирован",
+    body: "Акцент #1957FB не подменяется шагом шкалы, active-accent #487AFF, шкала построена вокруг бренда.",
+  },
+  {
+    title: "Типы, которые работают",
+    body: "Свои .d.ts для ESM и CJS. publint: All good, attw: зелёный во всех режимах резолва.",
+  },
+  {
+    title: "Доступность по умолчанию",
+    body: "Field связывает label и aria-describedby, Progress — role=progressbar, всё уважает prefers-reduced-motion.",
+  },
+]
+
+export default function Home() {
+  return (
+    <div className="grid gap-8">
+      <BrandSection className="rounded-[var(--radius-panel)]">
+        <div className="grid gap-6">
+          <div className="flex flex-wrap items-center gap-5">
+            <BrandMark size={72} />
+            <div>
+              <h1 className="font-heading text-4xl font-extrabold tracking-tight text-white md:text-5xl">Trikern UI</h1>
+              <p className="mt-1 text-base text-white/75">
+                Дизайн-система: компоненты, токены, логотип и живой шейдер
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Badge>v0.1.0</Badge>
+            <Badge variant="info">React 18 / 19</Badge>
+            <Badge variant="secondary">Tailwind v4</Badge>
+            <Badge variant="outline">Radix UI</Badge>
+            <Badge variant="success">MIT</Badge>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Button size="lg" onClick={() => navigate("buttons")}>
+              Смотреть компоненты
+            </Button>
+            <Button size="lg" variant="secondary" onClick={() => navigate("tokens")}>
+              Токены бренда
+            </Button>
+          </div>
+        </div>
+      </BrandSection>
+
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        {STATS.map((s) => (
+          <div key={s.label} className="rounded-[var(--radius-item)] border border-border bg-card p-5 text-center">
+            <div className="font-heading text-3xl font-extrabold tracking-tight text-primary">{s.value}</div>
+            <div className="mt-1 text-xs text-muted-foreground">{s.label}</div>
+          </div>
+        ))}
+      </div>
+
+      <div>
+        <h2 className="mb-4 font-heading text-xl font-semibold">Установка</h2>
+        <Card>
+          <CardContent className="pt-6">
+            <pre className="overflow-x-auto text-sm">
+              <code>{`# пакета в npm пока нет — ставится тарболлом
+npm i ./packages/ui/trikern-ui-0.1.0.tgz
+
+# в CSS, после tailwindcss
+@import "tailwindcss";
+@import "@trikern/ui/styles.css";
+
+# в коде
+import { Button, Card, BrandMark } from "@trikern/ui";`}</code>
+            </pre>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        {FEATURES.map((f) => (
+          <Card key={f.title} variant="default" padding="normal">
+            <CardHeader>
+              <CardTitle className="text-lg">{f.title}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm leading-relaxed text-muted-foreground">{f.body}</p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <Separator />
+
+      <div>
+        <h2 className="mb-4 font-heading text-xl font-semibold">Разделы</h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {NAV.filter((n) => n.id !== "home").map((n) => (
+            <button
+              key={n.id}
+              onClick={() => navigate(n.id)}
+              className="group rounded-[var(--radius-item)] border border-border bg-card p-4 text-left motion-safe:transition-all hover:border-primary/40 hover:shadow-md"
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-semibold group-hover:text-primary">{n.title}</span>
+                <span className="text-muted-foreground motion-safe:transition-transform group-hover:translate-x-0.5">→</span>
+              </div>
+              <div className="mt-1 text-xs text-muted-foreground">{n.description}</div>
+              <div className="mt-2 font-mono text-[11px] text-muted-foreground/70">{n.components.join(" · ")}</div>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
