@@ -9,7 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@trikern/ui": "file:../ui/trikern-ui-0.1.0.tgz",
+    "@trikern/ui": "*",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
