@@ -10,15 +10,21 @@
 
 Пакет пока не в npm — ставится из репозитория.
 
-```bash
-# тарболлом
-npm pack packages/ui
-npm i ../path/to/trikern-ui-0.1.0.tgz
+В реестре npm пакета **нет** — `npm i @trikern/ui` вернёт 404.
 
-# или напрямую из git (после сборки dist в ветке)
-npm i github:ilya-lavrov68/Trikern-Components-Library#<branch> \
-  --workspace=packages/ui
+```bash
+# тарболлом (единственный способ, который работает сегодня)
+npm i ./путь/до/trikern-ui-0.1.0.tgz
 ```
+
+Тарболл лежит в `packages/ui/trikern-ui-0.1.0.tgz`, пересобрать:
+`npm run build && npm pack`.
+
+**Установка из git не работает для этого пакета.** `npm i github:<repo>`
+ставит корневой пакет `trikern-brandbook` (генератор), а не `@trikern/ui`;
+синтаксис подпакета (`#branch&path:packages/ui`) npm не поддерживает. Для
+распространения через реестр нужна публикация в npm (кода для неё достаточно:
+`prepublishOnly` собирает `dist`).
 
 Нужен **React 18+** и **Tailwind CSS v4** у потребителя (peer/near-peer).
 

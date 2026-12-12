@@ -19,6 +19,8 @@
 Пакет `@trikern/ui` собирается **из тех же шаблонов**, что и генератор, — код
 один. См. [packages/ui/README.md](packages/ui/README.md).
 
+Агентам: [AGENTS.md](AGENTS.md) — что читать под какую задачу.
+
 ## Установка
 
 ```bash
@@ -94,6 +96,8 @@ import { Button, Card, BrandShader, cn } from "@trikern/ui";
 ```
 
 - **126 экспортов**, двойной формат (ESM + CJS), типы `.d.ts`, отдельный CSS с токенами.
+- **В npm пакета нет** — ставится тарболлом `packages/ui/trikern-ui-0.1.0.tgz`.
+  См. [packages/ui/SKILL.md](packages/ui/SKILL.md) — инструкции для ИИ-агентов.
 - Бренд зафиксирован в [`brand/trikern.json`](brand/trikern.json): акцент `#1957FB`
   (`exactPrimary` — не подменяется шагом шкалы), active-accent `#487AFF`.
 - Источник правды — шаблоны. `node scripts/build-ui-package.js --check` показывает,
