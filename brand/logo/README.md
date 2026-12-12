@@ -7,7 +7,7 @@
 
 | Файл | Что внутри | Фон | Знак |
 |---|---|---|---|
-| `WavidenceOriginal.svg` | основной | `#1957FB` (BrandAccent) | `#F3F3F3` |
+| `Wavidence Original.svg` | основной | `#1957FB` (BrandAccent) | `#F3F3F3` |
 | `Wavidence White.svg` | для светлых поверхностей | `#F3F3F3` | `#1D1B20` |
 | `Wavidence Black.svg` | для тёмных поверхностей (инверсия White) | `#1D1B20` | `#F3F3F3` |
 
@@ -20,7 +20,7 @@
 Префикс `Wavidence` отбрасывается, остальное становится именем варианта:
 
 ```
-WavidenceOriginal.svg  → original
+Wavidence Original.svg  → original
 Wavidence Black.svg    → black
 Wavidence White.svg    → white
 ```
