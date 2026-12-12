@@ -51,7 +51,8 @@
     "pack:check": "npm pack --dry-run",
     "ui:build": "npm --prefix packages/ui run build",
     "ui:check": "node scripts/build-ui-package.js --check",
-    "ui:demo": "npm --prefix packages/ui-demo run dev"
+    "ui:demo": "npm --prefix packages/ui-demo run dev",
+    "logo:import": "node scripts/import-logo.js .arena/logo-upload"
   },
   "publishConfig": {
     "access": "public"
