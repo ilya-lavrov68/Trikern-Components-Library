@@ -363,6 +363,44 @@ test('exactPrimary: акцент бренда не подменяется шаг
   assert.strictEqual(exact.light['accent-active'].hex, '#1957FB');
 });
 
+test('пакет @trikern/ui: готов к публикации в npm', () => {
+  const pkgDir = path.join(__dirname, '..', 'packages/ui');
+  const pkg = JSON.parse(fs.readFileSync(path.join(pkgDir, 'package.json'), 'utf8'));
+
+  // Обязательное для страницы npm и для `npm i` из реестра
+  assert.strictEqual(pkg.name, '@trikern/ui');
+  assert.ok(pkg.version, 'нет version');
+  assert.ok(pkg.license, 'нет license');
+  assert.ok(pkg.repository, 'нет repository — npm не покажет ссылку на репозиторий');
+  assert.strictEqual(pkg.repository.directory, 'packages/ui', 'repository.directory для монорепо');
+  assert.ok(pkg.homepage, 'нет homepage');
+  assert.ok(pkg.bugs, 'нет bugs');
+  assert.ok(Array.isArray(pkg.keywords) && pkg.keywords.length >= 5, 'мало keywords — пакет не найдут');
+
+  // LICENSE должен лежать рядом с package.json, иначе npm не положит его в тарболл
+  assert.ok(fs.existsSync(path.join(pkgDir, 'LICENSE')), 'нет packages/ui/LICENSE');
+  assert.ok(pkg.files.includes('LICENSE'), 'LICENSE не в files');
+  assert.ok(pkg.files.includes('SKILL.md'), 'SKILL.md не в files — агенты не увидят инструкции');
+
+  // Публикация собирает dist сама
+  assert.ok(pkg.scripts.prepublishOnly, 'нет prepublishOnly');
+
+  // Карты исходников не должны попадать в публикацию: пути ведут в ../../src
+  const esmDir = path.join(pkgDir, 'dist/esm');
+  if (fs.existsSync(esmDir)) {
+    const maps = [];
+    const walk = (dir) => {
+      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+        const abs = path.join(dir, e.name);
+        if (e.isDirectory()) walk(abs);
+        else if (e.name.endsWith('.map')) maps.push(abs);
+      }
+    };
+    walk(esmDir);
+    assert.strictEqual(maps.length, 0, `в dist/esm остались .map (${maps.length}) — пути ведут в отсутствующий ../../src`);
+  }
+});
+
 test('пакет @trikern/ui: styles.css сканирует собранные компоненты', () => {
   // Tailwind v4 не заглядывает в node_modules. Без @source классы из вариантов
   // Button/Badge/Card (bg-primary, h-10, …) не попадут в CSS потребителя —

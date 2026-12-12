@@ -24,7 +24,9 @@
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "SKILL.md",
+    "LICENSE"
   ],
   "sideEffects": [
     "*.css"
@@ -66,5 +68,27 @@
   },
   "publishConfig": {
     "access": "public"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ilya-lavrov68/Trikern-Components-Library.git",
+    "directory": "packages/ui"
+  },
+  "homepage": "https://github.com/ilya-lavrov68/Trikern-Components-Library/tree/main/packages/ui#readme",
+  "bugs": {
+    "url": "https://github.com/ilya-lavrov68/Trikern-Components-Library/issues"
+  },
+  "keywords": [
+    "trikern",
+    "design-system",
+    "react",
+    "tailwindcss",
+    "tailwind-v4",
+    "shadcn",
+    "radix-ui",
+    "components",
+    "ui-kit",
+    "tokens",
+    "typescript"
+  ]
 }

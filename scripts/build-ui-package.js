@@ -174,6 +174,8 @@ if (finalizeOnly) {
     console.log(`ESM: .js дописан в ${fixed} файлах dist/esm`);
   }
   writeCjsPackageJson(distDir);
+  const maps = stripSourceMaps(path.join(distDir, 'esm')) + stripSourceMaps(path.join(distDir, 'cjs'));
+  if (maps) console.log(`Карты исходников убраны из dist: ${maps} файлов (пути вели в ../../src)`);
   console.log('dist готов: esm + cjs + styles.css');
   process.exit(0);
 }
@@ -237,6 +239,18 @@ function writeCjsPackageJson(distDir) {
 //   import { cn } from "../../lib/utils"  ✗ ERR_MODULE_NOT_FOUND
 //   import { cn } from "../../lib/utils.js" ✓
 // Бандлеры (Vite/webpack) прощают, чистый ESM — нет.
+function stripSourceMaps(dir) {
+  // Карты ссылаются на ../../../../src/… — этих путей в опубликованном пакете
+  // нет, а весят карты вдвое больше кода. Исходники остаются в репозитории.
+  let removed = 0;
+  for (const abs of listFiles(dir)) {
+    if (!abs.endsWith('.map')) continue;
+    fs.rmSync(abs, { force: true });
+    removed += 1;
+  }
+  return removed;
+}
+
 function addJsExtensions(dir) {
   let changed = 0;
   for (const abs of listFiles(dir)) {
