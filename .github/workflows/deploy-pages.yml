@@ -30,27 +30,23 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: packages/ui-demo/package-lock.json
 
-      - name: Install demo dependencies
-        working-directory: packages/ui-demo
-        run: npm ci
-
-      # Витрина ставит @trikern/ui тарболлом. Тарболл в репозитории не
-      # коммитится (он артефакт сборки), поэтому пакуем его здесь же из
-      # закоммиченного dist — это гарантирует, что витрина проверяет ровно
-      # тот код, что лежит в ветке.
-      - name: Pack @trikern/ui
+      # Порядок важен: зависимость витрины — file:../ui/trikern-ui-0.1.0.tgz.
+      # `npm ci` падает с ENOENT, если тарболла на диске ещё нет, поэтому
+      # пакуем пакет ДО установки зависимостей.
+      #
+      # dist коммитится, поэтому отдельная сборка TypeScript не нужна:
+      # витрина проверяет ровно то, что лежит в ветке.
+      - name: Pack @trikern/ui from committed dist
         working-directory: packages/ui
         run: npm pack
 
-      - name: Install packed package into demo
+      # npm ci здесь не годится: он сверяет sha512 тарболла с lockfile, а
+      # только что собранный пакет имеет другой хеш (EINTEGRITY). Поэтому
+      # lockfile обновляется на месте — в CI это нормально, коммит не нужен.
+      - name: Install demo dependencies
         working-directory: packages/ui-demo
-        run: |
-          npm cache clean --force
-          rm -rf node_modules/@trikern
-          npm install ../ui/trikern-ui-0.1.0.tgz
+        run: npm install
 
       - name: Typecheck
         working-directory: packages/ui-demo
