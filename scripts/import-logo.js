@@ -18,6 +18,9 @@ const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'brand/logo.json');
+// Модуль внутри пакета: импорт не должен уходить за пределы dist — brand/
+// в тарболл не входит, и у потребителя такой импорт сломался бы.
+const DATA_MODULE = path.join(ROOT, 'packages/ui/src/design-system/logo-data.ts');
 
 // ── Разбор SVG ──────────────────────────────────────────────────────────────
 
@@ -157,8 +160,27 @@ function collectedColors(inner) {
   return [...set];
 }
 
+/**
+ * Имя файла → имя варианта.
+ *   WavidenceOriginal.svg → original
+ *   Wavidence Black.svg   → black
+ *   wavidence-white       → white
+ * Дизайнерские имена не должны протекать в API компонента.
+ */
+function variantName(file) {
+  return path
+    .basename(file, path.extname(file))
+    .replace(/^wavidence[\s_-]*/i, '')
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_]+/g, '-')
+    .replace(/[^a-z0-9-]/g, '')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '') || 'original';
+}
+
 function convert(file) {
-  const name = path.basename(file, path.extname(file));
+  const name = variantName(file);
   const source = fs.readFileSync(file, 'utf8');
   const warnings = checkSvg(source, name);
   const parsed = svgToJsx(source, name);
@@ -191,10 +213,17 @@ function main() {
     process.exit(2);
   }
 
-  const files = fs
-    .readdirSync(abs)
-    .filter((f) => f.toLowerCase().endsWith('.svg'))
-    .sort();
+  // Рекурсивно: дизайнер может положить всё в подпапку (например, logo/Wavidence…)
+  const files = [];
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, e.name);
+      if (e.isDirectory()) walk(full);
+      else if (e.name.toLowerCase().endsWith('.svg')) files.push(full);
+    }
+  };
+  walk(abs);
+  files.sort();
 
   if (!files.length) {
     console.error(`В ${abs} нет SVG. Имя файла = имя варианта (brand.svg → variant="brand").`);
@@ -207,9 +236,10 @@ function main() {
 
   for (const f of files) {
     try {
-      const { name, data, warnings } = convert(path.join(abs, f));
+      const { name, data, warnings } = convert(f);
       variants[name] = data;
-      report.push({ name, ok: true, colors: data.colors, viewBox: data.viewBox, kb: (data.bytes / 1024).toFixed(1), warnings });
+      const file = f.startsWith(abs) ? path.relative(abs, f) : path.basename(f);
+      report.push({ name, file, ok: true, colors: data.colors, viewBox: data.viewBox, kb: (data.bytes / 1024).toFixed(1), warnings });
     } catch (e) {
       failed += 1;
       report.push({ name: path.basename(f, '.svg'), ok: false, error: e.message });
@@ -222,7 +252,7 @@ function main() {
       console.log(`  ✗ ${r.name.padEnd(10)} ${r.error}`);
       continue;
     }
-    console.log(`  ✓ ${r.name.padEnd(10)} ${r.viewBox.padEnd(16)} ${r.kb.padStart(6)} kB   цвета: ${r.colors.join(' ') || '—'}`);
+    console.log(`  ✓ ${r.name.padEnd(10)} ← ${String(r.file).padEnd(28)} ${r.kb.padStart(6)} kB   цвета: ${r.colors.join(' ') || '—'}`);
     for (const w of r.warnings) console.log(`      ! ${w}`);
   }
 
@@ -232,8 +262,25 @@ function main() {
   }
 
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
-  fs.writeFileSync(OUT, `${JSON.stringify({ generatedFrom: path.relative(ROOT, abs), variants }, null, 2)}\n`, 'utf8');
+  // Имена исходных файлов сохраняем: при обновлении логотипа видно, что откуда.
+  const origin = {};
+  for (const r of report) if (r.ok) origin[r.name] = r.file;
+  fs.writeFileSync(OUT, `${JSON.stringify({ generatedFrom: path.relative(ROOT, abs), origin, variants }, null, 2)}\n`, 'utf8');
   console.log(`\nЗаписано: ${path.relative(ROOT, OUT)} (${Object.keys(variants).join(', ')})`);
+
+  // Тот же набор — как TS-модуль внутри пакета. Иначе импорт уходит за
+  // пределы dist и у потребителя ломается (brand/logo.json в тарболл не входит).
+  fs.mkdirSync(path.dirname(DATA_MODULE), { recursive: true });
+  const asTs = `// СГЕНЕРИРОВАНО scripts/import-logo.js — не править руками.
+// Исходники дизайнера: ${path.basename(abs)}. Обновить: npm run logo:import.
+import type { LogoSourceMap } from "./logo-types"
+
+export const LOGO_SOURCE: LogoSourceMap = ${JSON.stringify(variants, null, 2)}
+
+export const LOGO_ORIGIN: Record<string, string> = ${JSON.stringify(origin, null, 2)}
+`;
+  fs.writeFileSync(DATA_MODULE, asTs, 'utf8');
+  console.log(`Записано: ${path.relative(ROOT, DATA_MODULE)} (модуль внутри пакета)`);
   console.log('Дальше: npm run ui:build — компонент возьмёт эти варианты.');
 }
 

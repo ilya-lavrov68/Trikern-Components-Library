@@ -8,3 +8,6 @@ node_modules/
 /.brandbook/backup/
 /src/
 /docs/
+
+# Исходники логотипа от дизайнера — не в репозиторий, импорт: npm run logo:import
+/brand/logo.json

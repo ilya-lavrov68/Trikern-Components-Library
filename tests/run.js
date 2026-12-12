@@ -291,7 +291,10 @@ test('buildFileMap: нет незаполненных плейсхолдеров
   const { files } = buildFileMap(brief);
   assert.ok(files.length >= 12);
   for (const f of files) {
-    assert.ok(!/\{\{/.test(f.content), `${f.rel}: ${(f.content.match(/\{\{[^}]*\}\}/g) ?? [])[0]}`);
+    // Плейсхолдер шаблона — это {{идентификатор}}. Объекты JSX вида
+    // {{ __html: … }} или {{ icon: <svg/> }} — легитимный код, а не пропуск.
+    const leftovers = f.content.match(/\{\{\s*[\w.$@-]+\s*\}\}/g) ?? [];
+    assert.strictEqual(leftovers.length, 0, `${f.rel}: ${leftovers[0]}`);
   }
 });
 
@@ -361,6 +364,39 @@ test('exactPrimary: акцент бренда не подменяется шаг
   assert.strictEqual(withActive.light['accent-active'].hex, '#487AFF');
   // без явного значения — фолбэк на primary
   assert.strictEqual(exact.light['accent-active'].hex, '#1957FB');
+});
+
+test('импорт логотипов: имена файлов → варианты, опасное отклоняется', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'logo-'));
+  const write = (name, body) => fs.writeFileSync(path.join(tmp, name), body, 'utf8');
+
+  const ok = '<svg viewBox="0 0 100 100"><path d="M0 0h10v10H0z" fill="#1957FB"/></svg>';
+  write('WavidenceOriginal.svg', ok);
+  write('Wavidence Black.svg', ok.replace('#1957FB', '#000000'));
+  write('Wavidence White.svg', ok.replace('#1957FB', '#FFFFFF'));
+
+  const { execFileSync } = require('node:child_process');
+  const run = () => {
+    try {
+      return { code: 0, out: execFileSync('node', [path.join(__dirname, '..', 'scripts/import-logo.js'), tmp], { encoding: 'utf8' }) };
+    } catch (e) {
+      return { code: e.status, out: String(e.stdout ?? '') + String(e.stderr ?? '') };
+    }
+  };
+
+  const first = run();
+  assert.strictEqual(first.code, 0, 'валидные файлы должны приниматься');
+  for (const name of ['original', 'black', 'white']) {
+    assert.ok(first.out.includes(name), `вариант ${name} не распознан из имени файла`);
+  }
+
+  // Опасные файлы: импорт падает и НИЧЕГО не пишет
+  write('evil.svg', '<svg viewBox="0 0 10 10"><script>alert(1)</script></svg>');
+  const second = run();
+  assert.notStrictEqual(second.code, 0, 'файл со <script> должен отклоняться');
+  assert.ok(second.out.includes('script'), 'причина отказа не названа');
+
+  fs.rmSync(tmp, { recursive: true, force: true });
 });
 
 test('BrandMark: контур не выходит за холст, глиф — три луча по 120°', () => {
