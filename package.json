@@ -54,6 +54,10 @@
     "ui:demo": "npm --prefix packages/ui-demo run dev",
     "logo:import": "node scripts/import-logo.js"
   },
+  "workspaces": [
+    "packages/ui",
+    "packages/ui-demo"
+  ],
   "publishConfig": {
     "access": "public"
   }
