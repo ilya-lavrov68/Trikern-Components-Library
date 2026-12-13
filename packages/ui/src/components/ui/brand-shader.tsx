@@ -89,6 +89,48 @@ const BrandShader = React.forwardRef<BrandShaderHandle, BrandShaderProps>(functi
   // Сколько раз конфиг пересоздавали — по нему перезапускаем canvas
   const [runId, setRunId] = React.useState(0)
   const [unsupported, setUnsupported] = React.useState(false)
+  const hostRef = React.useRef<HTMLDivElement>(null)
+
+  /**
+   * hazeglow читает размер из атрибутов `<canvas>`, а не из CSS, и сам их
+   * не обновляет. В результате канвас остаётся 300×150 — дефолт браузера —
+   * и растягивается стилями на всю секцию: градиент мутный, зерно крупное.
+   * Выставляем буфер по реальному размеру контейнера с учётом DPR и следим
+   * за ресайзом.
+   */
+  React.useEffect(() => {
+    const host = hostRef.current
+    if (!host || unsupported || paused) return
+
+    const fit = () => {
+      const canvas = host.querySelector("canvas")
+      if (!canvas) return
+      const rect = host.getBoundingClientRect()
+      if (rect.width < 1 || rect.height < 1) return
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const w = Math.round(rect.width * dpr)
+      const h = Math.round(rect.height * dpr)
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w
+        canvas.height = h
+        // hazeglow слушает resize канваса — после смены буфера перерисовываем
+        canvas.dispatchEvent(new Event("resize"))
+      }
+    }
+
+    // Канвас может появиться позже (инициализация WebGL) или быть
+    // пересозданным — следим за поддеревом, а не за одним моментом.
+    fit()
+    const mo = new MutationObserver(fit)
+    mo.observe(host, { childList: true, subtree: true })
+    const ro = new ResizeObserver(fit)
+    ro.observe(host)
+    // Двойной кадр: hazeglow успевает создать контекст и выставить свои
+    // дефолтные 300×150 уже после первого тика.
+    const raf = requestAnimationFrame(() => requestAnimationFrame(fit))
+
+    return () => { mo.disconnect(); ro.disconnect(); cancelAnimationFrame(raf) }
+  }, [unsupported, paused, runId])
 
   const config = React.useMemo(
     () =>
@@ -127,6 +169,7 @@ const BrandShader = React.forwardRef<BrandShaderHandle, BrandShaderProps>(functi
 
   return (
     <div
+      ref={hostRef}
       data-slot="brand-shader"
       data-background={background || undefined}
       className={cn(
