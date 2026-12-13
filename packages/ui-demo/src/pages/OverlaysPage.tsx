@@ -295,8 +295,8 @@ export default function OverlaysPage() {
 
       <div className="grid gap-6 md:grid-cols-2">
         <Demo title="Tooltip" note="по наведению и фокусу" code={`<TooltipProvider><Tooltip><TooltipTrigger asChild>…`}>
-          <TooltipProvider>
-            <div className="flex flex-wrap gap-2">
+          <TooltipProvider delayDuration={400}>
+            <div className="flex flex-wrap items-center gap-2">
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button variant="outline">Наведи</Button>
@@ -310,6 +310,16 @@ export default function OverlaysPage() {
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent side="bottom">Справка по компоненту</TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant="ghost" size="icon" aria-label="Архив">
+                    <Archive />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="right" arrow>
+                  В архив — стрелка держит связь с элементом
+                </TooltipContent>
               </Tooltip>
             </div>
           </TooltipProvider>

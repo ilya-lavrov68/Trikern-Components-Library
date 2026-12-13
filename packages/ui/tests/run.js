@@ -492,6 +492,29 @@ test('Dialog держит размер, иконку и не закрывает�
   assert(!/shadow-/.test(d), 'у диалога появилась тень')
 })
 
+test('Tooltip: контраст через тему, а не фиксированные цвета', () => {
+  const tt = fs.readFileSync(path.join(UI, 'tooltip.tsx'), 'utf8')
+
+  // Подсказка была светло-серой в обеих темах: в светлой она висела
+  // на почти белом фоне с контрастом 1.0. Инверсия через пару
+  // foreground/background даёт ~28:1 на тексте и ~11:1 к странице.
+  assert(/bg-foreground text-background/.test(tt), 'подсказка не инвертирует тему')
+  assert(!/--on-dark|#F4F4F4/.test(tt), 'вернулись фиксированные цвета')
+  assert(!/shadow-/.test(tt), 'у подсказки появилась тень')
+
+  // Только проявление: подсказка — реплика, а не событие.
+  assert(!/zoom-in/.test(tt), 'подсказка масштабируется')
+
+  // 320px — это абзац, подсказка на 256 читается
+  assert(/max-w-\[16rem\]/.test(tt), 'ширина подсказки не ограничена 16rem')
+
+  // Закрытие короче появления
+  assert(/data-\[state=closed\]:duration-\[var\(--motion-instant\)\]/.test(tt), 'закрытие не быстрее появления')
+
+  // Стрелка опциональна: у далёкой подсказки нужна, у ближней — шум
+  assert(/arrow\?:\s*boolean/.test(tt) && /TooltipArrow/.test(tt), 'нет стрелки')
+})
+
 test('AlertDialog: полоса тона и кнопка действия не спорят', () => {
   const ad = fs.readFileSync(path.join(UI, 'alert-dialog.tsx'), 'utf8')
 

@@ -1,7 +1,7 @@
 "use strict";
 "use client";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.TooltipTrigger = exports.TooltipProvider = exports.Tooltip = void 0;
+exports.TooltipTrigger = exports.TooltipProvider = exports.TooltipArrow = exports.Tooltip = void 0;
 exports.TooltipContent = TooltipContent;
 const jsx_runtime_1 = require("react/jsx-runtime");
 const TooltipPrimitive = require("@radix-ui/react-tooltip");
@@ -9,11 +9,37 @@ const utils_1 = require("../../lib/utils.js");
 /**
  * Tooltip — подсказка на Radix (Portal, collision-aware позиционирование).
  *
- * Появляется по hover и по keyboard-focus, закрывается по Esc. Задержку
- * задаёт TooltipProvider (delayDuration): 300–500 мс — рабочий диапазон,
- * иначе подсказки начинают мешать.
+ *   <TooltipProvider>
+ *     <Tooltip>
+ *       <TooltipTrigger asChild><Button size="icon" aria-label="Справка">?</Button></TooltipTrigger>
+ *       <TooltipContent side="bottom">Справка по компоненту</TooltipContent>
+ *     </Tooltip>
+ *   </TooltipProvider>
  *
- * Появление короткое (fast) и без отскока: это подсказка, а не событие.
+ * Появляется по hover после задержки и по keyboard-focus — сразу.
+ * Закрывается по Esc и при уходе курсора.
+ *
+ * Что подсказка берёт на себя:
+ *
+ *   контраст   тёмная плашка на светлом фоне и светлая на тёмном — через
+ *              пару foreground/background, а не фиксированные цвета.
+ *              Раньше плашка была светло-серой в обеих темах, и в светлой
+ *              повисала на почти белом фоне с контрастом 1.0: подсказку
+ *              приходилось искать. Подсказка — это единственная поверхность
+ *              библиотеки, которую красят инверсией: она не должна
+ *              конкурировать с контентом, но обязана быть замечена;
+ *   задержка   400 мс по умолчанию — в рабочем диапазоне 300–500.
+ *              Дефолт Radix 700 мс читается как «не отзывчиво»: палец уже
+ *              ушёл, а подсказки всё нет;
+ *   размер     max-w-[16rem], а не 20rem: подсказка — короткая фраза,
+ *              длинная строка на 320px не читается, а сканируется;
+ *   движение   только проявление, без масштаба. Подсказка — реплика,
+ *              а не событие: она не должна привлекать больше внимания,
+ *              чем элемент, к которому относится.
+ *
+ * Не заменяйте подсказкой aria-label: если у элемента есть доступное имя,
+ * подсказка его дублирует и скринридер читает описание дважды. Подсказка —
+ * для того, что не помещается в подпись, а не вместо неё.
  */
 const TooltipProvider = TooltipPrimitive.Provider;
 exports.TooltipProvider = TooltipProvider;
@@ -21,6 +47,10 @@ const Tooltip = TooltipPrimitive.Root;
 exports.Tooltip = Tooltip;
 const TooltipTrigger = TooltipPrimitive.Trigger;
 exports.TooltipTrigger = TooltipTrigger;
-function TooltipContent({ className, sideOffset = 6, children, ...props }) {
-    return ((0, jsx_runtime_1.jsx)(TooltipPrimitive.Portal, { children: (0, jsx_runtime_1.jsx)(TooltipPrimitive.Content, { "data-slot": "tooltip-content", sideOffset: sideOffset, className: (0, utils_1.cn)("z-50 w-fit max-w-xs rounded-[var(--radius-badge,var(--radius-micro))] px-2.5 py-1.5 font-ui", "bg-[var(--on-dark)] text-micro font-medium text-[var(--ink)]", "animate-in fade-in-0 zoom-in-[0.97] duration-[var(--motion-fast)] ease-[var(--ease-brand)]", "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-[var(--motion-instant)]", "motion-reduce:animate-none", className), ...props, children: children }) }));
+const TooltipArrow = TooltipPrimitive.Arrow;
+exports.TooltipArrow = TooltipArrow;
+function TooltipContent({ className, sideOffset = 8, children, arrow = false, ...props }) {
+    return ((0, jsx_runtime_1.jsx)(TooltipPrimitive.Portal, { children: (0, jsx_runtime_1.jsxs)(TooltipPrimitive.Content, { "data-slot": "tooltip-content", sideOffset: sideOffset, className: (0, utils_1.cn)("z-50 w-fit max-w-[16rem] text-balance rounded-[var(--radius-control)] px-2.5 py-1.5 font-ui", 
+            // Инверсия по теме: тёмное на светлом, светлое на тёмном.
+            "bg-foreground text-background text-micro font-medium", "animate-in fade-in-0 duration-[var(--motion-fast)] ease-[var(--ease-brand)]", "data-[side=top]:slide-in-from-bottom-0.5 data-[side=bottom]:slide-in-from-top-0.5", "data-[side=left]:slide-in-from-right-0.5 data-[side=right]:slide-in-from-left-0.5", "data-[state=closed]:animate-out data-[state=closed]:fade-out-0", "data-[state=closed]:duration-[var(--motion-instant)]", "motion-reduce:animate-none", className), ...props, children: [children, arrow ? ((0, jsx_runtime_1.jsx)(TooltipArrow, { "data-slot": "tooltip-arrow", width: 10, height: 5, className: "fill-foreground translate-y-[-1px]" })) : null] }) }));
 }
