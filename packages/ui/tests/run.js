@@ -1,0 +1,308 @@
+#!/usr/bin/env node
+/**
+ * packages/ui/tests/run.js
+ *
+ * Тесты библиотеки — без тест-раннера и без зависимостей: `node` и `fs`.
+ * Проверяют то, что легко сломать незаметно: токены, контраст, правила
+ * движения, отсутствие «ванильных» контролов и отсутствие зашитых цветов.
+ *
+ *   npm test
+ *
+ * Почему не Vitest: тестируем не поведение React-хуков (для этого нужен
+ * DOM и долгий прогрев), а инварианты исходников. Для инвариантов
+ * хватает чтения файлов — тест идёт меньше секунды.
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const HERE = path.dirname(fileURLToPath(import.meta.url))
+const ROOT = path.resolve(HERE, '..')
+const SRC = path.join(ROOT, 'src')
+const UI = path.join(SRC, 'components', 'ui')
+const STYLES = path.join(SRC, 'styles.css')
+
+let passed = 0
+const failures = []
+
+function test(name, fn) {
+  try {
+    fn()
+    passed += 1
+    console.log(`  \u2713 ${name}`)
+  } catch (error) {
+    failures.push({ name, message: error.message })
+    console.log(`  \u2717 ${name}\n      ${error.message.split('\n').join('\n      ')}`)
+  }
+}
+
+function assert(cond, message) {
+  if (!cond) throw new Error(message)
+}
+
+const styles = fs.readFileSync(STYLES, 'utf8')
+
+function readUi() {
+  return fs
+    .readdirSync(UI)
+    .filter((f) => f.endsWith('.tsx'))
+    .map((f) => ({ file: f, text: fs.readFileSync(path.join(UI, f), 'utf8') }))
+}
+
+// ── OKLCH → sRGB, чтобы проверять контраст, а не гадать ─────────────────────
+function oklchToRgb(l, c, hDeg) {
+  const h = (hDeg * Math.PI) / 180
+  const a = c * Math.cos(h)
+  const b = c * Math.sin(h)
+  const l_ = l + 0.3963377774 * a + 0.2158037573 * b
+  const m_ = l - 0.1055613458 * a - 0.0638541728 * b
+  const s_ = l - 0.0894841775 * a - 1.291485548 * b
+  const L = l_ ** 3
+  const M = m_ ** 3
+  const S = s_ ** 3
+  const lin = [
+    4.0767416621 * L - 3.3077115913 * M + 0.2309699292 * S,
+    -1.2684380046 * L + 2.6097574011 * M - 0.3413193965 * S,
+    -0.0041960863 * L - 0.7034186147 * M + 1.707614701 * S,
+  ]
+  return lin.map((v) => {
+    const x = Math.min(1, Math.max(0, v))
+    return x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055
+  })
+}
+
+// oklchToRgb возвращает гамма-кодированный sRGB; для яркости его нужно
+// сначала линеаризовать, иначе контраст занижается вдвое.
+const srgbToLinear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+const relLum = (rgb) => {
+  const [r, g, b] = rgb.map(srgbToLinear)
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+function contrast(rgb1, rgb2) {
+  const a = relLum(rgb1) + 0.05
+  const b = relLum(rgb2) + 0.05
+  return a > b ? a / b : b / a
+}
+
+/** Достаёт oklch(...) по имени токена из блока селектора. */
+function tokensIn(selector) {
+  const start = styles.indexOf(selector)
+  assert(start !== -1, `нет селектора ${selector}`)
+  const block = styles.slice(start, styles.indexOf('}', start))
+  const out = {}
+  const okRe = /--([\w-]+):\s*oklch\(([\d.]+)\s+([\d.]+)\s+([\d.]+)\)/g
+  let m
+  while ((m = okRe.exec(block))) out[m[1]] = oklchToRgb(+m[2], +m[3], +m[4])
+  const hexRe = /--([\w-]+):\s*#([0-9a-fA-F]{6})\b/g
+  while ((m = hexRe.exec(block))) {
+    const n = parseInt(m[2], 16)
+    out[m[1]] = [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]
+  }
+  return out
+}
+
+console.log('\nТокены')
+
+test('motion-токены определены и укладываются в 300 мс', () => {
+  for (const name of ['instant', 'fast', 'base', 'slow']) {
+    const m = styles.match(new RegExp(`--motion-${name}:\\s*(\\d+)ms`))
+    assert(m, `нет --motion-${name}`)
+    assert(+m[1] <= 300, `--motion-${name} = ${m[1]}ms, а бренд требует ≤ 300 мс`)
+  }
+})
+
+test('шкала движения возрастает: instant < fast < base < slow', () => {
+  const val = (n) => +styles.match(new RegExp(`--motion-${n}:\\s*(\\d+)ms`))[1]
+  assert(val('instant') < val('fast'), 'instant должен быть меньше fast')
+  assert(val('fast') < val('base'), 'fast должен быть меньше base')
+  assert(val('base') < val('slow'), 'base должен быть меньше slow')
+})
+
+test('ease-токены бренда заданы', () => {
+  for (const n of ['brand', 'brand-in-out', 'brand-emphasis']) {
+    assert(styles.includes(`--ease-${n}:`), `нет --ease-${n}`)
+  }
+})
+
+test('герой-цвет бренда — #1957FB', () => {
+  const rgb = tokensIn(':root {').primary
+  assert(rgb, 'нет --primary')
+  const hex = rgb.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('')
+  const target = [0x19 / 255, 0x57 / 255, 0xfb / 255]
+  const close = rgb.every((v, i) => Math.abs(v - target[i]) < 0.02)
+  assert(close, `--primary = #${hex}, ожидался #1957fb (±2%)`)
+})
+
+test('палитра холодная: у поверхностей hue ~264', () => {
+  const light = tokensIn(':root {')
+  for (const name of ['background', 'foreground', 'card', 'muted', 'border']) {
+    assert(light[name], `нет токена --${name} в :root`)
+  }
+  // Проверяем не hue напрямую (его съедает перевод), а то, что синий канал
+  // не ниже красного: тёплый сдвиг сразу виден по R > B.
+  for (const name of ['background', 'card', 'muted', 'border']) {
+    const [r, g, b] = light[name]
+    assert(b >= r, `--${name} ушёл в тёплую зону (r=${r.toFixed(3)} > b=${b.toFixed(3)})`)
+    assert(b >= g, `--${name} ушёл в тёплую зону (g=${g.toFixed(3)} > b=${b.toFixed(3)})`)
+  }
+})
+
+console.log('\nКонтраст (WCAG AA = 4.5 для текста, 3.0 для границ)')
+
+test('светлая тема: основной текст ≥ 7 (AAA)', () => {
+  const t = tokensIn(':root {')
+  const ratio = contrast(t.foreground, t.background)
+  assert(ratio >= 7, `foreground/background = ${ratio.toFixed(2)}`)
+})
+
+test('светлая тема: приглушённый текст ≥ 4.5 (AA)', () => {
+  const t = tokensIn(':root {')
+  const ratio = contrast(t['muted-foreground'], t.background)
+  assert(ratio >= 4.5, `muted-foreground/background = ${ratio.toFixed(2)}`)
+})
+
+test('светлая тема: текст на герой-цвете ≥ 4.5', () => {
+  const t = tokensIn(':root {')
+  const ratio = contrast(t['primary-foreground'], t.primary)
+  assert(ratio >= 4.5, `primary-foreground/primary = ${ratio.toFixed(2)}`)
+})
+
+test('светлая тема: сигнальные цвета на фоне ≥ 4.5', () => {
+  const t = tokensIn(':root {')
+  for (const name of ['destructive', 'success', 'warning', 'info']) {
+    const ratio = contrast(t[name], t.background)
+    assert(ratio >= 4.5, `${name}/background = ${ratio.toFixed(2)} (< AA)`)
+  }
+})
+
+test('тёмная тема: текст и сигнальные цвета ≥ 4.5', () => {
+  const t = tokensIn('[data-theme="dark"] {')
+  assert(contrast(t.foreground, t.background) >= 4.5, 'foreground/background')
+  assert(contrast(t['muted-foreground'], t.background) >= 4.5, 'muted-foreground/background')
+  for (const name of ['destructive', 'success', 'warning', 'info']) {
+    const ratio = contrast(t[name], t.background)
+    assert(ratio >= 4.5, `${name}/background = ${ratio.toFixed(2)} (< AA)`)
+  }
+})
+
+console.log('\nПрокрутка')
+
+test('системные ползунки заменены брендовыми', () => {
+  assert(/scrollbar-width:\s*thin/.test(styles), 'нет scrollbar-width: thin (Firefox)')
+  assert(/::-webkit-scrollbar\b/.test(styles), 'нет ::-webkit-scrollbar')
+  assert(/scrollbar-color:/.test(styles), 'нет scrollbar-color (Firefox)')
+})
+
+test('есть утилиты .scrollbar-none и .scrollbar-thin', () => {
+  assert(styles.includes('.scrollbar-none'), 'нет .scrollbar-none')
+  assert(styles.includes('.scrollbar-thin'), 'нет .scrollbar-thin')
+})
+
+test('меню и списки со скроллом используют тонкий скроллбар', () => {
+  const menus = readUi().filter(({ file }) =>
+    ['dropdown-menu.tsx', 'select.tsx', 'context-menu.tsx', 'command.tsx'].includes(file),
+  )
+  assert(menus.length === 4, 'не найдены файлы меню')
+  for (const { file, text } of menus) {
+    assert(/scrollbar-thin/.test(text), `${file}: нет scrollbar-thin`)
+  }
+})
+
+console.log('\nДвижение')
+
+test('ни одна длительность не превышает 300 мс', () => {
+  const bad = []
+  for (const { file, text } of readUi()) {
+    for (const m of text.matchAll(/duration-\[(\d+)ms\]/g)) {
+      if (+m[1] > 300) bad.push(`${file}: ${m[1]}ms`)
+    }
+  }
+  assert(bad.length === 0, `слишком долго: ${bad.join(', ')}`)
+})
+
+test('ядро использует motion-токены, а не числа', () => {
+  const core = ['button.tsx', 'select.tsx', 'dialog.tsx', 'dropdown-menu.tsx', 'tabs.tsx', 'tooltip.tsx', 'toast.tsx', 'card.tsx', 'input.tsx']
+  for (const file of core) {
+    const text = fs.readFileSync(path.join(UI, file), 'utf8')
+    assert(text.includes('var(--motion-'), `${file}: нет ни одного var(--motion-*)`)
+  }
+})
+
+test('анимации уважают prefers-reduced-motion', () => {
+  const bad = []
+  for (const { file, text } of readUi()) {
+    // Анимация состояния обязана быть либо под motion-safe:, либо гаситься
+    // motion-reduce:. Оба способа законны, «просто animate-in» — нет.
+    const animated = /data-\[state=\w+\]:animate-(in|out)|data-\[motion/.test(text)
+    if (animated && !/motion-safe:data-\[/.test(text) && !/motion-reduce/.test(text)) {
+      bad.push(file)
+    }
+  }
+  assert(bad.length === 0, `без motion-reduce: ${bad.join(', ')}`)
+})
+
+console.log('\nЧистота исходников')
+
+test('нет следов генератора брендбука', () => {
+  const bad = []
+  for (const { file, text } of readUi()) {
+    if (/brandbook/i.test(text)) bad.push(file)
+  }
+  assert(bad.length === 0, `упоминают brandbook: ${bad.join(', ')}`)
+})
+
+test('нет нативных select в библиотеке', () => {
+  const bad = []
+  for (const { file, text } of readUi()) {
+    if (/<select\b/.test(text)) bad.push(file)
+  }
+  assert(bad.length === 0, `нативный <select>: ${bad.join(', ')}`)
+  assert(!fs.existsSync(path.join(UI, 'native-select.tsx')), 'native-select.tsx всё ещё существует')
+})
+
+test('нет зашитых hex-цветов в компонентах', () => {
+  const allowed = new Set(['#fff', '#ffffff', '#000', '#000000'])
+  const bad = []
+  for (const { file, text } of readUi()) {
+    for (const m of text.matchAll(/#[0-9a-fA-F]{3,8}\b/g)) {
+      if (!allowed.has(m[0].toLowerCase())) bad.push(`${file}: ${m[0]}`)
+    }
+  }
+  assert(bad.length === 0, `цвета вне токенов: ${bad.slice(0, 5).join(', ')}`)
+})
+
+test('шейдеры не пишутся вручную: GLSL только через hazeglow', () => {
+  const shader = fs.readFileSync(path.join(UI, 'brand-shader.tsx'), 'utf8')
+  assert(/from\s+["']hazeglow["']/.test(shader), 'brand-shader не импортирует hazeglow')
+  assert(!/gl_FragColor|precision mediump|attribute vec2|uniform sampler2D/.test(shader), 'в исходнике остался свой GLSL')
+  const all = readUi().filter(({ file }) => file !== 'brand-shader.tsx')
+  for (const { file, text } of all) {
+    assert(!/gl_FragColor/.test(text), `${file}: свой GLSL`)
+  }
+})
+
+test('экспорт native-select удалён из index.ts', () => {
+  const index = fs.readFileSync(path.join(SRC, 'index.ts'), 'utf8')
+  assert(!index.includes('native-select'), 'index.ts всё ещё экспортирует native-select')
+})
+
+test('каждый компонент в src экспортируется из index.ts', () => {
+  const index = fs.readFileSync(path.join(SRC, 'index.ts'), 'utf8')
+  const missing = []
+  for (const { file } of readUi()) {
+    const name = file.replace(/\.tsx$/, '')
+    if (!index.includes(`./components/ui/${name}`)) missing.push(file)
+  }
+  assert(missing.length === 0, `не экспортированы: ${missing.join(', ')}`)
+})
+
+// ── Итог ────────────────────────────────────────────────────────────────────
+const total = passed + failures.length
+console.log(`\n${passed}/${total} тестов прошло`)
+if (failures.length) {
+  console.log('\nПровалились:')
+  for (const f of failures) console.log(`  · ${f.name}`)
+  process.exitCode = 1
+} else {
+  console.log('Всё чисто.')
+}

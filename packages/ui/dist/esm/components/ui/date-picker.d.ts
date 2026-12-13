@@ -40,4 +40,3 @@ interface DateRangePickerProps {
 declare function DateRangePicker({ value, onChange, placeholder, className, disabled, }: DateRangePickerProps): React.JSX.Element;
 export { DatePicker, DateRangePicker };
 export type { DatePickerProps, DateRangePickerProps };
-//# sourceMappingURL=date-picker.d.ts.map

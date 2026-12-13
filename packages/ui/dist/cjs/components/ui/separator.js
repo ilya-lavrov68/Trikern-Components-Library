@@ -13,4 +13,3 @@ const utils_1 = require("../../lib/utils.js");
 function Separator({ className, orientation = "horizontal", decorative = true, ...props }) {
     return ((0, jsx_runtime_1.jsx)(SeparatorPrimitive.Root, { "data-slot": "separator", decorative: decorative, orientation: orientation, className: (0, utils_1.cn)("shrink-0 bg-border", orientation === "horizontal" ? "h-px w-full" : "h-full w-px", className), ...props }));
 }
-//# sourceMappingURL=separator.js.map

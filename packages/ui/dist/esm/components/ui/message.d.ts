@@ -31,4 +31,3 @@ declare function MessageHeader({ className, ...props }: React.ComponentProps<"di
 declare function MessageAuthor({ className, ...props }: React.ComponentProps<"span">): React.JSX.Element;
 declare function MessageTime({ className, ...props }: React.ComponentProps<"time">): React.JSX.Element;
 export { Message, MessageGroup, MessageAvatar, MessageBody, MessageHeader, MessageAuthor, MessageTime, Bubble, BubbleContent, BubbleMeta };
-//# sourceMappingURL=message.d.ts.map

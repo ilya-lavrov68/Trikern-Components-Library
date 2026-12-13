@@ -27,4 +27,3 @@ exports.CollapsibleTrigger = CollapsibleTrigger;
 function CollapsibleContent({ className, children, ...props }) {
     return ((0, jsx_runtime_1.jsx)(CollapsiblePrimitive.CollapsibleContent, { "data-slot": "collapsible-content", className: className, ...props, children: (0, jsx_runtime_1.jsx)("div", { className: "overflow-hidden motion-safe:data-[state=open]:animate-accordion-down motion-safe:data-[state=closed]:animate-accordion-up", children: children }) }));
 }
-//# sourceMappingURL=collapsible.js.map

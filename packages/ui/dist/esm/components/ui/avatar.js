@@ -53,4 +53,3 @@ function AvatarFallback({ className, name, children, ...props }) {
     return (_jsx("span", { "data-slot": "avatar-fallback", className: cn("flex size-full items-center justify-center rounded-full", tint, className), ...props, children: children ?? (name ? initialsOf(name) : null) }));
 }
 export { Avatar, AvatarFallback, AvatarImage };
-//# sourceMappingURL=avatar.js.map

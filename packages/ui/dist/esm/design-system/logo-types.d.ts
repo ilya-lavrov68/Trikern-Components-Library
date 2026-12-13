@@ -15,4 +15,3 @@ export interface LogoVariantSource {
     bytes?: number;
 }
 export type LogoSourceMap = Record<string, LogoVariantSource>;
-//# sourceMappingURL=logo-types.d.ts.map

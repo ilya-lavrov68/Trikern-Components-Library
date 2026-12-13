@@ -35,7 +35,7 @@ function CommandInput({ className, ...props }) {
     return (_jsxs("div", { "data-slot": "command-input-wrapper", className: "flex h-10 items-center gap-2 border-b px-3", children: [_jsx(Search, { className: "size-4 shrink-0 text-muted-foreground", "aria-hidden": true }), _jsx(CommandPrimitive.Input, { "data-slot": "command-input", className: cn("flex h-10 w-full bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50", className), ...props })] }));
 }
 function CommandList({ className, ...props }) {
-    return (_jsx(CommandPrimitive.List, { "data-slot": "command-list", className: cn("max-h-[300px] scroll-py-1 overflow-x-hidden overflow-y-auto", className), ...props }));
+    return (_jsx(CommandPrimitive.List, { "data-slot": "command-list", className: cn("max-h-[300px] scroll-py-1 overflow-x-hidden overflow-y-auto scrollbar-thin", className), ...props }));
 }
 function CommandEmpty({ ...props }) {
     return _jsx(CommandPrimitive.Empty, { "data-slot": "command-empty", className: "py-6 text-center text-sm text-muted-foreground", ...props });
@@ -53,4 +53,3 @@ function CommandShortcut({ className, ...props }) {
     return _jsx("span", { "data-slot": "command-shortcut", className: cn("ml-auto font-mono text-xs tracking-widest text-muted-foreground", className), ...props });
 }
 export { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut, };
-//# sourceMappingURL=command.js.map

@@ -28,4 +28,3 @@ function ToggleGroupItem({ className, variant, size, ...props }) {
     return (_jsx(ToggleGroupPrimitive.Item, { "data-slot": "toggle-group-item", className: cn(toggleVariants({ variant, size }), "min-w-0 shrink-0 px-2.5", className), ...props }));
 }
 export { ToggleGroup, ToggleGroupItem };
-//# sourceMappingURL=toggle-group.js.map

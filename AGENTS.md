@@ -1,58 +1,80 @@
 # AGENTS.md — указатель для ИИ-агентов
 
-В репозитории **два разных продукта**. Определи, с каким работаешь, — от этого
-зависит документ и правила. Не смешивай их.
+Один продукт: **дизайн-система `@trikern/ui`** и её витрина. Генератора больше
+нет (`packages/brandbook` удалён), шаблонов нет — компоненты написаны руками.
 
-| Задача | Продукт | Читать |
-|---|---|---|
-| Собрать интерфейс на готовых компонентах Trikern | `@trikern/ui` (`packages/ui`) | [`packages/ui/SKILL.md`](packages/ui/SKILL.md) |
-| Менять саму библиотеку (компоненты, токены, шейдер) | `@trikern/ui` (`packages/ui`) | правится напрямую: `src/` — обычный исходник |
-| Сделать дизайн-систему под **свой** бренд из брендбука | `trikern-brandbook` (`packages/brandbook`, CLI) | [`packages/brandbook/SKILL.md`](packages/brandbook/SKILL.md) |
-| Поднять библиотеку под **другой бренд** | генератор в новый пакет, эта библиотека не трогается | [`packages/brandbook/SKILL.md`](packages/brandbook/SKILL.md) |
-| Поменять/посмотреть, как выглядит дизайн-система | витрина (`packages/ui-demo`) | `npm run demo` → `:5173` |
+| Задача | Читать |
+|---|---|
+| Собрать интерфейс на готовых компонентах Trikern | [`packages/ui/SKILL.md`](packages/ui/SKILL.md) |
+| Понять устройство библиотеки и сборку | [`packages/ui/README.md`](packages/ui/README.md) |
+| Поменять саму библиотеку (компоненты, токены, градиент) | правится напрямую: `packages/ui/src` — обычный исходник |
+| Посмотреть, как выглядит дизайн-система | `npm run demo` → `:5173` |
+| Опубликовать пакет | [`packages/ui/PUBLISHING.md`](packages/ui/PUBLISHING.md) |
 
 **Публичная витрина:** https://ilya-lavrov68.github.io/Trikern-Components-Library/
 (деплой — `.github/workflows/deploy-pages.yml`, из `main`).
 
+---
+
+## Обязательный процесс
+
+Любая **крупная** правка начинается с допроса по протоколу
+[`skills/grill-me`](skills/grill-me/SKILL.md) и
+[`skills/grilling`](skills/grilling/SKILL.md). Крупная — это:
+
+- публичный API компонента (новый проп, вариант, переименование);
+- токены: цвет, радиусы, шкала движения, типографика;
+- структура пакета и точка входа (`src/index.ts`);
+- визуальный язык в целом (палитра, референсы, характер анимаций).
+
+Компоненты, тесты и документация — рутина, для них допрос не нужен.
+
+Правила допроса: **факты ищет агент, решения принимает владелец.** Вопрос
+задаётся с рекомендацией и причиной, раунд — не больше 6 вопросов, ответы
+фиксируются дословно. Не начинай переписывать, пока владелец не выбрал.
+
+---
+
 ## Три вещи, на которых спотыкаются чаще всего
 
-1. **`@trikern/ui` нет в npm.** `npm i @trikern/ui` → 404. Ставится тарболлом
-   `packages/ui/trikern-ui-0.1.0.tgz`. `npm i github:…` ставит **генератор**,
-   а не пакет компонентов.
-2. **Без `import "@trikern/ui/styles.css"` компоненты отрисуются без стилей.**
-   Порядок: `@import "tailwindcss"` → `@import "@trikern/ui/styles.css"`.
-3. **`packages/ui/src` — обычный исходник.** Правится руками, сборка его не
-   затирает. Генератор живёт отдельно (`packages/brandbook`) и догоняет
-   библиотеку через `npm run sync` — это явное действие, а не часть `build`.
-   Если правил шаблон генератора, а не библиотеку, запускай `sync`.
+1. **Без `import "@trikern/ui/styles.css"` компоненты отрисуются без стилей.**
+   Порядок: `@import "tailwindcss"` → `@import "tw-animate-css"` →
+   `@import "@trikern/ui/styles.css"`.
+2. **`packages/ui/src` — обычный исходник.** Правка руками, генерации нет.
+   После правок в `src` пересобирай `dist`: `npm run build` (он коммитится).
+3. **За шейдеры отвечает `hazeglow`.** Свой GLSL не пишем. `BrandShader` —
+   обёртка, которая переводит токены темы в конфиг hazeglow. Если нужен
+   другой градиент — меняй конфиг или палитру, а не добавляй шейдер.
+
+---
 
 ## Проверки перед ответом «готово»
 
 ```bash
-npm test            # тесты генератора (63)
+npm test            # инварианты: токены, контраст, движение, чистота
 npm run build       # packages/ui: tsc → dist + styles.css
 npm run typecheck   # ui + ui-demo
-npm run sync:check  # шаблоны генератора и src библиотеки не разошлись
+npm run demo:build  # если трогал витрину
 ```
 
-Если менял шаблоны или бриф генератора — прогоняй все четыре. Если менял
-только библиотеку — достаточно `build` и `typecheck`. Если только демо или
-документацию — `typecheck`.
+Менял только демо или документацию — достаточно `typecheck`.
+
+---
 
 ## Структура
 
 ```
 packages/ui/              @trikern/ui — библиотека
   src/                    исходник: правится руками
-  dist/                   сборка (tsc), коммитится для установки из git
+    components/ui/        70 компонентов
+    styles.css            токены: цвет, радиусы, движение, прокрутка
+  brand/trikern.json      справка по бренду (не конфиг генератора)
+  tests/run.js            тесты инвариантов
+  dist/                   сборка (tsc), коммитится
   SKILL.md                скилл использования компонентов
 packages/ui-demo/         витрина (Vite + React 19 + Tailwind v4) → GitHub Pages
-packages/brandbook/       trikern-brandbook — генератор, отдельный инструмент
-  lib/                    ядро: токены, каталог, рендер, генерация
-  templates/              шаблоны компонентов и globals.css
-  brand/trikern.json      канонический бриф Trikern
-  build-ui-package.js     sync: шаблоны → packages/ui/src
-  SKILL.md                скилл генератора
-scripts/import-logo.js    SVG дизайнера → logo-data.ts
+scripts/                  import-logo.js, finalize-dist.js
+skills/grill-me/          обязательный скилл допроса
+skills/grilling/          протокол допроса
 site/assets/              логотип и фавикон для README
 ```

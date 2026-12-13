@@ -83,4 +83,3 @@ function CarouselNext({ className, variant = "outline", size = "icon", ...props 
     const { orientation, scrollNext, canScrollNext } = useCarousel();
     return ((0, jsx_runtime_1.jsx)(button_1.Button, { variant: variant, size: size, className: (0, utils_1.cn)("absolute size-8 rounded-full", orientation === "horizontal" ? "top-1/2 -right-12 -translate-y-1/2" : "-bottom-12 left-1/2 -translate-x-1/2 rotate-90", className), disabled: !canScrollNext, onClick: scrollNext, "aria-label": "\u0421\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0439 \u0441\u043B\u0430\u0439\u0434", ...props, children: (0, jsx_runtime_1.jsx)(lucide_react_1.ArrowRight, { className: "size-4" }) }));
 }
-//# sourceMappingURL=carousel.js.map

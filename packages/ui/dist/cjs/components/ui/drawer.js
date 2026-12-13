@@ -54,4 +54,3 @@ DrawerTitle.displayName = vaul_1.Drawer.Title.displayName;
 const DrawerDescription = React.forwardRef(({ className, ...props }, ref) => ((0, jsx_runtime_1.jsx)(vaul_1.Drawer.Description, { ref: ref, className: (0, utils_1.cn)("text-sm text-muted-foreground", className), ...props })));
 exports.DrawerDescription = DrawerDescription;
 DrawerDescription.displayName = vaul_1.Drawer.Description.displayName;
-//# sourceMappingURL=drawer.js.map

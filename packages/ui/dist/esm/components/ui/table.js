@@ -62,4 +62,3 @@ function TableEmpty({ colSpan, title = "Ничего не найдено", descr
     return (_jsx(TableBody, { children: _jsx(TableRow, { className: "hover:bg-transparent", children: _jsx(TableCell, { colSpan: colSpan, className: cn("py-12", className), children: _jsxs("div", { className: "flex flex-col items-center gap-2 text-center", children: [_jsx("span", { className: "text-muted-foreground [&_svg]:size-8", "aria-hidden": "true", children: icon ?? _jsx(Inbox, {}) }), _jsx("p", { className: "font-bold text-foreground", children: title }), description ? _jsx("p", { className: "max-w-sm text-sm text-muted-foreground", children: description }) : null, children ? _jsx("div", { className: "mt-2", children: children }) : null] }) }) }) }));
 }
 export { Table, TableBody, TableCaption, TableCell, TableEmpty, TableFooter, TableHead, TableHeader, TableLoading, TableRow, };
-//# sourceMappingURL=table.js.map

@@ -57,4 +57,3 @@ function AvatarFallback({ className, name, children, ...props }) {
     const tint = name ? FALLBACK_TINTS[hashToIndex(name, FALLBACK_TINTS.length)] : null;
     return ((0, jsx_runtime_1.jsx)("span", { "data-slot": "avatar-fallback", className: (0, utils_1.cn)("flex size-full items-center justify-center rounded-full", tint, className), ...props, children: children ?? (name ? initialsOf(name) : null) }));
 }
-//# sourceMappingURL=avatar.js.map

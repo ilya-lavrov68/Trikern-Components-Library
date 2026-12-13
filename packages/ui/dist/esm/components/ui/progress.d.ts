@@ -20,4 +20,3 @@ declare function Progress({ className, value, max, label, showValue, ...props }:
     showValue?: boolean;
 }): React.JSX.Element;
 export { Progress };
-//# sourceMappingURL=progress.d.ts.map

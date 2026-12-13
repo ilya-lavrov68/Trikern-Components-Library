@@ -71,4 +71,3 @@ function MenubarSubContent({ className, ...props }) {
     return (_jsx(MenubarPrimitive.SubContent, { "data-slot": "menubar-sub-content", className: cn("z-50 min-w-[8rem] overflow-hidden rounded-[var(--radius-item)] border bg-[var(--surface-container)] p-1 text-foreground shadow-lg", className), ...props }));
 }
 export { Menubar, MenubarCheckboxItem, MenubarContent, MenubarGroup, MenubarItem, MenubarLabel, MenubarMenu, MenubarPortal, MenubarRadioGroup, MenubarRadioItem, MenubarSeparator, MenubarShortcut, MenubarSub, MenubarSubContent, MenubarSubTrigger, MenubarTrigger, };
-//# sourceMappingURL=menubar.js.map

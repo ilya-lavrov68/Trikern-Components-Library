@@ -30,4 +30,3 @@ interface QuestionnaireProps {
 declare function Questionnaire({ steps, onComplete, className, finishLabel }: QuestionnaireProps): React.JSX.Element | null;
 export { Questionnaire };
 export type { QuestionnaireStep, QuestionnaireProps };
-//# sourceMappingURL=questionnaire.d.ts.map

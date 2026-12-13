@@ -24,4 +24,3 @@ declare function ButtonGroup({ className, orientation, ...props }: React.Compone
 /** ButtonGroupSeparator — вертикальная черта между группами действий. */
 declare function ButtonGroupSeparator({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
 export { ButtonGroup, ButtonGroupSeparator };
-//# sourceMappingURL=button-group.d.ts.map

@@ -27,4 +27,3 @@ declare function Bubble({ className, align, variant, ...props }: React.Component
 declare function BubbleContent({ className, variant, align, ...props }: React.ComponentProps<"div"> & VariantProps<typeof bubbleContentVariants>): React.JSX.Element;
 declare function BubbleMeta({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
 export { Bubble, BubbleContent, BubbleMeta };
-//# sourceMappingURL=bubble.d.ts.map

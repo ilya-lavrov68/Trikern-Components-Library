@@ -57,4 +57,3 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }) {
         }, ...props }));
 }
 export { Calendar, ru };
-//# sourceMappingURL=calendar.js.map

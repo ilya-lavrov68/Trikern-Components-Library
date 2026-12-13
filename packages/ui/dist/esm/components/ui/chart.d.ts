@@ -68,4 +68,3 @@ declare function ChartLegendContent({ className, hideIcon, payload, verticalAlig
 }): React.JSX.Element | null;
 export { ChartContainer, ChartTooltip, ChartTooltipContent, ChartLegend, ChartLegendContent, ChartStyle, useChart, };
 export type { ChartConfig };
-//# sourceMappingURL=chart.d.ts.map

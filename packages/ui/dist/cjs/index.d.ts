@@ -46,7 +46,6 @@ export * from "./components/ui/input-otp.js";
 export * from "./components/ui/item.js";
 export * from "./components/ui/kbd.js";
 export * from "./components/ui/menubar.js";
-export * from "./components/ui/native-select.js";
 export * from "./components/ui/navigation-menu.js";
 export * from "./components/ui/scroll-area.js";
 export * from "./components/ui/slider.js";

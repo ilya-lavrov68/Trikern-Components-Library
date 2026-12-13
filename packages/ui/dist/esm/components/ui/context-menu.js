@@ -36,7 +36,7 @@ function ContextMenuSubContent({ className, ...props }) {
     return (_jsx(ContextMenuPrimitive.SubContent, { "data-slot": "context-menu-sub-content", className: cn("z-50 min-w-[8rem] overflow-hidden rounded-[var(--radius-item)] border bg-[var(--surface-container)] p-1 text-foreground shadow-lg", className), ...props }));
 }
 function ContextMenuContent({ className, ...props }) {
-    return (_jsx(ContextMenuPrimitive.Portal, { children: _jsx(ContextMenuPrimitive.Content, { "data-slot": "context-menu-content", className: cn("z-50 max-h-[var(--radix-context-menu-content-available-height)] min-w-[8rem] overflow-y-auto overflow-x-hidden font-ui", "rounded-[var(--radius-item)] border bg-[var(--surface-container)] p-1 text-foreground shadow-lg", "motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in-0 motion-safe:data-[state=open]:zoom-in-95", className), ...props }) }));
+    return (_jsx(ContextMenuPrimitive.Portal, { children: _jsx(ContextMenuPrimitive.Content, { "data-slot": "context-menu-content", className: cn("z-50 max-h-[var(--radix-context-menu-content-available-height)] min-w-[8rem] overflow-y-auto overflow-x-hidden font-ui scrollbar-thin", "rounded-[var(--radius-item)] border bg-[var(--surface-container)] p-1 text-foreground shadow-lg", "motion-safe:duration-[var(--motion-fast)] motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in-0 motion-safe:data-[state=open]:zoom-in-95", className), ...props }) }));
 }
 function ContextMenuItem({ className, inset, variant = "default", ...props }) {
     return (_jsx(ContextMenuPrimitive.Item, { "data-slot": "context-menu-item", "data-variant": variant, className: cn("relative flex cursor-default items-center gap-2 rounded-[var(--radius-item)] px-2 py-1.5 text-sm outline-none select-none", "focus:bg-accent focus:text-accent-foreground", "data-[disabled]:pointer-events-none data-[disabled]:opacity-50", "data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10", "[&_svg:not([class*='size-'])]:size-4", inset && "pl-8", className), ...props }));
@@ -57,4 +57,3 @@ function ContextMenuShortcut({ className, ...props }) {
     return _jsx("span", { "data-slot": "context-menu-shortcut", className: cn("ml-auto font-mono text-xs tracking-widest text-muted-foreground", className), ...props });
 }
 export { ContextMenu, ContextMenuCheckboxItem, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuLabel, ContextMenuPortal, ContextMenuRadioGroup, ContextMenuRadioItem, ContextMenuSeparator, ContextMenuShortcut, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, ContextMenuTrigger, };
-//# sourceMappingURL=context-menu.js.map

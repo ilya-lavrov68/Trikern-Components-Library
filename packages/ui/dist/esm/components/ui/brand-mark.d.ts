@@ -52,4 +52,3 @@ interface BrandMarkProps extends Omit<React.SVGProps<SVGSVGElement>, "variant"> 
 }
 declare function BrandMark({ variant, size, withWordmark, wordmark, className, wordmarkClassName, ...props }: BrandMarkProps): React.JSX.Element;
 export { BrandMark, squirclePath, FALLBACK_SURFACES as BRAND_MARK_SURFACES };
-//# sourceMappingURL=brand-mark.d.ts.map

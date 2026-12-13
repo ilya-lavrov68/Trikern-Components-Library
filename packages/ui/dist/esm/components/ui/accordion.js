@@ -29,4 +29,3 @@ function AccordionContent({ className, children, ...props }) {
         "motion-safe:data-[state=closed]:animate-accordion-up", "motion-safe:data-[state=open]:animate-accordion-down", className), ...props, children: _jsx("div", { className: "pb-4 text-muted-foreground", children: children }) }));
 }
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger };
-//# sourceMappingURL=accordion.js.map

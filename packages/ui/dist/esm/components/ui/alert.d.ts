@@ -15,4 +15,3 @@ declare function Alert({ className, variant, icon, children, ...props }: React.C
 declare function AlertTitle({ className, ...props }: React.ComponentProps<"p">): React.JSX.Element;
 declare function AlertDescription({ className, ...props }: React.ComponentProps<"p">): React.JSX.Element;
 export { Alert, AlertDescription, AlertTitle, alertVariants };
-//# sourceMappingURL=alert.d.ts.map

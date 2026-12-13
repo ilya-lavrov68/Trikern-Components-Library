@@ -44,4 +44,3 @@ function PaginationEllipsis({ className, ...props }) {
     return (_jsxs("span", { "aria-hidden": true, "data-slot": "pagination-ellipsis", className: cn("flex size-9 items-center justify-center", className), ...props, children: [_jsx(MoreHorizontal, { className: "size-4" }), _jsx("span", { className: "sr-only", children: "\u0415\u0449\u0451 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u044B" })] }));
 }
 export { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious, };
-//# sourceMappingURL=pagination.js.map

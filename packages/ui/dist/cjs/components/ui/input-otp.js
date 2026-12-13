@@ -41,4 +41,3 @@ function InputOTPSlot({ index, className, ...props }) {
 function InputOTPSeparator({ ...props }) {
     return ((0, jsx_runtime_1.jsx)("div", { "data-slot": "input-otp-separator", role: "separator", ...props, children: (0, jsx_runtime_1.jsx)(lucide_react_1.Minus, { className: "size-4 text-muted-foreground" }) }));
 }
-//# sourceMappingURL=input-otp.js.map

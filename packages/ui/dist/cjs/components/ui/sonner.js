@@ -56,4 +56,3 @@ function Toaster({ className, toastOptions, theme, ...props }) {
             // motion не отключаем: sonner сам уважает prefers-reduced-motion
         }, ...props }));
 }
-//# sourceMappingURL=sonner.js.map

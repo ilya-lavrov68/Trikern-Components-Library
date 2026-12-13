@@ -8,8 +8,13 @@ const class_variance_authority_1 = require("class-variance-authority");
 const utils_1 = require("../../lib/utils.js");
 /**
  * Typography — шкала текста бренда.
- * Сгенерировано brandbook: heading Sora, body Inter,
- * вес 700, плотность normal.
+ *
+ * Две семьи: Sora для заголовков и титулов, Inter для тела, Geist Mono для
+ * кода. Шкала построена на плотном трекинге заголовков (tracking-tight):
+ * крупный текст без этого «рассыпается» и выглядит любительски.
+ *
+ * Роли, а не размеры: `display` — витринный титул, `h1`–`h4` — секции,
+ * `lead`/`body`/`small` — текст, `caption` — подпись, `code` — код.
  */
 const typographyVariants = (0, class_variance_authority_1.cva)("text-foreground", {
     variants: {
@@ -52,4 +57,3 @@ function Typography({ variant = "body", as, asChild, className, ...props }) {
     const Comp = asChild ? react_slot_1.Slot : as ?? defaultTag[variant ?? "body"];
     return ((0, jsx_runtime_1.jsx)(Comp, { "data-slot": "typography", "data-variant": variant, className: (0, utils_1.cn)(typographyVariants({ variant }), className), ...props }));
 }
-//# sourceMappingURL=typography.js.map

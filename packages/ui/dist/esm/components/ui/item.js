@@ -79,4 +79,3 @@ function ItemSeparator({ className, ...props }) {
     return _jsx("div", { "data-slot": "item-separator", role: "separator", className: cn("mx-3 h-px bg-border", className), ...props });
 }
 export { Item, ItemGroup, ItemMedia, ItemContent, ItemTitle, ItemDescription, ItemActions, ItemSeparator, };
-//# sourceMappingURL=item.js.map

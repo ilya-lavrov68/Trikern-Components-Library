@@ -17,7 +17,11 @@ import {
   InputOTPSeparator,
   InputOTPSlot,
   Kbd,
-  NativeSelect,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Slider,
   Switch,
   Tabs,
@@ -198,14 +202,21 @@ export default function AdvancedPage() {
           </div>
         </Demo>
 
-        <Demo title="NativeSelect" note="системный select — барабан на телефоне" code={`<NativeSelect defaultValue="ru">…</NativeSelect>`}>
-          <div className="grid gap-2">
-            <NativeSelect defaultValue="ru" aria-label="Язык">
-              <option value="ru">Русский</option>
-              <option value="en">English</option>
-              <option value="de">Deutsch</option>
-            </NativeSelect>
-            <span className="text-xs text-muted-foreground">Для 3–10 вариантов часто лучше кастомного списка.</span>
+        <Demo title="Select" note="один язык выбора — Radix, без нативных контролов" code={`<Select defaultValue="ru">\n  <SelectTrigger aria-label="Язык" />\n</Select>`}>
+          <div className="grid max-w-xs gap-2">
+            <Select defaultValue="ru">
+              <SelectTrigger aria-label="Язык">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ru">Русский</SelectItem>
+                <SelectItem value="en">English</SelectItem>
+                <SelectItem value="de">Deutsch</SelectItem>
+              </SelectContent>
+            </Select>
+            <span className="text-xs text-muted-foreground">
+              В дизайн-системе один select — тот, что принадлежит бренду.
+            </span>
           </div>
         </Demo>
       </div>

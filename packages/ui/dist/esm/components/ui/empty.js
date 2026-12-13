@@ -47,4 +47,3 @@ function EmptyContent({ className, ...props }) {
     return _jsx("div", { "data-slot": "empty-content", className: cn("flex flex-wrap items-center justify-center gap-2", className), ...props });
 }
 export { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription, EmptyContent };
-//# sourceMappingURL=empty.js.map

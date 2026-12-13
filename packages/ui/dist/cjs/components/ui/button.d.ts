@@ -1,13 +1,26 @@
 import * as React from "react";
 import { type VariantProps } from "class-variance-authority";
 /**
- * Button — brand variants.
- * Сгенерировано brandbook из .brandbook/brief.json.
- * Варианты: default, secondary, outline, ghost, link, destructive
- * Размеры: sm, md, lg, icon
+ * Button — основная кнопка бренда.
  *
- * Правьте этот файл свободно: `brandbook generate` не перезапишет его без
- * флага --force (файл с изменённым хэшем считается «вашим»).
+ * Характер: спокойная поверхность, один герой-цвет, ответ на нажатие
+ * быстрее, чем глаз успевает заметить. Дизайн в духе Helium и Revolut:
+ * кнопка не «прыгает», а сжимается на 1px и меняет цвет за 90 мс —
+ * ощущение скорости даёт именно сжатие, а не длинный градиент.
+ *
+ * Скорость — из токенов, не «на глаз»:
+ *   hover / focus  → --motion-fast (140 мс)
+ *   нажатие        → --motion-instant (90 мс)
+ *
+ * Варианты:
+ *   default      герой-цвет (один CTA на экран)
+ *   secondary    нейтральная поверхность
+ *   outline      контур, прозрачный фон
+ *   ghost        только текст, фон по наведению
+ *   link         текстовая ссылка
+ *   destructive  необратимое действие
+ *
+ * Размеры: sm | md | lg | icon
  */
 declare const buttonVariants: (props?: ({
     variant?: "default" | "secondary" | "outline" | "ghost" | "link" | "destructive" | null | undefined;
@@ -16,6 +29,7 @@ declare const buttonVariants: (props?: ({
 } & import("class-variance-authority/dist/types").ClassProp) | undefined) => string;
 export interface ButtonProps extends React.ComponentProps<"button">, VariantProps<typeof buttonVariants> {
     asChild?: boolean;
+    /** Показывает спиннер и блокирует повторное нажатие. */
     loading?: boolean;
     leftIcon?: React.ReactNode;
     rightIcon?: React.ReactNode;

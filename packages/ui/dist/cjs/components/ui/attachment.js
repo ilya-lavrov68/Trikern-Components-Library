@@ -11,4 +11,3 @@ function Attachment({ name, size, icon, onRemove, removeLabel = "Удалить 
 function AttachmentGroup({ className, ...props }) {
     return (0, jsx_runtime_1.jsx)("div", { "data-slot": "attachment-group", className: (0, utils_1.cn)("flex flex-wrap gap-2", className), ...props });
 }
-//# sourceMappingURL=attachment.js.map

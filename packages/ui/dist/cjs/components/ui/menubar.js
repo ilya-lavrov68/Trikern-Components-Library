@@ -88,4 +88,3 @@ function MenubarSubTrigger({ className, inset, children, ...props }) {
 function MenubarSubContent({ className, ...props }) {
     return ((0, jsx_runtime_1.jsx)(MenubarPrimitive.SubContent, { "data-slot": "menubar-sub-content", className: (0, utils_1.cn)("z-50 min-w-[8rem] overflow-hidden rounded-[var(--radius-item)] border bg-[var(--surface-container)] p-1 text-foreground shadow-lg", className), ...props }));
 }
-//# sourceMappingURL=menubar.js.map

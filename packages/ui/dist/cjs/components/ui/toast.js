@@ -32,8 +32,13 @@ const toastVariants = (0, class_variance_authority_1.cva)([
     "rounded-[var(--radius-card,var(--radius-item))] border p-4 pr-10 shadow-lg",
     "data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none",
     "data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)]",
-    "motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:slide-in-from-bottom-full",
-    "motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:fade-out-80",
+    // Тост выезжает снизу за base (200 мс): его читают, а не отслеживают.
+    // Уходит быстрее — интерфейс не должен ждать уведомление.
+    "data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom-4 data-[state=open]:fade-in-0",
+    "data-[state=open]:duration-[var(--motion-base)] data-[state=open]:ease-[var(--ease-brand)]",
+    "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-bottom-2",
+    "data-[state=closed]:duration-[var(--motion-fast)]",
+    "motion-reduce:animate-none",
 ], {
     variants: {
         variant: {
@@ -77,4 +82,3 @@ function useToast() {
     }, []);
     return { toasts, show, dismiss };
 }
-//# sourceMappingURL=toast.js.map

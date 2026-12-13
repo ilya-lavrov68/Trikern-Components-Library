@@ -35,4 +35,3 @@ function AccordionContent({ className, children, ...props }) {
         // Radix сам обновляет --radix-accordion-content-height под фактическую высоту
         "motion-safe:data-[state=closed]:animate-accordion-up", "motion-safe:data-[state=open]:animate-accordion-down", className), ...props, children: (0, jsx_runtime_1.jsx)("div", { className: "pb-4 text-muted-foreground", children: children }) }));
 }
-//# sourceMappingURL=accordion.js.map

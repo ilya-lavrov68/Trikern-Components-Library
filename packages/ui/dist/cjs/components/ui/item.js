@@ -88,4 +88,3 @@ function ItemActions({ className, ...props }) {
 function ItemSeparator({ className, ...props }) {
     return (0, jsx_runtime_1.jsx)("div", { "data-slot": "item-separator", role: "separator", className: (0, utils_1.cn)("mx-3 h-px bg-border", className), ...props });
 }
-//# sourceMappingURL=item.js.map

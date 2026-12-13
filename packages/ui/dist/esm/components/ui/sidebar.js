@@ -63,4 +63,3 @@ function SidebarSeparator({ className, ...props }) {
     return _jsx("div", { "data-slot": "sidebar-separator", role: "separator", className: cn("my-1 h-px bg-border", className), ...props });
 }
 export { Sidebar, SidebarContent, SidebarContext, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarSeparator, SidebarTrigger, useSidebar, };
-//# sourceMappingURL=sidebar.js.map

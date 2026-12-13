@@ -17,4 +17,3 @@ function Combobox({ options, value, onChange, placeholder = "Выберите…
                                             setOpen(false);
                                         }, children: [(0, jsx_runtime_1.jsx)(lucide_react_1.Check, { className: (0, utils_1.cn)("size-4", value === option.value ? "opacity-100" : "opacity-0"), "aria-hidden": true }), option.label] }, option.value))) })] })] }) })] }));
 }
-//# sourceMappingURL=combobox.js.map

@@ -23,4 +23,3 @@ function Questionnaire({ steps, onComplete, className, finishLabel = "Готов
                         }, disabled: !answers[step.id], children: isLast ? finishLabel : "Далее" })] })] }));
 }
 export { Questionnaire };
-//# sourceMappingURL=questionnaire.js.map

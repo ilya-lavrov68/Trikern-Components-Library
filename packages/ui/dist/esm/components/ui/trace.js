@@ -44,4 +44,3 @@ function TraceStep({ className, status = "done", title, detail, duration, ...pro
     return (_jsxs("div", { "data-slot": "trace-step", className: cn("flex items-start gap-2.5 border-t px-3 py-2 text-sm", className), ...props, children: [_jsx("span", { className: cn("mt-1.5 size-1.5 shrink-0 rounded-full", style.dot), "aria-hidden": true }), _jsxs("span", { className: "flex min-w-0 flex-col gap-0.5", children: [_jsxs("span", { className: "flex items-center gap-2", children: [title, _jsx("span", { className: "sr-only", children: style.label }), duration && _jsx("span", { className: "text-xs text-muted-foreground", children: duration })] }), detail && _jsx("span", { className: "font-mono text-xs break-words text-muted-foreground", children: detail })] })] }));
 }
 export { Trace, TraceHeader, TraceStep };
-//# sourceMappingURL=trace.js.map

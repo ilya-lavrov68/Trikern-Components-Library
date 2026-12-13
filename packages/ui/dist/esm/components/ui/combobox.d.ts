@@ -35,4 +35,3 @@ interface ComboboxProps {
 declare function Combobox({ options, value, onChange, placeholder, emptyText, searchPlaceholder, className, disabled, }: ComboboxProps): React.JSX.Element;
 export { Combobox };
 export type { ComboboxOption, ComboboxProps };
-//# sourceMappingURL=combobox.d.ts.map

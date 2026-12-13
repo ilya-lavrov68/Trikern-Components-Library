@@ -32,4 +32,3 @@ ToggleGroup.displayName = ToggleGroupPrimitive.Root.displayName;
 function ToggleGroupItem({ className, variant, size, ...props }) {
     return ((0, jsx_runtime_1.jsx)(ToggleGroupPrimitive.Item, { "data-slot": "toggle-group-item", className: (0, utils_1.cn)((0, toggle_1.toggleVariants)({ variant, size }), "min-w-0 shrink-0 px-2.5", className), ...props }));
 }
-//# sourceMappingURL=toggle-group.js.map

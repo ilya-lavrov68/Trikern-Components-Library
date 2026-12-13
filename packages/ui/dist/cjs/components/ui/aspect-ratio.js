@@ -21,4 +21,3 @@ const AspectRatioPrimitive = require("@radix-ui/react-aspect-ratio");
 function AspectRatio({ ...props }) {
     return (0, jsx_runtime_1.jsx)(AspectRatioPrimitive.Root, { "data-slot": "aspect-ratio", ...props });
 }
-//# sourceMappingURL=aspect-ratio.js.map

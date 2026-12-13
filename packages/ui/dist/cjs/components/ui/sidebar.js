@@ -81,4 +81,3 @@ function SidebarMenuBadge({ className, ...props }) {
 function SidebarSeparator({ className, ...props }) {
     return (0, jsx_runtime_1.jsx)("div", { "data-slot": "sidebar-separator", role: "separator", className: (0, utils_1.cn)("my-1 h-px bg-border", className), ...props });
 }
-//# sourceMappingURL=sidebar.js.map

@@ -4,8 +4,14 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "../../lib/utils"
 
 /**
- * Card — brand variants.
- * Сгенерировано brandbook. Варианты: default, interactive, featured, media
+ * Card — поверхность для группировки контента.
+ *
+ * Четыре варианта: default (плоская), interactive (кликабельная —
+ * поднимается на 2px при наведении), featured (акцентная), media
+ * (картинка вплотную к краю).
+ *
+ * Интерактивная карта реагирует на fast и не «прыгает»:
+ * подъём 2px читается как отклик, 8px — как анимация ради анимации.
  */
 const cardVariants = cva(
   "flex flex-col gap-6 rounded-[var(--radius-card,var(--radius-item))] bg-card text-card-foreground",
@@ -14,7 +20,7 @@ const cardVariants = cva(
       variant: {
         default: "bg-muted shadow-sm",
         interactive:
-          "border bg-card cursor-pointer motion-safe:transition-all hover:shadow-md hover:border-primary/40 motion-safe:hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+          "border bg-card cursor-pointer transition-[border-color,box-shadow,transform] duration-[var(--motion-fast)] ease-[var(--ease-brand)] hover:border-primary/40 hover:shadow-md motion-safe:hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/45 motion-reduce:hover:translate-y-0",
         featured: "border-2 border-primary bg-card shadow-lg ring-4 ring-primary/10",
         media: "overflow-hidden border bg-card p-0 gap-0",
       },

@@ -33,12 +33,12 @@ const SheetTrigger = SheetPrimitive.Trigger;
 const SheetClose = SheetPrimitive.Close;
 const SheetPortal = SheetPrimitive.Portal;
 function SheetOverlay({ className, ...props }) {
-    return (_jsx(SheetPrimitive.Overlay, { "data-slot": "sheet-overlay", className: cn("fixed inset-0 z-50 bg-[var(--surface)]/80 backdrop-blur-sm", "motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in-0", "motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:fade-out-0", className), ...props }));
+    return (_jsx(SheetPrimitive.Overlay, { "data-slot": "sheet-overlay", className: cn("fixed inset-0 z-50 bg-[var(--surface)]/80 backdrop-blur-sm", "motion-safe:duration-[var(--motion-base)] motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in-0", "motion-safe:duration-[var(--motion-fast)] motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:fade-out-0", className), ...props }));
 }
 const sheetVariants = cva([
     "fixed z-50 flex flex-col gap-4 overflow-y-auto bg-[var(--surface-container)] p-6 text-foreground shadow-lg",
     "outline-none",
-    "motion-safe:duration-300 motion-safe:data-[state=open]:animate-in motion-safe:data-[state=closed]:animate-out",
+    "motion-safe:duration-[var(--motion-slow)] motion-safe:data-[state=open]:animate-in motion-safe:data-[state=closed]:animate-out",
     "motion-safe:data-[state=open]:fade-in-0 motion-safe:data-[state=closed]:fade-out-0",
 ], {
     variants: {
@@ -92,4 +92,3 @@ function SheetDescription({ className, ...props }) {
     return (_jsx(SheetPrimitive.Description, { "data-slot": "sheet-description", className: cn("text-sm text-muted-foreground", className), ...props }));
 }
 export { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetOverlay, SheetPortal, SheetTitle, SheetTrigger, sheetVariants, };
-//# sourceMappingURL=sheet.js.map

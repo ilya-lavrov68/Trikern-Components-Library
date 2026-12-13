@@ -28,4 +28,3 @@ declare function TraceStep({ className, status, title, detail, duration, ...prop
     duration?: string;
 }): React.JSX.Element | null;
 export { Trace, TraceHeader, TraceStep };
-//# sourceMappingURL=trace.d.ts.map

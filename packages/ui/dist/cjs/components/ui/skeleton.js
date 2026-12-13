@@ -17,4 +17,3 @@ function Skeleton({ className, ...props }) {
 function SkeletonGroup({ className, loading = true, label = "Загрузка", children, ...props }) {
     return ((0, jsx_runtime_1.jsxs)("div", { "data-slot": "skeleton-group", "aria-busy": loading, "aria-live": "polite", className: className, ...props, children: [loading ? (0, jsx_runtime_1.jsx)("span", { className: "sr-only", children: label }) : null, children] }));
 }
-//# sourceMappingURL=skeleton.js.map

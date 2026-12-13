@@ -30,4 +30,3 @@ interface DataTableProps<TData, TValue> {
 declare function DataTable<TData, TValue>({ columns, data, searchKey, searchPlaceholder, pageSize, className, }: DataTableProps<TData, TValue>): React.JSX.Element;
 export { DataTable };
 export type { DataTableProps };
-//# sourceMappingURL=data-table.d.ts.map

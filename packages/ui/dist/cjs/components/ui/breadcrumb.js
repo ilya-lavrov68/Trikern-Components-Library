@@ -51,4 +51,3 @@ function BreadcrumbSeparator({ children, className, ...props }) {
 function BreadcrumbEllipsis({ className, ...props }) {
     return ((0, jsx_runtime_1.jsxs)("span", { "data-slot": "breadcrumb-ellipsis", role: "presentation", "aria-hidden": "true", className: (0, utils_1.cn)("flex size-9 items-center justify-center", className), ...props, children: [(0, jsx_runtime_1.jsx)(lucide_react_1.MoreHorizontal, { className: "size-4" }), (0, jsx_runtime_1.jsx)("span", { className: "sr-only", children: "\u0415\u0449\u0451" })] }));
 }
-//# sourceMappingURL=breadcrumb.js.map

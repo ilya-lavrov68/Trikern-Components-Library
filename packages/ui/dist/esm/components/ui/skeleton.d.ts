@@ -12,4 +12,3 @@ declare function SkeletonGroup({ className, loading, label, children, ...props }
     label?: string;
 }): React.JSX.Element;
 export { Skeleton, SkeletonGroup };
-//# sourceMappingURL=skeleton.d.ts.map

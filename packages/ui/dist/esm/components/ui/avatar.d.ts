@@ -17,4 +17,3 @@ declare function AvatarFallback({ className, name, children, ...props }: React.C
     name?: string;
 }): React.JSX.Element;
 export { Avatar, AvatarFallback, AvatarImage };
-//# sourceMappingURL=avatar.d.ts.map

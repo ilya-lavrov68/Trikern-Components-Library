@@ -25,4 +25,3 @@ function Questionnaire({ steps, onComplete, className, finishLabel = "Готов
                                 setIndex((i) => Math.min(steps.length - 1, i + 1));
                         }, disabled: !answers[step.id], children: isLast ? finishLabel : "Далее" })] })] }));
 }
-//# sourceMappingURL=questionnaire.js.map

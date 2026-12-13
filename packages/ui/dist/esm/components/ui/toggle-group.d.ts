@@ -25,4 +25,3 @@ declare function ToggleGroupItem({ className, variant, size, ...props }: React.C
     size?: React.ComponentProps<typeof Toggle>["size"];
 }): React.JSX.Element;
 export { ToggleGroup, ToggleGroupItem };
-//# sourceMappingURL=toggle-group.d.ts.map

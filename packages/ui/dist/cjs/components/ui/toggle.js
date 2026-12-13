@@ -47,4 +47,3 @@ exports.toggleVariants = toggleVariants;
 function Toggle({ className, variant, size, ...props }) {
     return ((0, jsx_runtime_1.jsx)(TogglePrimitive.Root, { "data-slot": "toggle", className: (0, utils_1.cn)(toggleVariants({ variant, size }), className), ...props }));
 }
-//# sourceMappingURL=toggle.js.map

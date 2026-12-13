@@ -26,4 +26,3 @@ declare function InputOTPSlot({ index, className, ...props }: React.ComponentPro
 }): React.JSX.Element;
 declare function InputOTPSeparator({ ...props }: React.ComponentProps<"div">): React.JSX.Element;
 export { InputOTP, InputOTPGroup, InputOTPSlot, InputOTPSeparator };
-//# sourceMappingURL=input-otp.d.ts.map

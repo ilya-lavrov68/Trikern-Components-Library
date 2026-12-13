@@ -12,4 +12,3 @@ const BrandSection = React.forwardRef(function BrandSection({ glass = true, bare
                     "mx-auto my-10 w-[min(92%,72rem)] rounded-[var(--radius-panel)] border border-white/15 bg-black/20 p-6 backdrop-blur-md sm:p-10"), children: children }))] }));
 });
 exports.BrandSection = BrandSection;
-//# sourceMappingURL=brand-section.js.map

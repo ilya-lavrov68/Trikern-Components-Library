@@ -21,4 +21,3 @@ import * as ScrollAreaPrimitive from "@radix-ui/react-scroll-area";
 declare function ScrollArea({ className, children, ...props }: React.ComponentProps<typeof ScrollAreaPrimitive.Root>): React.JSX.Element;
 declare function ScrollBar({ className, orientation, ...props }: React.ComponentProps<typeof ScrollAreaPrimitive.Scrollbar>): React.JSX.Element;
 export { ScrollArea, ScrollBar };
-//# sourceMappingURL=scroll-area.d.ts.map

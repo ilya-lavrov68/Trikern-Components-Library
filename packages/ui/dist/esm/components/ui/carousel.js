@@ -77,4 +77,3 @@ function CarouselNext({ className, variant = "outline", size = "icon", ...props 
     return (_jsx(Button, { variant: variant, size: size, className: cn("absolute size-8 rounded-full", orientation === "horizontal" ? "top-1/2 -right-12 -translate-y-1/2" : "-bottom-12 left-1/2 -translate-x-1/2 rotate-90", className), disabled: !canScrollNext, onClick: scrollNext, "aria-label": "\u0421\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0439 \u0441\u043B\u0430\u0439\u0434", ...props, children: _jsx(ArrowRight, { className: "size-4" }) }));
 }
 export { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext };
-//# sourceMappingURL=carousel.js.map

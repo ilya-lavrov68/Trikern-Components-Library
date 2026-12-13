@@ -38,4 +38,3 @@ function ButtonGroup({ className, orientation, ...props }) {
 function ButtonGroupSeparator({ className, ...props }) {
     return (0, jsx_runtime_1.jsx)("div", { "data-slot": "button-group-separator", role: "separator", className: (0, utils_1.cn)("mx-1 h-5 w-px bg-border", className), ...props });
 }
-//# sourceMappingURL=button-group.js.map

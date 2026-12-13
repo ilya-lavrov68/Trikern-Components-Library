@@ -8,4 +8,3 @@ function AttachmentGroup({ className, ...props }) {
     return _jsx("div", { "data-slot": "attachment-group", className: cn("flex flex-wrap gap-2", className), ...props });
 }
 export { Attachment, AttachmentGroup };
-//# sourceMappingURL=attachment.js.map

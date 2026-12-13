@@ -36,4 +36,3 @@ function InputOTPSeparator({ ...props }) {
     return (_jsx("div", { "data-slot": "input-otp-separator", role: "separator", ...props, children: _jsx(Minus, { className: "size-4 text-muted-foreground" }) }));
 }
 export { InputOTP, InputOTPGroup, InputOTPSlot, InputOTPSeparator };
-//# sourceMappingURL=input-otp.js.map

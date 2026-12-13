@@ -41,4 +41,3 @@ declare function ItemDescription({ className, ...props }: React.ComponentProps<"
 declare function ItemActions({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
 declare function ItemSeparator({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
 export { Item, ItemGroup, ItemMedia, ItemContent, ItemTitle, ItemDescription, ItemActions, ItemSeparator, };
-//# sourceMappingURL=item.d.ts.map

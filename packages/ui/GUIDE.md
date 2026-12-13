@@ -61,9 +61,9 @@ npm i github:ilya-lavrov68/Trikern-Components-Library
 npm i github:ilya-lavrov68/Trikern-Components-Library#main\&path:packages/ui
 ```
 
-В первом случае вы получите `trikern-brandbook` — CLI, который генерирует
-код. Импорт `@trikern/ui` после этого упадёт с `MODULE_NOT_FOUND`, потому
-что такого пакета в `node_modules` не будет.
+В первом случае вы получите корневой пакет монорепозитория, а не
+`@trikern/ui`. Импорт `@trikern/ui` после этого упадёт с `MODULE_NOT_FOUND`,
+потому что такого пакета в `node_modules` не будет.
 
 **Проверка, что всё встало:**
 
@@ -253,11 +253,11 @@ export function ThemeToggle() {
 
 ## 7. Куда дальше
 
-- **Витрина** — все 71 компонент живьём, с тёмной темой:
+- **Витрина** — все 70 компонентов живьём, с тёмной темой:
   [ilya-lavrov68.github.io/Trikern-Components-Library](https://ilya-lavrov68.github.io/Trikern-Components-Library/)
 - **Справочник** — [README пакета](README.md): таблица всех экспортов
-- **Генератор** — если нужен не готовый набор, а свой: `trikern-brandbook`
-  в корне репозитория
+- **Бренд** — [brand/trikern.json](brand/trikern.json): решения по цвету,
+  шрифтам и движению в одном файле
 - **Публикация** — [PUBLISHING.md](PUBLISHING.md), когда будете ставить из npm
 
 ### Группы компонентов в витрине

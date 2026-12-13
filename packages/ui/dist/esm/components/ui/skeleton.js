@@ -14,4 +14,3 @@ function SkeletonGroup({ className, loading = true, label = "Загрузка", 
     return (_jsxs("div", { "data-slot": "skeleton-group", "aria-busy": loading, "aria-live": "polite", className: className, ...props, children: [loading ? _jsx("span", { className: "sr-only", children: label }) : null, children] }));
 }
 export { Skeleton, SkeletonGroup };
-//# sourceMappingURL=skeleton.js.map

@@ -7,9 +7,11 @@ const React = require("react");
 const utils_1 = require("../../lib/utils.js");
 const label_1 = require("./label.js");
 /**
- * Field — Label + контрол + helper/error.
- * Наличие частей управляется брифом (`brandbook brief`).
- * Связи a11y: label -> htmlFor, ошибка -> role="alert" и aria-describedby.
+ * Field — Label + контрол + helper/ошибка.
+ *
+ * Связи для скринридера: label → htmlFor, ошибка → role="alert" и
+ * aria-describedby. Ошибка появляется мгновенно (это факт о вводе),
+ * helper остаётся статичным.
  */
 function Field({ label, helperText, error, required, className, children }) {
     const generatedId = React.useId();
@@ -22,4 +24,3 @@ function Field({ label, helperText, error, required, className, children }) {
                 "aria-describedby": hasDesc ? descId : undefined,
             }), hasDesc && ((0, jsx_runtime_1.jsx)("p", { id: descId, className: (0, utils_1.cn)("text-xs", error ? "text-destructive" : "text-muted-foreground"), role: error ? "alert" : undefined, children: error ?? helperText }))] }));
 }
-//# sourceMappingURL=field.js.map
