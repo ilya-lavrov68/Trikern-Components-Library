@@ -1,6 +1,10 @@
+import * as React from "react"
+import { Archive, Loader2, Trash2 } from "lucide-react"
+
 import {
   Button,
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -53,16 +57,16 @@ export default function OverlaysPage() {
       />
 
       <Demo
-        title="Dialog"
-        note="модальное окно"
-        code={`<Dialog>\n  <DialogTrigger asChild><Button>Открыть</Button></DialogTrigger>\n  <DialogContent>…</DialogContent>\n</Dialog>`}
+        title="Dialog — иконка в заголовке"
+        note="tone повторяет смысл действия, а не украшает"
+        code={`<DialogHeader icon={<Trash2 />} tone="destructive">\n  <DialogTitle>Удалить проект?</DialogTitle>\n</DialogHeader>`}
       >
         <Dialog>
           <DialogTrigger asChild>
-            <Button variant="outline">Открыть диалог</Button>
+            <Button variant="outline">Удалить проект</Button>
           </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
+          <DialogContent size="sm">
+            <DialogHeader icon={<Trash2 />} tone="destructive">
               <DialogTitle>Удалить проект?</DialogTitle>
               <DialogDescription>
                 Действие необратимо. Файлы останутся в архиве 30 дней, потом удалятся.
@@ -78,6 +82,22 @@ export default function OverlaysPage() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+      </Demo>
+
+      <Demo
+        title="Dialog — запрос в процессе"
+        note="busy: окно не закрывается ни Esc, ни кликом мимо"
+        code={`<DialogContent busy={saving}>\n  <DialogFooter><Button loading={saving}>Сохранить</Button></DialogFooter>\n</DialogContent>`}
+      >
+        <BusyDialogDemo />
+      </Demo>
+
+      <Demo
+        title="Dialog — длинное тело"
+        note="прокручивается только содержимое, шапка и действия на месте"
+        code={`<DialogContent>\n  <DialogHeader>…</DialogHeader>\n  <DialogBody>…</DialogBody>\n  <DialogFooter>…</DialogFooter>\n</DialogContent>`}
+      >
+        <LongBodyDialogDemo />
       </Demo>
 
       <Demo
@@ -265,5 +285,80 @@ export default function OverlaysPage() {
         </Dialog>
       </Demo>
     </div>
+  )
+}
+
+function BusyDialogDemo() {
+  const [saving, setSaving] = React.useState(false)
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline">Сохранить изменения</Button>
+      </DialogTrigger>
+      <DialogContent size="sm" busy={saving}>
+        <DialogHeader icon={saving ? <Loader2 className="animate-spin" /> : <Archive />} tone="info">
+          <DialogTitle>{saving ? "Публикуем…" : "Опубликовать версию?"}</DialogTitle>
+          <DialogDescription>
+            Пока идёт запрос, окно не закроется ни по Esc, ни кликом мимо: закрытие посреди
+            операции — это не «передумал», а потерянная работа.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          {saving ? null : (
+            <DialogClose asChild>
+              <Button variant="ghost">Отмена</Button>
+            </DialogClose>
+          )}
+          <Button
+            loading={saving}
+            onClick={() => {
+              setSaving(true)
+              window.setTimeout(() => {
+                setSaving(false)
+                toast.success("Версия опубликована")
+              }, 1800)
+            }}
+          >
+            Опубликовать
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function LongBodyDialogDemo() {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline">Настройки проекта</Button>
+      </DialogTrigger>
+      <DialogContent size="md">
+        <DialogHeader icon={<Archive />}>
+          <DialogTitle>Настройки проекта</DialogTitle>
+          <DialogDescription>Описание и заметки для команды.</DialogDescription>
+        </DialogHeader>
+        <DialogBody>
+          <div className="grid gap-4">
+            <Field label="Название" required>
+              <Input defaultValue="Trikern" />
+            </Field>
+            {["Описание", "Заметки", "Внутренний комментарий", "Инструкция для команды", "Чек-лист релиза"].map(
+              (label) => (
+                <Field key={label} label={label} maxLength={200}>
+                  <Textarea rows={3} placeholder="Пусто" />
+                </Field>
+              ),
+            )}
+          </div>
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="ghost">Отмена</Button>
+          </DialogClose>
+          <Button>Сохранить</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }

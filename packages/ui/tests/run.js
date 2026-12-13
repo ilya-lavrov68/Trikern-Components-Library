@@ -465,6 +465,36 @@ test('Table знает плотность и залипающую шапку', (
   assert(/_th\]:bg-card|_th\]\s*:bg-|_th\]:bg-/.test(table), 'у залипающей шапки нет фона')
 })
 
+test('Dialog держит размер, иконку и не закрывается во время запроса', () => {
+  const d = fs.readFileSync(path.join(UI, 'dialog.tsx'), 'utf8')
+
+  // Размер по типу содержимого, а не max-w-lg на каждом окне
+  for (const size of ['sm', 'md', 'lg']) {
+    assert(d.includes(size + ': "max-w-'), `нет размера ${size}`)
+  }
+
+  // Пока идёт запрос, окно не закрывается ни одним из способов:
+  // Esc посреди сохранения — это потерянная работа, а не «передумал».
+  assert(/busy\?:\s*boolean/.test(d), 'нет пропа busy')
+  assert((d.match(/if \(busy\) event\.preventDefault\(\)/g) || []).length === 2, 'Esc и клик мимо не блокируются при busy')
+  assert(/showCloseButton && !busy/.test(d), 'крестик виден во время запроса')
+  assert(/aria-busy=\{busy/.test(d), 'нет aria-busy')
+
+  // Прокрутка принадлежит телу: шапка и действия не уезжают
+  assert(/data-slot="dialog-body"/.test(d), 'нет DialogBody')
+  assert(/DialogBody/.test(d) && /overflow-y-auto/.test(d), 'тело не прокручивается само')
+
+  // Иконка над заголовком; тон повторяет смысл действия, а не украшает
+  assert(/icon\?:\s*React\.ReactNode/.test(d), 'нет пропа icon у DialogHeader')
+  for (const tone of ['info', 'success', 'warning', 'destructive']) {
+    assert(d.includes(tone + ':'), `нет тона ${tone}`)
+  }
+
+  // Тени диалогу не нужны: глубина — светлота и граница
+  assert(!/shadow-/.test(d), 'у диалога появилась тень')
+})
+
+
 console.log('\nДвижение')
 
 test('ни одна длительность не превышает 300 мс', () => {
