@@ -11,38 +11,53 @@ export default function ButtonsPage() {
       <PageHeader title="Кнопки и метки" hint="Button — 6 вариантов × 4 размера, Badge — 7 статусов" />
 
       <Demo title="Button" note="варианты" code={`<Button variant="outline">Действие</Button>`}>
-        <div className="grid gap-6">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {VARIANTS.map((v) => (
-              <div key={v} className="flex items-center gap-3">
-                <span className="w-24 shrink-0 font-mono text-xs text-muted-foreground">{v}</span>
-                <Button variant={v}>{v === "default" ? "Действие" : v}</Button>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-7 sm:grid-cols-3">
+          {VARIANTS.map((v) => {
+            // У ghost и link нет ни фона, ни рамки — на сетке они читаются
+            // как пустые ячейки. Пунктирный «слот» показывает: здесь кнопка,
+            // просто у неё прозрачное состояние по умолчанию.
+            const bare = v === "ghost" || v === "link"
+            return (
+              <div key={v} className="grid justify-items-start gap-2.5">
+                <span className="font-mono text-nano uppercase tracking-wider text-muted-foreground">{v}</span>
+                <div
+                  className={
+                    bare
+                      ? "rounded-[var(--radius-button)] border border-dashed border-border px-3 py-1.5"
+                      : undefined
+                  }
+                >
+                  <Button variant={v}>{v === "default" ? "Действие" : v}</Button>
+                </div>
               </div>
-            ))}
-          </div>
+            )
+          })}
         </div>
       </Demo>
 
       <Demo title="Button" note="размеры" code={`<Button size="lg">Кнопка</Button>`}>
-        <div className="flex flex-wrap items-end gap-3">
+        <div className="flex flex-wrap items-end gap-x-6 gap-y-5">
           {SIZES.map((s) => (
-            <div key={s} className="flex flex-col items-center gap-2">
+            <div key={s} className="grid justify-items-center gap-2.5">
               <Button size={s} aria-label={s === "icon" ? "Иконка" : undefined}>
                 {s === "icon" ? "★" : `size ${s}`}
               </Button>
-              <span className="font-mono text-xs text-muted-foreground">{s}</span>
+              <span className="font-mono text-nano uppercase tracking-wider text-muted-foreground">{s}</span>
             </div>
           ))}
         </div>
       </Demo>
 
       <Demo title="Button" note="состояния" code={`<Button fullWidth>На всю ширину</Button>`}>
-        <div className="grid max-w-md gap-3">
-          <Button fullWidth>На всю ширину</Button>
+        <div className="grid max-w-2xl gap-3 sm:grid-cols-2">
           <Button disabled>Отключена</Button>
+          <Button variant="outline" disabled>
+            Отключена, контур
+          </Button>
           <Button variant="outline" className="border-primary text-primary">
             Свои классы поверх
           </Button>
+          <Button fullWidth>На всю ширину</Button>
         </div>
       </Demo>
 
@@ -61,7 +76,7 @@ export default function ButtonsPage() {
           <Button className="gap-2">
             Выпустить <Badge variant="secondary">v0.1</Badge>
           </Button>
-          <span className={cn("text-sm text-muted-foreground")}>
+          <span className="text-small text-muted-foreground">
             <Badge variant="success">β</Badge> — бета-функции
           </span>
         </div>

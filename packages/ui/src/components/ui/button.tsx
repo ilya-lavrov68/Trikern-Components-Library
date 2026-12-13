@@ -29,34 +29,41 @@ import { cn } from "../../lib/utils"
  */
 const buttonVariants = cva(
   [
-    "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap",
+    "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap",
     "font-ui text-[0.9375rem] leading-none font-semibold select-none",
     "rounded-[var(--radius-button,9999px)]",
     // Форма и цвет переключаются на fast, трансформация — на instant:
     // сжатие должно быть мгновенным, иначе кнопка «плывёт».
     "transition-[background-color,border-color,color,box-shadow,opacity]",
     "duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
-    "active:transition-transform active:duration-[var(--motion-instant)]",
-    // Нажатие: 1px вниз, без масштабирования — так кнопка не «пружинит».
-    "active:translate-y-px",
+    // Нажатие видно цветом и тенью, но кнопка не едет и не масштабируется:
+    // смещение сбивает клик по соседним элементам и выглядит дешёво.
+    "active:duration-[var(--motion-instant)]",
     "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/45 focus-visible:ring-offset-0",
     "disabled:pointer-events-none disabled:opacity-45",
     "aria-invalid:ring-destructive/25 aria-invalid:border-destructive",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
     // Иконки внутри кнопки дышат чуть иначе текста
     "[&_svg]:transition-transform [&_svg]:duration-[var(--motion-instant)]",
-    // Уважение к reduced-motion: убираем саму трансформацию, не только время
-    "motion-reduce:active:translate-y-0",
   ],
   {
     variants: {
       variant: {
-        default:
-          "bg-primary text-primary-foreground shadow-[0_1px_2px_0_oklch(0_0_0/0.12)] hover:bg-[color-mix(in_oklab,var(--primary)_88%,black)]",
+        default: [
+          "bg-primary text-primary-foreground",
+          // Двойная тень: контактная (резкая, 1px) + рассеянная (широкая,
+          // с подтоном самого акцента). Один слой читается как обводка,
+          // два дают ощущение, что кнопка лежит на поверхности.
+          "shadow-[0_1px_2px_oklch(0.221_0.013_264/0.14),0_2px_8px_-2px_color-mix(in_oklab,var(--primary)_45%,transparent)]",
+          "hover:bg-[color-mix(in_oklab,var(--primary)_92%,white)]",
+          "hover:shadow-[0_1px_2px_oklch(0.221_0.013_264/0.16),0_4px_14px_-3px_color-mix(in_oklab,var(--primary)_55%,transparent)]",
+          "active:bg-[color-mix(in_oklab,var(--primary)_88%,black)]",
+          "active:shadow-[0_1px_2px_oklch(0.221_0.013_264/0.18)]",
+        ].join(" "),
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklab,var(--secondary)_80%,var(--foreground))]",
+          "bg-secondary text-secondary-foreground shadow-[var(--shadow-xs)] hover:bg-[color-mix(in_oklab,var(--secondary)_80%,var(--foreground))]",
         outline:
-          "border border-border bg-card text-foreground hover:bg-accent hover:text-accent-foreground hover:border-border",
+          "border border-border bg-card text-foreground shadow-[var(--shadow-xs)] hover:bg-accent hover:text-accent-foreground hover:border-[color-mix(in_oklab,var(--border)_60%,var(--foreground))]",
         ghost: "text-foreground hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline hover:text-[color-mix(in_oklab,var(--primary)_85%,black)] px-0",
         destructive:

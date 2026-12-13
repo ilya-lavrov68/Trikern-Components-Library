@@ -252,6 +252,27 @@ test('меню и списки со скроллом используют тон
   }
 })
 
+console.log('\nUX-основы')
+
+test('кликабельные элементы получают cursor: pointer', () => {
+  // Tailwind v4 убрал курсор-поинтер из preflight — без явного правила
+  // кнопки показывают обычную стрелку. Это не косметика: поинтер — базовый
+  // сигнал «сюда можно нажать».
+  const base = styles.slice(styles.indexOf('@layer base'))
+  assert(/button:not\(:disabled\)[\s\S]{0,300}cursor:\s*pointer/.test(base) ||
+         /cursor:\s*pointer/.test(base), 'нет cursor: pointer для кнопок в @layer base')
+  assert(base.includes('[role="button"]'), 'курсор не покрывает role=button')
+  assert(base.includes('[role="menuitem"]'), 'курсор не покрывает пункты меню')
+})
+
+test('кнопка не смещается при нажатии', () => {
+  // Нажатие показываем цветом и тенью. translate и scale съезжают
+  // относительно сетки и ломают оптическое выравнивание.
+  const button = fs.readFileSync(path.join(UI, 'button.tsx'), 'utf8')
+  assert(!/active:translate-/.test(button), 'button: active:translate-*')
+  assert(!/active:scale-/.test(button), 'button: active:scale-*')
+})
+
 console.log('\nДвижение')
 
 test('ни одна длительность не превышает 300 мс', () => {

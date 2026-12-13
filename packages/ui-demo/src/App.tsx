@@ -153,7 +153,12 @@ export default function App() {
 
         {/* Контент */}
         <main className="min-w-0 flex-1 py-8">
-          <Page />
+          {/* key по маршруту: смена страницы перемонтирует блок, и вход
+              проигрывается заново. 200 мс — на грани восприятия, поэтому
+              страница не «появляется», а просто оказывается на месте. */}
+          <div key={pageId} className="animate-[var(--animate-page-in)] motion-reduce:animate-none">
+            <Page />
+          </div>
 
           <footer className="mt-14 flex flex-wrap items-center gap-3 border-t border-border pt-6 text-sm text-muted-foreground">
             <BrandMark size={20} variant="white" />
