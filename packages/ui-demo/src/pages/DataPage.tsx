@@ -119,9 +119,11 @@ export default function DataPage() {
               <Avatar>
                 <AvatarFallback>UI</AvatarFallback>
               </Avatar>
+              {/* Без внешней сети: витрина должна открываться офлайн и на CI,
+                  где чужие домены/сертификаты — источник красных ошибок. */}
               <Avatar>
-                <AvatarImage src="https://github.com/ilya-lavrov68.png" alt="Автор" />
-                <AvatarFallback>IL</AvatarFallback>
+                <AvatarImage src="logo-original.svg" alt="Логотип Trikern" className="object-contain p-1" />
+                <AvatarFallback>TR</AvatarFallback>
               </Avatar>
               <div className="text-sm">
                 <div className="font-medium">Trikern UI</div>

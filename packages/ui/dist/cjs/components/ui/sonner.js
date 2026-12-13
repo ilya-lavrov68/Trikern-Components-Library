@@ -4,15 +4,34 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.toast = void 0;
 exports.Toaster = Toaster;
 const jsx_runtime_1 = require("react/jsx-runtime");
+const React = require("react");
 const sonner_1 = require("sonner");
 Object.defineProperty(exports, "toast", { enumerable: true, get: function () { return sonner_1.toast; } });
 const lucide_react_1 = require("lucide-react");
 const utils_1 = require("../../lib/utils.js");
-function Toaster({ className, toastOptions, ...props }) {
-    return ((0, jsx_runtime_1.jsx)(sonner_1.Toaster
-    // data-slot не годится: sonner собирает атрибуты <ol> сам и чужие data-* теряет.
-    // Опознавательный класс — "toaster"; проверить можно по data-sonner-toaster.
-    , { 
+/**
+ * Настоящая тема страницы. У sonner `theme` по умолчанию — "light", и
+ * без пропа он рисует светлые поверхности поверх тёмного сайта — отсюда
+ * «светлые» success-уведомления при тёмной теме. Читаем класс на <html>
+ * (так тему ставит демо и shadcn) и следим за переключением.
+ */
+function useDocumentTheme() {
+    const [theme, setTheme] = React.useState(() => typeof document !== "undefined" && document.documentElement.classList.contains("dark")
+        ? "dark"
+        : "light");
+    React.useEffect(() => {
+        const root = document.documentElement;
+        const sync = () => setTheme(root.classList.contains("dark") ? "dark" : "light");
+        sync();
+        const observer = new MutationObserver(sync);
+        observer.observe(root, { attributes: true, attributeFilter: ["class", "data-theme"] });
+        return () => observer.disconnect();
+    }, []);
+    return theme;
+}
+function Toaster({ className, toastOptions, theme, ...props }) {
+    const detected = useDocumentTheme();
+    return ((0, jsx_runtime_1.jsx)(sonner_1.Toaster, { theme: theme ?? detected, 
         // data-slot не годится: sonner собирает атрибуты <ol> сам и чужие data-* теряет.
         // Опознавательный класс — "toaster"; проверить можно по data-sonner-toaster.
         className: (0, utils_1.cn)("toaster group", className), 

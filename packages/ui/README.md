@@ -89,9 +89,10 @@ import { Button, Card, CardHeader, CardTitle, BrandShader } from "@trikern/ui";
 
 ## Особенности
 
-- **`BrandShader`** — WebGL2, instanced-полосы, состояния `intro`/`emphasize`,
-  пауза вне вьюпорта, статичный кадр при `prefers-reduced-motion`, CSS-фолбэк
-  без WebGL.
+- **`BrandShader`** — WebGL2, «плотная старая бумага» в цветах бренда:
+  domain-warped gradient noise, две октавы зерна и растянутые волокна,
+  смешивание палитры в Oklab. Состояния `intro`/`emphasize`, пауза вне
+  вьюпорта, статичный кадр при `prefers-reduced-motion`, CSS-фолбэк без WebGL.
 - **`Toaster`** (sonner) и Radix-порталы рендерятся только на клиенте — в SSR
   их нет. В Next.js это нормально: уведомления появляются после гидрации.
 - **`DropdownMenu`** открывается по `pointerdown`, а не `click`.

@@ -12,7 +12,10 @@ import {
 
 import { Demo, PageHeader } from "../lib/ui"
 
-const VARIANTS: BrandMarkVariant[] = ["brand", "dark", "light", "mono", "outline"]
+/** Только исходники дизайнера. Фолбэки (brand/dark/light/mono/outline) —
+ *  временная геометрия на случай пустого brand/logo; показывать их рядом
+ *  с настоящим логотипом значит путать. */
+const VARIANTS: BrandMarkVariant[] = ["original", "black", "white"]
 
 export default function BrandPage() {
   const shaderRef = React.useRef<BrandShaderHandle>(null)
@@ -20,14 +23,20 @@ export default function BrandPage() {
 
   return (
     <div className="grid gap-6">
-      <PageHeader title="Бренд" hint="Логотип-сквиркл, WebGL2-шейдер, секция с glass-плашкой" />
+      <PageHeader title="Бренд" hint="Логотип дизайнера, WebGL2-бумага, секция с glass-плашкой" />
 
-      <Demo title="BrandMark" note="5 поверхностей · векторный, без растра" code={`<BrandMark variant="brand" size={48} />`}>
+      <Demo title="BrandMark" note="3 варианта дизайнера · SVG как есть, без перерисовки" code={`<BrandMark variant="original" size={48} />\n<BrandMark variant="white" size={48} />`}>
         <div className="grid gap-6">
           <div className="flex flex-wrap items-end gap-6">
             {VARIANTS.map((v) => (
               <div key={v} className="flex flex-col items-center gap-2">
-                <div className="rounded-[var(--radius-control)] border border-border/50 bg-muted/40 p-3">
+                <div
+                  className={
+                    v === "white"
+                      ? "rounded-[var(--radius-control)] border border-border/50 bg-[var(--surface-container-high)] p-3"
+                      : "rounded-[var(--radius-control)] border border-border/50 bg-muted/40 p-3"
+                  }
+                >
                   <BrandMark variant={v} size={56} />
                 </div>
                 <span className="font-mono text-xs text-muted-foreground">{v}</span>
@@ -42,15 +51,14 @@ export default function BrandPage() {
                 <span className="text-[11px] text-muted-foreground">{size}px</span>
               </div>
             ))}
-            <Separator orientation="vertical" className="h-16" />
-            <BrandMark variant="brand" size={40} withWordmark wordmarkClassName="font-heading font-bold text-xl tracking-tight" />
+
           </div>
         </div>
       </Demo>
 
       <Demo
         title="BrandShader"
-        note="WebGL2 · instanced-полосы · пауза вне вьюпорта"
+        note="WebGL2 · плотная бумага: domain warp + две октавы зерна"
         code={`const ref = useRef<BrandShaderHandle>(null)\n<BrandShader ref={ref} introOnMount />\nref.current?.emphasize()`}
       >
         <div className="grid gap-4">
@@ -58,7 +66,7 @@ export default function BrandPage() {
             <BrandShader key={introKey} className="z-0" introOnMount />
             <div className="relative z-10 flex h-full flex-col items-center justify-center gap-3 text-white">
               <span className="font-heading text-2xl font-bold drop-shadow">Живой шейдер</span>
-              <span className="text-sm text-white/70">gradient · grain · intro</span>
+              <span className="text-sm text-white/70">paper grain · domain warp · intro</span>
             </div>
           </div>
           <div className="flex flex-wrap gap-2">

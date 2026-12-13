@@ -87,7 +87,7 @@ import { Button, Card, BrandMark } from "@trikern/ui";
 |---|---|---|
 | BrandAccent | `#1957FB` | `bg-primary` |
 | ActiveBrandAccent | `#487AFF` | `bg-accent-active` |
-| Шейдер | `#1957FB → #8EADFF → #1957FB` | `BrandShader` |
+| Шейдер | тень `#071A66` → `#1957FB` → блик `#A0BCFF` | `BrandShader` |
 | success / warning / destructive / info | `#4ADE80` / `#FBBF24` / `#F87171` / `#8EADFF` | `bg-success` … |
 | Радиусы | 4 / 8 / 12 / 20 / 9999 px | micro · control · item · panel · pill |
 

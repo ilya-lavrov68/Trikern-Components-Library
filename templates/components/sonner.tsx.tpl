@@ -24,9 +24,37 @@ import { cn } from "@/lib/utils"
  */
 type ToasterProps = React.ComponentProps<typeof SonnerToaster>
 
-function Toaster({ className, toastOptions, ...props }: ToasterProps) {
+/**
+ * Настоящая тема страницы. У sonner `theme` по умолчанию — "light", и
+ * без пропа он рисует светлые поверхности поверх тёмного сайта — отсюда
+ * «светлые» success-уведомления при тёмной теме. Читаем класс на <html>
+ * (так тему ставит демо и shadcn) и следим за переключением.
+ */
+function useDocumentTheme(): "light" | "dark" {
+  const [theme, setTheme] = React.useState<"light" | "dark">(() =>
+    typeof document !== "undefined" && document.documentElement.classList.contains("dark")
+      ? "dark"
+      : "light",
+  )
+
+  React.useEffect(() => {
+    const root = document.documentElement
+    const sync = () => setTheme(root.classList.contains("dark") ? "dark" : "light")
+    sync()
+    const observer = new MutationObserver(sync)
+    observer.observe(root, { attributes: true, attributeFilter: ["class", "data-theme"] })
+    return () => observer.disconnect()
+  }, [])
+
+  return theme
+}
+
+function Toaster({ className, toastOptions, theme, ...props }: ToasterProps) {
+  const detected = useDocumentTheme()
+
   return (
     <SonnerToaster
+      theme={theme ?? detected}
       // data-slot не годится: sonner собирает атрибуты <ol> сам и чужие data-* теряет.
       // Опознавательный класс — "toaster"; проверить можно по data-sonner-toaster.
       className={cn("toaster group", className)}
