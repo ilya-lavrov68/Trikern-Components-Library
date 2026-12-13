@@ -37,7 +37,7 @@ const utils_1 = require("../../lib/utils.js");
 function ItemGroup({ className, ...props }) {
     return (0, jsx_runtime_1.jsx)("ul", { "data-slot": "item-group", role: "list", className: (0, utils_1.cn)("flex flex-col gap-1", className), ...props });
 }
-const itemVariants = (0, class_variance_authority_1.cva)("group/item flex w-full items-center gap-3 rounded-[var(--radius-item)] text-sm transition-colors outline-none", {
+const itemVariants = (0, class_variance_authority_1.cva)("group/item flex w-full items-center gap-3 rounded-[var(--radius-item)] text-sm outline-none transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)]", {
     variants: {
         variant: {
             default: "hover:bg-muted/60",

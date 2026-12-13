@@ -9,7 +9,7 @@ declare const stepStyles: {
         readonly label: "Готово";
     };
     readonly running: {
-        readonly dot: "bg-primary motion-safe:animate-pulse";
+        readonly dot: "bg-primary animate-trace-pulse";
         readonly label: "Выполняется";
     };
     readonly error: {

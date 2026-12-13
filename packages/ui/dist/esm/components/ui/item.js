@@ -27,7 +27,7 @@ import { cn } from "../../lib/utils.js";
 function ItemGroup({ className, ...props }) {
     return _jsx("ul", { "data-slot": "item-group", role: "list", className: cn("flex flex-col gap-1", className), ...props });
 }
-const itemVariants = cva("group/item flex w-full items-center gap-3 rounded-[var(--radius-item)] text-sm transition-colors outline-none", {
+const itemVariants = cva("group/item flex w-full items-center gap-3 rounded-[var(--radius-item)] text-sm outline-none transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)]", {
     variants: {
         variant: {
             default: "hover:bg-muted/60",

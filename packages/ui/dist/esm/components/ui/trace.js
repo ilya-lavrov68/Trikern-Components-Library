@@ -28,11 +28,11 @@ function Trace({ className, defaultOpen = false, children, ...props }) {
 }
 function TraceHeader({ className, children, ...props }) {
     const ctx = React.useContext(TraceContext);
-    return (_jsxs("button", { type: "button", onClick: ctx?.toggle, "aria-expanded": ctx?.open, className: cn("flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium", "focus-visible:ring-[3px] focus-visible:ring-ring/45 focus-visible:outline-none", className), ...props, children: [_jsx(ChevronRight, { className: cn("size-3.5 shrink-0 transition-transform", ctx?.open && "rotate-90"), "aria-hidden": true }), children] }));
+    return (_jsxs("button", { type: "button", onClick: ctx?.toggle, "aria-expanded": ctx?.open, className: cn("flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium", "focus-visible:ring-[3px] focus-visible:ring-ring/45 focus-visible:outline-none", className), ...props, children: [_jsx(ChevronRight, { className: cn("size-3.5 shrink-0 transition-transform duration-[var(--motion-base)] ease-[var(--ease-brand)]", "motion-reduce:transition-none", ctx?.open && "rotate-90"), "aria-hidden": true }), children] }));
 }
 const stepStyles = {
     done: { dot: "bg-emerald-500", label: "Готово" },
-    running: { dot: "bg-primary motion-safe:animate-pulse", label: "Выполняется" },
+    running: { dot: "bg-primary animate-trace-pulse", label: "Выполняется" },
     error: { dot: "bg-destructive", label: "Ошибка" },
     pending: { dot: "bg-muted-foreground", label: "Ожидает" },
 };

@@ -31,7 +31,7 @@ function ItemGroup({ className, ...props }: React.ComponentProps<"ul">) {
 }
 
 const itemVariants = cva(
-  "group/item flex w-full items-center gap-3 rounded-[var(--radius-item)] text-sm transition-colors outline-none",
+  "group/item flex w-full items-center gap-3 rounded-[var(--radius-item)] text-sm outline-none transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
   {
     variants: {
       variant: {

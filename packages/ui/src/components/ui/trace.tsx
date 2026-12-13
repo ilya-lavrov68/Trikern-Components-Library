@@ -56,7 +56,14 @@ function TraceHeader({ className, children, ...props }: React.ComponentProps<"bu
       )}
       {...props}
     >
-      <ChevronRight className={cn("size-3.5 shrink-0 transition-transform", ctx?.open && "rotate-90")} aria-hidden />
+      <ChevronRight
+        className={cn(
+          "size-3.5 shrink-0 transition-transform duration-[var(--motion-base)] ease-[var(--ease-brand)]",
+          "motion-reduce:transition-none",
+          ctx?.open && "rotate-90",
+        )}
+        aria-hidden
+      />
       {children}
     </button>
   )
@@ -64,7 +71,7 @@ function TraceHeader({ className, children, ...props }: React.ComponentProps<"bu
 
 const stepStyles = {
   done: { dot: "bg-emerald-500", label: "Готово" },
-  running: { dot: "bg-primary motion-safe:animate-pulse", label: "Выполняется" },
+  running: { dot: "bg-primary animate-trace-pulse", label: "Выполняется" },
   error: { dot: "bg-destructive", label: "Ошибка" },
   pending: { dot: "bg-muted-foreground", label: "Ожидает" },
 } as const
