@@ -3,20 +3,35 @@ import { type VariantProps } from "class-variance-authority";
 /**
  * Card — поверхность для группировки контента.
  *
- * Четыре варианта: default (плоская), interactive (кликабельная —
- * поднимается на 2px при наведении), featured (акцентная), media
- * (картинка вплотную к краю).
+ * Чем отличается от shadcn:
  *
- * Интерактивная карта реагирует на fast и не «прыгает»:
- * подъём 2px читается как отклик, 8px — как анимация ради анимации.
+ *   loading      скелетон вместо содержимого: карточка не «схлопывается»
+ *                после загрузки, потому что держит высоту
+ *   interactive  честный фокус и клавиатура: Enter/Space срабатывают, как
+ *                у кнопки, а рамка меняется цветом, а не подъёмом
+ *   без подъёма  элемент не сдвигается при наведении: сдвиг ломает сетку
+ *                и читается как дешёвый эффект
+ *
+ * Варианты:
+ *   default      поверхность с границей
+ *   interactive  кликабельная: Enter/Space, фокус-кольцо, курсор
+ *   featured     акцентная: утолщённая граница и светлое кольцо
+ *   media        контент вплотную к краю (картинка или график)
  */
 declare const cardVariants: (props?: ({
     variant?: "default" | "media" | "interactive" | "featured" | null | undefined;
     padding?: "compact" | "normal" | "spacious" | null | undefined;
 } & import("class-variance-authority/types").ClassProp) | undefined) => string;
-interface CardProps extends React.ComponentProps<"div">, VariantProps<typeof cardVariants> {
+interface CardProps extends Omit<React.ComponentProps<"div">, "onClick">, VariantProps<typeof cardVariants> {
+    /** Скелетон загрузки: та же сетка, но содержимое — заглушки. */
+    loading?: boolean;
+    /**
+     * Для variant="interactive": обработчик нажатия. Карточка становится
+     * кнопкой для клавиатуры — Enter и Space работают.
+     */
+    onClick?: React.MouseEventHandler<HTMLDivElement>;
 }
-declare function Card({ className, variant, padding, ...props }: CardProps): React.JSX.Element;
+declare function Card({ className, variant, padding, loading, onClick, ...props }: CardProps): React.JSX.Element;
 /**
  * CardMedia — изображение от края до края.
  * Внешние отступы компенсируют padding карточки через переменную --card-px.

@@ -441,6 +441,30 @@ test('Field держит счётчик, префикс и связи', () => {
   assert(/role=\{?\s*error\s*\?\s*"alert"/.test(f) || /role=\{error \? "alert"/.test(f), 'ошибка без role=alert')
 })
 
+test('Card умеет скелетон и не съезжает при наведении', () => {
+  // Пользователь: подъём при наведении — лишнее. Наведение меняет цвет,
+  // а не положение: сдвиг ломает сетку.
+  const card = fs.readFileSync(path.join(UI, 'card.tsx'), 'utf8')
+  assert(/loading\?:\s*boolean/.test(card), 'нет пропа loading')
+  assert(/CardSkeleton/.test(card), 'нет скелетона')
+  assert(!/hover:-translate-y/.test(card), 'карточка поднимается при наведении')
+  assert(!/motion-safe:hover:-translate/.test(card), 'карточка поднимается при наведении')
+  // interactive обязан быть кнопкой для клавиатуры
+  assert(/role=\{?\s*clickable\s*\?\s*"button"/.test(card) || /role=\{clickable/.test(card), 'нет role=button')
+  assert(/Enter/.test(card) && /" "/.test(card), 'Enter/Space не обрабатываются')
+})
+
+test('Table знает плотность и залипающую шапку', () => {
+  const table = fs.readFileSync(path.join(UI, 'table.tsx'), 'utf8')
+  assert(/density\?:\s*TableDensity/.test(table), 'нет пропа density')
+  assert(/stickyHeader\?:\s*boolean/.test(table), 'нет пропа stickyHeader')
+  for (const d of ['compact', 'normal', 'relaxed']) {
+    assert(table.includes(d + ':'), `нет режима ${d}`)
+  }
+  // Sticky без фона на th не работает: строки просвечивают сквозь шапку
+  assert(/_th\]:bg-card|_th\]\s*:bg-|_th\]:bg-/.test(table), 'у залипающей шапки нет фона')
+})
+
 console.log('\nДвижение')
 
 test('ни одна длительность не превышает 300 мс', () => {

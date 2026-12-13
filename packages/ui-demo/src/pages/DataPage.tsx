@@ -50,6 +50,64 @@ export default function DataPage() {
 
       <Demo
         title="Table"
+        note="три плотности: 32 / 44 / 56 px"
+        code={`<Table density="compact">\n<Table stickyHeader>  {/* шапка держится */}`}
+      >
+        <div className="grid gap-6">
+          {(["compact", "normal", "relaxed"] as const).map((d) => (
+            <div key={d} className="grid gap-2">
+              <span className="font-mono text-nano uppercase tracking-wider text-muted-foreground">
+                density="{d}"
+              </span>
+              <Table density={d}>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Компонент</TableHead>
+                    <TableHead>Группа</TableHead>
+                    <TableHead className="text-right">Экспортов</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {ROWS.slice(0, 3).map((r) => (
+                    <TableRow key={r.name}>
+                      <TableCell className="font-medium">{r.name}</TableCell>
+                      <TableCell className="text-muted-foreground">{r.group}</TableCell>
+                      <TableCell className="text-right tabular-nums">{r.exports}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          ))}
+          <div className="grid gap-2">
+            <span className="font-mono text-nano uppercase tracking-wider text-muted-foreground">
+              stickyHeader — прокрутите внутри
+            </span>
+            <Table
+              stickyHeader
+              containerClassName="max-h-44 overflow-y-auto rounded-[var(--radius-item)] border border-border"
+            >
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Компонент</TableHead>
+                  <TableHead className="text-right">Экспортов</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {[...ROWS, ...ROWS, ...ROWS].map((r, i) => (
+                  <TableRow key={r.name + i}>
+                    <TableCell className="font-medium">{r.name}</TableCell>
+                    <TableCell className="text-right tabular-nums">{r.exports}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </div>
+      </Demo>
+
+      <Demo
+        title="Table"
         note="семантичная разметка + состояния"
         code={`<Table><TableHeader>…<TableBody>{rows}</TableBody></Table>`}
       >

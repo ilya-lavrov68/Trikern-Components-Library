@@ -11,34 +11,27 @@ exports.TableHeader = TableHeader;
 exports.TableLoading = TableLoading;
 exports.TableRow = TableRow;
 const jsx_runtime_1 = require("react/jsx-runtime");
+const React = require("react");
 const lucide_react_1 = require("lucide-react");
 const utils_1 = require("../../lib/utils.js");
 const skeleton_1 = require("./skeleton.js");
-/**
- * Table — семантичная таблица с брендовыми стилями.
- *
- *   <Table>
- *     <TableHeader>
- *       <TableRow><TableHead>Имя</TableHead><TableHead>Роль</TableHead></TableRow>
- *     </TableHeader>
- *     <TableBody>
- *       <TableRow><TableCell>Анна</TableCell><TableCell>Дизайнер</TableCell></TableRow>
- *     </TableBody>
- *   </Table>
- *
- * Состояния рисуются компонентами-хелперами:
- *   <TableLoading columns={3} rows={4} />  — скелетон-строки;
- *   <TableEmpty colSpan={3} />             — пустое состояние с действием.
- *
- * Горизонтальная прокрутка: обёртка Table сама создаёт overflow-x-auto,
- * поэтому широкие таблицы не ломают узкие экраны.
- * Сортировка/выбор строк намеренно не встроены — это уровень данных пользователя.
- */
-function Table({ className, containerClassName, ...props }) {
-    return ((0, jsx_runtime_1.jsx)("div", { "data-slot": "table-container", className: (0, utils_1.cn)("relative w-full overflow-x-auto", containerClassName), children: (0, jsx_runtime_1.jsx)("table", { "data-slot": "table", className: (0, utils_1.cn)("w-full border-collapse text-base", className), ...props }) }));
+const DensityContext = React.createContext("normal");
+/** Высоты и вертикальные паддинги для трёх режимов. */
+const densityStyles = {
+    // Разница в 8px на глаз не читается — нужен шаг около 16px.
+    compact: { head: "h-8 px-2.5", cell: "px-2.5 py-1" },
+    normal: { head: "h-11 px-3", cell: "px-3 py-3" },
+    relaxed: { head: "h-14 px-4", cell: "px-4 py-5" },
+};
+function Table({ className, containerClassName, density = "normal", stickyHeader = false, ...props }) {
+    return ((0, jsx_runtime_1.jsx)(DensityContext.Provider, { value: density, children: (0, jsx_runtime_1.jsx)("div", { "data-slot": "table-container", "data-dense": density, "data-sticky": stickyHeader || undefined, className: (0, utils_1.cn)("relative w-full overflow-x-auto", containerClassName), children: (0, jsx_runtime_1.jsx)("table", { "data-slot": "table", className: (0, utils_1.cn)("w-full border-collapse text-base", className), ...props }) }) }));
 }
 function TableHeader({ className, ...props }) {
-    return (0, jsx_runtime_1.jsx)("thead", { "data-slot": "table-header", className: (0, utils_1.cn)("[&_tr]:border-b", className), ...props });
+    return ((0, jsx_runtime_1.jsx)("thead", { "data-slot": "table-header", className: (0, utils_1.cn)("[&_tr]:border-b", 
+        // Фон обязателен и должен лежать на th: sticky работает на thead,
+        // но строки идут под ним, и без своего фона они просвечивают
+        // сквозь шапку — текст накладывается.
+        "[[data-sticky]_&]:sticky [[data-sticky]_&]:top-0 [[data-sticky]_&]:z-10", "[[data-sticky]_&>tr]:bg-card", "[[data-sticky]_&_th]:bg-card", className), ...props }));
 }
 function TableBody({ className, ...props }) {
     return (0, jsx_runtime_1.jsx)("tbody", { "data-slot": "table-body", className: (0, utils_1.cn)("[&_tr:last-child]:border-0", className), ...props });
@@ -53,10 +46,12 @@ function TableRow({ className, ...props }) {
         "border-b border-border transition-colors duration-[var(--motion-instant)] ease-[var(--ease-brand)]", "hover:bg-secondary/40 data-[state=selected]:bg-accent", className), ...props }));
 }
 function TableHead({ className, ...props }) {
-    return ((0, jsx_runtime_1.jsx)("th", { "data-slot": "table-head", className: (0, utils_1.cn)("h-10 px-3 text-left align-middle text-micro font-bold tracking-wide text-muted-foreground uppercase whitespace-nowrap", "[&:has([role=checkbox])]:pr-0", className), ...props }));
+    const density = React.useContext(DensityContext);
+    return ((0, jsx_runtime_1.jsx)("th", { "data-slot": "table-head", className: (0, utils_1.cn)(densityStyles[density].head, "text-left align-middle text-micro font-bold tracking-wide text-muted-foreground uppercase whitespace-nowrap", "[&:has([role=checkbox])]:pr-0", className), ...props }));
 }
 function TableCell({ className, ...props }) {
-    return ((0, jsx_runtime_1.jsx)("td", { "data-slot": "table-cell", className: (0, utils_1.cn)("px-3 py-3 align-middle [&:has([role=checkbox])]:pr-0", className), ...props }));
+    const density = React.useContext(DensityContext);
+    return ((0, jsx_runtime_1.jsx)("td", { "data-slot": "table-cell", className: (0, utils_1.cn)(densityStyles[density].cell, "align-middle [&:has([role=checkbox])]:pr-0", className), ...props }));
 }
 function TableCaption({ className, ...props }) {
     return ((0, jsx_runtime_1.jsx)("caption", { "data-slot": "table-caption", className: (0, utils_1.cn)("mt-3 text-micro text-muted-foreground", className), ...props }));

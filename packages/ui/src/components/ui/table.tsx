@@ -23,21 +23,85 @@ import { Skeleton } from "./skeleton"
  * Горизонтальная прокрутка: обёртка Table сама создаёт overflow-x-auto,
  * поэтому широкие таблицы не ломают узкие экраны.
  * Сортировка/выбор строк намеренно не встроены — это уровень данных пользователя.
+ *
+ * ── Чем отличается от shadcn ──────────────────────────────────────────────
+ *
+ * Плотность. У shadcn одна высота строки (40px) — этого мало: в списке из
+ * 20 строк она рыхлая, а в дашборде на 200 строк занимает три экрана.
+ * Здесь три режима, и высота задаётся один раз на таблицу, а не в каждой
+ * ячейке:
+ *
+ *   compact  32px — длинные списки, дашборды
+ *   normal   44px — по умолчанию, формы и справочники
+ *   relaxed  56px — карточки-строки, где в ячейке две строки
+ *
+ * Залипающая шапка. `stickyHeader` держит заголовок при прокрутке: на
+ * длинной таблице без него к пятой строке непонятно, что в колонке.
+ * Требует ограниченной высоты контейнера — предупреждаем об этом в коде.
+ *
+ * Числа. Ячейки с классом tabular-nums выравниваются по разряду; в таблицах
+ * это важно, потому что пропорциональные цифры ломают колонку.
  */
-function Table({ className, containerClassName, ...props }: React.ComponentProps<"table"> & { containerClassName?: string }) {
+
+type TableDensity = "compact" | "normal" | "relaxed"
+
+const DensityContext = React.createContext<TableDensity>("normal")
+
+/** Высоты и вертикальные паддинги для трёх режимов. */
+const densityStyles: Record<TableDensity, { head: string; cell: string }> = {
+  // Разница в 8px на глаз не читается — нужен шаг около 16px.
+  compact: { head: "h-8 px-2.5", cell: "px-2.5 py-1" },
+  normal: { head: "h-11 px-3", cell: "px-3 py-3" },
+  relaxed: { head: "h-14 px-4", cell: "px-4 py-5" },
+}
+function Table({
+  className,
+  containerClassName,
+  density = "normal",
+  stickyHeader = false,
+  ...props
+}: React.ComponentProps<"table"> & {
+  containerClassName?: string
+  /** Плотность строк: compact 32 / normal 44 / relaxed 56. */
+  density?: TableDensity
+  /** Держать шапку при прокрутке (нужен ограниченный max-height контейнера). */
+  stickyHeader?: boolean
+}) {
   return (
-    <div data-slot="table-container" className={cn("relative w-full overflow-x-auto", containerClassName)}>
-      <table
-        data-slot="table"
-        className={cn("w-full border-collapse text-base", className)}
-        {...props}
-      />
-    </div>
+    <DensityContext.Provider value={density}>
+      <div
+        data-slot="table-container"
+        data-dense={density}
+        data-sticky={stickyHeader || undefined}
+        className={cn("relative w-full overflow-x-auto", containerClassName)}
+      >
+        <table
+          data-slot="table"
+          className={cn("w-full border-collapse text-base", className)}
+          {...props}
+        />
+      </div>
+    </DensityContext.Provider>
   )
 }
 
 function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
-  return <thead data-slot="table-header" className={cn("[&_tr]:border-b", className)} {...props} />
+  return (
+    <thead
+      data-slot="table-header"
+      className={cn(
+        "[&_tr]:border-b",
+        // Фон обязателен и должен лежать на th: sticky работает на thead,
+        // но строки идут под ним, и без своего фона они просвечивают
+        // сквозь шапку — текст накладывается.
+        "[[data-sticky]_&]:sticky [[data-sticky]_&]:top-0 [[data-sticky]_&]:z-10",
+        "[[data-sticky]_&>tr]:bg-card",
+        "[[data-sticky]_&_th]:bg-card",
+        className,
+      )}
+      {...props}
+    />
+  )
 }
 
 function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
@@ -71,11 +135,13 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
 }
 
 function TableHead({ className, ...props }: React.ComponentProps<"th">) {
+  const density = React.useContext(DensityContext)
   return (
     <th
       data-slot="table-head"
       className={cn(
-        "h-10 px-3 text-left align-middle text-micro font-bold tracking-wide text-muted-foreground uppercase whitespace-nowrap",
+        densityStyles[density].head,
+        "text-left align-middle text-micro font-bold tracking-wide text-muted-foreground uppercase whitespace-nowrap",
         "[&:has([role=checkbox])]:pr-0",
         className,
       )}
@@ -85,10 +151,11 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
 }
 
 function TableCell({ className, ...props }: React.ComponentProps<"td">) {
+  const density = React.useContext(DensityContext)
   return (
     <td
       data-slot="table-cell"
-      className={cn("px-3 py-3 align-middle [&:has([role=checkbox])]:pr-0", className)}
+      className={cn(densityStyles[density].cell, "align-middle [&:has([role=checkbox])]:pr-0", className)}
       {...props}
     />
   )
@@ -160,6 +227,7 @@ function TableEmpty({
 
 export {
   Table,
+  type TableDensity,
   TableBody,
   TableCaption,
   TableCell,
