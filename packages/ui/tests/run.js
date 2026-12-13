@@ -391,6 +391,30 @@ test('нет захардкоженных bg-black / bg-white вместо то�
   assert(bad.length === 0, `жёсткий чёрный/белый: ${bad.join(', ')}`)
 })
 
+test('витрина не дублирует значения токенов хардкодом', () => {
+  // Страница токенов когда-то держала hex'ы в коде и после смены палитры
+  // продолжала показывать старые цвета. Любой hex в демо-страницах, кроме
+  // белого/чёрного для контраста на плашках, теперь считается дефектом.
+  const demoPages = path.resolve(ROOT, '..', 'ui-demo', 'src', 'pages')
+  if (!fs.existsSync(demoPages)) return
+  const allowed = new Set(['#fff', '#ffffff', '#000', '#000000'])
+  const bad = []
+  for (const file of fs.readdirSync(demoPages)) {
+    if (!file.endsWith('.tsx')) continue
+    const text = fs.readFileSync(path.join(demoPages, file), 'utf8')
+    let code = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '')
+    // Строки-описания в JSX и в объектах — это проза для читателя
+    // («Акцент #1957FB финальный»), а не значение токена. Убираем
+    // содержимое строковых литералов, оставляя только код.
+    code = code.replace(/"(?:[^"\\]|\\.)*"/g, '""').replace(/'(?:[^'\\]|\\.)*'/g, "''")
+    code = code.replace(/`(?:[^`\\]|\\.)*`/g, '``')
+    for (const m of code.matchAll(/#[0-9a-fA-F]{6}\b/g)) {
+      if (!allowed.has(m[0].toLowerCase())) bad.push(`${file}: ${m[0]}`)
+    }
+  }
+  assert(bad.length === 0, `hex в витрине: ${[...new Set(bad)].slice(0, 6).join(', ')}`)
+})
+
 test('шейдеры не пишутся вручную: GLSL только через hazeglow', () => {
   const shader = fs.readFileSync(path.join(UI, 'brand-shader.tsx'), 'utf8')
   assert(/from\s+["']hazeglow["']/.test(shader), 'brand-shader не импортирует hazeglow')
