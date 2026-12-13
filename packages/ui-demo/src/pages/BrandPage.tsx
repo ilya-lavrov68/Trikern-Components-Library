@@ -22,11 +22,11 @@ export default function BrandPage() {
   const [introKey, setIntroKey] = React.useState(0)
 
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-8">
       <PageHeader title="Бренд" hint="Логотип дизайнера, градиент на hazeglow, секция с плашкой" />
 
       <Demo title="BrandMark" note="3 варианта дизайнера · SVG как есть, без перерисовки" code={`<BrandMark variant="original" size={48} />\n<BrandMark variant="white" size={48} />`}>
-        <div className="grid gap-6">
+        <div className="grid gap-8">
           <div className="flex flex-wrap items-end gap-6">
             {VARIANTS.map((v) => (
               <div key={v} className="flex flex-col items-center gap-2">

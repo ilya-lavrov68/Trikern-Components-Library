@@ -62,7 +62,7 @@ function TokenCard({ name, label }: { name: string; label: string }) {
 export default function TokensPage() {
   const scale = tokens.color.scales.primary
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-8">
       <PageHeader title="Токены" hint="Значения читаются из живых CSS-переменных темы. Не хардкодьте цвета — используйте утилиты" />
 
       <Demo title="Брендовые токены" note="значение — из getComputedStyle, тема переключаема" code={`bg-primary · bg-accent-active · text-success`}>

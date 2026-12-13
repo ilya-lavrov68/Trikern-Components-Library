@@ -72,7 +72,7 @@ export default function ShowcasePage() {
   const [chart, setChart] = React.useState<"revenue" | "users">("revenue")
 
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-8">
       <PageHeader
         title="Витрина"
         hint="Chart, Carousel, Empty, Menubar, ContextMenu, AlertDialog — тяжёлые и «десктопные» компоненты"

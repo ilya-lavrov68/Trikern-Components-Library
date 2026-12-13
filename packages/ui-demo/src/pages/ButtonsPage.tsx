@@ -7,7 +7,7 @@ const SIZES = ["sm", "md", "lg", "icon"] as const
 
 export default function ButtonsPage() {
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-8">
       <PageHeader title="Кнопки и метки" hint="Button — 6 вариантов × 4 размера, Badge — 7 статусов" />
 
       <Demo title="Button" note="варианты" code={`<Button variant="outline">Действие</Button>`}>
@@ -49,7 +49,7 @@ export default function ButtonsPage() {
       </Demo>
 
       <Demo title="Button" note="состояния" code={`<Button fullWidth>На всю ширину</Button>`}>
-        <div className="grid max-w-2xl gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <Button disabled>Отключена</Button>
           <Button variant="outline" disabled>
             Отключена, контур
@@ -76,8 +76,9 @@ export default function ButtonsPage() {
           <Button className="gap-2">
             Выпустить <Badge variant="secondary">v0.1</Badge>
           </Button>
-          <span className="text-small text-muted-foreground">
-            <Badge variant="success">β</Badge> — бета-функции
+          <span className="inline-flex items-center gap-2 text-small text-muted-foreground">
+            <Badge variant="success">β</Badge>
+            бета-функции
           </span>
         </div>
       </Demo>

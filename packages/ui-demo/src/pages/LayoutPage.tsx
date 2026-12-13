@@ -48,7 +48,7 @@ export default function LayoutPage() {
   const [open, setOpen] = React.useState(false)
 
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-8">
       <PageHeader
         title="Компоновка"
         hint="Sidebar, Item, Resizable, ScrollArea, Collapsible, AspectRatio, Spinner — каркас экрана"

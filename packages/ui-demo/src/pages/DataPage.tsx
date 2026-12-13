@@ -45,7 +45,7 @@ export default function DataPage() {
   const [empty, setEmpty] = React.useState(false)
 
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-8">
       <PageHeader title="Данные" hint="Таблицы с состояниями, прогресс, скелетоны, аккордеон, табы" />
 
       <Demo

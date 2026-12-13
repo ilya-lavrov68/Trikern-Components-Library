@@ -59,7 +59,7 @@ export default function AIPage() {
   const [answers, setAnswers] = React.useState<Record<string, string> | null>(null)
 
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-8">
       <PageHeader
         title="Компоненты диалога"
         hint="Message, Bubble, Attachment, Trace, CodeBlock, Questionnaire — чат, агенты и пошаговые формы"

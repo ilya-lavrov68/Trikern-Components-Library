@@ -46,7 +46,7 @@ import { Demo, PageHeader } from "../lib/ui"
 
 export default function OverlaysPage() {
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-8">
       <PageHeader
         title="Оверлеи"
         hint="Radix: фокус-трап, Escape, порталы. Рендерятся только на клиенте"

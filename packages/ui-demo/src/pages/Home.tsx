@@ -33,7 +33,7 @@ export default function Home() {
   return (
     <div className="grid gap-8">
       <BrandSection className="rounded-[var(--radius-panel)]">
-        <div className="grid gap-6">
+        <div className="grid gap-8">
           <div className="flex flex-wrap items-center gap-5">
             <BrandMark size={72} />
             <div>

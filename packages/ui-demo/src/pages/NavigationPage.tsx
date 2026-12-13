@@ -29,7 +29,7 @@ import { Demo, PageHeader } from "../lib/ui"
 
 export default function NavigationPage() {
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-8">
       <PageHeader
         title="Навигация"
         hint="Breadcrumb, Pagination, NavigationMenu, Kbd — как пользователь понимает, где он и куда идти"

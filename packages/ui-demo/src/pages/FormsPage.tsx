@@ -25,7 +25,7 @@ export default function FormsPage() {
   const [density, setDensity] = React.useState("comfortable")
 
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-8">
       <PageHeader title="Формы" hint="Field связывает label и aria-describedby сам — не собирайте это вручную" />
 
       <Demo

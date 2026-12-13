@@ -53,7 +53,7 @@ const ROLES = [
 
 export default function TypographyPage() {
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-8">
       <PageHeader title="Типографика" hint="Три роли бренда: Sora · Geist · Inter" />
 
       <Demo

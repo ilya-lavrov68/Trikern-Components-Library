@@ -75,7 +75,7 @@ export default function AdvancedPage() {
   const [view, setView] = React.useState("grid")
 
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-8">
       <PageHeader
         title="Продвинутое"
         hint="Command, Combobox, DataTable, Calendar, OTP, Slider — когда простого поля уже не хватает"
