@@ -25,7 +25,10 @@ const utils_1 = require("../../lib/utils.js");
 const cardVariants = (0, class_variance_authority_1.cva)("flex flex-col gap-6 rounded-[var(--radius-card,var(--radius-item))] bg-card text-card-foreground", {
     variants: {
         variant: {
-            default: "bg-muted shadow-sm",
+            // default: карточка — это поверхность, а не серое пятно. Рамка +
+            // контактная тень отделяют её от фона в обеих темах; bg-muted на
+            // светлой теме давал почти невидимый прямоугольник.
+            default: "border border-border bg-card shadow-[var(--shadow-xs)]",
             interactive: "border bg-card cursor-pointer transition-[border-color,box-shadow,transform] duration-[var(--motion-fast)] ease-[var(--ease-brand)] hover:border-primary/40 hover:shadow-md motion-safe:hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/45 motion-reduce:hover:translate-y-0",
             featured: "border-2 border-primary bg-card shadow-lg ring-4 ring-primary/10",
             media: "overflow-hidden border bg-card p-0 gap-0",

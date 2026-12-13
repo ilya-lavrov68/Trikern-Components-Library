@@ -46,12 +46,26 @@ export default function FormsPage() {
         </div>
       </Demo>
 
-      <Demo title="Input" note="3 варианта" code={`<Input variant="filled" />`}>
-        <div className="grid max-w-md gap-3">
-          <Input placeholder="outline (по умолчанию)" />
-          <Input variant="filled" placeholder="filled" />
-          <Input variant="underline" placeholder="underline" />
-          <Input disabled placeholder="отключён" />
+      <Demo title="Input" note="3 варианта; по умолчанию filled" code={`<Input variant="outline" placeholder="…" />`}>
+        <div className="grid max-w-xl gap-5">
+          {/* Подпись — над полем и честная: по умолчанию у Input variant="filled",
+              витрина раньше называла дефолтом outline и вводила в заблуждение. */}
+          {([
+            ["filled", "по умолчанию"],
+            ["outline", "контур"],
+            ["underline", "подчёркивание"],
+          ] as const).map(([v, hint]) => (
+            <div key={v} className="grid gap-2">
+              <span className="font-mono text-nano uppercase tracking-wider text-muted-foreground">
+                {v} — {hint}
+              </span>
+              <Input variant={v} placeholder={`variant="${v}"`} />
+            </div>
+          ))}
+          <div className="grid gap-2">
+            <span className="font-mono text-nano uppercase tracking-wider text-muted-foreground">disabled</span>
+            <Input disabled placeholder="Поле недоступно" />
+          </div>
         </div>
       </Demo>
 

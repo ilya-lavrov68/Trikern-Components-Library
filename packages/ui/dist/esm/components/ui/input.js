@@ -13,14 +13,14 @@ const inputVariants = cva([
     "font-ui",
     "placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground",
     "file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-base file:font-medium",
-    "outline-none disabled:cursor-not-allowed disabled:opacity-50",
+    "outline-none disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-muted/60",
     "transition-[color,box-shadow,border-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
     "aria-invalid:border-destructive aria-invalid:ring-destructive/20",
 ], {
     variants: {
         variant: {
-            outline: "rounded-[var(--radius-input,var(--radius-control))] border border-input bg-background shadow-xs focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45",
-            filled: "rounded-[var(--radius-input,var(--radius-control))] border border-transparent bg-muted focus-visible:bg-background focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45",
+            outline: "rounded-[var(--radius-input)] border border-input bg-card shadow-xs hover:border-[color-mix(in_oklab,var(--input)_70%,var(--foreground))] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45",
+            filled: "rounded-[var(--radius-input)] border border-transparent bg-muted hover:bg-[color-mix(in_oklab,var(--muted)_80%,var(--foreground))] focus-visible:bg-card focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45",
             underline: "rounded-none border-0 border-b-2 border-input px-0 focus-visible:border-primary",
         },
         inputSize: {
