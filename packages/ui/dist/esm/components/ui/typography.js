@@ -18,8 +18,8 @@ const typographyVariants = cva("text-foreground", {
             /* display — роль витринного шрифта (Sora у Trikern): hero, крупные титулы.
                h1–h4 — заголовки секций; при отдельном display-шрифте сознательно
                остаются на heading, иначе крупный текст «съезжает» по характеру. */
-            display: "font-display text-5xl md:text-6xl font-[700] tracking-tight leading-[1.02] ",
-            h1: "font-heading text-4xl md:text-5xl font-[700] tracking-tight leading-tight ",
+            display: "font-display text-5xl md:text-6xl font-[700] tracking-tight leading-[1.02]",
+            h1: "font-heading text-4xl md:text-5xl font-[700] tracking-tight leading-tight",
             h2: "font-heading text-3xl md:text-4xl font-[700] tracking-tight leading-tight",
             h3: "font-heading text-2xl font-semibold leading-snug",
             h4: "font-heading text-xl font-semibold leading-snug",

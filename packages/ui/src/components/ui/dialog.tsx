@@ -49,7 +49,7 @@ function DialogContent({
         className={cn(
           "fixed top-1/2 left-1/2 z-50 grid w-full max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4",
           "font-ui",
-          "rounded-[var(--radius-card,var(--radius-item))] border bg-[var(--surface-container)] p-6 text-foreground shadow-lg",
+          "rounded-[var(--radius-card,var(--radius-item))] border border-border bg-[var(--surface-container)] p-6 text-foreground",
           // Вход: 8px снизу + лёгкое приближение. Выход: короче и без отскока.
           "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.97]",
           "data-[state=open]:slide-in-from-bottom-2 data-[state=open]:duration-[var(--motion-base)]",

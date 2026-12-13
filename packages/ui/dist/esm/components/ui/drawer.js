@@ -32,7 +32,7 @@ const DrawerOverlay = React.forwardRef(({ className, ...props }, ref) => (_jsx(D
     // чёрная шторка не отделяет панель от фона.
     className: cn("fixed inset-0 z-50 bg-[var(--surface)]/80", className), ...props })));
 DrawerOverlay.displayName = DrawerPrimitive.Overlay.displayName;
-const DrawerContent = React.forwardRef(({ className, children, ...props }, ref) => (_jsxs(DrawerPortal, { children: [_jsx(DrawerOverlay, {}), _jsxs(DrawerPrimitive.Content, { ref: ref, className: cn("fixed inset-x-0 bottom-0 z-50 mt-24 flex h-auto flex-col rounded-t-[var(--radius-card)] border bg-[var(--surface-container)]", className), ...props, children: [_jsx("div", { className: "mx-auto mt-3 h-1.5 w-12 shrink-0 rounded-full bg-muted" }), children] })] })));
+const DrawerContent = React.forwardRef(({ className, children, ...props }, ref) => (_jsxs(DrawerPortal, { children: [_jsx(DrawerOverlay, {}), _jsxs(DrawerPrimitive.Content, { ref: ref, className: cn("fixed inset-x-0 bottom-0 z-50 mt-24 flex h-auto flex-col rounded-t-[var(--radius-card)] border border-border bg-[var(--surface-container)]", className), ...props, children: [_jsx("div", { className: "mx-auto mt-3 h-1.5 w-12 shrink-0 rounded-full bg-muted" }), children] })] })));
 DrawerContent.displayName = "DrawerContent";
 function DrawerHeader({ className, ...props }) {
     return _jsx("div", { "data-slot": "drawer-header", className: cn("grid gap-1.5 p-4 text-center sm:text-left", className), ...props });

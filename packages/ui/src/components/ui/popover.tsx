@@ -45,7 +45,7 @@ function PopoverContent({
         className={cn(
           "font-ui",
           "z-50 w-72 origin-[var(--radix-popover-content-transform-origin)]",
-          "rounded-[var(--radius-card,var(--radius-item))] border bg-[var(--surface-container)] p-4 text-foreground shadow-lg",
+          "rounded-[var(--radius-card,var(--radius-item))] border border-border bg-[var(--surface-container)] p-4 text-foreground",
           "outline-none",
           "motion-safe:duration-[var(--motion-fast)] motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in-0 motion-safe:data-[state=open]:zoom-in-95",
           "motion-safe:duration-[var(--motion-fast)] motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:fade-out-0 motion-safe:data-[state=closed]:zoom-out-95",

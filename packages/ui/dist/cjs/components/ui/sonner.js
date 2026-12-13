@@ -45,7 +45,7 @@ function Toaster({ className, toastOptions, theme, ...props }) {
         }, toastOptions: {
             // Поверхность и радиус — те же, что у dialog/select/dropdown
             classNames: {
-                toast: (0, utils_1.cn)("group toast", "rounded-[var(--radius-card,var(--radius-item))]", "border-border bg-[var(--surface-container)] text-foreground shadow-lg"),
+                toast: (0, utils_1.cn)("group toast", "rounded-[var(--radius-card,var(--radius-item))]", "border-border bg-[var(--surface-container)] text-foreground"),
                 title: "text-base font-bold",
                 description: "text-base text-muted-foreground",
                 actionButton: "rounded-full bg-primary px-3 text-micro font-bold text-primary-foreground",

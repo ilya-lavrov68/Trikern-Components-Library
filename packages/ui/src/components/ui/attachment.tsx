@@ -37,7 +37,7 @@ function Attachment({
     <div
       data-slot="attachment"
       className={cn(
-        "flex max-w-xs items-center gap-2.5 rounded-[var(--radius-item)] border bg-muted/40 px-2.5 py-2",
+        "flex max-w-xs items-center gap-2.5 rounded-[var(--radius-item)] border border-border bg-muted/40 px-2.5 py-2",
         className,
       )}
       {...props}

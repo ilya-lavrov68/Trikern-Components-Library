@@ -29,7 +29,7 @@ const TraceContext = React.createContext(null);
 function Trace({ className, defaultOpen = false, children, ...props }) {
     const [open, setOpen] = React.useState(defaultOpen);
     const toggle = React.useCallback(() => setOpen((v) => !v), []);
-    return ((0, jsx_runtime_1.jsx)(TraceContext.Provider, { value: { open, toggle }, children: (0, jsx_runtime_1.jsx)("div", { "data-slot": "trace", className: (0, utils_1.cn)("rounded-[var(--radius-card)] border", className), ...props, children: children }) }));
+    return ((0, jsx_runtime_1.jsx)(TraceContext.Provider, { value: { open, toggle }, children: (0, jsx_runtime_1.jsx)("div", { "data-slot": "trace", className: (0, utils_1.cn)("rounded-[var(--radius-card)] border border-border", className), ...props, children: children }) }));
 }
 function TraceHeader({ className, children, ...props }) {
     const ctx = React.useContext(TraceContext);

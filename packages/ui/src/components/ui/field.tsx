@@ -39,7 +39,7 @@ function Field({ label, helperText, error, required, className, children }: Fiel
           {label}
           {required && (
             <span className="text-destructive" aria-hidden>
-              {" *"}
+              {"*"}
             </span>
           )}
         </Label>

@@ -62,7 +62,6 @@ export function Demo({
     <section
       className={cn(
         "overflow-hidden rounded-[var(--radius-item)] border border-border bg-card",
-        "shadow-[var(--shadow-xs)]",
         className,
       )}
     >

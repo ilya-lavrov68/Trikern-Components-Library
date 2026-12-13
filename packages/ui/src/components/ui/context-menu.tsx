@@ -61,7 +61,7 @@ function ContextMenuSubContent({ className, ...props }: React.ComponentProps<typ
     <ContextMenuPrimitive.SubContent
       data-slot="context-menu-sub-content"
       className={cn(
-        "z-50 min-w-[8rem] overflow-hidden rounded-[var(--radius-item)] border bg-[var(--surface-container)] p-1 text-foreground shadow-lg",
+        "z-50 min-w-[8rem] overflow-hidden rounded-[var(--radius-item)] border border-border bg-[var(--surface-container)] p-1 text-foreground",
         className,
       )}
       {...props}
@@ -76,7 +76,7 @@ function ContextMenuContent({ className, ...props }: React.ComponentProps<typeof
         data-slot="context-menu-content"
         className={cn(
           "z-50 max-h-[var(--radix-context-menu-content-available-height)] min-w-[8rem] overflow-y-auto overflow-x-hidden font-ui scrollbar-thin",
-          "rounded-[var(--radius-item)] border bg-[var(--surface-container)] p-1 text-foreground shadow-lg",
+          "rounded-[var(--radius-item)] border border-border bg-[var(--surface-container)] p-1 text-foreground",
           "motion-safe:duration-[var(--motion-fast)] motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in-0 motion-safe:data-[state=open]:zoom-in-[0.98]",
           "motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:fade-out-0 motion-safe:data-[state=closed]:zoom-out-[0.98]",
           "motion-safe:data-[state=closed]:duration-[var(--motion-instant)] motion-reduce:animate-none",

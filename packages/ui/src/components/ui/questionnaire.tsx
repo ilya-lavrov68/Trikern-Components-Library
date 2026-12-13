@@ -74,7 +74,7 @@ function Questionnaire({ steps, onComplete, className, finishLabel = "Готов
               aria-checked={selected}
               onClick={() => setAnswers((a) => ({ ...a, [step.id]: option }))}
               className={cn(
-                "rounded-[var(--radius-item)] border px-3 py-2 text-left text-base transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
+                "rounded-[var(--radius-item)] border border-border px-3 py-2 text-left text-base transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
                 "focus-visible:ring-[3px] focus-visible:ring-ring/45 focus-visible:outline-none",
                 selected ? "border-primary bg-primary/5 font-medium" : "hover:bg-muted/60",
               )}

@@ -88,7 +88,7 @@ function DataTable<TData, TValue>({
         />
       )}
 
-      <div className="rounded-[var(--radius-card)] border">
+      <div className="rounded-[var(--radius-card)] border border-border">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (

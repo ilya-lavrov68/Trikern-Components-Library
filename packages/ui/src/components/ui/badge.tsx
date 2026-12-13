@@ -18,7 +18,7 @@ import { cn } from "../../lib/utils"
  * и метка остаётся читаемой на любом насыщенном фоне.
  */
 const badgeVariants = cva(
-  "inline-flex w-fit items-center gap-1 rounded-[var(--radius-badge)] border px-2.5 py-0.5 font-ui text-micro font-medium whitespace-nowrap [&>svg]:size-3",
+  "inline-flex w-fit items-center gap-1 rounded-[var(--radius-badge)] border border-border px-2.5 py-0.5 font-ui text-micro font-medium whitespace-nowrap [&>svg]:size-3",
   {
     variants: {
       variant: {

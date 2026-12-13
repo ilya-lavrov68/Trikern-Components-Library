@@ -72,7 +72,7 @@ function Toaster({ className, toastOptions, theme, ...props }: ToasterProps) {
           toast: cn(
             "group toast",
             "rounded-[var(--radius-card,var(--radius-item))]",
-            "border-border bg-[var(--surface-container)] text-foreground shadow-lg",
+            "border-border bg-[var(--surface-container)] text-foreground",
           ),
           title: "text-base font-bold",
           description: "text-base text-muted-foreground",

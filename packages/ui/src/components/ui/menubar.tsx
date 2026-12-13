@@ -29,7 +29,7 @@ function Menubar({ className, ...props }: React.ComponentProps<typeof MenubarPri
   return (
     <MenubarPrimitive.Root
       data-slot="menubar"
-      className={cn("flex h-9 items-center gap-1 rounded-[var(--radius-item)] border bg-background p-1 shadow-sm", className)}
+      className={cn("flex h-9 items-center gap-1 rounded-[var(--radius-item)] border border-border bg-background p-1", className)}
       {...props}
     />
   )
@@ -74,7 +74,7 @@ function MenubarContent({ className, align = "start", alignOffset = -4, sideOffs
         alignOffset={alignOffset}
         sideOffset={sideOffset}
         className={cn(
-          "z-50 min-w-[12rem] overflow-hidden rounded-[var(--radius-item)] border bg-[var(--surface-container)] p-1 text-foreground shadow-lg font-ui",
+          "z-50 min-w-[12rem] overflow-hidden rounded-[var(--radius-item)] border border-border bg-[var(--surface-container)] p-1 text-foreground font-ui",
           className,
         )}
         {...props}
@@ -182,7 +182,7 @@ function MenubarSubContent({ className, ...props }: React.ComponentProps<typeof 
   return (
     <MenubarPrimitive.SubContent
       data-slot="menubar-sub-content"
-      className={cn("z-50 min-w-[8rem] overflow-hidden rounded-[var(--radius-item)] border bg-[var(--surface-container)] p-1 text-foreground shadow-lg", className)}
+      className={cn("z-50 min-w-[8rem] overflow-hidden rounded-[var(--radius-item)] border border-border bg-[var(--surface-container)] p-1 text-foreground", className)}
       {...props}
     />
   )

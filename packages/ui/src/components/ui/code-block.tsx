@@ -42,7 +42,7 @@ function CodeBlock({ code, language, filename, children, className, ...props }: 
   return (
     <div
       data-slot="code-block"
-      className={cn("relative overflow-hidden rounded-[var(--radius-card)] border bg-[var(--surface-container)]", className)}
+      className={cn("relative overflow-hidden rounded-[var(--radius-card)] border border-border bg-[var(--surface-container)]", className)}
       {...props}
     >
       {(filename || language) && (

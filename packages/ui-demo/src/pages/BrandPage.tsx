@@ -65,7 +65,9 @@ export default function BrandPage() {
           <div className="relative h-64 overflow-hidden rounded-[var(--radius-item)]">
             <BrandShader ref={shaderRef} key={introKey} className="z-0" introOnMount />
             <div className="relative z-10 flex h-full flex-col items-center justify-center gap-3 text-white">
-              <span className="font-heading text-2xl font-bold drop-shadow">Градиент бренда</span>
+              {/* drop-shadow здесь — не глубина, а контраст: белый текст на
+                насыщенном градиенте без него местами проваливается. */}
+            <span className="font-heading text-2xl font-bold [text-shadow:0_1px_2px_oklch(0.221_0.013_264/0.35)]">Градиент бренда</span>
               <span className="text-sm text-white/70">hazeglow · grain · drift</span>
             </div>
           </div>

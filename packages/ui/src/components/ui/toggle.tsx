@@ -28,7 +28,7 @@ const toggleVariants = cva(
   [
     "inline-flex items-center justify-center gap-2 rounded-[var(--radius-button,var(--radius-item))] text-base font-medium",
     "outline-none select-none",
-    "transition-[color,background-color,border-color,box-shadow] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
+    "transition-[color,background-color,border-color,] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
     "active:duration-[var(--motion-instant)]",
     "hover:bg-muted hover:text-muted-foreground",
     "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45",
@@ -40,7 +40,7 @@ const toggleVariants = cva(
     variants: {
       variant: {
         default: "bg-transparent",
-        outline: "border border-input bg-transparent shadow-sm hover:bg-accent hover:text-accent-foreground",
+        outline: "border border-input bg-transparent hover:bg-accent hover:text-accent-foreground",
       },
       size: {
         sm: "h-8 min-w-8 px-2",

@@ -29,7 +29,7 @@ function ToastViewport({ className, ...props }) {
 }
 const toastVariants = (0, class_variance_authority_1.cva)([
     "group pointer-events-auto relative flex w-full items-center justify-between gap-3 overflow-hidden",
-    "rounded-[var(--radius-card,var(--radius-item))] border p-4 pr-10 shadow-lg",
+    "rounded-[var(--radius-card,var(--radius-item))] border border-border p-4 pr-10",
     "data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none",
     "data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)]",
     // Тост выезжает снизу за base (200 мс): его читают, а не отслеживают.

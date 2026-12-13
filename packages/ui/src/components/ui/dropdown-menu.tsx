@@ -60,7 +60,7 @@ function DropdownMenuContent({
         className={cn(
           "z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[10rem] overflow-y-auto overflow-x-hidden scrollbar-thin",
           "font-ui",
-          "rounded-[var(--radius-card,var(--radius-item))] border bg-[var(--surface-container)] p-1 text-foreground shadow-lg",
+          "rounded-[var(--radius-card,var(--radius-item))] border border-border bg-[var(--surface-container)] p-1 text-foreground",
           "origin-[var(--radix-dropdown-menu-content-transform-origin)]",
           // Меню — прямой отклик на клик: вход fast, выход instant.
           "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.98]",
@@ -206,8 +206,8 @@ function DropdownMenuSubContent({
     <DropdownMenuPrimitive.SubContent
       data-slot="dropdown-menu-sub-content"
       className={cn(
-        "z-50 min-w-[8rem] overflow-hidden rounded-[var(--radius-card,var(--radius-item))] border",
-        "bg-[var(--surface-container)] p-1 text-foreground shadow-lg",
+        "z-50 min-w-[8rem] overflow-hidden rounded-[var(--radius-card,var(--radius-item))] border border-border",
+        "bg-[var(--surface-container)] p-1 text-foreground",
         "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.98]",
         "data-[state=open]:duration-[var(--motion-fast)] data-[state=open]:ease-[var(--ease-brand)]",
         "motion-reduce:animate-none",

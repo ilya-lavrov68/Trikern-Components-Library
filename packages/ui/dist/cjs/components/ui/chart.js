@@ -92,7 +92,7 @@ function ChartTooltipContent({ active, payload, className, indicator = "dot", hi
     if (!active || !payload?.length)
         return null;
     const nestLabel = payload.length === 1 && indicator !== "dot";
-    return ((0, jsx_runtime_1.jsxs)("div", { className: (0, utils_1.cn)("grid min-w-[8rem] items-start gap-1.5 rounded-[var(--radius-item)] border bg-[var(--surface-container)] px-2.5 py-1.5 text-micro shadow-xl", className), children: [!nestLabel ? tooltipLabel : null, (0, jsx_runtime_1.jsx)("div", { className: "grid gap-1.5", children: payload.map((item, index) => {
+    return ((0, jsx_runtime_1.jsxs)("div", { className: (0, utils_1.cn)("grid min-w-[8rem] items-start gap-1.5 rounded-[var(--radius-item)] border border-border bg-[var(--surface-container)] px-2.5 py-1.5 text-micro", className), children: [!nestLabel ? tooltipLabel : null, (0, jsx_runtime_1.jsx)("div", { className: "grid gap-1.5", children: payload.map((item, index) => {
                     const key = `${nameKey || item.name || item.dataKey || "value"}`;
                     const itemConfig = getPayloadConfigFromPayload(config, item, key);
                     const indicatorColor = color || item.payload?.fill || item.color;

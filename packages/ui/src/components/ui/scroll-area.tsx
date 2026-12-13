@@ -8,7 +8,7 @@ import { cn } from "../../lib/utils"
 /**
  * ScrollArea — прокручиваемая область с тонким ползунком.
  *
- *   <ScrollArea className="h-72 rounded border">
+ *   <ScrollArea className="h-72 rounded border border-border">
  *     <div className="p-4">Длинный список</div>
  *   </ScrollArea>
  *

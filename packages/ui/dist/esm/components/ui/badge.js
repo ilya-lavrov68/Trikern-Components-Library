@@ -15,7 +15,7 @@ import { cn } from "../../lib/utils.js";
  * спорит с фоном. Здесь подложка — белая полупрозрачность, текст белый,
  * и метка остаётся читаемой на любом насыщенном фоне.
  */
-const badgeVariants = cva("inline-flex w-fit items-center gap-1 rounded-[var(--radius-badge)] border px-2.5 py-0.5 font-ui text-micro font-medium whitespace-nowrap [&>svg]:size-3", {
+const badgeVariants = cva("inline-flex w-fit items-center gap-1 rounded-[var(--radius-badge)] border border-border px-2.5 py-0.5 font-ui text-micro font-medium whitespace-nowrap [&>svg]:size-3", {
     variants: {
         variant: {
             default: "border-transparent bg-primary text-primary-foreground",

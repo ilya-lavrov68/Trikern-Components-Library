@@ -17,10 +17,10 @@ const cardVariants = cva("flex flex-col gap-6 rounded-[var(--radius-card,var(--r
             // default: карточка — это поверхность, а не серое пятно. Рамка +
             // контактная тень отделяют её от фона в обеих темах; bg-muted на
             // светлой теме давал почти невидимый прямоугольник.
-            default: "border border-border bg-card shadow-[var(--shadow-xs)]",
-            interactive: "border bg-card cursor-pointer transition-[border-color,box-shadow,transform] duration-[var(--motion-fast)] ease-[var(--ease-brand)] hover:border-primary/40 hover:shadow-md motion-safe:hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/45 motion-reduce:hover:translate-y-0",
-            featured: "border-2 border-primary bg-card shadow-lg ring-4 ring-primary/10",
-            media: "overflow-hidden border bg-card p-0 gap-0",
+            default: "border border-border bg-card",
+            interactive: "border bg-card cursor-pointer transition-[border-color,transform] duration-[var(--motion-fast)] ease-[var(--ease-brand)] hover:border-primary/40 motion-safe:hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/45 motion-reduce:hover:translate-y-0",
+            featured: "border-2 border-primary bg-card ring-4 ring-primary/10",
+            media: "overflow-hidden border border-border bg-card p-0 gap-0",
         },
         padding: {
             compact: "py-4 [--card-px:--spacing(4)] [--card-py:--spacing(4)]",

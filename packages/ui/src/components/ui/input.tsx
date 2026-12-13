@@ -17,14 +17,14 @@ const inputVariants = cva(
     "placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground",
     "file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-base file:font-medium",
     "outline-none disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-muted/60",
-    "transition-[color,box-shadow,border-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
+    "transition-[color,border-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
     "aria-invalid:border-destructive aria-invalid:ring-destructive/20",
   ],
   {
     variants: {
       variant: {
         outline:
-          "rounded-[var(--radius-input)] border border-input bg-card shadow-xs hover:border-[color-mix(in_oklab,var(--input)_78%,var(--foreground))] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45",
+          "rounded-[var(--radius-input)] border border-input bg-card hover:border-[color-mix(in_oklab,var(--input)_78%,var(--foreground))] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45",
         filled:
           "rounded-[var(--radius-input)] border border-transparent bg-muted hover:bg-[color-mix(in_oklab,var(--muted)_92%,var(--foreground))] focus-visible:bg-card focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45",
         underline:

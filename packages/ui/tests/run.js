@@ -356,6 +356,59 @@ test('шейдер выставляет буфер канваса по конт�
   assert(/canvas\.height\s*=/.test(shader), 'высота буфера не выставляется')
 })
 
+test('в интерфейсе нет теней', () => {
+  // Пользователь: «тень вообще не трогай, она не нужна для элементов
+  // интерфейса». Тень — декорация: на светлом фоне читается, на тёмном
+  // исчезает, и ни на одном не помогает понять, что перед тобой.
+  // Глубину держат светлота поверхности, граница и цвет действия.
+  const offenders = []
+  for (const f of fs.readdirSync(path.join(UI))) {
+    if (!f.endsWith('.tsx')) continue
+    const src = fs.readFileSync(path.join(UI, f), 'utf8')
+    // Ловим сами утилиты и участия в transition, но не слова в комментариях
+    const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')
+    if (/\bshadow-(?!none\b)[a-z0-9[]/.test(code)) offenders.push(f)
+    if (/box-shadow/.test(code)) offenders.push(f + ' (transition)')
+  }
+  assert(offenders.length === 0, `тень: ${[...new Set(offenders)].slice(0, 5).join(', ')}`)
+  assert(!/--shadow-(xs|sm|md|lg|xl):/.test(styles), 'объявлены токены --shadow-*')
+})
+
+test('оверлеи отличаются от подложки границей', () => {
+  // Без тени меню и диалоги опираются только на границу и светлоту
+  // поверхности. Если граница пропадёт, панель сольётся с фоном.
+  const overlays = ['dropdown-menu.tsx', 'popover.tsx', 'dialog.tsx', 'select.tsx', 'hover-card.tsx', 'context-menu.tsx']
+  const missing = []
+  for (const f of overlays) {
+    const src = fs.readFileSync(path.join(UI, f), 'utf8')
+    if (!/bg-\[var\(--surface-container\)\][^"']*\bborder\b|\bborder\b[^"']*bg-\[var\(--surface-container\)\]/.test(src)) {
+      missing.push(f)
+    }
+  }
+  assert(missing.length === 0, `без границы: ${missing.join(', ')}`)
+})
+
+test('границы задают цвет явно', () => {
+  // В Tailwind v4 `border` — это только ширина, цвет наследуется от
+  // currentColor, то есть почти чёрный текст. Получался тяжёлый контур
+  // вокруг каждой панели — самая заметная «грязь» в интерфейсе.
+  const offenders = []
+  for (const f of fs.readdirSync(path.join(UI))) {
+    if (!f.endsWith('.tsx')) continue
+    const src = fs.readFileSync(path.join(UI, f), 'utf8')
+    const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')
+    for (const m of code.matchAll(/"([^"\n]*)"/g)) {
+      const cls = m[1]
+      // есть `border` как класс, но нет ни одного border-<цвет>
+      if (/(^|\s)border(\s|$)/.test(cls) && !/border-(?!t-|b-|l-|r-|x-|y-|s-|e-|0\b|2\b|4\b|8\b|\[)/.test(cls)) {
+        // исключаем случаи, где цвет приходит из другого класса того же cn()
+        if (!/border-border/.test(cls)) offenders.push(f + ': ' + cls.slice(0, 50))
+      }
+    }
+  }
+  assert(offenders.length === 0, `граница без цвета: ${offenders.slice(0, 4).join(' | ')}`)
+})
+
 console.log('\nДвижение')
 
 test('ни одна длительность не превышает 300 мс', () => {

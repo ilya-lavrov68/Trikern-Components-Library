@@ -7,7 +7,7 @@ import { cn } from "../../lib/utils.js";
  * Иконка выбирается по варианту; ошибка получает role="alert",
  * остальные — role="status", чтобы скринридер озвучивал их мягче.
  */
-const alertVariants = cva("relative flex w-full items-start gap-3 rounded-[var(--radius-card,var(--radius-item))] border px-4 py-3 text-base [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:shrink-0", {
+const alertVariants = cva("relative flex w-full items-start gap-3 rounded-[var(--radius-card,var(--radius-item))] border border-border px-4 py-3 text-base [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:shrink-0", {
     variants: {
         variant: {
             default: "border-border bg-card text-card-foreground [&>svg]:text-muted-foreground",

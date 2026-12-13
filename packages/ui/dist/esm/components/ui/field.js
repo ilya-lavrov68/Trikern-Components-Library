@@ -15,7 +15,7 @@ function Field({ label, helperText, error, required, className, children }) {
     const id = children.props.id ?? generatedId;
     const descId = `${id}-desc`;
     const hasDesc = Boolean(error || helperText);
-    return (_jsxs("div", { "data-slot": "field", className: cn("grid gap-1.5", className), children: [label && (_jsxs(Label, { htmlFor: id, children: [label, required && (_jsx("span", { className: "text-destructive", "aria-hidden": true, children: " *" }))] })), React.cloneElement(children, {
+    return (_jsxs("div", { "data-slot": "field", className: cn("grid gap-1.5", className), children: [label && (_jsxs(Label, { htmlFor: id, children: [label, required && (_jsx("span", { className: "text-destructive", "aria-hidden": true, children: "*" }))] })), React.cloneElement(children, {
                 id,
                 "aria-invalid": error ? true : undefined,
                 "aria-describedby": hasDesc ? descId : undefined,

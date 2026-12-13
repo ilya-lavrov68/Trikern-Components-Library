@@ -112,7 +112,7 @@ import { Button, Card, BrandMark } from "@trikern/ui";`}</code>
             <button
               key={n.id}
               onClick={() => navigate(n.id)}
-              className="group rounded-[var(--radius-item)] border border-border bg-card p-4 text-left motion-safe:transition-all hover:border-primary/40 hover:shadow-md"
+              className="group rounded-[var(--radius-item)] border border-border bg-card p-4 text-left motion-safe:transition-all hover:border-primary/60 hover:bg-accent/40"
             >
               <div className="flex items-center justify-between">
                 <span className="font-semibold group-hover:text-primary">{n.title}</span>

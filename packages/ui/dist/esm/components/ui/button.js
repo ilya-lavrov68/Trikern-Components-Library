@@ -31,7 +31,7 @@ const buttonVariants = cva([
     "rounded-[var(--radius-button,9999px)]",
     // Форма и цвет переключаются на fast, трансформация — на instant:
     // сжатие должно быть мгновенным, иначе кнопка «плывёт».
-    "transition-[background-color,border-color,color,box-shadow,opacity]",
+    "transition-[background-color,border-color,color,opacity]",
     "duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
     // Нажатие видно цветом и тенью, но кнопка не едет и не масштабируется:
     // смещение сбивает клик по соседним элементам и выглядит дешёво.
@@ -47,20 +47,17 @@ const buttonVariants = cva([
         variant: {
             default: [
                 "bg-primary text-primary-foreground",
-                // Двойная тень: контактная (резкая, 1px) + рассеянная (широкая,
-                // с подтоном самого акцента). Один слой читается как обводка,
-                // два дают ощущение, что кнопка лежит на поверхности.
-                "shadow-[0_1px_2px_oklch(0.221_0.013_264/0.14),0_2px_8px_-2px_color-mix(in_oklab,var(--primary)_45%,transparent)]",
+                // Без тени: кнопку держат цвет и контраст, а не объём. Тень на
+                // интерфейсном элементе — декорация, которая спорит с содержанием
+                // и работает только на одном фоне.
                 "hover:bg-[color-mix(in_oklab,var(--primary)_92%,white)]",
-                "hover:shadow-[0_1px_2px_oklch(0.221_0.013_264/0.16),0_4px_14px_-3px_color-mix(in_oklab,var(--primary)_55%,transparent)]",
                 "active:bg-[color-mix(in_oklab,var(--primary)_88%,black)]",
-                "active:shadow-[0_1px_2px_oklch(0.221_0.013_264/0.18)]",
-            ].join(" "),
-            secondary: "bg-secondary text-secondary-foreground shadow-[var(--shadow-xs)] hover:bg-[color-mix(in_oklab,var(--secondary)_80%,var(--foreground))]",
-            outline: "border border-border bg-card text-foreground shadow-[var(--shadow-xs)] hover:bg-accent hover:text-accent-foreground hover:border-[color-mix(in_oklab,var(--border)_60%,var(--foreground))]",
+            ].join(""),
+            secondary: "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklab,var(--secondary)_80%,var(--foreground))]",
+            outline: "border border-border bg-card text-foreground hover:bg-accent hover:text-accent-foreground hover:border-[color-mix(in_oklab,var(--border)_60%,var(--foreground))]",
             ghost: "text-foreground hover:bg-accent hover:text-accent-foreground",
             link: "text-primary underline-offset-4 hover:underline hover:text-[color-mix(in_oklab,var(--primary)_85%,black)] px-0",
-            destructive: "bg-destructive text-destructive-foreground shadow-[0_1px_2px_0_oklch(0_0_0/0.12)] hover:bg-[color-mix(in_oklab,var(--destructive)_88%,black)] focus-visible:ring-destructive/35",
+            destructive: "bg-destructive text-destructive-foreground hover:bg-[color-mix(in_oklab,var(--destructive)_88%,black)] focus-visible:ring-destructive/35",
         },
         size: {
             // Высота и паддинги по одной сетке: 32 / 40 / 48

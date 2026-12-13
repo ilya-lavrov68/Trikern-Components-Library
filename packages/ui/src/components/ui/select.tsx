@@ -36,13 +36,13 @@ function SelectTrigger({
         // hover: рамка темнеет к тексту — триггер должен отвечать на курсор,
         // иначе выглядит как статичная плашка с текстом.
         "hover:border-[color-mix(in_oklab,var(--input)_78%,var(--foreground))] hover:bg-card",
-        "text-base whitespace-nowrap shadow-xs outline-none",
+        "text-base whitespace-nowrap outline-none",
         "data-[placeholder]:text-muted-foreground",
         "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45",
         "disabled:cursor-not-allowed disabled:opacity-50",
         "aria-invalid:border-destructive aria-invalid:ring-destructive/25",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        "transition-[color,box-shadow,border-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
+        "transition-[color,border-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
         // Шеврон поворачивается на открытии — единственное движение в триггере
         "[&>svg:last-child]:transition-transform [&>svg:last-child]:duration-[var(--motion-base)] [&>svg:last-child]:ease-[var(--ease-brand)]",
         "data-[state=open]:[&>svg:last-child]:rotate-180",
@@ -72,7 +72,7 @@ function SelectContent({
         className={cn(
           "relative z-50 max-h-[var(--radix-select-content-available-height)] min-w-[8rem] overflow-y-auto overflow-x-hidden scrollbar-thin",
           "font-ui",
-          "rounded-[var(--radius-card,var(--radius-item))] border bg-[var(--surface-container)] p-1 text-foreground shadow-lg",
+          "rounded-[var(--radius-card,var(--radius-item))] border border-border bg-[var(--surface-container)] p-1 text-foreground",
           position === "popper" && "data-[side=bottom]:translate-y-1 data-[side=top]:-translate-y-1",
           // Вход и выход одной парой: 140 мс, origin у триггера
           "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.98]",

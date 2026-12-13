@@ -35,7 +35,7 @@ function Trace({
 
   return (
     <TraceContext.Provider value={{ open, toggle }}>
-      <div data-slot="trace" className={cn("rounded-[var(--radius-card)] border", className)} {...props}>
+      <div data-slot="trace" className={cn("rounded-[var(--radius-card)] border border-border", className)} {...props}>
         {children}
       </div>
     </TraceContext.Provider>
