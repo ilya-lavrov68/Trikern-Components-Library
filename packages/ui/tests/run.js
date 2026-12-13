@@ -492,6 +492,40 @@ test('Dialog держит размер, иконку и не закрывает�
   assert(!/shadow-/.test(d), 'у диалога появилась тень')
 })
 
+test('AlertDialog: полоса тона и кнопка действия не спорят', () => {
+  const ad = fs.readFileSync(path.join(UI, 'alert-dialog.tsx'), 'utf8')
+
+  // Три степени риска. Тон — единственное, что отличает подтверждение
+  // удаления от подтверждения отправки: текст у них часто одинаковый.
+  for (const tone of ['info', 'warning', 'destructive']) {
+    assert(ad.includes(tone + ':'), `нет тона ${tone}`)
+  }
+  // Полоса — псевдоэлемент сверху, а не отдельный div: не ломает дочерние селекторы
+  assert(/before:absolute before:inset-x-0 before:top-0/.test(ad), 'полоса тона не сверху')
+
+  // Красная полоса при синей кнопке «Удалить» — две разные оценки одного риска
+  assert(/TONE_TO_ACTION/.test(ad), 'кнопка действия не следует тону')
+  assert(/destructive: "destructive"/.test(ad), 'у destructive нет красной кнопки')
+  assert(/AlertDialogToneContext/.test(ad), 'тон не доходит до кнопки')
+  // Строка TONE_TO_ACTION есть, но кнопка должна ей пользоваться, а не
+  // падать обратно на default — иначе красное подтверждение снова станет синим.
+  assert(/TONE_TO_ACTION\[tone/.test(ad), 'кнопка не читает тон из контекста')
+
+  // Заголовок — та же шкала, что у Dialog: две шкалы в одной библиотеке = баг
+  assert(!/text-lg font-semibold/.test(ad), 'старая шкала заголовка')
+  assert(/text-h3/.test(ad), 'заголовок не на text-h3')
+
+  // busy: Esc не закрывает во время операции
+  assert(/busy\?:\s*boolean/.test(ad), 'нет пропа busy')
+  assert(/if \(busy\) event\.preventDefault\(\)/.test(ad), 'Esc закрывает во время операции')
+
+  // Клик мимо у подтверждения не работает по природе Radix — проверяем,
+  // что мы его не включили снова
+  assert(!/onPointerDownOutside/.test(ad), 'клик мимо снова закрывает подтверждение')
+
+  assert(!/shadow-/.test(ad), 'у подтверждения появилась тень')
+})
+
 test('Sheet скругляет только внутреннюю кромку и держит фокус', () => {
   const sh = fs.readFileSync(path.join(UI, 'sheet.tsx'), 'utf8')
 

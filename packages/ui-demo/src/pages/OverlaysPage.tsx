@@ -4,6 +4,15 @@ import { Archive, Loader2, Trash2 } from "lucide-react"
 import {
   Alert,
   AlertDescription,
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
   AlertTitle,
   Button,
   Dialog,
@@ -162,6 +171,71 @@ export default function OverlaysPage() {
               </Sheet>
             ))}
           </div>
+        </div>
+      </Demo>
+
+      <Demo
+        title="AlertDialog — три степени риска"
+        note="полоса сверху: красная значит необратимо"
+        code={`<AlertDialogContent tone="destructive">\n  <AlertDialogAction loading={busy}>Удалить</AlertDialogAction>\n</AlertDialogContent>`}
+      >
+        <div className="flex flex-wrap gap-2">
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="outline">Удалить</Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent tone="destructive">
+              <AlertDialogHeader>
+                <AlertDialogTitle>Удалить проект?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Файлы останутся в архиве 30 дней, потом удалятся навсегда. Восстановить
+                  после этого нельзя.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Отмена</AlertDialogCancel>
+                <AlertDialogAction>Удалить</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="outline">Опубликовать</Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent tone="warning">
+              <AlertDialogHeader>
+                <AlertDialogTitle>Опубликовать наружу?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Ссылка станет доступна всем, у кого она есть. Отозвать доступ можно, но
+                  копию уже не отозвать.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Отмена</AlertDialogCancel>
+                <AlertDialogAction>Опубликовать</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="outline">Сохранить черновик</Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent tone="info">
+              <AlertDialogHeader>
+                <AlertDialogTitle>Сохранить черновик?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Черновик виден только вам. Кнопка повторяет глагол из заголовка: пользователь
+                  читает действие, а не заголовок.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Отмена</AlertDialogCancel>
+                <AlertDialogAction>Сохранить</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
       </Demo>
 
