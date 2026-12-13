@@ -345,6 +345,17 @@ test('каждый интерактивный компонент имеет hove
   assert(missing.length === 0, `нет hover: ${missing.join(', ')}`)
 })
 
+test('шейдер выставляет буфер канваса по контейнеру', () => {
+  // hazeglow читает размер из атрибутов canvas, а не из CSS. Без явной
+  // подгонки канвас остаётся 300×150 и растягивается стилями — картинка
+  // мутная. Проверяем, что обёртка это делает и следит за ресайзом.
+  const shader = fs.readFileSync(path.join(UI, 'brand-shader.tsx'), 'utf8')
+  assert(/devicePixelRatio/.test(shader), 'не учитывается DPR')
+  assert(/ResizeObserver/.test(shader), 'нет слежения за размером контейнера')
+  assert(/canvas\.width\s*=/.test(shader), 'буфер канваса не выставляется')
+  assert(/canvas\.height\s*=/.test(shader), 'высота буфера не выставляется')
+})
+
 console.log('\nДвижение')
 
 test('ни одна длительность не превышает 300 мс', () => {
