@@ -43,7 +43,7 @@ function AlertDialogOverlay({ className, ...props }: React.ComponentProps<typeof
     <AlertDialogPrimitive.Overlay
       data-slot="alert-dialog-overlay"
       className={cn(
-        "fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px]",
+        "fixed inset-0 z-50 bg-[var(--surface)]/80 backdrop-blur-[2px]",
         "motion-safe:duration-[var(--motion-base)] motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in-0",
         "motion-safe:duration-[var(--motion-fast)] motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:fade-out-0",
         className,

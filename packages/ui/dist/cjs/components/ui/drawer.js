@@ -36,7 +36,10 @@ const DrawerPortal = vaul_1.Drawer.Portal;
 exports.DrawerPortal = DrawerPortal;
 const DrawerClose = vaul_1.Drawer.Close;
 exports.DrawerClose = DrawerClose;
-const DrawerOverlay = React.forwardRef(({ className, ...props }, ref) => ((0, jsx_runtime_1.jsx)(vaul_1.Drawer.Overlay, { ref: ref, className: (0, utils_1.cn)("fixed inset-0 z-50 bg-black/50", className), ...props })));
+const DrawerOverlay = React.forwardRef(({ className, ...props }, ref) => ((0, jsx_runtime_1.jsx)(vaul_1.Drawer.Overlay, { ref: ref, 
+    // Подложка — токен темы, а не чёрный с прозрачностью: на тёмной теме
+    // чёрная шторка не отделяет панель от фона.
+    className: (0, utils_1.cn)("fixed inset-0 z-50 bg-[var(--surface)]/80", className), ...props })));
 exports.DrawerOverlay = DrawerOverlay;
 DrawerOverlay.displayName = vaul_1.Drawer.Overlay.displayName;
 const DrawerContent = React.forwardRef(({ className, children, ...props }, ref) => ((0, jsx_runtime_1.jsxs)(DrawerPortal, { children: [(0, jsx_runtime_1.jsx)(DrawerOverlay, {}), (0, jsx_runtime_1.jsxs)(vaul_1.Drawer.Content, { ref: ref, className: (0, utils_1.cn)("fixed inset-x-0 bottom-0 z-50 mt-24 flex h-auto flex-col rounded-t-[var(--radius-card)] border bg-[var(--surface-container)]", className), ...props, children: [(0, jsx_runtime_1.jsx)("div", { className: "mx-auto mt-3 h-1.5 w-12 shrink-0 rounded-full bg-muted" }), children] })] })));

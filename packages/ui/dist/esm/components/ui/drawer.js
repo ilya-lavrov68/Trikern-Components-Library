@@ -27,7 +27,10 @@ Drawer.displayName = "Drawer";
 const DrawerTrigger = DrawerPrimitive.Trigger;
 const DrawerPortal = DrawerPrimitive.Portal;
 const DrawerClose = DrawerPrimitive.Close;
-const DrawerOverlay = React.forwardRef(({ className, ...props }, ref) => (_jsx(DrawerPrimitive.Overlay, { ref: ref, className: cn("fixed inset-0 z-50 bg-black/50", className), ...props })));
+const DrawerOverlay = React.forwardRef(({ className, ...props }, ref) => (_jsx(DrawerPrimitive.Overlay, { ref: ref, 
+    // Подложка — токен темы, а не чёрный с прозрачностью: на тёмной теме
+    // чёрная шторка не отделяет панель от фона.
+    className: cn("fixed inset-0 z-50 bg-[var(--surface)]/80", className), ...props })));
 DrawerOverlay.displayName = DrawerPrimitive.Overlay.displayName;
 const DrawerContent = React.forwardRef(({ className, children, ...props }, ref) => (_jsxs(DrawerPortal, { children: [_jsx(DrawerOverlay, {}), _jsxs(DrawerPrimitive.Content, { ref: ref, className: cn("fixed inset-x-0 bottom-0 z-50 mt-24 flex h-auto flex-col rounded-t-[var(--radius-card)] border bg-[var(--surface-container)]", className), ...props, children: [_jsx("div", { className: "mx-auto mt-3 h-1.5 w-12 shrink-0 rounded-full bg-muted" }), children] })] })));
 DrawerContent.displayName = "DrawerContent";

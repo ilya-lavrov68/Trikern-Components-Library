@@ -375,6 +375,22 @@ test('нет зашитых hex-цветов в компонентах', () => {
   assert(bad.length === 0, `цвета вне токенов: ${bad.slice(0, 5).join(', ')}`)
 })
 
+test('нет захардкоженных bg-black / bg-white вместо токенов', () => {
+  // Подложка оверлея и прочие «чёрные с прозрачностью» обязаны идти через
+  // токен темы: на тёмной теме чёрная шторка не отделяет панель от фона.
+  // Исключение — brand-section: его плашка лежит поверх градиента и
+  // обязана быть тёмной независимо от темы, иначе текст на градиенте
+  // потеряет контраст.
+  const allowed = new Set(['brand-section.tsx'])
+  const bad = []
+  for (const { file, text } of readUi()) {
+    if (allowed.has(file)) continue
+    const code = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '')
+    if (/\bbg-black\/|\bbg-white\//.test(code)) bad.push(file)
+  }
+  assert(bad.length === 0, `жёсткий чёрный/белый: ${bad.join(', ')}`)
+})
+
 test('шейдеры не пишутся вручную: GLSL только через hazeglow', () => {
   const shader = fs.readFileSync(path.join(UI, 'brand-shader.tsx'), 'utf8')
   assert(/from\s+["']hazeglow["']/.test(shader), 'brand-shader не импортирует hazeglow')
