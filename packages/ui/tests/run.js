@@ -185,6 +185,50 @@ test('тёмная тема: текст и сигнальные цвета ≥ 4
   }
 })
 
+test('каждый токен из компонентов определён в обеих темах', () => {
+  // Это ловит самый неприятный класс багов: компонент ссылается на
+  // var(--surface-container), токен есть только в :root, и на тёмной
+  // теме меню рисуется светлым (или наоборот). Ищем все var(--x) в
+  // компонентах и сверяем с объявлениями в :root и .dark.
+  const rootBlock = styles.slice(styles.indexOf(':root {'), styles.indexOf('.dark,'))
+  const darkStart = styles.indexOf('.dark,')
+  const darkBlock = styles.slice(darkStart, styles.indexOf('@theme', darkStart))
+
+  const declared = (block) => new Set([...block.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]))
+  const rootTokens = declared(rootBlock)
+  const darkTokens = declared(darkBlock)
+
+  // Токены, которые законно живут в одном месте: Radix-переменные,
+  // производные (animate/ease/motion/radius/font/color) и токены,
+  // объявляемые самим компонентом локально (--card-px).
+  const oneSideOk = ['--radix-', '--animate-', '--ease-', '--motion-', '--radius-', '--font-', '--color-', '--card-']
+
+  const missing = []
+  for (const { file, text: raw } of readUi()) {
+    // Комментарии не в счёт: в объяснениях бывает `var(--token)` как пример
+    const text = raw.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '')
+    // Локальные объявления внутри компонента: `[--card-px:…]` в классе
+    const local = new Set([...text.matchAll(/\[(--[\w-]+)\s*:/g)].map((m) => m[1]))
+    for (const m of text.matchAll(/var\((--[\w-]+)/g)) {
+      const token = m[1]
+      if (oneSideOk.some((prefix) => token.startsWith(prefix))) continue
+      if (local.has(token)) continue
+      if (!rootTokens.has(token) && !darkTokens.has(token)) {
+        missing.push(`${file}: ${token}`)
+      }
+    }
+  }
+  assert(missing.length === 0, `токен не объявлен: ${[...new Set(missing)].slice(0, 6).join(', ')}`)
+})
+
+test('поверхности оверлеев переопределены в тёмной теме', () => {
+  const darkStart = styles.indexOf('.dark,')
+  const darkBlock = styles.slice(darkStart, styles.indexOf('@theme', darkStart))
+  for (const token of ['--surface', '--surface-container', '--surface-container-low']) {
+    assert(darkBlock.includes(`${token}:`), `${token} не переопределён в тёмной теме`)
+  }
+})
+
 console.log('\nПрокрутка')
 
 test('системные ползунки заменены брендовыми', () => {
@@ -228,6 +272,47 @@ test('ядро использует motion-токены, а не числа', ()
   }
 })
 
+test('все интерактивные компоненты ходят на motion-токенах', () => {
+  // Компоненты, у которых есть видимое состояние перехода. Статичные
+  // (typography, kbd, separator) в список не входят: им двигаться нечему.
+  const interactive = [
+    'button.tsx', 'input.tsx', 'textarea.tsx', 'select.tsx', 'checkbox.tsx', 'switch.tsx',
+    'radio-group.tsx', 'slider.tsx', 'toggle.tsx', 'toggle-group.tsx', 'select.tsx',
+    'dialog.tsx', 'dropdown-menu.tsx', 'context-menu.tsx', 'menubar.tsx', 'popover.tsx',
+    'tooltip.tsx', 'hover-card.tsx', 'sheet.tsx', 'navigation-menu.tsx', 'tabs.tsx',
+    'accordion.tsx', 'collapsible.tsx', 'toast.tsx', 'table.tsx', 'sidebar.tsx',
+    'pagination.tsx', 'breadcrumb.tsx', 'command.tsx',
+    'input-otp.tsx', 'progress.tsx', 'card.tsx',
+  ]
+  const bad = interactive.filter((file) => {
+    const text = fs.readFileSync(path.join(UI, file), 'utf8')
+    return !text.includes('var(--motion-')
+  })
+  assert(bad.length === 0, `без motion-токенов: ${bad.join(', ')}`)
+})
+
+test('transition-all не используется — только конкретные свойства', () => {
+  const bad = []
+  for (const { file, text } of readUi()) {
+    // Комментарии не в счёт: там слово может стоять в объяснении.
+    const code = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '')
+    if (/transition-all/.test(code)) bad.push(file)
+  }
+  assert(bad.length === 0, `transition-all в: ${bad.join(', ')}`)
+})
+
+test('фокус-кольцо одинаковой прозрачности во всём пакете', () => {
+  // Кольцо фокуса — системный сигнал: у него одна прозрачность (45%).
+  // Исключение — декоративное hover-кольцо слайдера (ring/15): это не фокус.
+  const bad = []
+  for (const { file, text } of readUi()) {
+    for (const m of text.matchAll(/ring-ring\/(\d+)/g)) {
+      if (!['45', '15'].includes(m[1])) bad.push(`${file}: ring-ring/${m[1]}`)
+    }
+  }
+  assert(bad.length === 0, `разнобой в кольце фокуса: ${bad.slice(0, 5).join(', ')}`)
+})
+
 test('анимации уважают prefers-reduced-motion', () => {
   const bad = []
   for (const { file, text } of readUi()) {
@@ -239,6 +324,25 @@ test('анимации уважают prefers-reduced-motion', () => {
     }
   }
   assert(bad.length === 0, `без motion-reduce: ${bad.join(', ')}`)
+})
+
+test('каждый animate-* класс объявлен в styles.css', () => {
+  // Класс вида animate-foo без `--animate-foo` — тихий баг: он ничего не
+  // делает, и это не видно ни в типах, ни в тестах. Проверяем явно.
+  const missing = []
+  for (const { file, text } of readUi()) {
+    for (const m of text.matchAll(/\banimate-([a-z][\w-]*)/g)) {
+      const name = m[1]
+      // 'accordion-' — префикс в строках вида animate-accordion-down/up,
+      // которые сами по себе объявлены ниже; такие обрывки пропускаем.
+      if (name.endsWith('-')) continue
+      // Встроенные утилиты Tailwind и tw-animate-css объявлять не нужно
+      const builtin = ['spin', 'ping', 'pulse', 'bounce', 'in', 'out', 'none', 'caret-blink']
+      if (builtin.includes(name)) continue
+      if (!styles.includes(`--animate-${name}:`)) missing.push(`${file}: animate-${name}`)
+    }
+  }
+  assert(missing.length === 0, `нет объявления: ${[...new Set(missing)].slice(0, 5).join(', ')}`)
 })
 
 console.log('\nЧистота исходников')

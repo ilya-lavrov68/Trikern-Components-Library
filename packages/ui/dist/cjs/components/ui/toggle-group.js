@@ -30,5 +30,8 @@ const ToggleGroup = React.forwardRef(({ className, orientation = "horizontal", .
 exports.ToggleGroup = ToggleGroup;
 ToggleGroup.displayName = ToggleGroupPrimitive.Root.displayName;
 function ToggleGroupItem({ className, variant, size, ...props }) {
-    return ((0, jsx_runtime_1.jsx)(ToggleGroupPrimitive.Item, { "data-slot": "toggle-group-item", className: (0, utils_1.cn)((0, toggle_1.toggleVariants)({ variant, size }), "min-w-0 shrink-0 px-2.5", className), ...props }));
+    return ((0, jsx_runtime_1.jsx)(ToggleGroupPrimitive.Item, { "data-slot": "toggle-group-item", 
+        // Движение наследуется от toggleVariants: те же duration-[var(--motion-fast)]
+        // и easing — группа не должна «плыть» иначе, чем отдельный Toggle.
+        className: (0, utils_1.cn)((0, toggle_1.toggleVariants)({ variant, size }), "min-w-0 shrink-0 px-2.5", className), ...props }));
 }

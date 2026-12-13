@@ -32,7 +32,10 @@ function PaginationItem({ ...props }) {
     return _jsx("li", { "data-slot": "pagination-item", ...props });
 }
 function PaginationLink({ className, isActive, size = "md", ...props }) {
-    return (_jsx("a", { "aria-current": isActive ? "page" : undefined, "data-slot": "pagination-link", "data-active": isActive, className: cn(buttonVariants({ variant: isActive ? "default" : "ghost", size: size === "icon" ? "icon" : "md" }), className), ...props }));
+    return (_jsx("a", { "aria-current": isActive ? "page" : undefined, "data-slot": "pagination-link", "data-active": isActive, className: cn(
+        // Ссылка страницы — это кнопка: движение приходит из buttonVariants
+        // (duration-[var(--motion-fast)]), отдельной шкалы не заводим.
+        buttonVariants({ variant: isActive ? "default" : "ghost", size: size === "icon" ? "icon" : "md" }), className), ...props }));
 }
 function PaginationPrevious({ className, ...props }) {
     return (_jsxs(PaginationLink, { "aria-label": "\u041F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0430\u044F \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0430", className: cn("gap-1 px-2.5 sm:pl-2.5", className), ...props, children: [_jsx(ChevronLeft, { className: "size-4" }), _jsx("span", { className: "hidden sm:block", children: "\u041D\u0430\u0437\u0430\u0434" })] }));

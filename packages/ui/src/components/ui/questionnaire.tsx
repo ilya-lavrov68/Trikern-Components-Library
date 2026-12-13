@@ -75,7 +75,7 @@ function Questionnaire({ steps, onComplete, className, finishLabel = "Готов
               onClick={() => setAnswers((a) => ({ ...a, [step.id]: option }))}
               className={cn(
                 "rounded-[var(--radius-item)] border px-3 py-2 text-left text-sm transition-colors",
-                "focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
+                "focus-visible:ring-[3px] focus-visible:ring-ring/45 focus-visible:outline-none",
                 selected ? "border-primary bg-primary/5 font-medium" : "hover:bg-muted/60",
               )}
             >

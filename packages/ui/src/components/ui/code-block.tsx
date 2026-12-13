@@ -55,7 +55,7 @@ function CodeBlock({ code, language, filename, children, className, ...props }: 
         type="button"
         onClick={copy}
         aria-label={copied ? "Скопировано" : "Скопировать код"}
-        className="absolute top-1.5 right-1.5 rounded-[var(--radius-item)] p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+        className="absolute top-1.5 right-1.5 rounded-[var(--radius-item)] p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/45 focus-visible:outline-none"
       >
         {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
       </button>

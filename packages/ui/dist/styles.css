@@ -104,12 +104,30 @@
   --input: oklch(0.905 0.006 264);
   --ring: oklch(0.55 0.196 264);
 
-  /* Brand surfaces (M3 dark roles) */
-  --surface: #141218;
-  --surface-container-low: #1D1B20;
-  --surface-container: #211F26;
-  --surface-container-high: #1D192B;
-  --surface-error: #31111D;
+  /* ── Серия для графиков ────────────────────────────────────────────────
+     Пять шагов одной холодной семьи: отличие по светлоте и хроме, а не по
+     цветовому тону. Радужный набор в бренде выглядел бы как чужая
+     библиотека; монохромная серия читается спокойно и не спорит с
+     герой-цветом. Порядок важен: 1 — главная серия. */
+  --chart-1: oklch(0.55 0.196 264);
+  --chart-2: oklch(0.72 0.115 264);
+  --chart-3: oklch(0.42 0.14 264);
+  --chart-4: oklch(0.82 0.06 264);
+  --chart-5: oklch(0.64 0.028 264);
+
+  /* ── Поверхности оверлеев ──────────────────────────────────────────────
+     Меню, поповеры и диалоги кладутся на --surface-container, подложка —
+     на --surface. Это не «M3 dark roles», а рабочие токены обеих тем:
+     в светлой теме панель белее фона, в тёмной — светлее подложки.
+     Раньше эти значения были только тёмными и не переопределялись в
+     dark-блоке, из-за чего меню на светлой теме рисовались тёмными. */
+  --surface: oklch(0.221 0.013 264);
+  --surface-container-low: oklch(0.995 0 0);
+  --surface-container: oklch(1 0 0);
+  --surface-container-high: oklch(0.985 0 0);
+  --surface-error: oklch(0.97 0.02 25.5);
+  /* «Чернила на тёмном» — фиксированные цвета логотипа и тултипа,
+     они не зависят от темы. */
   --ink: #1D192B;
   --on-dark: #F4F4F4;
   --brand-ink: #F4F4F4;
@@ -157,11 +175,25 @@
   --border: oklch(1 0 0 / 9%);
   --input: oklch(1 0 0 / 13%);
   --ring: #487AFF;
+  /* Серия графиков: тот же холодный набор, поднятый по светлоте,
+     чтобы линии читались на подложке 0.164 */
+  --chart-1: oklch(0.66 0.17 264);
+  --chart-2: oklch(0.82 0.10 264);
+  --chart-3: oklch(0.56 0.15 264);
+  --chart-4: oklch(0.90 0.05 264);
+  --chart-5: oklch(0.74 0.03 264);
 
   /* На тёмной теме градиент глубже, блик — холоднее */
   --shader-deep: #04113f;
   --shader-mid: #2f66f0;
   --shader-highlight: #93b0ff;
+
+  /* Поверхности: панель светлее подложки, иначе меню сливается с фоном */
+  --surface: oklch(0.098 0.006 264);
+  --surface-container-low: oklch(0.206 0.009 264);
+  --surface-container: oklch(0.232 0.010 264);
+  --surface-container-high: oklch(0.262 0.011 264);
+  --surface-error: oklch(0.28 0.05 25.5);
 }
 
 /* Mapping в Tailwind-утилиты: bg-primary, text-muted-foreground, bg-brand-100 …
@@ -280,8 +312,10 @@
   /* Движение: неопределённый прогресс и «дыхание» бренд-элементов */
   --animate-progress-indeterminate: progress-indeterminate 1.1s var(--ease-brand-in-out) infinite;
   --animate-shimmer: shimmer 1.6s linear infinite;
-  --animate-accordion-down: accordion-down 200ms ease-out;
-  --animate-accordion-up: accordion-up 200ms ease-out;
+  --animate-accordion-down: accordion-down var(--motion-base) var(--ease-brand);
+  --animate-accordion-up: accordion-up var(--motion-base) var(--ease-brand-in-out);
+  /* Заглушка загрузки: медленнее интерфейса намеренно — это фон, а не действие */
+  --animate-skeleton-shimmer: skeleton-shimmer 1.4s var(--ease-brand-in-out) infinite;
 }
 
 @keyframes accordion-down {
@@ -303,6 +337,13 @@
 @keyframes shimmer {
   0%   { background-position: 200% 0; }
   100% { background-position: -200% 0; }
+}
+
+/* Мягкое «дыхание» заглушки: прозрачность вместо яркости, чтобы на тёмной
+   теме каркас не вспыхивал белым. */
+@keyframes skeleton-shimmer {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.55; }
 }
 
 /* ── Прокрутка ───────────────────────────────────────────────────────────

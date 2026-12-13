@@ -58,6 +58,9 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }) {
                     return (0, jsx_runtime_1.jsx)(lucide_react_1.ChevronRight, { className: (0, utils_1.cn)("size-4", chevronClassName), ...chevronProps });
                 return (0, jsx_runtime_1.jsx)(lucide_react_1.ChevronDown, { className: (0, utils_1.cn)("size-4", chevronClassName), ...chevronProps });
             },
-            DayButton: ({ className: dayClassName, day, modifiers, ...dayProps }) => ((0, jsx_runtime_1.jsx)("button", { ...dayProps, className: (0, utils_1.cn)((0, button_1.buttonVariants)({ variant: "ghost" }), "size-9 p-0 font-normal", modifiers.selected && "bg-primary text-primary-foreground hover:bg-primary", modifiers.today && !modifiers.selected && "bg-accent", dayClassName) })),
+            DayButton: ({ className: dayClassName, day, modifiers, ...dayProps }) => ((0, jsx_runtime_1.jsx)("button", { ...dayProps, className: (0, utils_1.cn)(
+                // Движение дня приходит из buttonVariants: ячейка календаря —
+                // это кнопка, отдельной шкалы для сетки не заводим.
+                (0, button_1.buttonVariants)({ variant: "ghost" }), "size-9 p-0 font-normal", modifiers.selected && "bg-primary text-primary-foreground hover:bg-primary", modifiers.today && !modifiers.selected && "bg-accent", dayClassName) })),
         }, ...props }));
 }

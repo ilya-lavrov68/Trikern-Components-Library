@@ -121,7 +121,7 @@ function SheetContent({
             data-slot="sheet-close"
             className={cn(
               "absolute top-4 right-4 rounded-full p-1.5 opacity-70 outline-none",
-              "hover:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/50",
+              "hover:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/45",
               "disabled:pointer-events-none [&_svg]:size-4",
             )}
           >

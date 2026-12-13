@@ -55,7 +55,9 @@ function Progress({
           data-slot="progress-indicator"
           className={cn(
             "h-full rounded-[var(--radius-pill,9999px)] bg-primary",
-            "motion-safe:transition-[width] motion-safe:duration-300 motion-safe:ease-out",
+            // Полоса догоняет значение за base: это фоновая обратная связь,
+            // а не действие пользователя — instant здесь выглядел бы рвано.
+            "transition-[width] duration-[var(--motion-base)] ease-[var(--ease-brand-in-out)]",
             indeterminate && "motion-safe:animate-progress-indeterminate w-1/2",
           )}
           style={indeterminate ? undefined : { width: `${percent}%` }}

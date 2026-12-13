@@ -47,7 +47,10 @@ function CommandSeparator({ className, ...props }) {
     return _jsx(CommandPrimitive.Separator, { "data-slot": "command-separator", className: cn("-mx-1 h-px bg-border", className), ...props });
 }
 function CommandItem({ className, ...props }) {
-    return (_jsx(CommandPrimitive.Item, { "data-slot": "command-item", className: cn("relative flex cursor-default items-center gap-2 rounded-[var(--radius-item)] px-2 py-1.5 text-sm outline-none select-none", "data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground", "data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50", "[&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0", className), ...props }));
+    return (_jsx(CommandPrimitive.Item, { "data-slot": "command-item", className: cn("relative flex cursor-default items-center gap-2 rounded-[var(--radius-item)] px-2 py-1.5 text-sm outline-none select-none", 
+        // В палитре команд курсор прыгает по списку стрелками — подсветка
+        // обязана быть мгновенной, иначе непонятно, что выбрано сейчас.
+        "transition-colors duration-[var(--motion-instant)] ease-[var(--ease-brand)]", "data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground", "data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50", "[&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0", className), ...props }));
 }
 function CommandShortcut({ className, ...props }) {
     return _jsx("span", { "data-slot": "command-shortcut", className: cn("ml-auto font-mono text-xs tracking-widest text-muted-foreground", className), ...props });

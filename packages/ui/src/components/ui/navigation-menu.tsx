@@ -61,14 +61,14 @@ function NavigationMenuItem({ ...props }: React.ComponentProps<typeof Navigation
 }
 
 const navigationMenuTriggerStyle = cva(
-  "group inline-flex h-9 w-max items-center justify-center gap-1 rounded-[var(--radius-item)] px-3 text-sm font-medium transition-colors outline-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 data-[state=open]:bg-accent/50 data-[active=true]:bg-accent/50",
+  "group inline-flex h-9 w-max items-center justify-center gap-1 rounded-[var(--radius-item)] px-3 text-sm font-medium outline-none transition-[color,background-color,box-shadow] duration-[var(--motion-fast)] ease-[var(--ease-brand)] hover:bg-accent hover:text-accent-foreground focus:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/45 disabled:pointer-events-none disabled:opacity-50 data-[state=open]:bg-accent/50 data-[active=true]:bg-accent/50",
 )
 
 function NavigationMenuTrigger({ className, children, ...props }: React.ComponentProps<typeof NavigationMenuPrimitive.Trigger>) {
   return (
     <NavigationMenuPrimitive.Trigger data-slot="navigation-menu-trigger" className={cn(navigationMenuTriggerStyle(), "group", className)} {...props}>
       {children}
-      <ChevronDown className="size-3 transition-transform duration-200 group-data-[state=open]:rotate-180" aria-hidden />
+      <ChevronDown className="size-3 transition-transform duration-[var(--motion-base)] ease-[var(--ease-brand)] group-data-[state=open]:rotate-180 motion-reduce:transition-none" aria-hidden />
     </NavigationMenuPrimitive.Trigger>
   )
 }
@@ -92,8 +92,8 @@ function NavigationMenuLink({ className, ...props }: React.ComponentProps<typeof
     <NavigationMenuPrimitive.Link
       data-slot="navigation-menu-link"
       className={cn(
-        "flex flex-col gap-1 rounded-[var(--radius-item)] p-2 text-sm outline-none transition-colors",
-        "hover:bg-accent focus:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        "flex flex-col gap-1 rounded-[var(--radius-item)] p-2 text-sm outline-none transition-colors duration-[var(--motion-fast)]",
+        "hover:bg-accent focus:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/45",
         "data-[active=true]:bg-accent/50",
         className,
       )}

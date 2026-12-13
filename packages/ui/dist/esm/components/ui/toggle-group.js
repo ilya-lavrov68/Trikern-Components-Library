@@ -25,6 +25,9 @@ import { toggleVariants } from "./toggle.js";
 const ToggleGroup = React.forwardRef(({ className, orientation = "horizontal", ...props }, ref) => (_jsx(ToggleGroupPrimitive.Root, { ref: ref, "data-slot": "toggle-group", orientation: orientation, className: cn("flex items-center gap-1", orientation === "vertical" && "flex-col", className), ...props })));
 ToggleGroup.displayName = ToggleGroupPrimitive.Root.displayName;
 function ToggleGroupItem({ className, variant, size, ...props }) {
-    return (_jsx(ToggleGroupPrimitive.Item, { "data-slot": "toggle-group-item", className: cn(toggleVariants({ variant, size }), "min-w-0 shrink-0 px-2.5", className), ...props }));
+    return (_jsx(ToggleGroupPrimitive.Item, { "data-slot": "toggle-group-item", 
+        // Движение наследуется от toggleVariants: те же duration-[var(--motion-fast)]
+        // и easing — группа не должна «плыть» иначе, чем отдельный Toggle.
+        className: cn(toggleVariants({ variant, size }), "min-w-0 shrink-0 px-2.5", className), ...props }));
 }
 export { ToggleGroup, ToggleGroupItem };

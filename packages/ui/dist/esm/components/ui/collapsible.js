@@ -1,6 +1,7 @@
 "use client";
 import { jsx as _jsx } from "react/jsx-runtime";
 import * as CollapsiblePrimitive from "@radix-ui/react-collapsible";
+import { cn } from "../../lib/utils.js";
 /**
  * Collapsible — один сворачиваемый блок.
  *
@@ -19,6 +20,9 @@ import * as CollapsiblePrimitive from "@radix-ui/react-collapsible";
 const Collapsible = CollapsiblePrimitive.Root;
 const CollapsibleTrigger = CollapsiblePrimitive.CollapsibleTrigger;
 function CollapsibleContent({ className, children, ...props }) {
-    return (_jsx(CollapsiblePrimitive.CollapsibleContent, { "data-slot": "collapsible-content", className: className, ...props, children: _jsx("div", { className: "overflow-hidden motion-safe:data-[state=open]:animate-accordion-down motion-safe:data-[state=closed]:animate-accordion-up", children: children }) }));
+    return (_jsx(CollapsiblePrimitive.CollapsibleContent, { "data-slot": "collapsible-content", className: className, ...props, children: _jsx("div", { className: cn("overflow-hidden", 
+            // Длительность и easing заданы в styles.css: --animate-accordion-*
+            // собраны из var(--motion-base) и var(--ease-brand).
+            "motion-safe:data-[state=open]:animate-accordion-down motion-safe:data-[state=closed]:animate-accordion-up", "motion-reduce:animate-none"), children: children }) }));
 }
 export { Collapsible, CollapsibleTrigger, CollapsibleContent };

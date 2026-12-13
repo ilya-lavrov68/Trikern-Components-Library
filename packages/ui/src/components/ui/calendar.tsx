@@ -82,6 +82,8 @@ function Calendar({
           <button
             {...dayProps}
             className={cn(
+              // Движение дня приходит из buttonVariants: ячейка календаря —
+              // это кнопка, отдельной шкалы для сетки не заводим.
               buttonVariants({ variant: "ghost" }),
               "size-9 p-0 font-normal",
               modifiers.selected && "bg-primary text-primary-foreground hover:bg-primary",

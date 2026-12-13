@@ -35,7 +35,10 @@ function TableFooter({ className, ...props }) {
     return (_jsx("tfoot", { "data-slot": "table-footer", className: cn("border-t bg-secondary/50 font-medium [&>tr]:last:border-b-0", className), ...props }));
 }
 function TableRow({ className, ...props }) {
-    return (_jsx("tr", { "data-slot": "table-row", className: cn("border-b border-border motion-safe:transition-colors", "hover:bg-secondary/40 data-[state=selected]:bg-accent", className), ...props }));
+    return (_jsx("tr", { "data-slot": "table-row", className: cn(
+        // Подсветка строки под курсором — instant: при переборе строк
+        // задержка читается как «таблица тормозит».
+        "border-b border-border transition-colors duration-[var(--motion-instant)] ease-[var(--ease-brand)]", "hover:bg-secondary/40 data-[state=selected]:bg-accent", className), ...props }));
 }
 function TableHead({ className, ...props }) {
     return (_jsx("th", { "data-slot": "table-head", className: cn("h-10 px-3 text-left align-middle text-xs font-bold tracking-wide text-muted-foreground uppercase whitespace-nowrap", "[&:has([role=checkbox])]:pr-0", className), ...props }));

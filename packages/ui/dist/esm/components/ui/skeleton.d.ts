@@ -1,9 +1,11 @@
 import * as React from "react";
 /**
  * Skeleton — заглушка на время загрузки.
- * Пульсация только при motion-safe (prefers-reduced-motion: no-preference),
- * иначе остаётся статичная плашка.
- * Для скринридеров контейнер помечается aria-busy, а сам каркас — aria-hidden.
+ *
+ * Пульсация мягкая и медленнее остального интерфейса: это фон, а не
+ * действие. Резкая вспышка отвлекает от того, что пользователь ждёт.
+ * При prefers-reduced-motion остаётся статичная плашка.
+ * Для скринридеров контейнер помечается aria-busy, каркас — aria-hidden.
  */
 declare function Skeleton({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
 /** Обёртка с корректной семантикой загрузки. */

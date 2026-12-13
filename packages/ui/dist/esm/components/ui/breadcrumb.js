@@ -31,7 +31,7 @@ function BreadcrumbItem({ className, ...props }) {
 }
 function BreadcrumbLink({ className, asChild, ...props }) {
     const Comp = asChild ? Slot : "a";
-    return (_jsx(Comp, { "data-slot": "breadcrumb-link", className: cn("transition-colors hover:text-foreground", className), ...props }));
+    return (_jsx(Comp, { "data-slot": "breadcrumb-link", className: cn("transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)] hover:text-foreground", className), ...props }));
 }
 function BreadcrumbPage({ className, ...props }) {
     return (_jsx("span", { "data-slot": "breadcrumb-page", role: "link", "aria-current": "page", "aria-disabled": "true", className: cn("font-normal text-foreground", className), ...props }));

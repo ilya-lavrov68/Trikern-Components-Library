@@ -4,9 +4,11 @@ import { cn } from "../../lib/utils"
 
 /**
  * Skeleton — заглушка на время загрузки.
- * Пульсация только при motion-safe (prefers-reduced-motion: no-preference),
- * иначе остаётся статичная плашка.
- * Для скринридеров контейнер помечается aria-busy, а сам каркас — aria-hidden.
+ *
+ * Пульсация мягкая и медленнее остального интерфейса: это фон, а не
+ * действие. Резкая вспышка отвлекает от того, что пользователь ждёт.
+ * При prefers-reduced-motion остаётся статичная плашка.
+ * Для скринридеров контейнер помечается aria-busy, каркас — aria-hidden.
  */
 function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
   return (
@@ -15,7 +17,7 @@ function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
       aria-hidden="true"
       className={cn(
         "rounded-[var(--radius-badge,var(--radius-micro))] bg-muted",
-        "motion-safe:animate-pulse",
+        "motion-safe:animate-skeleton-shimmer",
         className,
       )}
       {...props}

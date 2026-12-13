@@ -54,7 +54,7 @@ function Attachment({
           type="button"
           onClick={onRemove}
           aria-label={removeLabel}
-          className="ml-auto rounded-[var(--radius-item)] p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+          className="ml-auto rounded-[var(--radius-item)] p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/45 focus-visible:outline-none"
         >
           <X className="size-3.5" />
         </button>
