@@ -1,5 +1,5 @@
 import * as React from "react"
-import { ColorPalette, Separator, tokens } from "@trikern/ui"
+import { ColorPalette, Separator, cn, tokens } from "@trikern/ui"
 
 import { Demo, PageHeader } from "../lib/ui"
 
@@ -127,6 +127,34 @@ export default function TokensPage() {
 
 /* тёмная тема: класс .dark или data-theme="dark" на <html> */`}</code>
         </pre>
+      </Demo>
+
+      <Demo
+        title="Глубина"
+        note="теней нет — вложенность показывается светлотой и границей"
+        code={`--surface-container   /* панель */\nborder               /* граница 1px */`}
+      >
+        <div className="grid gap-4">
+          <p className="max-w-2xl text-small text-muted-foreground">
+            Тень на интерфейсном элементе работает только на одном фоне: на светлом читается,
+            на тёмном исчезает. Поэтому её нет ни у кнопок, ни у меню, ни у карточек. Вложенность
+            показывают три вещи: светлота поверхности, граница в 1px и цвет действия.
+          </p>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[
+              ["--background", "фон страницы", "bg-background"],
+              ["--surface-container", "панель, поповер", "bg-[var(--surface-container)]"],
+              ["--card", "карточка", "bg-card"],
+            ].map(([token, role, cls]) => (
+              <div key={token} className="grid gap-2">
+                <div className={cn("grid h-16 place-items-center rounded-[var(--radius-item)] border border-border", cls)}>
+                  <span className="font-mono text-nano text-muted-foreground">{token}</span>
+                </div>
+                <span className="text-micro text-muted-foreground">{role}</span>
+              </div>
+            ))}
+          </div>
+        </div>
       </Demo>
 
       <Demo title="Токены из JS" note="для графиков, canvas, инлайна" code={`import { tokens } from "@trikern/ui/tokens"`}>
