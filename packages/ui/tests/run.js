@@ -492,6 +492,35 @@ test('Dialog держит размер, иконку и не закрывает�
   assert(!/shadow-/.test(d), 'у диалога появилась тень')
 })
 
+test('DropdownMenu: пункт 28px, радиус панели, шорткат без разрядки', () => {
+  const dm = fs.readFileSync(path.join(UI, 'dropdown-menu.tsx'), 'utf8')
+
+  // py-1.5 + text-base у нас даёт 36px: text-base это 14px с интерлиньяжем
+  // 24px, а не 16/20 как в shadcn, откуда класс брался. Пункт меню должен
+  // вставать в ряд с кнопкой sm, а не возвышаться на 4px.
+  assert(/px-2 py-1\b/.test(dm), 'пункт не 28px')
+  {
+    // Комментарии не считаем: в них класс цитируется по имени, объясняя, откуда он взялся
+    const base = dm.slice(dm.indexOf('const itemBase'), dm.indexOf(']', dm.indexOf('const itemBase')))
+    const baseCode = base.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n')
+    assert(!baseCode.includes('py-1.5'), 'в itemBase вернулся py-1.5')
+  }
+  assert(/leading-5/.test(dm), 'нет явного интерлиньяжа 20px')
+
+  // Одна поверхность — один радиус: меню, диалог, панель
+  assert(/dropdown-menu-content[\s\S]{0,400}radius-panel/.test(dm), 'у меню не радиус панели')
+
+  // Шорткат: разрядка ломает «⌘O»
+  {
+    const code = dm.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n')
+    assert(!code.includes('tracking-widest'), 'вернулась разрядка на шорткатах')
+  }
+  assert(/tabular-nums/.test(dm), 'шорткаты без табличных цифр')
+
+  // Меню кликабельно — курсор-поинтер, а не default
+  assert(/cursor-pointer/.test(dm), 'пункт меню без курсора-поинтера')
+})
+
 test('Tooltip: контраст через тему, а не фиксированные цвета', () => {
   const tt = fs.readFileSync(path.join(UI, 'tooltip.tsx'), 'utf8')
 
