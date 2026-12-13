@@ -46,7 +46,7 @@ function SidebarGroup({ className, ...props }) {
 }
 function SidebarGroupLabel({ className, ...props }) {
     const { open } = useSidebar();
-    return (_jsx("div", { "data-slot": "sidebar-group-label", className: cn("px-2 py-1 text-xs font-medium text-muted-foreground", !open && "sr-only", className), ...props }));
+    return (_jsx("div", { "data-slot": "sidebar-group-label", className: cn("px-2 py-1 text-micro font-medium text-muted-foreground", !open && "sr-only", className), ...props }));
 }
 function SidebarMenu({ className, ...props }) {
     return _jsx("ul", { "data-slot": "sidebar-menu", className: cn("flex w-full flex-col gap-0.5", className), ...props });
@@ -56,11 +56,11 @@ function SidebarMenuItem({ className, ...props }) {
 }
 function SidebarMenuButton({ className, isActive, asChild, ...props }) {
     const { open } = useSidebar();
-    return (_jsx("button", { "data-slot": "sidebar-menu-button", "data-active": isActive, className: cn("flex h-8 w-full items-center gap-2 overflow-hidden rounded-[var(--radius-item)] px-2 text-sm transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)]", "hover:bg-accent hover:text-accent-foreground", "focus-visible:ring-[3px] focus-visible:ring-ring/45 focus-visible:outline-none", "data-[active=true]:bg-primary/10 data-[active=true]:font-medium data-[active=true]:text-primary", "disabled:pointer-events-none disabled:opacity-50", "[&_svg]:size-4 [&_svg]:shrink-0", !open && "justify-center px-0", className), ...props }));
+    return (_jsx("button", { "data-slot": "sidebar-menu-button", "data-active": isActive, className: cn("flex h-8 w-full items-center gap-2 overflow-hidden rounded-[var(--radius-item)] px-2 text-base transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)]", "hover:bg-accent hover:text-accent-foreground", "focus-visible:ring-[3px] focus-visible:ring-ring/45 focus-visible:outline-none", "data-[active=true]:bg-primary/10 data-[active=true]:font-medium data-[active=true]:text-primary", "disabled:pointer-events-none disabled:opacity-50", "[&_svg]:size-4 [&_svg]:shrink-0", !open && "justify-center px-0", className), ...props }));
 }
 function SidebarMenuBadge({ className, ...props }) {
     const { open } = useSidebar();
-    return (_jsx("span", { "data-slot": "sidebar-menu-badge", className: cn("ml-auto rounded-full bg-primary px-1.5 text-[0.6875rem] font-medium text-primary-foreground tabular-nums", !open && "sr-only", className), ...props }));
+    return (_jsx("span", { "data-slot": "sidebar-menu-badge", className: cn("ml-auto rounded-full bg-primary px-1.5 text-nano font-medium text-primary-foreground tabular-nums", !open && "sr-only", className), ...props }));
 }
 function SidebarSeparator({ className, ...props }) {
     return _jsx("div", { "data-slot": "sidebar-separator", role: "separator", className: cn("my-1 h-px bg-border", className), ...props });

@@ -47,7 +47,7 @@ function CardTitle({ className, ...props }) {
     return (_jsx("h3", { "data-slot": "card-title", className: cn("font-heading text-lg leading-tight font-semibold", className), ...props }));
 }
 function CardDescription({ className, ...props }) {
-    return (_jsx("p", { "data-slot": "card-description", className: cn("text-sm text-muted-foreground", className), ...props }));
+    return (_jsx("p", { "data-slot": "card-description", className: cn("text-base text-muted-foreground", className), ...props }));
 }
 function CardAction({ className, ...props }) {
     return (_jsx("div", { "data-slot": "card-action", className: cn("col-start-2 row-span-2 row-start-1 self-start justify-self-end", className), ...props }));

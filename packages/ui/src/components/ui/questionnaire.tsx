@@ -48,7 +48,7 @@ function Questionnaire({ steps, onComplete, className, finishLabel = "Готов
   return (
     <div data-slot="questionnaire" className={cn("flex flex-col gap-5", className)}>
       <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between text-xs text-muted-foreground">
+        <div className="flex items-center justify-between text-micro text-muted-foreground">
           <span>
             Шаг {index + 1} из {steps.length}
           </span>
@@ -59,8 +59,8 @@ function Questionnaire({ steps, onComplete, className, finishLabel = "Готов
 
       <div className="flex flex-col gap-1">
         <h3 className="text-base font-semibold">{step.title}</h3>
-        <p className="text-sm text-muted-foreground">{step.question}</p>
-        {step.helperText && <p className="text-xs text-muted-foreground">{step.helperText}</p>}
+        <p className="text-base text-muted-foreground">{step.question}</p>
+        {step.helperText && <p className="text-micro text-muted-foreground">{step.helperText}</p>}
       </div>
 
       <div role="radiogroup" aria-label={step.question} className="flex flex-col gap-2">
@@ -74,7 +74,7 @@ function Questionnaire({ steps, onComplete, className, finishLabel = "Готов
               aria-checked={selected}
               onClick={() => setAnswers((a) => ({ ...a, [step.id]: option }))}
               className={cn(
-                "rounded-[var(--radius-item)] border px-3 py-2 text-left text-sm transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
+                "rounded-[var(--radius-item)] border px-3 py-2 text-left text-base transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
                 "focus-visible:ring-[3px] focus-visible:ring-ring/45 focus-visible:outline-none",
                 selected ? "border-primary bg-primary/5 font-medium" : "hover:bg-muted/60",
               )}

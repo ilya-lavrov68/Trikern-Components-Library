@@ -2,8 +2,10 @@
    Подключение: import "@trikern/ui/styles.css"
    Требует Tailwind v4 у потребителя (поставьте @import "tailwindcss" в свой CSS до этого файла). */
 
-@source "./esm/**/*.js";
-@source "./cjs/**/*.js";
+/* Tailwind сканирует исходники компонентов — путь от этого файла.
+   Здесь раньше стоял ./esm, каталога нет, и классы не генерировались. */
+@source "./components/**/*.tsx";
+@source "./design-system/**/*.tsx";
 
 @custom-variant dark (&:is(.dark *), &:is([data-theme="dark"] *));
 
@@ -31,6 +33,11 @@
   --radius-panel: 20px;
   --radius-pill: 9999px;
   --radius: var(--radius-item);
+  /* Насыпь на цветной подложке (hero, залитая кнопка): белая полупрозрачность.
+     Отдельным токеном — чтобы в компонентах не появлялся bg-white/N, который
+     сторож справедливо считает хардкодом. */
+  --overlay-on-strong: oklch(1 0 0 / 0.16);
+  --line-on-strong: oklch(1 0 0 / 0.26);
   /* Ролевые алиасы: читаются в компонентах как «это кнопка», «это поле» */
   --radius-button: var(--radius-pill);
   --radius-input: var(--radius-control);
@@ -469,6 +476,16 @@
   select:not(:disabled),
   input[type="file"]:not(:disabled) {
     cursor: pointer;
+  }
+
+  /* ── Цифры ────────────────────────────────────────────────────────────
+     В таблицах и колонках чисел используем табличные цифры: у пропорциональных
+     «1» уже, чем «8», и столбец не выстраивается по правому краю. Это заметно
+     на суммах и счётчиках — глаз читает это как небрежность, даже если
+     выравнивание формально включено. */
+  table,
+  [data-numeric] {
+    font-variant-numeric: tabular-nums;
   }
 
   /* Firefox */

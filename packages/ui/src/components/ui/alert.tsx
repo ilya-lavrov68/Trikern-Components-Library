@@ -10,7 +10,7 @@ import { cn } from "../../lib/utils"
  * остальные — role="status", чтобы скринридер озвучивал их мягче.
  */
 const alertVariants = cva(
-  "relative flex w-full items-start gap-3 rounded-[var(--radius-card,var(--radius-item))] border px-4 py-3 text-sm [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:shrink-0",
+  "relative flex w-full items-start gap-3 rounded-[var(--radius-card,var(--radius-item))] border px-4 py-3 text-base [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -64,7 +64,7 @@ function AlertTitle({ className, ...props }: React.ComponentProps<"p">) {
 }
 
 function AlertDescription({ className, ...props }: React.ComponentProps<"p">) {
-  return <p data-slot="alert-description" className={cn("text-sm opacity-85", className)} {...props} />
+  return <p data-slot="alert-description" className={cn("text-base opacity-85", className)} {...props} />
 }
 
 export { Alert, AlertDescription, AlertTitle, alertVariants }

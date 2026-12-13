@@ -103,5 +103,5 @@ function SheetTitle({ className, ...props }) {
     return ((0, jsx_runtime_1.jsx)(SheetPrimitive.Title, { "data-slot": "sheet-title", className: (0, utils_1.cn)("text-lg leading-none font-extrabold tracking-tight", className), ...props }));
 }
 function SheetDescription({ className, ...props }) {
-    return ((0, jsx_runtime_1.jsx)(SheetPrimitive.Description, { "data-slot": "sheet-description", className: (0, utils_1.cn)("text-sm text-muted-foreground", className), ...props }));
+    return ((0, jsx_runtime_1.jsx)(SheetPrimitive.Description, { "data-slot": "sheet-description", className: (0, utils_1.cn)("text-base text-muted-foreground", className), ...props }));
 }

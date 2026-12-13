@@ -43,7 +43,7 @@ function ContextMenuSubTrigger({
     <ContextMenuPrimitive.SubTrigger
       data-slot="context-menu-sub-trigger"
       className={cn(
-        "flex cursor-default items-center gap-2 rounded-[var(--radius-item)] px-2 py-1.5 text-sm outline-none select-none",
+        "flex cursor-default items-center gap-2 rounded-[var(--radius-item)] px-2 py-1.5 text-base outline-none select-none",
         "focus:bg-accent focus:text-accent-foreground data-[state=open]:bg-accent",
         inset && "pl-8",
         className,
@@ -99,7 +99,7 @@ function ContextMenuItem({
       data-slot="context-menu-item"
       data-variant={variant}
       className={cn(
-        "relative flex cursor-default items-center gap-2 rounded-[var(--radius-item)] px-2 py-1.5 text-sm outline-none select-none",
+        "relative flex cursor-default items-center gap-2 rounded-[var(--radius-item)] px-2 py-1.5 text-base outline-none select-none",
         "focus:bg-accent focus:text-accent-foreground",
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         "data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10",
@@ -122,7 +122,7 @@ function ContextMenuCheckboxItem({
     <ContextMenuPrimitive.CheckboxItem
       data-slot="context-menu-checkbox-item"
       className={cn(
-        "relative flex cursor-default items-center gap-2 rounded-[var(--radius-item)] py-1.5 pr-2 pl-8 text-sm outline-none select-none",
+        "relative flex cursor-default items-center gap-2 rounded-[var(--radius-item)] py-1.5 pr-2 pl-8 text-base outline-none select-none",
         "focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         className,
       )}
@@ -146,7 +146,7 @@ function ContextMenuRadioItem({
     <ContextMenuPrimitive.RadioItem
       data-slot="context-menu-radio-item"
       className={cn(
-        "relative flex cursor-default items-center gap-2 rounded-[var(--radius-item)] py-1.5 pr-2 pl-8 text-sm outline-none select-none",
+        "relative flex cursor-default items-center gap-2 rounded-[var(--radius-item)] py-1.5 pr-2 pl-8 text-base outline-none select-none",
         "focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         className,
       )}
@@ -168,7 +168,7 @@ function ContextMenuLabel({
   return (
     <ContextMenuPrimitive.Label
       data-slot="context-menu-label"
-      className={cn("px-2 py-1.5 text-xs font-medium text-muted-foreground", inset && "pl-8", className)}
+      className={cn("px-2 py-1.5 text-micro font-medium text-muted-foreground", inset && "pl-8", className)}
       {...props}
     />
   )
@@ -179,7 +179,7 @@ function ContextMenuSeparator({ className, ...props }: React.ComponentProps<type
 }
 
 function ContextMenuShortcut({ className, ...props }: React.ComponentProps<"span">) {
-  return <span data-slot="context-menu-shortcut" className={cn("ml-auto font-mono text-xs tracking-widest text-muted-foreground", className)} {...props} />
+  return <span data-slot="context-menu-shortcut" className={cn("ml-auto font-mono text-micro tracking-widest text-muted-foreground", className)} {...props} />
 }
 
 export {

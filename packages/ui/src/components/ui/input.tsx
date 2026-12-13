@@ -12,10 +12,10 @@ import { cn } from "../../lib/utils"
  */
 const inputVariants = cva(
   [
-    "flex w-full min-w-0 bg-transparent text-base md:text-sm",
+    "flex w-full min-w-0 bg-transparent text-base md:text-base",
     "font-ui",
     "placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground",
-    "file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium",
+    "file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-base file:font-medium",
     "outline-none disabled:cursor-not-allowed disabled:opacity-50",
     "transition-[color,box-shadow,border-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
     "aria-invalid:border-destructive aria-invalid:ring-destructive/20",
@@ -31,7 +31,7 @@ const inputVariants = cva(
           "rounded-none border-0 border-b-2 border-input px-0 focus-visible:border-primary",
       },
       inputSize: {
-        sm: "h-8 px-2.5 text-sm",
+        sm: "h-8 px-2.5 text-base",
         md: "h-10 px-3 py-2",
         lg: "h-12 px-4 text-base",
       },

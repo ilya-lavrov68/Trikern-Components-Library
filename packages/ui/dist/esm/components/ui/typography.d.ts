@@ -11,7 +11,7 @@ import { type VariantProps } from "class-variance-authority";
  * `lead`/`body`/`small` — текст, `caption` — подпись, `code` — код.
  */
 declare const typographyVariants: (props?: ({
-    variant?: "blockquote" | "body" | "caption" | "code" | "h1" | "h2" | "h3" | "h4" | "small" | "display" | "lead" | "muted" | null | undefined;
+    variant?: "caption" | "display" | "small" | "lead" | "h3" | "h2" | "h1" | "blockquote" | "body" | "code" | "h4" | "muted" | null | undefined;
 } & import("class-variance-authority/types").ClassProp) | undefined) => string;
 interface TypographyProps extends React.HTMLAttributes<HTMLElement>, VariantProps<typeof typographyVariants> {
     as?: React.ElementType;

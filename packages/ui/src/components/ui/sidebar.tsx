@@ -126,7 +126,7 @@ function SidebarGroupLabel({ className, ...props }: React.ComponentProps<"div">)
   return (
     <div
       data-slot="sidebar-group-label"
-      className={cn("px-2 py-1 text-xs font-medium text-muted-foreground", !open && "sr-only", className)}
+      className={cn("px-2 py-1 text-micro font-medium text-muted-foreground", !open && "sr-only", className)}
       {...props}
     />
   )
@@ -152,7 +152,7 @@ function SidebarMenuButton({
       data-slot="sidebar-menu-button"
       data-active={isActive}
       className={cn(
-        "flex h-8 w-full items-center gap-2 overflow-hidden rounded-[var(--radius-item)] px-2 text-sm transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
+        "flex h-8 w-full items-center gap-2 overflow-hidden rounded-[var(--radius-item)] px-2 text-base transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
         "hover:bg-accent hover:text-accent-foreground",
         "focus-visible:ring-[3px] focus-visible:ring-ring/45 focus-visible:outline-none",
         "data-[active=true]:bg-primary/10 data-[active=true]:font-medium data-[active=true]:text-primary",
@@ -172,7 +172,7 @@ function SidebarMenuBadge({ className, ...props }: React.ComponentProps<"span">)
     <span
       data-slot="sidebar-menu-badge"
       className={cn(
-        "ml-auto rounded-full bg-primary px-1.5 text-[0.6875rem] font-medium text-primary-foreground tabular-nums",
+        "ml-auto rounded-full bg-primary px-1.5 text-nano font-medium text-primary-foreground tabular-nums",
         !open && "sr-only",
         className,
       )}

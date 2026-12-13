@@ -26,7 +26,7 @@ declare function ItemGroup({ className, ...props }: React.ComponentProps<"ul">):
 declare const itemVariants: (props?: ({
     variant?: "default" | "outline" | "muted" | null | undefined;
     size?: "sm" | "md" | "lg" | null | undefined;
-    align?: "center" | "start" | null | undefined;
+    align?: "start" | "center" | null | undefined;
 } & import("class-variance-authority/types").ClassProp) | undefined) => string;
 declare function Item({ className, variant, size, align, asChild, ...props }: React.ComponentProps<"li"> & VariantProps<typeof itemVariants> & {
     asChild?: boolean;

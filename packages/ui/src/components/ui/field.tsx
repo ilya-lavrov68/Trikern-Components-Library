@@ -54,7 +54,7 @@ function Field({ label, helperText, error, required, className, children }: Fiel
       {hasDesc && (
         <p
           id={descId}
-          className={cn("text-xs", error ? "text-destructive" : "text-muted-foreground")}
+          className={cn("text-micro", error ? "text-destructive" : "text-muted-foreground")}
           role={error ? "alert" : undefined}
         >
           {error ?? helperText}

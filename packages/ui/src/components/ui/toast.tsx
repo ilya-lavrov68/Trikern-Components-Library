@@ -70,7 +70,7 @@ function ToastAction({ className, ...props }: React.ComponentProps<typeof ToastP
     <ToastPrimitive.Action
       data-slot="toast-action"
       className={cn(
-        "inline-flex h-8 shrink-0 items-center justify-center rounded-full px-3 text-sm font-bold",
+        "inline-flex h-8 shrink-0 items-center justify-center rounded-full px-3 text-base font-bold",
         "bg-primary text-primary-foreground outline-none hover:opacity-90",
         "focus-visible:ring-[3px] focus-visible:ring-ring/45",
         className,
@@ -98,14 +98,14 @@ function ToastClose({ className, ...props }: React.ComponentProps<typeof ToastPr
 }
 
 function ToastTitle({ className, ...props }: React.ComponentProps<typeof ToastPrimitive.Title>) {
-  return <ToastPrimitive.Title data-slot="toast-title" className={cn("text-sm font-bold", className)} {...props} />
+  return <ToastPrimitive.Title data-slot="toast-title" className={cn("text-base font-bold", className)} {...props} />
 }
 
 function ToastDescription({ className, ...props }: React.ComponentProps<typeof ToastPrimitive.Description>) {
   return (
     <ToastPrimitive.Description
       data-slot="toast-description"
-      className={cn("text-sm opacity-80", className)}
+      className={cn("text-base opacity-80", className)}
       {...props}
     />
   )

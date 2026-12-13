@@ -22,7 +22,7 @@ import { cn } from "../../lib/utils.js";
  * превращает панель в светофор.
  */
 const toggleVariants = cva([
-    "inline-flex items-center justify-center gap-2 rounded-[var(--radius-button,var(--radius-item))] text-sm font-medium",
+    "inline-flex items-center justify-center gap-2 rounded-[var(--radius-button,var(--radius-item))] text-base font-medium",
     "outline-none select-none",
     "transition-[color,background-color,border-color,box-shadow] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
     "active:duration-[var(--motion-instant)]",

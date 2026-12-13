@@ -17,6 +17,6 @@ import { cn } from "../../lib/utils.js";
  */
 function Spinner({ className, size = "md", label, ...props }) {
     const dims = { sm: "size-3.5", md: "size-5", lg: "size-7" }[size];
-    return (_jsxs("span", { "data-slot": "spinner", role: "status", "aria-label": label ?? "Загрузка", className: cn("inline-flex items-center gap-2 text-muted-foreground", className), ...props, children: [_jsx(Loader2, { className: cn(dims, "motion-safe:animate-spin"), "aria-hidden": true }), label && _jsx("span", { className: "text-sm", children: label })] }));
+    return (_jsxs("span", { "data-slot": "spinner", role: "status", "aria-label": label ?? "Загрузка", className: cn("inline-flex items-center gap-2 text-muted-foreground", className), ...props, children: [_jsx(Loader2, { className: cn(dims, "motion-safe:animate-spin"), "aria-hidden": true }), label && _jsx("span", { className: "text-base", children: label })] }));
 }
 export { Spinner };

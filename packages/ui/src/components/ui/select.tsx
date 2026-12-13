@@ -33,7 +33,7 @@ function SelectTrigger({
       className={cn(
         "flex h-10 w-full items-center justify-between gap-2 px-3 py-2",
         "rounded-[var(--radius-input,var(--radius-control))] border border-input bg-background",
-        "text-sm whitespace-nowrap shadow-xs outline-none",
+        "text-base whitespace-nowrap shadow-xs outline-none",
         "data-[placeholder]:text-muted-foreground",
         "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45",
         "disabled:cursor-not-allowed disabled:opacity-50",
@@ -101,7 +101,7 @@ function SelectLabel({ className, ...props }: React.ComponentProps<typeof Select
   return (
     <SelectPrimitive.Label
       data-slot="select-label"
-      className={cn("px-2 py-1.5 text-xs font-bold text-muted-foreground uppercase tracking-wide", className)}
+      className={cn("px-2 py-1.5 text-micro font-bold text-muted-foreground uppercase tracking-wide", className)}
       {...props}
     />
   )
@@ -113,7 +113,7 @@ function SelectItem({ className, children, ...props }: React.ComponentProps<type
       data-slot="select-item"
       className={cn(
         "relative flex w-full cursor-default items-center gap-2 rounded-[var(--radius-badge,var(--radius-micro))] py-2 pr-8 pl-2",
-        "text-sm outline-none select-none",
+        "text-base outline-none select-none",
         "transition-colors duration-[var(--motion-instant)]",
         "focus:bg-accent focus:text-accent-foreground data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground",
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",

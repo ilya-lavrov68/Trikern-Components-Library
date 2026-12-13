@@ -56,7 +56,7 @@ function InputOTPSlot({
       data-active={isActive}
       className={cn(
         // transition-all здесь не нужен: меняются только рамка и тень
-        "relative flex size-9 items-center justify-center border-y border-r border-input text-sm shadow-sm first:rounded-l-[var(--radius-input)] first:border-l last:rounded-r-[var(--radius-input)]",
+        "relative flex size-9 items-center justify-center border-y border-r border-input text-base shadow-sm first:rounded-l-[var(--radius-input)] first:border-l last:rounded-r-[var(--radius-input)]",
         "transition-[color,box-shadow,border-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
         "data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-[3px] data-[active=true]:ring-ring/45",
         "aria-invalid:border-destructive aria-invalid:ring-destructive/20",

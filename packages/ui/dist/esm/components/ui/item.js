@@ -27,7 +27,7 @@ import { cn } from "../../lib/utils.js";
 function ItemGroup({ className, ...props }) {
     return _jsx("ul", { "data-slot": "item-group", role: "list", className: cn("flex flex-col gap-1", className), ...props });
 }
-const itemVariants = cva("group/item flex w-full items-center gap-3 rounded-[var(--radius-item)] text-sm outline-none transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)]", {
+const itemVariants = cva("group/item flex w-full items-center gap-3 rounded-[var(--radius-item)] text-base outline-none transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)]", {
     variants: {
         variant: {
             default: "hover:bg-muted/60",
@@ -70,7 +70,7 @@ function ItemTitle({ className, ...props }) {
     return _jsx("div", { "data-slot": "item-title", className: cn("truncate font-medium leading-snug", className), ...props });
 }
 function ItemDescription({ className, ...props }) {
-    return (_jsx("p", { "data-slot": "item-description", className: cn("line-clamp-2 text-xs text-muted-foreground", className), ...props }));
+    return (_jsx("p", { "data-slot": "item-description", className: cn("line-clamp-2 text-micro text-muted-foreground", className), ...props }));
 }
 function ItemActions({ className, ...props }) {
     return _jsx("div", { "data-slot": "item-actions", className: cn("flex shrink-0 items-center gap-1", className), ...props });

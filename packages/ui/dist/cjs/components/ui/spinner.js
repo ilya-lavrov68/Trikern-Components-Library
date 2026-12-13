@@ -20,5 +20,5 @@ const utils_1 = require("../../lib/utils.js");
  */
 function Spinner({ className, size = "md", label, ...props }) {
     const dims = { sm: "size-3.5", md: "size-5", lg: "size-7" }[size];
-    return ((0, jsx_runtime_1.jsxs)("span", { "data-slot": "spinner", role: "status", "aria-label": label ?? "Загрузка", className: (0, utils_1.cn)("inline-flex items-center gap-2 text-muted-foreground", className), ...props, children: [(0, jsx_runtime_1.jsx)(lucide_react_1.Loader2, { className: (0, utils_1.cn)(dims, "motion-safe:animate-spin"), "aria-hidden": true }), label && (0, jsx_runtime_1.jsx)("span", { className: "text-sm", children: label })] }));
+    return ((0, jsx_runtime_1.jsxs)("span", { "data-slot": "spinner", role: "status", "aria-label": label ?? "Загрузка", className: (0, utils_1.cn)("inline-flex items-center gap-2 text-muted-foreground", className), ...props, children: [(0, jsx_runtime_1.jsx)(lucide_react_1.Loader2, { className: (0, utils_1.cn)(dims, "motion-safe:animate-spin"), "aria-hidden": true }), label && (0, jsx_runtime_1.jsx)("span", { className: "text-base", children: label })] }));
 }

@@ -89,6 +89,6 @@ function SheetTitle({ className, ...props }) {
     return (_jsx(SheetPrimitive.Title, { "data-slot": "sheet-title", className: cn("text-lg leading-none font-extrabold tracking-tight", className), ...props }));
 }
 function SheetDescription({ className, ...props }) {
-    return (_jsx(SheetPrimitive.Description, { "data-slot": "sheet-description", className: cn("text-sm text-muted-foreground", className), ...props }));
+    return (_jsx(SheetPrimitive.Description, { "data-slot": "sheet-description", className: cn("text-base text-muted-foreground", className), ...props }));
 }
 export { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetOverlay, SheetPortal, SheetTitle, SheetTrigger, sheetVariants, };

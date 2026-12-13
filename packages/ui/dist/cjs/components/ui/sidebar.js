@@ -65,7 +65,7 @@ function SidebarGroup({ className, ...props }) {
 }
 function SidebarGroupLabel({ className, ...props }) {
     const { open } = useSidebar();
-    return ((0, jsx_runtime_1.jsx)("div", { "data-slot": "sidebar-group-label", className: (0, utils_1.cn)("px-2 py-1 text-xs font-medium text-muted-foreground", !open && "sr-only", className), ...props }));
+    return ((0, jsx_runtime_1.jsx)("div", { "data-slot": "sidebar-group-label", className: (0, utils_1.cn)("px-2 py-1 text-micro font-medium text-muted-foreground", !open && "sr-only", className), ...props }));
 }
 function SidebarMenu({ className, ...props }) {
     return (0, jsx_runtime_1.jsx)("ul", { "data-slot": "sidebar-menu", className: (0, utils_1.cn)("flex w-full flex-col gap-0.5", className), ...props });
@@ -75,11 +75,11 @@ function SidebarMenuItem({ className, ...props }) {
 }
 function SidebarMenuButton({ className, isActive, asChild, ...props }) {
     const { open } = useSidebar();
-    return ((0, jsx_runtime_1.jsx)("button", { "data-slot": "sidebar-menu-button", "data-active": isActive, className: (0, utils_1.cn)("flex h-8 w-full items-center gap-2 overflow-hidden rounded-[var(--radius-item)] px-2 text-sm transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)]", "hover:bg-accent hover:text-accent-foreground", "focus-visible:ring-[3px] focus-visible:ring-ring/45 focus-visible:outline-none", "data-[active=true]:bg-primary/10 data-[active=true]:font-medium data-[active=true]:text-primary", "disabled:pointer-events-none disabled:opacity-50", "[&_svg]:size-4 [&_svg]:shrink-0", !open && "justify-center px-0", className), ...props }));
+    return ((0, jsx_runtime_1.jsx)("button", { "data-slot": "sidebar-menu-button", "data-active": isActive, className: (0, utils_1.cn)("flex h-8 w-full items-center gap-2 overflow-hidden rounded-[var(--radius-item)] px-2 text-base transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)]", "hover:bg-accent hover:text-accent-foreground", "focus-visible:ring-[3px] focus-visible:ring-ring/45 focus-visible:outline-none", "data-[active=true]:bg-primary/10 data-[active=true]:font-medium data-[active=true]:text-primary", "disabled:pointer-events-none disabled:opacity-50", "[&_svg]:size-4 [&_svg]:shrink-0", !open && "justify-center px-0", className), ...props }));
 }
 function SidebarMenuBadge({ className, ...props }) {
     const { open } = useSidebar();
-    return ((0, jsx_runtime_1.jsx)("span", { "data-slot": "sidebar-menu-badge", className: (0, utils_1.cn)("ml-auto rounded-full bg-primary px-1.5 text-[0.6875rem] font-medium text-primary-foreground tabular-nums", !open && "sr-only", className), ...props }));
+    return ((0, jsx_runtime_1.jsx)("span", { "data-slot": "sidebar-menu-badge", className: (0, utils_1.cn)("ml-auto rounded-full bg-primary px-1.5 text-nano font-medium text-primary-foreground tabular-nums", !open && "sr-only", className), ...props }));
 }
 function SidebarSeparator({ className, ...props }) {
     return (0, jsx_runtime_1.jsx)("div", { "data-slot": "sidebar-separator", role: "separator", className: (0, utils_1.cn)("my-1 h-px bg-border", className), ...props });

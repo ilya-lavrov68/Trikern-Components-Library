@@ -37,7 +37,7 @@ const utils_1 = require("../../lib/utils.js");
 function ItemGroup({ className, ...props }) {
     return (0, jsx_runtime_1.jsx)("ul", { "data-slot": "item-group", role: "list", className: (0, utils_1.cn)("flex flex-col gap-1", className), ...props });
 }
-const itemVariants = (0, class_variance_authority_1.cva)("group/item flex w-full items-center gap-3 rounded-[var(--radius-item)] text-sm outline-none transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)]", {
+const itemVariants = (0, class_variance_authority_1.cva)("group/item flex w-full items-center gap-3 rounded-[var(--radius-item)] text-base outline-none transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)]", {
     variants: {
         variant: {
             default: "hover:bg-muted/60",
@@ -80,7 +80,7 @@ function ItemTitle({ className, ...props }) {
     return (0, jsx_runtime_1.jsx)("div", { "data-slot": "item-title", className: (0, utils_1.cn)("truncate font-medium leading-snug", className), ...props });
 }
 function ItemDescription({ className, ...props }) {
-    return ((0, jsx_runtime_1.jsx)("p", { "data-slot": "item-description", className: (0, utils_1.cn)("line-clamp-2 text-xs text-muted-foreground", className), ...props }));
+    return ((0, jsx_runtime_1.jsx)("p", { "data-slot": "item-description", className: (0, utils_1.cn)("line-clamp-2 text-micro text-muted-foreground", className), ...props }));
 }
 function ItemActions({ className, ...props }) {
     return (0, jsx_runtime_1.jsx)("div", { "data-slot": "item-actions", className: (0, utils_1.cn)("flex shrink-0 items-center gap-1", className), ...props });

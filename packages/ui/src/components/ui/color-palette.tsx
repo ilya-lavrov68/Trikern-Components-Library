@@ -51,11 +51,11 @@ function Swatch({ token, fgToken, label }: { token: string; fgToken?: string; la
 
   return (
     <div data-slot="swatch" className="overflow-hidden rounded-lg border">
-      <div className="flex h-16 items-end p-2 text-xs font-medium" style={swatchStyle}>
+      <div className="flex h-16 items-end p-2 text-micro font-medium" style={swatchStyle}>
         {fgToken ? "Aa" : null}
       </div>
       <div className="space-y-0.5 bg-card p-2">
-        <p className="text-xs font-medium">{label ?? token}</p>
+        <p className="text-micro font-medium">{label ?? token}</p>
         <p className="font-mono text-[10px] text-muted-foreground">{value || "—"}</p>
       </div>
     </div>

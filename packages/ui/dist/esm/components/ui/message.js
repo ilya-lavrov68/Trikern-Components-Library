@@ -26,7 +26,7 @@ function MessageGroup({ className, ...props }) {
     return _jsx("div", { "data-slot": "message-group", className: cn("flex flex-col gap-4 py-2", className), ...props });
 }
 function MessageAvatar({ src, fallback, className, }) {
-    return (_jsxs(Avatar, { className: cn("mt-0.5 size-8 shrink-0", className), children: [src && _jsx(AvatarImage, { src: src, alt: "" }), _jsx(AvatarFallback, { className: "text-xs", children: fallback ?? "?" })] }));
+    return (_jsxs(Avatar, { className: cn("mt-0.5 size-8 shrink-0", className), children: [src && _jsx(AvatarImage, { src: src, alt: "" }), _jsx(AvatarFallback, { className: "text-micro", children: fallback ?? "?" })] }));
 }
 function MessageBody({ className, ...props }) {
     return _jsx("div", { "data-slot": "message-body", className: cn("flex min-w-0 flex-col gap-1", className), ...props });
@@ -35,9 +35,9 @@ function MessageHeader({ className, ...props }) {
     return _jsx("div", { "data-slot": "message-header", className: cn("flex items-center gap-2 px-1", className), ...props });
 }
 function MessageAuthor({ className, ...props }) {
-    return _jsx("span", { "data-slot": "message-author", className: cn("text-xs font-medium", className), ...props });
+    return _jsx("span", { "data-slot": "message-author", className: cn("text-micro font-medium", className), ...props });
 }
 function MessageTime({ className, ...props }) {
-    return _jsx("time", { "data-slot": "message-time", className: cn("text-[0.6875rem] text-muted-foreground", className), ...props });
+    return _jsx("time", { "data-slot": "message-time", className: cn("text-nano text-muted-foreground", className), ...props });
 }
 export { Message, MessageGroup, MessageAvatar, MessageBody, MessageHeader, MessageAuthor, MessageTime, Bubble, BubbleContent, BubbleMeta };

@@ -50,7 +50,7 @@ function TraceHeader({ className, children, ...props }: React.ComponentProps<"bu
       onClick={ctx?.toggle}
       aria-expanded={ctx?.open}
       className={cn(
-        "flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium",
+        "flex w-full items-center gap-2 px-3 py-2 text-left text-base font-medium",
         "focus-visible:ring-[3px] focus-visible:ring-ring/45 focus-visible:outline-none",
         className,
       )}
@@ -94,15 +94,15 @@ function TraceStep({
   const style = stepStyles[status]
 
   return (
-    <div data-slot="trace-step" className={cn("flex items-start gap-2.5 border-t px-3 py-2 text-sm", className)} {...props}>
+    <div data-slot="trace-step" className={cn("flex items-start gap-2.5 border-t px-3 py-2 text-base", className)} {...props}>
       <span className={cn("mt-1.5 size-1.5 shrink-0 rounded-full", style.dot)} aria-hidden />
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className="flex items-center gap-2">
           {title}
           <span className="sr-only">{style.label}</span>
-          {duration && <span className="text-xs text-muted-foreground">{duration}</span>}
+          {duration && <span className="text-micro text-muted-foreground">{duration}</span>}
         </span>
-        {detail && <span className="font-mono text-xs break-words text-muted-foreground">{detail}</span>}
+        {detail && <span className="font-mono text-micro break-words text-muted-foreground">{detail}</span>}
       </span>
     </div>
   )

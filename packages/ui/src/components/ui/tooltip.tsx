@@ -31,7 +31,7 @@ function TooltipContent({
         sideOffset={sideOffset}
         className={cn(
           "z-50 w-fit max-w-xs rounded-[var(--radius-badge,var(--radius-micro))] px-2.5 py-1.5 font-ui",
-          "bg-[var(--on-dark)] text-xs font-medium text-[var(--ink)] shadow-md",
+          "bg-[var(--on-dark)] text-micro font-medium text-[var(--ink)] shadow-md",
           "animate-in fade-in-0 zoom-in-[0.97] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
           "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-[var(--motion-instant)]",
           "motion-reduce:animate-none",

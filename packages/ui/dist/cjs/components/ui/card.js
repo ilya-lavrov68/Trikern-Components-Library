@@ -59,7 +59,7 @@ function CardTitle({ className, ...props }) {
     return ((0, jsx_runtime_1.jsx)("h3", { "data-slot": "card-title", className: (0, utils_1.cn)("font-heading text-lg leading-tight font-semibold", className), ...props }));
 }
 function CardDescription({ className, ...props }) {
-    return ((0, jsx_runtime_1.jsx)("p", { "data-slot": "card-description", className: (0, utils_1.cn)("text-sm text-muted-foreground", className), ...props }));
+    return ((0, jsx_runtime_1.jsx)("p", { "data-slot": "card-description", className: (0, utils_1.cn)("text-base text-muted-foreground", className), ...props }));
 }
 function CardAction({ className, ...props }) {
     return ((0, jsx_runtime_1.jsx)("div", { "data-slot": "card-action", className: (0, utils_1.cn)("col-start-2 row-span-2 row-start-1 self-start justify-self-end", className), ...props }));

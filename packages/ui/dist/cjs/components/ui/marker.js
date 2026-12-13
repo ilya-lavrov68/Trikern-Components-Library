@@ -17,7 +17,7 @@ const utils_1 = require("../../lib/utils.js");
  *
  * Цвет не единственный сигнал: текст внутри должен называть статус.
  */
-const markerVariants = (0, class_variance_authority_1.cva)("inline-flex items-center gap-1.5 text-xs font-medium", {
+const markerVariants = (0, class_variance_authority_1.cva)("inline-flex items-center gap-1.5 text-micro font-medium", {
     variants: {
         variant: {
             default: "text-muted-foreground",

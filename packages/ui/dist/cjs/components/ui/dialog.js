@@ -47,5 +47,5 @@ function DialogTitle({ className, ...props }) {
     return ((0, jsx_runtime_1.jsx)(DialogPrimitive.Title, { "data-slot": "dialog-title", className: (0, utils_1.cn)("text-lg leading-none font-extrabold tracking-tight", className), ...props }));
 }
 function DialogDescription({ className, ...props }) {
-    return ((0, jsx_runtime_1.jsx)(DialogPrimitive.Description, { "data-slot": "dialog-description", className: (0, utils_1.cn)("text-sm text-muted-foreground", className), ...props }));
+    return ((0, jsx_runtime_1.jsx)(DialogPrimitive.Description, { "data-slot": "dialog-description", className: (0, utils_1.cn)("text-base text-muted-foreground", className), ...props }));
 }

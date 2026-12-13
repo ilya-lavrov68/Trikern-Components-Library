@@ -36,7 +36,7 @@ const bubbleVariants = (0, class_variance_authority_1.cva)("flex w-fit max-w-[85
     },
     defaultVariants: { align: "start", variant: "default" },
 });
-const bubbleContentVariants = (0, class_variance_authority_1.cva)("rounded-[var(--radius-card)] px-3.5 py-2 text-sm leading-relaxed", {
+const bubbleContentVariants = (0, class_variance_authority_1.cva)("rounded-[var(--radius-card)] px-3.5 py-2 text-base leading-relaxed", {
     variants: {
         variant: {
             default: "bg-muted text-foreground",
@@ -59,5 +59,5 @@ function BubbleContent({ className, variant, align, ...props }) {
     return ((0, jsx_runtime_1.jsx)("div", { "data-slot": "bubble-content", className: (0, utils_1.cn)(bubbleContentVariants({ variant: variant ?? ctx.variant, align: align ?? ctx.align }), className), ...props }));
 }
 function BubbleMeta({ className, ...props }) {
-    return (0, jsx_runtime_1.jsx)("div", { "data-slot": "bubble-meta", className: (0, utils_1.cn)("px-1 text-[0.6875rem] text-muted-foreground", className), ...props });
+    return (0, jsx_runtime_1.jsx)("div", { "data-slot": "bubble-meta", className: (0, utils_1.cn)("px-1 text-nano text-muted-foreground", className), ...props });
 }

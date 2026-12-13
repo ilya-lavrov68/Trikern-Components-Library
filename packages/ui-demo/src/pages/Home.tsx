@@ -43,12 +43,13 @@ export default function Home() {
               </p>
             </div>
           </div>
+          {/* На градиенте обычные тона не читаются — используем on-strong */}
           <div className="flex flex-wrap gap-2">
-            <Badge>v0.1.0</Badge>
-            <Badge variant="info">React 18 / 19</Badge>
-            <Badge variant="secondary">Tailwind v4</Badge>
-            <Badge variant="outline">Radix UI</Badge>
-            <Badge variant="success">MIT</Badge>
+            <Badge variant="on-strong">v0.1.0</Badge>
+            <Badge variant="on-strong">React 18 / 19</Badge>
+            <Badge variant="on-strong">Tailwind v4</Badge>
+            <Badge variant="on-strong">Radix UI</Badge>
+            <Badge variant="on-strong">MIT</Badge>
           </div>
           <div className="flex flex-wrap gap-3">
             <Button size="lg" onClick={() => navigate("buttons")}>

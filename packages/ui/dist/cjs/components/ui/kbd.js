@@ -14,7 +14,7 @@ const utils_1 = require("../../lib/utils.js");
  * mono, чтобы буквы не «прыгали» между раскладками.
  */
 function Kbd({ className, ...props }) {
-    return ((0, jsx_runtime_1.jsx)("kbd", { "data-slot": "kbd", className: (0, utils_1.cn)("pointer-events-none inline-flex h-5 min-w-5 items-center justify-center gap-1", "rounded-[var(--radius-item)] border border-border bg-muted px-1.5", "font-mono text-[0.6875rem] font-medium text-muted-foreground select-none", "[&_svg:not([class*='size-'])]:size-3", className), ...props }));
+    return ((0, jsx_runtime_1.jsx)("kbd", { "data-slot": "kbd", className: (0, utils_1.cn)("pointer-events-none inline-flex h-5 min-w-5 items-center justify-center gap-1", "rounded-[var(--radius-item)] border border-border bg-muted px-1.5", "font-mono text-nano font-medium text-muted-foreground select-none", "[&_svg:not([class*='size-'])]:size-3", className), ...props }));
 }
 /** KbdGroup — несколько клавиш подряд, например ⌘ + K. */
 function KbdGroup({ className, ...props }) {

@@ -22,5 +22,5 @@ function Field({ label, helperText, error, required, className, children }) {
                 id,
                 "aria-invalid": error ? true : undefined,
                 "aria-describedby": hasDesc ? descId : undefined,
-            }), hasDesc && ((0, jsx_runtime_1.jsx)("p", { id: descId, className: (0, utils_1.cn)("text-xs", error ? "text-destructive" : "text-muted-foreground"), role: error ? "alert" : undefined, children: error ?? helperText }))] }));
+            }), hasDesc && ((0, jsx_runtime_1.jsx)("p", { id: descId, className: (0, utils_1.cn)("text-micro", error ? "text-destructive" : "text-muted-foreground"), role: error ? "alert" : undefined, children: error ?? helperText }))] }));
 }

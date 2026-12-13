@@ -63,7 +63,7 @@ function AlertDialogTitle({ className, ...props }) {
     return (0, jsx_runtime_1.jsx)(AlertDialogPrimitive.Title, { "data-slot": "alert-dialog-title", className: (0, utils_1.cn)("text-lg font-semibold", className), ...props });
 }
 function AlertDialogDescription({ className, ...props }) {
-    return ((0, jsx_runtime_1.jsx)(AlertDialogPrimitive.Description, { "data-slot": "alert-dialog-description", className: (0, utils_1.cn)("text-sm text-muted-foreground", className), ...props }));
+    return ((0, jsx_runtime_1.jsx)(AlertDialogPrimitive.Description, { "data-slot": "alert-dialog-description", className: (0, utils_1.cn)("text-base text-muted-foreground", className), ...props }));
 }
 function AlertDialogAction({ className, ...props }) {
     return (0, jsx_runtime_1.jsx)(AlertDialogPrimitive.Action, { "data-slot": "alert-dialog-action", className: (0, utils_1.cn)((0, button_1.buttonVariants)(), className), ...props });

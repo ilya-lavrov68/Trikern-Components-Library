@@ -23,7 +23,7 @@ import { type VariantProps } from "class-variance-authority";
  * Размеры: sm | md | lg | icon
  */
 declare const buttonVariants: (props?: ({
-    variant?: "default" | "secondary" | "outline" | "ghost" | "link" | "destructive" | null | undefined;
+    variant?: "link" | "default" | "secondary" | "outline" | "ghost" | "destructive" | null | undefined;
     size?: "sm" | "md" | "lg" | "icon" | null | undefined;
     fullWidth?: boolean | null | undefined;
 } & import("class-variance-authority/dist/types").ClassProp) | undefined) => string;

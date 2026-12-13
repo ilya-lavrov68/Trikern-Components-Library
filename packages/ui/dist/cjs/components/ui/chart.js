@@ -48,7 +48,7 @@ function useChart() {
 function ChartContainer({ id, className, children, config, ...props }) {
     const uniqueId = React.useId();
     const chartId = `chart-${id || uniqueId.replace(/:/g, "")}`;
-    return ((0, jsx_runtime_1.jsx)(ChartContext.Provider, { value: { config }, children: (0, jsx_runtime_1.jsxs)("div", { "data-chart": chartId, "data-slot": "chart", className: (0, utils_1.cn)("flex aspect-video justify-center text-xs", "[&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground", "[&_.recharts-cartesian-grid_line]:stroke-border/50", "[&_.recharts-curve.recharts-tooltip-cursor]:stroke-border", "[&_.recharts-polar-grid_[stroke]]:stroke-border", "[&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted", "[&_.recharts-reference-line_[stroke]]:stroke-border", "[&_.recharts-sector]:outline-none [&_.recharts-surface]:outline-none", className), ...props, children: [(0, jsx_runtime_1.jsx)(ChartStyle, { id: chartId, config: config }), (0, jsx_runtime_1.jsx)(RechartsPrimitive.ResponsiveContainer, { children: children })] }) }));
+    return ((0, jsx_runtime_1.jsx)(ChartContext.Provider, { value: { config }, children: (0, jsx_runtime_1.jsxs)("div", { "data-chart": chartId, "data-slot": "chart", className: (0, utils_1.cn)("flex aspect-video justify-center text-micro", "[&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground", "[&_.recharts-cartesian-grid_line]:stroke-border/50", "[&_.recharts-curve.recharts-tooltip-cursor]:stroke-border", "[&_.recharts-polar-grid_[stroke]]:stroke-border", "[&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted", "[&_.recharts-reference-line_[stroke]]:stroke-border", "[&_.recharts-sector]:outline-none [&_.recharts-surface]:outline-none", className), ...props, children: [(0, jsx_runtime_1.jsx)(ChartStyle, { id: chartId, config: config }), (0, jsx_runtime_1.jsx)(RechartsPrimitive.ResponsiveContainer, { children: children })] }) }));
 }
 function ChartStyle({ id, config }) {
     const colorConfig = Object.entries(config).filter(([, c]) => c.theme || c.color);
@@ -92,7 +92,7 @@ function ChartTooltipContent({ active, payload, className, indicator = "dot", hi
     if (!active || !payload?.length)
         return null;
     const nestLabel = payload.length === 1 && indicator !== "dot";
-    return ((0, jsx_runtime_1.jsxs)("div", { className: (0, utils_1.cn)("grid min-w-[8rem] items-start gap-1.5 rounded-[var(--radius-item)] border bg-[var(--surface-container)] px-2.5 py-1.5 text-xs shadow-xl", className), children: [!nestLabel ? tooltipLabel : null, (0, jsx_runtime_1.jsx)("div", { className: "grid gap-1.5", children: payload.map((item, index) => {
+    return ((0, jsx_runtime_1.jsxs)("div", { className: (0, utils_1.cn)("grid min-w-[8rem] items-start gap-1.5 rounded-[var(--radius-item)] border bg-[var(--surface-container)] px-2.5 py-1.5 text-micro shadow-xl", className), children: [!nestLabel ? tooltipLabel : null, (0, jsx_runtime_1.jsx)("div", { className: "grid gap-1.5", children: payload.map((item, index) => {
                     const key = `${nameKey || item.name || item.dataKey || "value"}`;
                     const itemConfig = getPayloadConfigFromPayload(config, item, key);
                     const indicatorColor = color || item.payload?.fill || item.color;

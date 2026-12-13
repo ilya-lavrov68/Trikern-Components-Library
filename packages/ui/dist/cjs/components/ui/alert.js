@@ -13,7 +13,7 @@ const utils_1 = require("../../lib/utils.js");
  * Иконка выбирается по варианту; ошибка получает role="alert",
  * остальные — role="status", чтобы скринридер озвучивал их мягче.
  */
-const alertVariants = (0, class_variance_authority_1.cva)("relative flex w-full items-start gap-3 rounded-[var(--radius-card,var(--radius-item))] border px-4 py-3 text-sm [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:shrink-0", {
+const alertVariants = (0, class_variance_authority_1.cva)("relative flex w-full items-start gap-3 rounded-[var(--radius-card,var(--radius-item))] border px-4 py-3 text-base [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:shrink-0", {
     variants: {
         variant: {
             default: "border-border bg-card text-card-foreground [&>svg]:text-muted-foreground",
@@ -42,5 +42,5 @@ function AlertTitle({ className, ...props }) {
     return (0, jsx_runtime_1.jsx)("p", { "data-slot": "alert-title", className: (0, utils_1.cn)("mb-0.5 leading-none font-bold", className), ...props });
 }
 function AlertDescription({ className, ...props }) {
-    return (0, jsx_runtime_1.jsx)("p", { "data-slot": "alert-description", className: (0, utils_1.cn)("text-sm opacity-85", className), ...props });
+    return (0, jsx_runtime_1.jsx)("p", { "data-slot": "alert-description", className: (0, utils_1.cn)("text-base opacity-85", className), ...props });
 }

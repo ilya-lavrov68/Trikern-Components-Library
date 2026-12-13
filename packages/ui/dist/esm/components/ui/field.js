@@ -19,6 +19,6 @@ function Field({ label, helperText, error, required, className, children }) {
                 id,
                 "aria-invalid": error ? true : undefined,
                 "aria-describedby": hasDesc ? descId : undefined,
-            }), hasDesc && (_jsx("p", { id: descId, className: cn("text-xs", error ? "text-destructive" : "text-muted-foreground"), role: error ? "alert" : undefined, children: error ?? helperText }))] }));
+            }), hasDesc && (_jsx("p", { id: descId, className: cn("text-micro", error ? "text-destructive" : "text-muted-foreground"), role: error ? "alert" : undefined, children: error ?? helperText }))] }));
 }
 export { Field };

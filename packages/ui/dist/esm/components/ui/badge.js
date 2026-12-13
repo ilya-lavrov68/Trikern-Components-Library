@@ -8,8 +8,14 @@ import { cn } from "../../lib/utils.js";
  * полный цвет. Контраст текста к подложке проверен в обеих темах.
  *
  * Движения нет намеренно: метка — статичный факт, а не элемент действия.
+ *
+ * Вариант `on-strong` — для меток на цветной подложке (hero-градиент,
+ * залитая кнопка, баннер). Обычные тона берут цвета из темы и на насыщенном
+ * синем читаются как грязь: secondary-серый сливается, success-зелёный
+ * спорит с фоном. Здесь подложка — белая полупрозрачность, текст белый,
+ * и метка остаётся читаемой на любом насыщенном фоне.
  */
-const badgeVariants = cva("inline-flex w-fit items-center gap-1 rounded-[var(--radius-badge,9999px)] border px-2.5 py-0.5 font-ui text-xs font-medium whitespace-nowrap [&>svg]:size-3", {
+const badgeVariants = cva("inline-flex w-fit items-center gap-1 rounded-[var(--radius-badge)] border px-2.5 py-0.5 font-ui text-micro font-medium whitespace-nowrap [&>svg]:size-3", {
     variants: {
         variant: {
             default: "border-transparent bg-primary text-primary-foreground",
@@ -19,6 +25,7 @@ const badgeVariants = cva("inline-flex w-fit items-center gap-1 rounded-[var(--r
             warning: "border-transparent bg-warning/15 text-warning",
             destructive: "border-transparent bg-destructive/15 text-destructive",
             info: "border-transparent bg-info/15 text-info",
+            "on-strong": "border-[var(--line-on-strong)] bg-[var(--overlay-on-strong)] text-[oklch(0.985_0_0)] backdrop-blur-sm",
         },
     },
     defaultVariants: { variant: "default" },

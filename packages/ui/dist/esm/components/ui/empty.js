@@ -41,7 +41,7 @@ function EmptyTitle({ className, ...props }) {
     return _jsx("h3", { "data-slot": "empty-title", className: cn("text-base font-semibold", className), ...props });
 }
 function EmptyDescription({ className, ...props }) {
-    return _jsx("p", { "data-slot": "empty-description", className: cn("text-sm text-muted-foreground", className), ...props });
+    return _jsx("p", { "data-slot": "empty-description", className: cn("text-base text-muted-foreground", className), ...props });
 }
 function EmptyContent({ className, ...props }) {
     return _jsx("div", { "data-slot": "empty-content", className: cn("flex flex-wrap items-center justify-center gap-2", className), ...props });

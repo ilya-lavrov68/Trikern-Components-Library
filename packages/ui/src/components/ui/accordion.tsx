@@ -41,7 +41,7 @@ function AccordionTrigger({
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
         className={cn(
-          "group flex flex-1 items-center justify-between gap-3 py-4 text-left text-sm font-bold outline-none",
+          "group flex flex-1 items-center justify-between gap-3 py-4 text-left text-base font-bold outline-none",
           "hover:text-primary transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
           "focus-visible:ring-[3px] focus-visible:ring-ring/45 focus-visible:rounded-[var(--radius-badge,var(--radius-micro))]",
           "disabled:pointer-events-none disabled:opacity-50",
@@ -73,7 +73,7 @@ function AccordionContent({
     <AccordionPrimitive.Content
       data-slot="accordion-content"
       className={cn(
-        "overflow-hidden text-sm",
+        "overflow-hidden text-base",
         // Radix сам обновляет --radix-accordion-content-height под фактическую высоту
         "motion-safe:data-[state=closed]:animate-accordion-up",
         "motion-safe:data-[state=open]:animate-accordion-down",

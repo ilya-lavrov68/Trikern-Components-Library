@@ -140,11 +140,11 @@ function DataTable<TData, TValue>({
       </div>
 
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs text-muted-foreground">
+        <p className="text-micro text-muted-foreground">
           Выбрано {table.getFilteredSelectedRowModel().rows.length} из {table.getFilteredRowModel().rows.length}
         </p>
         <div className="flex items-center gap-2">
-          <span className="text-xs text-muted-foreground">
+          <span className="text-micro text-muted-foreground">
             Страница {table.getState().pagination.pageIndex + 1} из {Math.max(1, table.getPageCount())}
           </span>
           <Button

@@ -39,7 +39,7 @@ function MessageGroup({ className, ...props }) {
     return (0, jsx_runtime_1.jsx)("div", { "data-slot": "message-group", className: (0, utils_1.cn)("flex flex-col gap-4 py-2", className), ...props });
 }
 function MessageAvatar({ src, fallback, className, }) {
-    return ((0, jsx_runtime_1.jsxs)(avatar_1.Avatar, { className: (0, utils_1.cn)("mt-0.5 size-8 shrink-0", className), children: [src && (0, jsx_runtime_1.jsx)(avatar_1.AvatarImage, { src: src, alt: "" }), (0, jsx_runtime_1.jsx)(avatar_1.AvatarFallback, { className: "text-xs", children: fallback ?? "?" })] }));
+    return ((0, jsx_runtime_1.jsxs)(avatar_1.Avatar, { className: (0, utils_1.cn)("mt-0.5 size-8 shrink-0", className), children: [src && (0, jsx_runtime_1.jsx)(avatar_1.AvatarImage, { src: src, alt: "" }), (0, jsx_runtime_1.jsx)(avatar_1.AvatarFallback, { className: "text-micro", children: fallback ?? "?" })] }));
 }
 function MessageBody({ className, ...props }) {
     return (0, jsx_runtime_1.jsx)("div", { "data-slot": "message-body", className: (0, utils_1.cn)("flex min-w-0 flex-col gap-1", className), ...props });
@@ -48,8 +48,8 @@ function MessageHeader({ className, ...props }) {
     return (0, jsx_runtime_1.jsx)("div", { "data-slot": "message-header", className: (0, utils_1.cn)("flex items-center gap-2 px-1", className), ...props });
 }
 function MessageAuthor({ className, ...props }) {
-    return (0, jsx_runtime_1.jsx)("span", { "data-slot": "message-author", className: (0, utils_1.cn)("text-xs font-medium", className), ...props });
+    return (0, jsx_runtime_1.jsx)("span", { "data-slot": "message-author", className: (0, utils_1.cn)("text-micro font-medium", className), ...props });
 }
 function MessageTime({ className, ...props }) {
-    return (0, jsx_runtime_1.jsx)("time", { "data-slot": "message-time", className: (0, utils_1.cn)("text-[0.6875rem] text-muted-foreground", className), ...props });
+    return (0, jsx_runtime_1.jsx)("time", { "data-slot": "message-time", className: (0, utils_1.cn)("text-nano text-muted-foreground", className), ...props });
 }

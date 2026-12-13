@@ -46,8 +46,8 @@ function Attachment({
         {icon ?? <FileText className="size-4" aria-hidden />}
       </span>
       <span className="flex min-w-0 flex-col">
-        <span className="truncate text-sm font-medium">{name}</span>
-        {size && <span className="text-[0.6875rem] text-muted-foreground">{size}</span>}
+        <span className="truncate text-base font-medium">{name}</span>
+        {size && <span className="text-nano text-muted-foreground">{size}</span>}
       </span>
       {onRemove && (
         <button

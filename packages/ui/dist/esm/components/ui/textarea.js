@@ -6,6 +6,6 @@ import { cn } from "../../lib/utils.js";
  * Счётчик символов — отдельным блоком рядом с label (см. Field), не внутри.
  */
 function Textarea({ className, ...props }) {
-    return (_jsx("textarea", { "data-slot": "textarea", className: cn("flex min-h-20 w-full rounded-[var(--radius-input,var(--radius-control))] border border-input bg-background px-3 py-2", "text-sm shadow-xs outline-none placeholder:text-muted-foreground", "field-sizing-content resize-y", "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45", "disabled:cursor-not-allowed disabled:opacity-50", "aria-invalid:border-destructive aria-invalid:ring-destructive/20", "transition-[color,box-shadow,border-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)]", className), ...props }));
+    return (_jsx("textarea", { "data-slot": "textarea", className: cn("flex min-h-20 w-full rounded-[var(--radius-input,var(--radius-control))] border border-input bg-background px-3 py-2", "text-base shadow-xs outline-none placeholder:text-muted-foreground", "field-sizing-content resize-y", "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45", "disabled:cursor-not-allowed disabled:opacity-50", "aria-invalid:border-destructive aria-invalid:ring-destructive/20", "transition-[color,box-shadow,border-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)]", className), ...props }));
 }
 export { Textarea };

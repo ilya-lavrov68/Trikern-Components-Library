@@ -44,16 +44,16 @@ function Toast({ className, variant, ...props }) {
     return _jsx(ToastPrimitive.Root, { "data-slot": "toast", className: cn(toastVariants({ variant }), className), ...props });
 }
 function ToastAction({ className, ...props }) {
-    return (_jsx(ToastPrimitive.Action, { "data-slot": "toast-action", className: cn("inline-flex h-8 shrink-0 items-center justify-center rounded-full px-3 text-sm font-bold", "bg-primary text-primary-foreground outline-none hover:opacity-90", "focus-visible:ring-[3px] focus-visible:ring-ring/45", className), ...props }));
+    return (_jsx(ToastPrimitive.Action, { "data-slot": "toast-action", className: cn("inline-flex h-8 shrink-0 items-center justify-center rounded-full px-3 text-base font-bold", "bg-primary text-primary-foreground outline-none hover:opacity-90", "focus-visible:ring-[3px] focus-visible:ring-ring/45", className), ...props }));
 }
 function ToastClose({ className, ...props }) {
     return (_jsx(ToastPrimitive.Close, { "data-slot": "toast-close", className: cn("absolute top-3 right-3 rounded-full p-1 opacity-60 transition-opacity", "hover:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/45 focus-visible:outline-none", "[&_svg]:size-4", className), ...props, children: _jsx(X, {}) }));
 }
 function ToastTitle({ className, ...props }) {
-    return _jsx(ToastPrimitive.Title, { "data-slot": "toast-title", className: cn("text-sm font-bold", className), ...props });
+    return _jsx(ToastPrimitive.Title, { "data-slot": "toast-title", className: cn("text-base font-bold", className), ...props });
 }
 function ToastDescription({ className, ...props }) {
-    return (_jsx(ToastPrimitive.Description, { "data-slot": "toast-description", className: cn("text-sm opacity-80", className), ...props }));
+    return (_jsx(ToastPrimitive.Description, { "data-slot": "toast-description", className: cn("text-base opacity-80", className), ...props }));
 }
 /** Минимальный хук-очередь: show({ title, description, variant }). */
 function useToast() {

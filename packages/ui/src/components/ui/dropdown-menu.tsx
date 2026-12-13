@@ -39,7 +39,7 @@ const DropdownMenuRadioGroup = DropdownMenuPrimitive.RadioGroup
  */
 const itemBase = [
   "relative flex cursor-default items-center gap-2 rounded-[var(--radius-badge,var(--radius-micro))] px-2 py-1.5",
-  "text-sm outline-none select-none",
+  "text-base outline-none select-none",
   "transition-colors duration-[var(--motion-instant)] ease-[var(--ease-brand)]",
   "focus:bg-accent focus:text-accent-foreground",
   "data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground",
@@ -153,7 +153,7 @@ function DropdownMenuLabel({
   return (
     <DropdownMenuPrimitive.Label
       data-slot="dropdown-menu-label"
-      className={cn("px-2 py-1.5 text-xs font-bold text-muted-foreground uppercase tracking-wide", inset && "pl-8", className)}
+      className={cn("px-2 py-1.5 text-micro font-bold text-muted-foreground uppercase tracking-wide", inset && "pl-8", className)}
       {...props}
     />
   )
@@ -174,7 +174,7 @@ function DropdownMenuShortcut({ className, ...props }: React.ComponentProps<"spa
   return (
     <span
       data-slot="dropdown-menu-shortcut"
-      className={cn("ml-auto text-xs tracking-widest text-muted-foreground", className)}
+      className={cn("ml-auto text-micro tracking-widest text-muted-foreground", className)}
       {...props}
     />
   )

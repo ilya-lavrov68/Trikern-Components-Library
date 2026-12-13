@@ -49,7 +49,7 @@ function EmptyTitle({ className, ...props }) {
     return (0, jsx_runtime_1.jsx)("h3", { "data-slot": "empty-title", className: (0, utils_1.cn)("text-base font-semibold", className), ...props });
 }
 function EmptyDescription({ className, ...props }) {
-    return (0, jsx_runtime_1.jsx)("p", { "data-slot": "empty-description", className: (0, utils_1.cn)("text-sm text-muted-foreground", className), ...props });
+    return (0, jsx_runtime_1.jsx)("p", { "data-slot": "empty-description", className: (0, utils_1.cn)("text-base text-muted-foreground", className), ...props });
 }
 function EmptyContent({ className, ...props }) {
     return (0, jsx_runtime_1.jsx)("div", { "data-slot": "empty-content", className: (0, utils_1.cn)("flex flex-wrap items-center justify-center gap-2", className), ...props });

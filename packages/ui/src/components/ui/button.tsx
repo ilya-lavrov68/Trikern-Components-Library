@@ -30,7 +30,7 @@ import { cn } from "../../lib/utils"
 const buttonVariants = cva(
   [
     "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap",
-    "font-ui text-[0.9375rem] leading-none font-semibold select-none",
+    "font-ui text-base leading-none font-semibold select-none",
     "rounded-[var(--radius-button,9999px)]",
     // Форма и цвет переключаются на fast, трансформация — на instant:
     // сжатие должно быть мгновенным, иначе кнопка «плывёт».
@@ -71,7 +71,7 @@ const buttonVariants = cva(
       },
       size: {
         // Высота и паддинги по одной сетке: 32 / 40 / 48
-        sm: "h-8 gap-1.5 px-3 text-xs [&_svg:not([class*='size-'])]:size-3.5",
+        sm: "h-8 gap-1.5 px-3 text-micro [&_svg:not([class*='size-'])]:size-3.5",
         md: "h-10 px-4",
         lg: "h-12 px-6 text-base",
         icon: "size-10",

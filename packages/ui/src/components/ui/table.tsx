@@ -29,7 +29,7 @@ function Table({ className, containerClassName, ...props }: React.ComponentProps
     <div data-slot="table-container" className={cn("relative w-full overflow-x-auto", containerClassName)}>
       <table
         data-slot="table"
-        className={cn("w-full border-collapse text-sm", className)}
+        className={cn("w-full border-collapse text-base", className)}
         {...props}
       />
     </div>
@@ -75,7 +75,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-10 px-3 text-left align-middle text-xs font-bold tracking-wide text-muted-foreground uppercase whitespace-nowrap",
+        "h-10 px-3 text-left align-middle text-micro font-bold tracking-wide text-muted-foreground uppercase whitespace-nowrap",
         "[&:has([role=checkbox])]:pr-0",
         className,
       )}
@@ -96,7 +96,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
 
 function TableCaption({ className, ...props }: React.ComponentProps<"caption">) {
   return (
-    <caption data-slot="table-caption" className={cn("mt-3 text-xs text-muted-foreground", className)} {...props} />
+    <caption data-slot="table-caption" className={cn("mt-3 text-micro text-muted-foreground", className)} {...props} />
   )
 }
 
@@ -149,7 +149,7 @@ function TableEmpty({
               {icon ?? <Inbox />}
             </span>
             <p className="font-bold text-foreground">{title}</p>
-            {description ? <p className="max-w-sm text-sm text-muted-foreground">{description}</p> : null}
+            {description ? <p className="max-w-sm text-base text-muted-foreground">{description}</p> : null}
             {children ? <div className="mt-2">{children}</div> : null}
           </div>
         </TableCell>

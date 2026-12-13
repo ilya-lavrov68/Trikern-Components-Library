@@ -53,7 +53,7 @@ exports.DropdownMenuRadioGroup = DropdownMenuRadioGroup;
  */
 const itemBase = [
     "relative flex cursor-default items-center gap-2 rounded-[var(--radius-badge,var(--radius-micro))] px-2 py-1.5",
-    "text-sm outline-none select-none",
+    "text-base outline-none select-none",
     "transition-colors duration-[var(--motion-instant)] ease-[var(--ease-brand)]",
     "focus:bg-accent focus:text-accent-foreground",
     "data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground",
@@ -75,14 +75,14 @@ function DropdownMenuRadioItem({ className, children, ...props }) {
     return ((0, jsx_runtime_1.jsxs)(DropdownMenuPrimitive.RadioItem, { "data-slot": "dropdown-menu-radio-item", className: (0, utils_1.cn)(itemBase, "pr-2 pl-8", className), ...props, children: [(0, jsx_runtime_1.jsx)("span", { className: "absolute left-2 flex size-3.5 items-center justify-center", children: (0, jsx_runtime_1.jsx)(DropdownMenuPrimitive.ItemIndicator, { children: (0, jsx_runtime_1.jsx)(lucide_react_1.Circle, { className: "size-2 fill-current stroke-none" }) }) }), children] }));
 }
 function DropdownMenuLabel({ className, inset, ...props }) {
-    return ((0, jsx_runtime_1.jsx)(DropdownMenuPrimitive.Label, { "data-slot": "dropdown-menu-label", className: (0, utils_1.cn)("px-2 py-1.5 text-xs font-bold text-muted-foreground uppercase tracking-wide", inset && "pl-8", className), ...props }));
+    return ((0, jsx_runtime_1.jsx)(DropdownMenuPrimitive.Label, { "data-slot": "dropdown-menu-label", className: (0, utils_1.cn)("px-2 py-1.5 text-micro font-bold text-muted-foreground uppercase tracking-wide", inset && "pl-8", className), ...props }));
 }
 function DropdownMenuSeparator({ className, ...props }) {
     return ((0, jsx_runtime_1.jsx)(DropdownMenuPrimitive.Separator, { "data-slot": "dropdown-menu-separator", className: (0, utils_1.cn)("-mx-1 my-1 h-px bg-border", className), ...props }));
 }
 /** Только подпись комбинации; обработчик клавиш вешайте на своём уровне. */
 function DropdownMenuShortcut({ className, ...props }) {
-    return ((0, jsx_runtime_1.jsx)("span", { "data-slot": "dropdown-menu-shortcut", className: (0, utils_1.cn)("ml-auto text-xs tracking-widest text-muted-foreground", className), ...props }));
+    return ((0, jsx_runtime_1.jsx)("span", { "data-slot": "dropdown-menu-shortcut", className: (0, utils_1.cn)("ml-auto text-micro tracking-widest text-muted-foreground", className), ...props }));
 }
 function DropdownMenuSubTrigger({ className, inset, children, ...props }) {
     return ((0, jsx_runtime_1.jsxs)(DropdownMenuPrimitive.SubTrigger, { "data-slot": "dropdown-menu-sub-trigger", className: (0, utils_1.cn)(itemBase, "data-[state=open]:bg-accent", inset && "pl-8", className), ...props, children: [children, (0, jsx_runtime_1.jsx)(lucide_react_1.ChevronRight, { className: "ml-auto size-4" })] }));

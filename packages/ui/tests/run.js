@@ -273,6 +273,56 @@ test('кнопка не смещается при нажатии', () => {
   assert(!/active:scale-/.test(button), 'button: active:scale-*')
 })
 
+test('типографика идёт по шкале, а не произвольными кеглями', () => {
+  // Шкала живёт в styles.css; компоненты обязаны ссылаться на её шаги.
+  // text-sm/text-xs — дефолты Tailwind, у них нет своего трекинга и
+  // интерлиньяжа, и крупный заголовок получает тот же ритм, что подпись.
+  for (const step of ['nano', 'micro', 'small', 'base', 'lead', 'h3', 'h2', 'h1', 'display']) {
+    assert(styles.includes(`--text-${step}:`), `нет шага шкалы --text-${step}`)
+  }
+  const files = fs.readdirSync(path.join(UI))
+  const offenders = []
+  for (const f of files) {
+    if (!f.endsWith('.tsx')) continue
+    const src = fs.readFileSync(path.join(UI, f), 'utf8')
+    // произвольный кегль вне шкалы
+    for (const m of src.matchAll(/text-\[([\d.]+)rem\]/g)) {
+      const sizes = { '0.6875': 'nano', '0.75': 'micro', '0.8125': 'small', '0.875': 'base', '0.9375': 'base', '1': 'lead' }
+      if (!sizes[m[1]]) offenders.push(`${f}: text-[${m[1]}rem]`)
+    }
+    if (/\btext-sm\b/.test(src)) offenders.push(`${f}: text-sm`)
+    if (/\btext-xs\b/.test(src)) offenders.push(`${f}: text-xs`)
+  }
+  assert(offenders.length === 0, `кегли вне шкалы: ${offenders.slice(0, 5).join(', ')}`)
+})
+
+test('числа в таблицах — табличные цифры', () => {
+  // Пропорциональные цифры ломают колонку: «1» уже «8», и сумма не
+  // выстраивается по правому краю, хотя text-right стоит.
+  assert(/tabular-nums/.test(styles), 'нет tabular-nums для таблиц')
+})
+
+test('tailwind-merge знает шкалу — иначе классы теряются молча', () => {
+  // Самая коварная ошибка за весь прогон: tailwind-merge не знал text-micro,
+  // считал его цветом и выкидывал при конфликте с text-[oklch(...)].
+  // Класс есть в исходнике, нет в DOM — бейджи рендерились 16px системным
+  // шрифтом. Проверяем, что шкала объявлена в utils.ts целиком.
+  const utils = fs.readFileSync(path.join(SRC, 'lib/utils.ts'), 'utf8')
+  for (const step of ['nano', 'micro', 'small', 'lead', 'h1', 'h2', 'h3', 'display']) {
+    assert(utils.includes(`"${step}"`), `tailwind-merge не знает text-${step}`)
+  }
+  assert(/extendTailwindMerge/.test(utils), 'cn() не расширяет tailwind-merge')
+})
+
+test('Tailwind сканирует исходники компонентов', () => {
+  // @source внутри импортированного styles.css пакета игнорируется, поэтому
+  // демо объявляет сканирование у себя. Путь не должен указывать в пустоту.
+  const src = fs.readFileSync(path.join(ROOT, '../ui-demo/src/sources.css'), 'utf8')
+  assert(/@source "?\.\.\/\.\.\/ui\/src\/components/.test(src), 'нет @source на components')
+  assert(!/@source.*esm/.test(src), '@source всё ещё указывает на несуществующий esm')
+  assert(fs.existsSync(UI), 'каталог components отсутствует')
+})
+
 console.log('\nДвижение')
 
 test('ни одна длительность не превышает 300 мс', () => {

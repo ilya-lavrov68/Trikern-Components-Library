@@ -52,10 +52,10 @@ function Calendar({
           defaultClassNames.button_next,
         ),
         month_caption: cn("flex h-7 w-full items-center justify-center", defaultClassNames.month_caption),
-        caption_label: cn("text-sm font-medium select-none", defaultClassNames.caption_label),
+        caption_label: cn("text-base font-medium select-none", defaultClassNames.caption_label),
         table: "w-full border-collapse",
         weekdays: cn("flex", defaultClassNames.weekdays),
-        weekday: cn("flex-1 rounded-[var(--radius-item)] text-[0.8rem] font-normal text-muted-foreground select-none", defaultClassNames.weekday),
+        weekday: cn("flex-1 rounded-[var(--radius-item)] text-micro font-normal text-muted-foreground select-none", defaultClassNames.weekday),
         week: cn("mt-1 flex w-full", defaultClassNames.week),
         day: cn(
           "group/day relative aspect-square h-full w-full p-0 text-center select-none",
