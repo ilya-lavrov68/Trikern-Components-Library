@@ -50,21 +50,26 @@ export default function FormsPage() {
         <div className="grid max-w-xl gap-5">
           {/* Подпись — над полем и честная: по умолчанию у Input variant="filled",
               витрина раньше называла дефолтом outline и вводила в заблуждение. */}
+          {/* Подпись связана с полем через htmlFor/id — иначе скринридер
+              объявит «поле ввода» без имени, а визуальная подпись над
+              полем для него не существует. */}
           {([
             ["filled", "по умолчанию"],
             ["outline", "контур"],
             ["underline", "подчёркивание"],
           ] as const).map(([v, hint]) => (
             <div key={v} className="grid gap-2">
-              <span className="font-mono text-nano uppercase tracking-wider text-muted-foreground">
+              <label htmlFor={`input-${v}`} className="font-mono text-nano uppercase tracking-wider text-muted-foreground">
                 {v} — {hint}
-              </span>
-              <Input variant={v} placeholder={`variant="${v}"`} />
+              </label>
+              <Input id={`input-${v}`} variant={v} placeholder={`variant="${v}"`} />
             </div>
           ))}
           <div className="grid gap-2">
-            <span className="font-mono text-nano uppercase tracking-wider text-muted-foreground">disabled</span>
-            <Input disabled placeholder="Поле недоступно" />
+            <label htmlFor="input-disabled" className="font-mono text-nano uppercase tracking-wider text-muted-foreground">
+              disabled
+            </label>
+            <Input id="input-disabled" disabled placeholder="Поле недоступно" />
           </div>
         </div>
       </Demo>
