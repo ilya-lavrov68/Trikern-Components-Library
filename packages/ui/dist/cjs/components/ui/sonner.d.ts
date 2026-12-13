@@ -17,5 +17,5 @@ import { Toaster as SonnerToaster, toast } from "sonner";
  * Ставится через `theme`, чтобы не тянуть next-themes.
  */
 type ToasterProps = React.ComponentProps<typeof SonnerToaster>;
-declare function Toaster({ className, toastOptions, ...props }: ToasterProps): React.JSX.Element;
+declare function Toaster({ className, toastOptions, theme, ...props }: ToasterProps): React.JSX.Element;
 export { Toaster, toast };

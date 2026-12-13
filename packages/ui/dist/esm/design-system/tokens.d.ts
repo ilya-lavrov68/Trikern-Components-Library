@@ -72,9 +72,15 @@ export declare const tokens: {
         };
     };
     readonly typography: {
-        readonly heading: "Geist";
-        readonly body: "Geist";
-        readonly mono: "JetBrains Mono";
+        /** Витринные заголовки (hero, крупные титулы). */
+        readonly display: "Sora";
+        /** Заголовки секций. */
+        readonly heading: "Sora";
+        /** Интерфейс: кнопки, меню, бейджи, подписи. */
+        readonly ui: "Geist";
+        /** Основной текст. */
+        readonly body: "Inter";
+        readonly mono: "Geist Mono";
         readonly baseSize: 15;
         readonly density: "normal";
     };

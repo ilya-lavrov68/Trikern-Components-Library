@@ -104,7 +104,11 @@ export default function TokensPage() {
 tokens.color.scales.primary[600]
 tokens.shape.radius           // "${tokens.shape.radius}"
 tokens.a11y.level             // "${tokens.a11y.level}"
-tokens.typography.heading     // "${tokens.typography.heading}"`}</code>
+tokens.typography.display     // "${tokens.typography.display}"
+tokens.typography.heading     // "${tokens.typography.heading}"
+tokens.typography.ui          // "${tokens.typography.ui}"
+tokens.typography.body        // "${tokens.typography.body}"
+tokens.typography.mono        // "${tokens.typography.mono}"`}</code>
         </pre>
       </Demo>
     </div>

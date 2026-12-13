@@ -19,6 +19,7 @@ const utils_1 = require("../../lib/utils.js");
 const buttonVariants = (0, class_variance_authority_1.cva)([
     "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap",
     "rounded-[var(--radius-button,var(--radius-pill))] text-[0.9375rem] leading-none font-extrabold select-none",
+    "font-ui",
     "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:border-ring",
     "disabled:pointer-events-none disabled:opacity-50",
     "aria-invalid:ring-destructive/20 aria-invalid:border-destructive",

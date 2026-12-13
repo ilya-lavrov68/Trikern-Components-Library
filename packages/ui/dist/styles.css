@@ -9,7 +9,7 @@
 
 /* ─────────────────────────────────────────────────────────────────────────
    Trikern — design tokens
-   Источник: brand/trikern.json (сборка: npm run build в packages/ui).
+   Источник: packages/brandbook (шаблоны + бриф). Синхронизация: npm run sync.
    Правьте токены здесь; `brandbook generate` перезапишет файл и сделает
    бэкап .brandbook/backup/._
    ───────────────────────────────────────────────────────────────────────── */
@@ -105,6 +105,12 @@
   --on-dark: #F4F4F4;
   --brand-ink: #F4F4F4;
 
+  /* Палитра бумажного шейдера: тень → бренд → середина → блик.
+     Цвета живут здесь, а не в компоненте, чтобы тема могла их менять. */
+  --shader-deep: #071a66;
+  --shader-mid: #3d76fd;
+  --shader-highlight: #a0bcff;
+
   /* Elevation */
   --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.05);
   --shadow-md: 0 4px 12px oklch(0 0 0 / 0.08);
@@ -139,15 +145,28 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: #1957FB;
+
+  /* На тёмной теме лист «старой бумаги» глубже, блик — холоднее */
+  --shader-deep: #04113f;
+  --shader-mid: #2f66f0;
+  --shader-highlight: #93b0ff;
 }
 
 /* Mapping в Tailwind-утилиты: bg-primary, text-muted-foreground, bg-brand-100 …
    ВАЖНО: тени и радиусы НЕ маппим через var(--shadow-*) — в Tailwind v4 это
    создаёт самоссылку. Значения теней заданы прямо ниже. */
 @theme inline {
-  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-sans);
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Четыре роли шрифта. Каждая — отдельная переменная, чтобы роль можно
+     было переопределить, не трогая остальные.
+       sans      — основной текст
+       display   — витринные заголовки (hero, крупные титулы)
+       heading   — заголовки секций
+       ui        — интерфейс: кнопки, меню, бейджи, подписи полей */
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Sora Variable", "Sora", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Sora Variable", "Sora", ui-sans-serif, system-ui, sans-serif;
+  --font-ui: "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);

@@ -112,7 +112,7 @@ function SheetContent({
       <SheetOverlay />
       <SheetPrimitive.Content
         data-slot="sheet-content"
-        className={cn(sheetVariants({ side, size }), className)}
+        className={cn("font-ui", sheetVariants({ side, size }), className)}
         {...props}
       >
         {children}

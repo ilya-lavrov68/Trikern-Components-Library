@@ -1,13 +1,32 @@
 "use client";
 import { jsx as _jsx } from "react/jsx-runtime";
+import * as React from "react";
 import { Toaster as SonnerToaster, toast } from "sonner";
 import { CircleCheck, CircleAlert, Info, TriangleAlert, Loader2 } from "lucide-react";
 import { cn } from "../../lib/utils.js";
-function Toaster({ className, toastOptions, ...props }) {
-    return (_jsx(SonnerToaster
-    // data-slot не годится: sonner собирает атрибуты <ol> сам и чужие data-* теряет.
-    // Опознавательный класс — "toaster"; проверить можно по data-sonner-toaster.
-    , { 
+/**
+ * Настоящая тема страницы. У sonner `theme` по умолчанию — "light", и
+ * без пропа он рисует светлые поверхности поверх тёмного сайта — отсюда
+ * «светлые» success-уведомления при тёмной теме. Читаем класс на <html>
+ * (так тему ставит демо и shadcn) и следим за переключением.
+ */
+function useDocumentTheme() {
+    const [theme, setTheme] = React.useState(() => typeof document !== "undefined" && document.documentElement.classList.contains("dark")
+        ? "dark"
+        : "light");
+    React.useEffect(() => {
+        const root = document.documentElement;
+        const sync = () => setTheme(root.classList.contains("dark") ? "dark" : "light");
+        sync();
+        const observer = new MutationObserver(sync);
+        observer.observe(root, { attributes: true, attributeFilter: ["class", "data-theme"] });
+        return () => observer.disconnect();
+    }, []);
+    return theme;
+}
+function Toaster({ className, toastOptions, theme, ...props }) {
+    const detected = useDocumentTheme();
+    return (_jsx(SonnerToaster, { theme: theme ?? detected, 
         // data-slot не годится: sonner собирает атрибуты <ol> сам и чужие data-* теряет.
         // Опознавательный класс — "toaster"; проверить можно по data-sonner-toaster.
         className: cn("toaster group", className), 

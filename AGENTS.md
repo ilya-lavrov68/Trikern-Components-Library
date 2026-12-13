@@ -6,8 +6,10 @@
 | Задача | Продукт | Читать |
 |---|---|---|
 | Собрать интерфейс на готовых компонентах Trikern | `@trikern/ui` (`packages/ui`) | [`packages/ui/SKILL.md`](packages/ui/SKILL.md) |
-| Сделать дизайн-систему под **свой** бренд из брендбука | `trikern-brandbook` (генератор, CLI) | [`SKILL.md`](SKILL.md) |
-| Поменять/посмотреть, как выглядит дизайн-система | витрина (`packages/ui-demo`) | `npm run ui:demo` → `:5173` |
+| Менять саму библиотеку (компоненты, токены, шейдер) | `@trikern/ui` (`packages/ui`) | правится напрямую: `src/` — обычный исходник |
+| Сделать дизайн-систему под **свой** бренд из брендбука | `trikern-brandbook` (`packages/brandbook`, CLI) | [`packages/brandbook/SKILL.md`](packages/brandbook/SKILL.md) |
+| Поднять библиотеку под **другой бренд** | генератор в новый пакет, эта библиотека не трогается | [`packages/brandbook/SKILL.md`](packages/brandbook/SKILL.md) |
+| Поменять/посмотреть, как выглядит дизайн-система | витрина (`packages/ui-demo`) | `npm run demo` → `:5173` |
 
 **Публичная витрина:** https://ilya-lavrov68.github.io/Trikern-Components-Library/
 (деплой — `.github/workflows/deploy-pages.yml`, из `main`).
@@ -19,31 +21,38 @@
    а не пакет компонентов.
 2. **Без `import "@trikern/ui/styles.css"` компоненты отрисуются без стилей.**
    Порядок: `@import "tailwindcss"` → `@import "@trikern/ui/styles.css"`.
-3. **`packages/ui/src` генерируется и не правится вручную** — сборка удалит
-   лишнее. Источник правды: `templates/` + `brand/trikern.json`.
+3. **`packages/ui/src` — обычный исходник.** Правится руками, сборка его не
+   затирает. Генератор живёт отдельно (`packages/brandbook`) и догоняет
+   библиотеку через `npm run sync` — это явное действие, а не часть `build`.
+   Если правил шаблон генератора, а не библиотеку, запускай `sync`.
 
 ## Проверки перед ответом «готово»
 
 ```bash
-node tests/run.js                       # 57 тестов
-node scripts/build-ui-package.js --check # src не разошёлся с шаблонами
-npm run ui:build                         # пересборка src + dist
+npm test            # тесты генератора (63)
+npm run build       # packages/ui: tsc → dist + styles.css
+npm run typecheck   # ui + ui-demo
+npm run sync:check  # шаблоны генератора и src библиотеки не разошлись
 ```
 
-Если менял шаблоны или бриф — прогоняй все три. Если менял только демо или
-документацию — достаточно `node tests/run.js`.
+Если менял шаблоны или бриф генератора — прогоняй все четыре. Если менял
+только библиотеку — достаточно `build` и `typecheck`. Если только демо или
+документацию — `typecheck`.
 
 ## Структура
 
 ```
-SKILL.md                  скилл генератора (брендбук → дизайн-система)
-packages/ui/SKILL.md      скилл использования компонентов @trikern/ui
-brand/trikern.json        канонический бриф Trikern (акцент #1957FB и пр.)
-scripts/build-ui-package.js  сборщик пакета: шаблоны → packages/ui/src → dist
-templates/                источник компонентов (генератор и пакет — один код)
-lib/                      ядро генератора: токены, каталог, рендер
-packages/ui/src           СГЕНЕРИРОВАНО, не править
-packages/ui/dist          СГЕНЕРИРОВАНО, коммитится для установки из git
+packages/ui/              @trikern/ui — библиотека
+  src/                    исходник: правится руками
+  dist/                   сборка (tsc), коммитится для установки из git
+  SKILL.md                скилл использования компонентов
 packages/ui-demo/         витрина (Vite + React 19 + Tailwind v4) → GitHub Pages
-site/assets/              логотип: logo, mono, dark, outline, favicon (SVG)
+packages/brandbook/       trikern-brandbook — генератор, отдельный инструмент
+  lib/                    ядро: токены, каталог, рендер, генерация
+  templates/              шаблоны компонентов и globals.css
+  brand/trikern.json      канонический бриф Trikern
+  build-ui-package.js     sync: шаблоны → packages/ui/src
+  SKILL.md                скилл генератора
+scripts/import-logo.js    SVG дизайнера → logo-data.ts
+site/assets/              логотип и фавикон для README
 ```

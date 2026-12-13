@@ -76,9 +76,15 @@ export const tokens = {
     },
   },
   typography: {
-    heading: "Geist",
-    body: "Geist",
-    mono: "JetBrains Mono",
+    /** Витринные заголовки (hero, крупные титулы). */
+    display: "Sora",
+    /** Заголовки секций. */
+    heading: "Sora",
+    /** Интерфейс: кнопки, меню, бейджи, подписи. */
+    ui: "Geist",
+    /** Основной текст. */
+    body: "Inter",
+    mono: "Geist Mono",
     baseSize: 15,
     density: "normal",
   },

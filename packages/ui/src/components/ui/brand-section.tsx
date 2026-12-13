@@ -40,7 +40,7 @@ const BrandSection = React.forwardRef<HTMLDivElement, BrandSectionProps>(functio
           className={cn(
             "relative z-10",
             glass &&
-              "mx-auto my-10 w-[min(92%,72rem)] rounded-[var(--radius-panel)] border border-white/10 bg-black/35 p-6 backdrop-blur-xl sm:p-10"
+              "mx-auto my-10 w-[min(92%,72rem)] rounded-[var(--radius-panel)] border border-white/15 bg-black/20 p-6 backdrop-blur-md sm:p-10"
           )}
         >
           {children}

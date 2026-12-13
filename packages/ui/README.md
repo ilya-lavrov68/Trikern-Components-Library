@@ -3,8 +3,10 @@
 Дизайн-система Trikern: **71 компонент** на React + Tailwind v4, токены
 брендбука, логотип-сквиркл и живой WebGL2-шейдер.
 
-Пакет генерируется из шаблонов [`trikern-brandbook`](../../README.md), поэтому
-его код и код, который выдаёт `brandbook generate`, — один и тот же источник.
+Это **обычная библиотека**: `src/` — исходник, который правится руками.
+Генератор [`trikern-brandbook`](../brandbook) живёт отдельным пакетом и умеет
+синхронизировать в неё свои шаблоны (`npm run sync` из корня), но это явное
+действие — сборка библиотеку не перезаписывает.
 
 ## С чего начать
 
@@ -89,9 +91,10 @@ import { Button, Card, CardHeader, CardTitle, BrandShader } from "@trikern/ui";
 
 ## Особенности
 
-- **`BrandShader`** — WebGL2, instanced-полосы, состояния `intro`/`emphasize`,
-  пауза вне вьюпорта, статичный кадр при `prefers-reduced-motion`, CSS-фолбэк
-  без WebGL.
+- **`BrandShader`** — WebGL2, «плотная старая бумага» в цветах бренда:
+  domain-warped gradient noise, две октавы зерна и растянутые волокна,
+  смешивание палитры в Oklab. Состояния `intro`/`emphasize`, пауза вне
+  вьюпорта, статичный кадр при `prefers-reduced-motion`, CSS-фолбэк без WebGL.
 - **`Toaster`** (sonner) и Radix-порталы рендерятся только на клиенте — в SSR
   их нет. В Next.js это нормально: уведомления появляются после гидрации.
 - **`DropdownMenu`** открывается по `pointerdown`, а не `click`.
@@ -101,7 +104,7 @@ import { Button, Card, CardHeader, CardTitle, BrandShader } from "@trikern/ui";
 
 ```bash
 npm run typecheck   # tsc --noEmit
-npm run build       # генерирует src, собирает dist/esm + dist/cjs + styles.css
+npm run build       # dist/esm + dist/cjs + styles.css (из src)
 ```
 
 ## Лицензия

@@ -3,160 +3,250 @@ import { jsx as _jsx } from "react/jsx-runtime";
 import * as React from "react";
 import { cn } from "../../lib/utils.js";
 const DEFAULTS = {
-    start: "rgb(25 87 251)",
-    highlight: "rgb(142 173 255)",
-    alpha: 0.7,
-    introAlpha: 1,
-    grain: { alpha: 0.15, luminance: 144, contrast: 64, saturation: 32 },
+    /* Четыре точки берутся из токенов темы, чтобы шейдер оставался частью
+       дизайн-системы, а не картинкой с зашитыми цветами. `--shader-*`
+       объявлены в globals.css для светлой и тёмной темы. */
+    deep: "var(--shader-deep)",
+    start: "var(--primary)",
+    mid: "var(--shader-mid)",
+    highlight: "var(--shader-highlight)",
+    grain: 0.62,
+    fiber: 0.45,
+    scale: 1.0,
+    alpha: 1,
 };
-const STRIPE = { min: 64, target: 65, max: 120 };
-const GRADIENT = { bandWidth: 0.48, minStop: 0.14, maxStop: 0.96 };
-const INTRO = { delay: 700, revealDuration: 840, idleBlendDuration: 500, stagger: 45, startCenter: 0.96, idleCenter: 0.5 };
-const WAVE = { speed: 0.42, stripePhase: 0.74, secondarySpeed: 0.26, secondaryStripePhase: 1.28, primaryAmplitude: 0.19, secondaryAmplitude: 0.055 };
-const SPEED_UP = { multiplier: 2.15, rampUpDuration: 140, horizon: 320, rampDownDuration: 480 };
+/**
+ * Движение медленное: бумага не должна «кипеть». Волокна дышат, зерно
+ * дрожит — как плёнка на столе, а не как телевизионные помехи.
+ */
+const MOTION = { flowSpeed: 0.04, warpSpeed: 0.02, grainJitter: 0.85 };
+const INTRO = { duration: 900, ease: 3 };
 const VERT = `#version 300 es
 precision highp float;
-in vec2 a_corner;
-uniform vec2 u_size;
-uniform float u_stripeWidth;
-uniform float u_stripeMaxIndex;
-uniform float u_wavePhase;
-uniform float u_secondaryWavePhase;
-uniform float u_introActive;
-uniform float u_introElapsed;
-uniform float u_shineProgress;
-uniform float u_alpha;
-uniform float u_introAlpha;
-uniform float u_shineBoost;
-uniform float u_bandWidth;
-uniform float u_minStop;
-uniform float u_maxStop;
-uniform float u_revealDuration;
-uniform float u_introStagger;
-uniform float u_introCenter;
-uniform float u_introCenterDistance;
-uniform float u_primaryAmplitude;
-uniform float u_secondaryAmplitude;
-flat out float v_stripeStart;
-flat out vec3 v_band;
-flat out vec3 v_bandInverse;
-flat out float v_alpha;
-flat out float v_highlight;
-
-const float EPS = 0.0001;
-float clamp01(float v) { return clamp(v, 0.0, 1.0); }
-float easeOutCubic(float v) { float i = 1.0 - v; return 1.0 - i * i * i; }
-
+in vec2 a_pos;
+out vec2 v_uv;
 void main() {
-  float idx = float(gl_InstanceID);
-  float stripeStart = idx * u_stripeWidth;
-  float edgeX = (idx + a_corner.x) * u_stripeWidth;
-  if (idx == u_stripeMaxIndex && a_corner.x > 0.5) edgeX = u_size.x;
-  gl_Position = vec4(edgeX / u_size.x * 2.0 - 1.0, a_corner.y, 0.0, 1.0);
-
-  float delay = max(0.0, abs(idx - u_introCenter) - u_introCenterDistance) * u_introStagger;
-  float elapsed = u_introElapsed - delay;
-  float reveal = u_introActive < 0.5 ? 1.0 : easeOutCubic(clamp01(elapsed / max(u_revealDuration, 1.0)));
-  float idleBlend = u_introActive < 0.5 ? 1.0 : easeOutCubic(clamp01((elapsed - u_revealDuration) / 500.0));
-
-  float alpha = u_introAlpha + (u_alpha - u_introAlpha) * idleBlend;
-  float phase = idx * 0.74;
-  float secondary = idx * 1.28;
-  float wave = sin(u_wavePhase - phase);
-  float wave2 = sin(u_secondaryWavePhase + secondary);
-  float center = 0.5 + wave * u_primaryAmplitude + wave2 * u_secondaryAmplitude;
-  center = mix(mix(u_introCenter, center, reveal), center, idleBlend);
-
-  float bandStart = clamp(center - u_bandWidth, u_minStop, u_maxStop);
-  float bandEnd = clamp(center + u_bandWidth, u_minStop, u_maxStop);
-  float gradientAlpha = clamp01(alpha * (1.0 + u_shineProgress * u_shineBoost)) * reveal;
-  float outAlpha = gradientAlpha + alpha * (1.0 - gradientAlpha);
-
-  v_stripeStart = stripeStart;
-  v_band = vec3(bandStart, center, bandEnd);
-  v_bandInverse = 1.0 / max(vec3(bandStart, center - bandStart, bandEnd - center), EPS);
-  v_alpha = outAlpha;
-  v_highlight = gradientAlpha / max(outAlpha, EPS);
+  v_uv = a_pos * 0.5 + 0.5;
+  gl_Position = vec4(a_pos, 0.0, 1.0);
 }
 `;
 const FRAG = `#version 300 es
 precision highp float;
-uniform vec2 u_size;
-uniform float u_top;
-uniform float u_verticalSpan;
-uniform float u_inverseDenominator;
-uniform vec3 u_start;
-uniform vec3 u_delta;
-uniform float u_grainAlpha;
-uniform float u_grainLuminance;
-uniform float u_grainContrast;
-uniform float u_grainSaturation;
-uniform sampler2D u_grainTexture;
-flat in float v_stripeStart;
-flat in vec3 v_band;
-flat in vec3 v_bandInverse;
-flat in float v_alpha;
-flat in float v_highlight;
+
+in vec2 v_uv;
 out vec4 outColor;
 
-const float GRAIN = 180.0;
-float clamp01(float v) { return clamp(v, 0.0, 1.0); }
-vec3 overlay(vec3 base, vec3 blend) {
-  vec3 low = 2.0 * base * blend;
-  vec3 high = 1.0 - 2.0 * (1.0 - base) * (1.0 - blend);
-  return mix(low, high, step(vec3(0.5), base));
+uniform vec2  u_resolution;
+uniform float u_time;
+uniform float u_intro;      // 0 → 1, прогресс появления
+uniform vec3  u_deep;
+uniform vec3  u_start;
+uniform vec3  u_mid;
+uniform vec3  u_highlight;
+uniform float u_grain;
+uniform float u_fiber;
+uniform float u_scale;
+uniform float u_alpha;
+uniform vec2  u_seed;
+
+/* ── Хеши и gradient noise (Перлин, 3D) ────────────────────────────────── */
+
+uint hash(uint x) {
+  x ^= x >> 16;
+  x *= 0x7feb352du;
+  x ^= x >> 15;
+  x *= 0x846ca68bu;
+  x ^= x >> 16;
+  return x;
 }
-float highlight(float p) {
-  if (p < v_band.x) return 1.0 - clamp01(p / max(v_bandInverse.x, 0.0001));
-  if (p < v_band.y) return clamp01((p - v_band.x) / max(v_bandInverse.y, 0.0001));
-  if (p < v_band.z) return 1.0 - clamp01((p - v_band.y) / max(v_bandInverse.z, 0.0001));
-  return 0.0;
+
+uint hash3(ivec3 p) {
+  return hash(uint(p.x) + hash(uint(p.y) + hash(uint(p.z))));
 }
+
+vec3 gradientAt(ivec3 p) {
+  uint h = hash3(p);
+  vec3 g = vec3(float(h & 1023u), float((h >> 10) & 1023u), float((h >> 20) & 1023u)) / 511.5 - 1.0;
+  return normalize(g + vec3(1e-4));
+}
+
+float gradientNoise(vec3 p) {
+  vec3 cell = floor(p);
+  ivec3 i = ivec3(cell);
+  vec3 f = p - cell;
+  vec3 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+
+  float n000 = dot(gradientAt(i), f);
+  float n100 = dot(gradientAt(i + ivec3(1, 0, 0)), f - vec3(1.0, 0.0, 0.0));
+  float n010 = dot(gradientAt(i + ivec3(0, 1, 0)), f - vec3(0.0, 1.0, 0.0));
+  float n110 = dot(gradientAt(i + ivec3(1, 1, 0)), f - vec3(1.0, 1.0, 0.0));
+  float n001 = dot(gradientAt(i + ivec3(0, 0, 1)), f - vec3(0.0, 0.0, 1.0));
+  float n101 = dot(gradientAt(i + ivec3(1, 0, 1)), f - vec3(1.0, 0.0, 1.0));
+  float n011 = dot(gradientAt(i + ivec3(0, 1, 1)), f - vec3(0.0, 1.0, 1.0));
+  float n111 = dot(gradientAt(i + ivec3(1, 1, 1)), f - vec3(1.0, 1.0, 1.0));
+
+  float front = mix(mix(n000, n100, u.x), mix(n010, n110, u.x), u.y);
+  float back  = mix(mix(n001, n101, u.x), mix(n011, n111, u.x), u.y);
+  return mix(front, back, u.z) * 1.6;
+}
+
+/* ── Зерно: две октавы ─────────────────────────────────────────────────── */
+
+float grainHash(ivec2 p, uint salt) {
+  return float(hash(uint(p.x) + hash(uint(p.y) + hash(salt)))) / 4294967295.0;
+}
+
+/* Мелкое зерно: значение на каждый пиксель, без интерполяции — «песок». */
+float fineGrain(vec2 p, uint salt) {
+  return grainHash(ivec2(floor(p)), salt);
+}
+
+/* Крупное зерно: интерполированный шум — пятна плотности. */
+float coarseGrain(vec2 p, uint salt) {
+  vec2 cell = floor(p);
+  ivec2 i = ivec2(cell);
+  vec2 g = p - cell;
+  g = g * g * (3.0 - 2.0 * g);
+  float a = grainHash(i, salt);
+  float b = grainHash(i + ivec2(1, 0), salt);
+  float c = grainHash(i + ivec2(0, 1), salt);
+  float d = grainHash(i + ivec2(1, 1), salt);
+  return mix(mix(a, b, g.x), mix(c, d, g.x), g.y);
+}
+
+/* ── Oklab: смешивание без «грязи» ─────────────────────────────────────── */
+
+vec3 srgbToLinear(vec3 c) {
+  return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
+}
+
+vec3 linearToSrgb(vec3 c) {
+  c = clamp(c, 0.0, 1.0);
+  return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
+}
+
+vec3 linearToOklab(vec3 c) {
+  float l = 0.4122214708 * c.r + 0.5363325363 * c.g + 0.0514459929 * c.b;
+  float m = 0.2119034982 * c.r + 0.6806995451 * c.g + 0.1073969566 * c.b;
+  float s = 0.0883024619 * c.r + 0.2817188376 * c.g + 0.6299787005 * c.b;
+  l = pow(max(l, 0.0), 1.0 / 3.0);
+  m = pow(max(m, 0.0), 1.0 / 3.0);
+  s = pow(max(s, 0.0), 1.0 / 3.0);
+  return vec3(
+    0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s);
+}
+
+vec3 oklabToLinear(vec3 c) {
+  float l = c.x + 0.3963377774 * c.y + 0.2158037573 * c.z;
+  float m = c.x - 0.1055613458 * c.y - 0.0638541728 * c.z;
+  float s = c.x - 0.0894841775 * c.y - 1.2914855480 * c.z;
+  l = l * l * l;
+  m = m * m * m;
+  s = s * s * s;
+  return vec3(
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s);
+}
+
+/* Палитра из четырёх точек бренда, смешивание в Oklab. */
+vec3 brandRamp(float t) {
+  vec3 d = linearToOklab(srgbToLinear(u_deep));
+  vec3 a = linearToOklab(srgbToLinear(u_start));
+  vec3 b = linearToOklab(srgbToLinear(u_mid));
+  vec3 c = linearToOklab(srgbToLinear(u_highlight));
+  t = clamp(t, 0.0, 1.0);
+  vec3 lab = t < 0.34 ? mix(d, a, smoothstep(0.0, 0.34, t))
+           : t < 0.67 ? mix(a, b, smoothstep(0.34, 0.67, t))
+           : mix(b, c, smoothstep(0.67, 1.0, t));
+  return linearToSrgb(oklabToLinear(lab));
+}
+
 void main() {
-  vec2 uv = vec2(gl_FragCoord.x, u_size.y - gl_FragCoord.y);
-  vec2 offset = vec2(uv.x - v_stripeStart, uv.y - u_top);
-  float p = clamp01(dot(offset, vec2(u_size.x > 0.0 ? u_size.x : 1.0, u_verticalSpan)) * u_inverseDenominator);
-  vec3 color = u_start + u_delta * (highlight(p) * v_highlight);
+  /* Масштаб считаем от короткой стороны: на любом экране рисунок
+     одинаковый, а не «мельче на большом мониторе». */
+  float shortSide = min(u_resolution.x, u_resolution.y);
+  vec2 aspect = u_resolution / shortSide;
+  vec2 p = v_uv * aspect;
 
-  ivec2 gp = ivec2(mod(uv, GRAIN));
-  vec4 noise = texelFetch(u_grainTexture, gp, 0) - 0.5;
-  float lum = u_grainLuminance + noise.r * u_grainContrast;
-  vec3 shift = noise.gba * u_grainSaturation;
-  vec3 grain = clamp((vec3(lum) + shift) / 255.0, 0.0, 1.0);
-  color = mix(color, overlay(color, grain), u_grainAlpha);
+  /* ── 1. Domain warp: две октавы ─────────────────────────────────────── */
+  vec2 warpBase = p * 1.15 * u_scale + u_seed + u_time * 0.02;
+  vec2 coarse = vec2(
+    gradientNoise(vec3(warpBase, 0.0)),
+    gradientNoise(vec3(warpBase + vec2(19.1, 7.3), 3.7)));
+  vec2 fine = vec2(
+    gradientNoise(vec3(warpBase * 2.3 + coarse * 1.4, 11.0)),
+    gradientNoise(vec3(warpBase * 2.3 + coarse * 1.4 + vec2(5.2, 13.7), 17.0)));
+  vec2 warped = p + (coarse * 0.14 + fine * 0.05) * u_scale;
 
-  outColor = vec4(color * v_alpha, v_alpha);
+  /* ── 2. Медленное поле цвета ────────────────────────────────────────── */
+  float flow = gradientNoise(vec3(warped * 0.75, u_time * 0.04)) * 0.5 + 0.5;
+  /* Вторая, более крупная октава: крупные кляксы-затемнения и просветы.
+     Без неё получается ровный градиент, а нужна плотная, неровная бумага. */
+  float blotch = gradientNoise(vec3(p * 0.42 + u_seed * 0.01, u_time * 0.012)) * 0.5 + 0.5;
+  /* Диагональ: лист освещён сверху-слева — каркас, а не единственная форма. */
+  float tilt = clamp(p.x * 0.16 + (1.0 - p.y) * 0.26, 0.0, 1.0);
+  float t = tilt * 0.34 + flow * 0.36 + blotch * 0.30;
+  /* Расширяем диапазон: свет и тень должны читаться, но без провала в чёрный */
+  t = smoothstep(0.16, 0.88, clamp(t, 0.0, 1.0));
+  vec3 color = brandRamp(t);
+
+  /* ── 3. Зерно: две октавы, сила зависит от яркости ──────────────────── */
+  float scale = max(1.0, shortSide / 1080.0);
+  vec2 grainPos = (gl_FragCoord.xy - 0.5) / scale;
+  float fineN = fineGrain(grainPos + u_time * 0.85, 1u) - 0.5;
+  float coarseN = coarseGrain(grainPos * 0.42 + u_seed, 7u) - 0.5;
+  float luma = dot(color, vec3(0.299, 0.587, 0.114));
+  float grainStrength = u_grain * 0.16 * mix(0.45, 1.0, smoothstep(0.05, 0.7, luma));
+  color += (fineN + coarseN * 0.6) * grainStrength;
+  /* Редкие тёмные «проколы» — следы волокна, а не равномерный шум */
+  float speck = step(0.997, fineGrain(floor(grainPos * 1.6), 31u));
+  color -= speck * u_grain * 0.14;
+
+  /* ── 4. Волокна: шум, растянутый по X ───────────────────────────────── */
+  vec2 fiberPos = vec2(warped.x * 22.0, warped.y * 130.0) * u_scale;
+  float fiberN = gradientNoise(vec3(fiberPos, 23.0));
+  float fibers = smoothstep(0.08, 0.40, abs(fiberN));
+  color = mix(color, color * (1.0 + fiberN * 0.7), fibers * u_fiber * 0.30);
+
+  /* ── 5. Появление: сначала цвет, потом материя ──────────────────────── */
+  color = mix(vec3(dot(color, vec3(0.299, 0.587, 0.114))), color, u_intro);
+
+  outColor = vec4(clamp(color, 0.0, 1.0) * u_alpha, u_alpha);
 }
 `;
-function cssRgbToVec(css) {
-    const m = css.match(/rgba?\(([^)]+)\)/);
-    if (!m)
-        return [0.098, 0.341, 0.984];
-    const parts = m[1].split(/[,\s/]+/).filter(Boolean).map(Number);
-    return [parts[0] / 255, parts[1] / 255, parts[2] / 255];
+/**
+ * Цвет палитры → нормализованный RGB.
+ *
+ * Принимает и `rgb(...)`/`oklch(...)`, и `var(--token)`: переменную
+ * резолвим через getComputedStyle на самом канвасе, поэтому значение
+ * всегда приходит уже в sRGB от браузера.
+ */
+function resolveCssColor(value, el) {
+    if (!value.includes("var("))
+        return value;
+    const tmp = document.createElement("span");
+    tmp.style.color = value;
+    tmp.style.display = "none";
+    el.appendChild(tmp);
+    const resolved = getComputedStyle(tmp).color;
+    tmp.remove();
+    return resolved || value;
 }
-function createGrainTexture(gl) {
-    const size = 180;
-    const data = new Uint8Array(size * size * 4);
-    let seed = 1;
-    const rand = () => {
-        seed = (seed * 16807) % 2147483647;
-        return (seed - 1) / 2147483646;
-    };
-    for (let i = 0; i < data.length; i += 4) {
-        data[i] = Math.floor(rand() * 255);
-        data[i + 1] = Math.floor(rand() * 255);
-        data[i + 2] = Math.floor(rand() * 255);
-        data[i + 3] = 255;
-    }
-    const tex = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, size, size, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
-    return tex;
+function cssRgbToVec(css, el) {
+    const value = resolveCssColor(css, el);
+    const m = value.match(/rgba?\(([^)]+)\)/);
+    /* Токен не объявлен или цвет не разобрался — отдаём «бренд-синий»
+       как последнюю линию обороны, чтобы канвас не стал чёрным. */
+    if (!m)
+        return [25 / 255, 87 / 255, 251 / 255];
+    const parts = m[1]
+        .split(/[,\s/]+/)
+        .filter(Boolean)
+        .map(Number);
+    return [parts[0] / 255, parts[1] / 255, parts[2] / 255];
 }
 function compile(gl, type, src) {
     const sh = gl.createShader(type);
@@ -170,22 +260,16 @@ function compile(gl, type, src) {
 const BrandShader = React.forwardRef(function BrandShader({ palette, background = false, introOnMount = true, paused = false, className, style, ...props }, ref) {
     const canvasRef = React.useRef(null);
     const stateRef = React.useRef({
-        wavePhase: Math.random() * Math.PI * 2,
+        startedAt: 0,
         introStartedAt: 0,
         introActive: introOnMount,
-        speedUp: null,
+        speedUpAt: 0,
         visible: true,
         raf: 0,
         lastTime: 0,
     });
-    const colors = React.useMemo(() => {
-        const merged = { ...DEFAULTS, ...palette, grain: { ...DEFAULTS.grain, ...palette?.grain } };
-        return {
-            ...merged,
-            startVec: cssRgbToVec(merged.start),
-            highlightVec: cssRgbToVec(merged.highlight),
-        };
-    }, [palette]);
+    const colors = React.useMemo(() => ({ ...DEFAULTS, ...palette }), [palette]);
+    const seed = React.useMemo(() => [Math.random() * 100, Math.random() * 100], []);
     React.useImperativeHandle(ref, () => ({
         intro() {
             const s = stateRef.current;
@@ -193,22 +277,24 @@ const BrandShader = React.forwardRef(function BrandShader({ palette, background 
             s.introActive = true;
         },
         emphasize() {
-            const s = stateRef.current;
-            s.speedUp = { phase: "ramp", startedAt: performance.now() };
+            stateRef.current.speedUpAt = performance.now();
         },
     }));
     React.useEffect(() => {
         const canvas = canvasRef.current;
         if (!canvas)
             return;
-        const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false });
+        const gl = canvas.getContext("webgl2", {
+            alpha: true,
+            premultipliedAlpha: true,
+            antialias: false,
+        });
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (!gl) {
             canvas.dataset.fallback = "css";
             return;
         }
         let program = null;
-        let grain = null;
         let vao = null;
         let buffer = null;
         try {
@@ -217,28 +303,42 @@ const BrandShader = React.forwardRef(function BrandShader({ palette, background 
             program = gl.createProgram();
             gl.attachShader(program, vs);
             gl.attachShader(program, fs);
+            gl.bindAttribLocation(program, 0, "a_pos");
             gl.linkProgram(program);
             if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
                 throw new Error(gl.getProgramInfoLog(program) ?? "link failed");
             }
-            grain = createGrainTexture(gl);
             vao = gl.createVertexArray();
             gl.bindVertexArray(vao);
             buffer = gl.createBuffer();
             gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, -1, 1, -1, 1, 1, 0, -1, 1, 1, 0, 1]), gl.STATIC_DRAW);
-            const loc = gl.getAttribLocation(program, "a_corner");
-            gl.enableVertexAttribArray(loc);
-            gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+            gl.enableVertexAttribArray(0);
+            gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
         }
         catch (e) {
-            // WebGL есть, но шейдер не собрался — уходим в CSS-фолбэк.
             canvas.dataset.fallback = "css";
             console.warn("[BrandShader] откат на CSS:", e);
             return;
         }
+        /* Палитру перечитываем на каждый кадр: тема может переключиться,
+           и токены поменяются без перемонтирования. Чтение style — дёшево,
+           но всё же кэшируем по строке значения. */
+        const colorCache = new Map();
+        const colorOf = (value) => {
+            const cached = colorCache.get(value);
+            if (cached)
+                return cached;
+            const vec = cssRgbToVec(value, canvas);
+            colorCache.set(value, vec);
+            return vec;
+        };
         const render = (now) => {
             const s = stateRef.current;
+            if (s.startedAt === 0) {
+                s.startedAt = now;
+                s.introStartedAt = now;
+            }
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
             const rect = canvas.getBoundingClientRect();
             const w = Math.max(1, Math.round(rect.width * dpr));
@@ -250,78 +350,44 @@ const BrandShader = React.forwardRef(function BrandShader({ palette, background 
             gl.viewport(0, 0, w, h);
             gl.clearColor(0, 0, 0, 0);
             gl.clear(gl.COLOR_BUFFER_BIT);
-            const delta = s.lastTime === 0 ? 0 : Math.min((now - s.lastTime) / 1000, 0.064);
-            s.lastTime = now;
-            if (!reduced)
-                s.wavePhase += delta * WAVE.speed;
-            let shine = 0;
-            if (s.speedUp) {
-                const el = now - s.speedUp.startedAt;
-                if (s.speedUp.phase === "ramp") {
-                    shine = Math.min(el / SPEED_UP.rampUpDuration, 1) * (SPEED_UP.multiplier - 1);
-                    if (el > SPEED_UP.rampUpDuration)
-                        s.speedUp = { phase: "hold", startedAt: now };
-                }
-                else if (s.speedUp.phase === "hold") {
-                    shine = SPEED_UP.multiplier - 1;
-                    if (el > SPEED_UP.horizon)
-                        s.speedUp = { phase: "down", startedAt: now };
-                }
-                else {
-                    shine = Math.max(0, 1 - el / SPEED_UP.rampDownDuration) * (SPEED_UP.multiplier - 1);
-                    if (el > SPEED_UP.rampDownDuration)
-                        s.speedUp = null;
-                }
+            /* Время идёт от старта; emphasize разгоняет его на 2 секунды. */
+            let timeScale = 1;
+            if (s.speedUpAt) {
+                const el = now - s.speedUpAt;
+                if (el > 2000)
+                    s.speedUpAt = 0;
+                else
+                    timeScale = 1 + 3 * (1 - el / 2000);
             }
+            s.startedAt -= (now - (s.lastTime || now)) * (timeScale - 1);
+            s.lastTime = now;
+            const time = (now - s.startedAt) / 1000;
             const introElapsed = s.introActive ? now - s.introStartedAt : 1e9;
-            if (s.introActive && introElapsed > 2000)
+            const introProgress = reduced ? 1 : Math.min(1, introElapsed / INTRO.duration);
+            const intro = Math.pow(introProgress, 1 / INTRO.ease);
+            if (s.introActive && introElapsed > INTRO.duration + 200)
                 s.introActive = false;
-            const stripeWidth = Math.min(STRIPE.max, Math.max(STRIPE.min, rect.width / Math.max(1, Math.round(rect.width / STRIPE.target))));
-            const count = Math.ceil(rect.width / stripeWidth);
             gl.useProgram(program);
             const u = (name) => gl.getUniformLocation(program, name);
-            gl.uniform2f(u("u_size"), rect.width, rect.height);
-            gl.uniform1f(u("u_stripeWidth"), stripeWidth);
-            gl.uniform1f(u("u_stripeMaxIndex"), count - 1);
-            gl.uniform1f(u("u_wavePhase"), s.wavePhase);
-            gl.uniform1f(u("u_secondaryWavePhase"), -s.wavePhase * 0.7);
-            gl.uniform1f(u("u_introActive"), s.introActive ? 1 : 0);
-            gl.uniform1f(u("u_introElapsed"), s.introActive ? introElapsed : 1e9);
-            gl.uniform1f(u("u_shineProgress"), shine);
+            gl.uniform2f(u("u_resolution"), w, h);
+            gl.uniform1f(u("u_time"), reduced ? 7.5 : time);
+            gl.uniform1f(u("u_intro"), intro);
+            gl.uniform3fv(u("u_deep"), colorOf(colors.deep));
+            gl.uniform3fv(u("u_start"), colorOf(colors.start));
+            gl.uniform3fv(u("u_mid"), colorOf(colors.mid));
+            gl.uniform3fv(u("u_highlight"), colorOf(colors.highlight));
+            gl.uniform1f(u("u_grain"), colors.grain);
+            gl.uniform1f(u("u_fiber"), colors.fiber);
+            gl.uniform1f(u("u_scale"), colors.scale);
             gl.uniform1f(u("u_alpha"), colors.alpha);
-            gl.uniform1f(u("u_introAlpha"), colors.introAlpha);
-            gl.uniform1f(u("u_shineBoost"), 0.15);
-            gl.uniform1f(u("u_bandWidth"), GRADIENT.bandWidth);
-            gl.uniform1f(u("u_minStop"), GRADIENT.minStop);
-            gl.uniform1f(u("u_maxStop"), GRADIENT.maxStop);
-            gl.uniform1f(u("u_revealDuration"), INTRO.revealDuration);
-            gl.uniform1f(u("u_introStagger"), INTRO.stagger);
-            gl.uniform1f(u("u_introCenter"), INTRO.startCenter);
-            gl.uniform1f(u("u_introCenterDistance"), 0);
-            gl.uniform1f(u("u_primaryAmplitude"), WAVE.primaryAmplitude);
-            gl.uniform1f(u("u_secondaryAmplitude"), WAVE.secondaryAmplitude);
-            gl.uniform1f(u("u_top"), rect.height * 0.1);
-            gl.uniform1f(u("u_verticalSpan"), rect.height * 0.8);
-            gl.uniform1f(u("u_inverseDenominator"), 1 / Math.max(1, rect.width * rect.width + rect.height * 0.64 * rect.height * 0.64));
-            gl.uniform3fv(u("u_start"), colors.startVec);
-            gl.uniform3fv(u("u_delta"), [
-                colors.highlightVec[0] - colors.startVec[0],
-                colors.highlightVec[1] - colors.startVec[1],
-                colors.highlightVec[2] - colors.startVec[2],
-            ]);
-            gl.uniform1f(u("u_grainAlpha"), colors.grain.alpha);
-            gl.uniform1f(u("u_grainLuminance"), colors.grain.luminance);
-            gl.uniform1f(u("u_grainContrast"), colors.grain.contrast);
-            gl.uniform1f(u("u_grainSaturation"), colors.grain.saturation);
-            gl.activeTexture(gl.TEXTURE0);
-            gl.bindTexture(gl.TEXTURE_2D, grain);
-            gl.uniform1i(u("u_grainTexture"), 0);
+            gl.uniform2f(u("u_seed"), seed[0], seed[1]);
             gl.bindVertexArray(vao);
-            gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, count);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
             if (s.visible && !paused)
                 s.raf = requestAnimationFrame(render);
         };
         stateRef.current.lastTime = 0;
+        stateRef.current.startedAt = 0;
         stateRef.current.introStartedAt = performance.now();
         stateRef.current.raf = requestAnimationFrame(render);
         const io = new IntersectionObserver(([entry]) => {
@@ -337,8 +403,6 @@ const BrandShader = React.forwardRef(function BrandShader({ palette, background 
         return () => {
             io.disconnect();
             cancelAnimationFrame(stateRef.current.raf);
-            if (grain)
-                gl.deleteTexture(grain);
             if (buffer)
                 gl.deleteBuffer(buffer);
             if (vao)
@@ -346,14 +410,15 @@ const BrandShader = React.forwardRef(function BrandShader({ palette, background 
             if (program)
                 gl.deleteProgram(program);
         };
-    }, [colors, paused]);
+    }, [colors, paused, seed]);
+    /* CSS-фолбэк: тот же градиент бренда. */
     const fallbackStyle = {
-        background: `linear-gradient(180deg, ${colors.start} 0%, ${colors.highlight} 50%, ${colors.start} 100%)`,
+        background: `radial-gradient(120% 120% at 18% 4%, ${colors.highlight} 0%, ${colors.mid} 42%, ${colors.start} 100%)`,
         ...style,
     };
     return (_jsx("div", { "data-slot": "brand-shader", "data-background": background || undefined, className: cn(background
             ? "pointer-events-none fixed inset-0 -z-10"
-            : "pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]", "[&[data-fallback=css]]:opacity-60", className), style: fallbackStyle, "aria-hidden": "true", ...props, children: _jsx("canvas", { ref: canvasRef, className: "block h-full w-full [image-rendering:pixelated] data-[fallback=css]:hidden", "aria-hidden": "true" }) }));
+            : "pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]", className), style: fallbackStyle, "aria-hidden": "true", ...props, children: _jsx("canvas", { ref: canvasRef, className: "block h-full w-full", "aria-hidden": "true" }) }));
 });
 export { BrandShader, DEFAULTS as BRAND_SHADER_DEFAULTS };
 //# sourceMappingURL=brand-shader.js.map
