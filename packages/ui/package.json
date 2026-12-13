@@ -44,7 +44,7 @@
     "*.css"
   ],
   "scripts": {
-    "build": "node ../../scripts/build-ui-package.js && tsc -p tsconfig.esm.json && tsc -p tsconfig.cjs.json && node ../../scripts/build-ui-package.js --finalize",
+    "build": "tsc -p tsconfig.esm.json && tsc -p tsconfig.cjs.json && node ../brandbook/build-ui-package.js --finalize",
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "npm run build"
   },

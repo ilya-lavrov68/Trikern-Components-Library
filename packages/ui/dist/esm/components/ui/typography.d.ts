@@ -2,8 +2,8 @@ import * as React from "react";
 import { type VariantProps } from "class-variance-authority";
 /**
  * Typography — шкала текста бренда.
- * Сгенерировано brandbook: heading Geist, body Geist,
- * вес 800, плотность normal.
+ * Сгенерировано brandbook: heading Sora, body Inter,
+ * вес 700, плотность normal.
  */
 declare const typographyVariants: (props?: ({
     variant?: "blockquote" | "body" | "caption" | "code" | "h1" | "h2" | "h3" | "h4" | "small" | "display" | "lead" | "muted" | null | undefined;

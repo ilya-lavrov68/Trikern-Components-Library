@@ -7,6 +7,7 @@ import { cn } from "../../lib/utils.js";
  */
 const inputVariants = cva([
     "flex w-full min-w-0 bg-transparent text-base md:text-sm",
+    "font-ui",
     "placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground",
     "file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium",
     "outline-none disabled:cursor-not-allowed disabled:opacity-50",

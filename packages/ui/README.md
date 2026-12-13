@@ -3,8 +3,10 @@
 Дизайн-система Trikern: **71 компонент** на React + Tailwind v4, токены
 брендбука, логотип-сквиркл и живой WebGL2-шейдер.
 
-Пакет генерируется из шаблонов [`trikern-brandbook`](../../README.md), поэтому
-его код и код, который выдаёт `brandbook generate`, — один и тот же источник.
+Это **обычная библиотека**: `src/` — исходник, который правится руками.
+Генератор [`trikern-brandbook`](../brandbook) живёт отдельным пакетом и умеет
+синхронизировать в неё свои шаблоны (`npm run sync` из корня), но это явное
+действие — сборка библиотеку не перезаписывает.
 
 ## С чего начать
 
@@ -102,7 +104,7 @@ import { Button, Card, CardHeader, CardTitle, BrandShader } from "@trikern/ui";
 
 ```bash
 npm run typecheck   # tsc --noEmit
-npm run build       # генерирует src, собирает dist/esm + dist/cjs + styles.css
+npm run build       # dist/esm + dist/cjs + styles.css (из src)
 ```
 
 ## Лицензия

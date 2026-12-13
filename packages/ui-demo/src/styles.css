@@ -1,3 +1,16 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+
+/* Шрифты бренда Trikern — три роли:
+     Sora       — display: витринные заголовки и титулы
+     Geist      — ui: кнопки, меню, бейджи, подписи (и Geist Mono для кода)
+     Inter      — текст: параграфы, описания, документация
+
+   Подключаем локально через @fontsource-variable, а не с CDN: витрина
+   должна открываться офлайн и не зависеть от чужого домена. */
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/sora";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
 @import "@trikern/ui/styles.css";

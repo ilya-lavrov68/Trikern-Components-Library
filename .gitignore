@@ -10,4 +10,9 @@ node_modules/
 /docs/
 
 # Промежуточные данные импорта логотипа. Сами SVG — brand/logo/*.svg — в Git.
+# После выноса генератора логотипы живут в packages/brandbook.
 /brand/logo.json
+/packages/brandbook/brand/logo.json
+
+# Сборки витрины
+/packages/ui-demo/dist

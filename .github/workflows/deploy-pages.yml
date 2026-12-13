@@ -6,6 +6,7 @@ on:
     paths:
       - "packages/ui/**"
       - "packages/ui-demo/**"
+      - "packages/brandbook/**"
       - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
 
@@ -38,9 +39,18 @@ jobs:
       - name: Install (workspaces)
         run: npm ci
 
-      - name: Typecheck demo
-        working-directory: packages/ui-demo
-        run: npx tsc --noEmit
+      - name: Tests (brandbook)
+        run: npm test
+
+      - name: Typecheck (ui + demo)
+        run: npm run typecheck
+
+      # Библиотека и генератор развязаны: packages/ui/src — обычный исходник.
+      # sync:check не блокирует сборку, а подсказывает, если шаблоны
+      # генератора разошлись с библиотекой. Падать из-за этого витрина не должна.
+      - name: Drift check (brandbook → ui)
+        continue-on-error: true
+        run: npm run sync:check
 
       # dist пакета коммитится, поэтому отдельная сборка TypeScript не нужна:
       # витрина проверяет ровно то, что лежит в ветке. Собираем только

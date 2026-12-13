@@ -327,13 +327,17 @@ export function LoginCard() {
 
 ## 9. Если нужен новый компонент
 
-Пакет собирается **из шаблонов** генератора. Не добавляй файл в
-`packages/ui/src` напрямую — сборка его удалит. Порядок:
+`packages/ui/src` в этом монорепозитории — **обычный исходник**: файл можно
+добавить напрямую, сборка его не удалит. Порядок для библиотеки:
 
-1. `templates/components/<name>.tsx.tpl` — сам шаблон;
-2. `lib/catalog.js` — запись в каталоге;
-3. `brand/trikern.json` → `extraComponents`;
-4. `npm run ui:build` (из корня) — пересборка `src` + `dist`;
-5. `node tests/run.js` — 57 тестов должны остаться зелёными.
+1. `packages/ui/src/components/ui/<name>.tsx` — компонент;
+2. экспорт в `packages/ui/src/components/ui/index.ts` и корневом `index.ts`;
+3. `npm run build` (из корня) — `dist` + `styles.css`;
+4. `npm run typecheck`.
 
-Правки бренда — только через `brand/trikern.json`, не в `dist/styles.css`.
+Если компонент нужен **и генератору** (чтобы шаблон уходил в новые бренды),
+заведи его в генераторе — `packages/brandbook/templates/components/<name>.tsx.tpl`,
+каталог и бриф — и синхронизируй: `npm run sync`.
+
+Правки бренда Trikern — через `packages/brandbook/brand/trikern.json` и
+`npm run sync`; не правь `styles.css` руками, если он синхронизируется.

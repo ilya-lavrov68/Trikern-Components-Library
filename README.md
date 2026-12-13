@@ -8,7 +8,7 @@
 
 [![Компоненты](https://img.shields.io/badge/компонентов-31-1957FB?style=flat-square)](packages/ui)
 [![Экспорты](https://img.shields.io/badge/экспортов-126-1957FB?style=flat-square)](packages/ui/src/index.ts)
-[![Тесты](https://img.shields.io/badge/тесты-60%2F60-4ADE80?style=flat-square)](tests/run.js)
+[![Тесты](https://img.shields.io/badge/тесты-63%2F63-4ADE80?style=flat-square)](packages/brandbook/tests/run.js)
 [![Лицензия](https://img.shields.io/badge/лицензия-MIT-8EADFF?style=flat-square)](LICENSE)
 
 [**Витрина компонентов**](https://ilya-lavrov68.github.io/Trikern-Components-Library/) ·
@@ -24,15 +24,29 @@
   <img src="site/assets/logo-white.svg" alt="" width="20" height="20" />
 </div>
 
-## Два продукта в одном репозитории
+## Монорепозиторий
 
-|  | Что это | Для кого |
+| Пакет | Что это | Кому |
 |---|---|---|
-| <img src="site/assets/favicon.svg" width="20" align="top" /> **[`@trikern/ui`](packages/ui)** | Готовый пакет дизайн-системы: 31 компонент, токены, логотип, WebGL2-шейдер | приложения Trikern |
-| **`trikern-brandbook`** | Генератор: интервью по брендбуку → токены и компоненты в ваш проект | свои брендбуки |
+| <img src="site/assets/favicon.svg" width="20" align="top" /> **[`@trikern/ui`](packages/ui)** | Библиотека дизайн-системы: компоненты, токены, логотип, WebGL2-шейдер. Обычный исходник — правится руками | приложениям Trikern |
+| [`@trikern/ui-demo`](packages/ui-demo) | Витрина → GitHub Pages | тем, кто смотрит, как это выглядит |
+| **[`trikern-brandbook`](packages/brandbook)** | Генератор: интервью по брендбуку → токены и компоненты в ваш проект. Отдельный инструмент | своим брендбукам и новым библиотекам |
 
-Пакет собирается **из тех же шаблонов**, что и генератор, — код один. Если
-шаблон правится, обе стороны получают изменение.
+```
+packages/
+  ui/          библиотека — независимая, живёт своей жизнью
+  ui-demo/     витрина
+  brandbook/   генератор: свой CLI, шаблоны, бриф, тесты
+```
+
+**Библиотека и генератор развязаны.** `packages/ui/src` — это исходник, а не
+сгенерированный каталог: правки компонентов не затираются сборкой. Генератор
+умеет **синхронизировать** свои шаблоны в библиотеку (`npm run sync`), но это
+явное действие, а не побочный эффект `build`. Расхождение показывает
+`npm run sync:check`.
+
+Так новую библиотеку под другой бренд можно поднять, не трогая эту: генератор
+запускается в отдельный проект или пакет и приносит свои токены и компоненты.
 
 ---
 
@@ -92,6 +106,40 @@ import { Button, Card, BrandMark } from "@trikern/ui";
 | Радиусы | 4 / 8 / 12 / 20 / 9999 px | micro · control · item · panel · pill |
 
 Акцент зафиксирован: `--primary` — ровно `#1957FB`, не шаг шкалы.
+
+### Типографика — три семейства, четыре роли
+
+| Роль | Переменная | Семейство | Где |
+|---|---|---|---|
+| Display | `--font-display` | **Sora** | витринные заголовки, hero, крупные титулы |
+| Heading | `--font-heading` | **Sora** | заголовки секций |
+| UI | `--font-ui` | **Geist** | кнопки, меню, бейджи, подписи полей |
+| Text | `--font-sans` | **Inter** | параграфы, описания, документация |
+| Mono | `--font-mono` | **Geist Mono** | код, числа, идентификаторы |
+
+Роли — отдельные переменные: семейство можно поменять в одной, не трогая
+остальные. Утилиты Tailwind — `font-display`, `font-heading`, `font-ui`,
+`font-sans`, `font-mono`.
+
+Дисплейный шрифт и шрифт текста — разные вещи: Sora на 64px держит характер,
+а тот же кегль в кнопке на 15px читался бы тяжело, поэтому интерфейс — Geist.
+В бренде с одним семейством роли просто схлопываются в один стек.
+
+**Подключение шрифтов — забота приложения**, не пакета: библиотека объявляет
+только стеки, чтобы не тащить ~700 КБ вариативных шрифтов тем, у кого они
+уже есть.
+
+```bash
+npm i @fontsource-variable/{inter,sora,geist,geist-mono}
+```
+
+```css
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/sora";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@import "@trikern/ui/styles.css";
+```
 
 ---
 
@@ -153,13 +201,16 @@ import { Button, Card, BrandMark } from "@trikern/ui";
 ## Разработка
 
 ```bash
-node tests/run.js                    # 60 тестов
-npm run ui:build                     # шаблоны → packages/ui/src → dist
-npm run ui:check                     # src не разошёлся с шаблонами
-npm run ui:demo                      # витрина на :5173
+npm run build        # packages/ui: tsc (esm + cjs) + dist/styles.css
+npm test             # тесты генератора: 63
+npm run demo         # витрина на :5173
+npm run typecheck    # ui + ui-demo
+
+npm run sync         # генератор → packages/ui/src (явное действие)
+npm run sync:check   # показать расхождения шаблонов и библиотеки
 ```
 
-Сборка пакета детерминирована: 206 файлов побайтово идентичны между прогонами.
+Сборка пакета детерминирована: файлы побайтово идентичны между прогонами.
 
 | Проверка | Результат |
 |---|---|
@@ -173,8 +224,14 @@ npm run ui:demo                      # витрина на :5173
 
 ## Генератор `trikern-brandbook`
 
-Брендовая дизайн-система из брендбука: интервью → токены и компоненты.
-Работает как CLI и как скилл для агента ([`SKILL.md`](SKILL.md)).
+Живёт отдельно — [`packages/brandbook`](packages/brandbook). Брендовая
+дизайн-система из брендбука: интервью → токены и компоненты. Работает как CLI
+и как скилл для агента ([`SKILL.md`](packages/brandbook/SKILL.md)).
+
+**Это инструмент, а не часть библиотеки.** Он задумывался одноразовым — поднять
+Trikern и забыть, — но оказался полезен: теперь им поднимают новые библиотеки
+для других брендов. Поэтому генератор не встраивается в жизнь `@trikern/ui`:
+библиотека правится как обычный код, а генератор догоняет её через `sync`.
 
 Главное отличие от «промпт-скилла»: **состояние интервью хранится в файлах**
 `.brandbook/` в проекте пользователя. Агент перечитывает его каждый ход —
@@ -244,14 +301,19 @@ src/
 ## Структура
 
 ```
-├─ packages/ui/            пакет @trikern/ui (src генерируется, dist коммитится)
-├─ packages/ui-demo/       витрина → GitHub Pages
-├─ templates/              источник компонентов (генератор и пакет — один код)
-├─ lib/                    ядро: токены, каталог, рендер, генерация
-├─ brand/trikern.json      канонический бриф Trikern
-├─ scripts/                сборщик пакета
-├─ site/assets/            логотип, фавикон
-└─ SKILL.md, AGENTS.md     инструкции для ИИ-агентов
+packages/
+├─ ui/                     @trikern/ui — библиотека: src, dist (коммитится)
+├─ ui-demo/                витрина → GitHub Pages
+└─ brandbook/              trikern-brandbook — генератор
+   ├─ bin/ cli/ lib/        CLI и ядро: бриф, каталог, рендер, генерация, verify
+   ├─ templates/            шаблоны компонентов и globals.css
+   ├─ brand/trikern.json    канонический бриф Trikern
+   ├─ tests/                тесты генератора
+   ├─ build-ui-package.js   синхронизация шаблонов → packages/ui/src
+   └─ SKILL.md              скилл для агента
+scripts/import-logo.js      импорт SVG дизайнера → logo-data.ts
+site/assets/                логотип, фавикон для README
+AGENTS.md                   указатель для ИИ-агентов
 ```
 
 ---

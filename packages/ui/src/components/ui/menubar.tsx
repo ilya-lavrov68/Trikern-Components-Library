@@ -74,7 +74,7 @@ function MenubarContent({ className, align = "start", alignOffset = -4, sideOffs
         alignOffset={alignOffset}
         sideOffset={sideOffset}
         className={cn(
-          "z-50 min-w-[12rem] overflow-hidden rounded-[var(--radius-item)] border bg-[var(--surface-container)] p-1 text-foreground shadow-lg",
+          "z-50 min-w-[12rem] overflow-hidden rounded-[var(--radius-item)] border bg-[var(--surface-container)] p-1 text-foreground shadow-lg font-ui",
           className,
         )}
         {...props}

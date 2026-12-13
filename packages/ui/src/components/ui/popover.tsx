@@ -43,6 +43,7 @@ function PopoverContent({
         align={align}
         sideOffset={sideOffset}
         className={cn(
+          "font-ui",
           "z-50 w-72 origin-[var(--radix-popover-content-transform-origin)]",
           "rounded-[var(--radius-card,var(--radius-item))] border bg-[var(--surface-container)] p-4 text-foreground shadow-lg",
           "outline-none",

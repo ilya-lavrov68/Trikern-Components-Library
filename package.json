@@ -1,18 +1,14 @@
 {
-  "name": "trikern-brandbook",
+  "name": "trikern-monorepo",
   "version": "0.1.0",
-  "description": "Брендовая дизайн-система на React + Tailwind + shadcn/ui: интервью по брендбуку, состояние в .brandbook/, детерминированная генерация токенов и компонентов.",
+  "private": true,
+  "description": "Монорепозиторий Trikern: библиотека компонентов @trikern/ui, витрина и генератор дизайн-систем trikern-brandbook.",
   "keywords": [
     "design-system",
     "shadcn",
-    "shadcn-ui",
     "tailwindcss",
-    "brand",
-    "brandbook",
-    "design-tokens",
-    "oklch",
-    "agent-skill",
-    "cli"
+    "react",
+    "monorepo"
   ],
   "license": "MIT",
   "author": "Trikern",
@@ -24,41 +20,17 @@
   "bugs": {
     "url": "https://github.com/ilya-lavrov68/Trikern-Components-Library/issues"
   },
-  "type": "commonjs",
-  "main": "lib/generate.js",
-  "bin": {
-    "brandbook": "./bin/brandbook.js",
-    "trikern-brandbook": "./bin/brandbook.js"
-  },
-  "files": [
-    "bin/",
-    "cli/",
-    "lib/",
-    "templates/",
-    "references/",
-    "tests/",
-    "SKILL.md",
-    "README.md",
-    "LICENSE"
-  ],
-  "engines": {
-    "node": ">=18.17"
-  },
-  "scripts": {
-    "test": "node tests/run.js",
-    "selftest": "node bin/brandbook.js selftest",
-    "prepublishOnly": "node bin/brandbook.js selftest",
-    "pack:check": "npm pack --dry-run",
-    "ui:build": "npm --prefix packages/ui run build",
-    "ui:check": "node scripts/build-ui-package.js --check",
-    "ui:demo": "npm --prefix packages/ui-demo run dev",
-    "logo:import": "node scripts/import-logo.js"
-  },
   "workspaces": [
-    "packages/ui",
-    "packages/ui-demo"
+    "packages/*"
   ],
-  "publishConfig": {
-    "access": "public"
+  "scripts": {
+    "build": "npm run build -w @trikern/ui",
+    "typecheck": "npm run typecheck -w @trikern/ui && npm run typecheck -w @trikern/ui-demo",
+    "demo": "npm run dev -w @trikern/ui-demo",
+    "demo:build": "npm run build -w @trikern/ui-demo",
+    "test": "npm run test -w trikern-brandbook",
+    "sync": "npm run sync -w trikern-brandbook",
+    "sync:check": "npm run sync:check -w trikern-brandbook",
+    "logo:import": "node scripts/import-logo.js"
   }
 }
