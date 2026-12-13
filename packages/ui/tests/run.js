@@ -323,6 +323,28 @@ test('Tailwind сканирует исходники компонентов', ()
   assert(fs.existsSync(UI), 'каталог components отсутствует')
 })
 
+test('кнопка показывает фокус-кольцо', () => {
+  // Фокус — единственный способ увидеть клавиатурную навигацию. Если
+  // ring-* пропадёт (или его затрёт shadow-*), интерфейс станет
+  // непригодным для тех, кто ходит табом. Проверяем оба класса.
+  const button = fs.readFileSync(path.join(UI, 'button.tsx'), 'utf8')
+  assert(/focus-visible:ring-\[3px\]/.test(button), 'нет ширины кольца')
+  assert(/focus-visible:ring-ring\/45/.test(button), 'нет цвета кольца')
+  assert(/outline-none/.test(button), 'не сброшен системный outline')
+})
+
+test('каждый интерактивный компонент имеет hover', () => {
+  // Компонент без hover на десктопе читается как «мёртвый»: пользователь
+  // не понимает, кликабельно ли это. Исключения — статичные элементы.
+  const interactive = ['button.tsx', 'input.tsx', 'select.tsx', 'checkbox.tsx', 'switch.tsx', 'textarea.tsx']
+  const missing = []
+  for (const f of interactive) {
+    const src = fs.readFileSync(path.join(UI, f), 'utf8')
+    if (!/hover:/.test(src)) missing.push(f)
+  }
+  assert(missing.length === 0, `нет hover: ${missing.join(', ')}`)
+})
+
 console.log('\nДвижение')
 
 test('ни одна длительность не превышает 300 мс', () => {

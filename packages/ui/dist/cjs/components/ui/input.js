@@ -23,8 +23,8 @@ const inputVariants = (0, class_variance_authority_1.cva)([
 ], {
     variants: {
         variant: {
-            outline: "rounded-[var(--radius-input)] border border-input bg-card shadow-xs hover:border-[color-mix(in_oklab,var(--input)_70%,var(--foreground))] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45",
-            filled: "rounded-[var(--radius-input)] border border-transparent bg-muted hover:bg-[color-mix(in_oklab,var(--muted)_80%,var(--foreground))] focus-visible:bg-card focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45",
+            outline: "rounded-[var(--radius-input)] border border-input bg-card shadow-xs hover:border-[color-mix(in_oklab,var(--input)_78%,var(--foreground))] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45",
+            filled: "rounded-[var(--radius-input)] border border-transparent bg-muted hover:bg-[color-mix(in_oklab,var(--muted)_92%,var(--foreground))] focus-visible:bg-card focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45",
             underline: "rounded-none border-0 border-b-2 border-input px-0 focus-visible:border-primary",
         },
         inputSize: {

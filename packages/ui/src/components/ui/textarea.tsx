@@ -12,7 +12,8 @@ function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
     <textarea
       data-slot="textarea"
       className={cn(
-        "flex min-h-20 w-full rounded-[var(--radius-input,var(--radius-control))] border border-input bg-background px-3 py-2",
+        "flex min-h-20 w-full rounded-[var(--radius-input)] border border-input bg-background px-3 py-2",
+        "hover:border-[color-mix(in_oklab,var(--input)_78%,var(--foreground))]",
         "text-base shadow-xs outline-none placeholder:text-muted-foreground",
         "field-sizing-content resize-y",
         "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45",

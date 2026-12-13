@@ -32,7 +32,10 @@ function SelectTrigger({
       data-slot="select-trigger"
       className={cn(
         "flex h-10 w-full items-center justify-between gap-2 px-3 py-2",
-        "rounded-[var(--radius-input,var(--radius-control))] border border-input bg-background",
+        "rounded-[var(--radius-input)] border border-input bg-card",
+        // hover: рамка темнеет к тексту — триггер должен отвечать на курсор,
+        // иначе выглядит как статичная плашка с текстом.
+        "hover:border-[color-mix(in_oklab,var(--input)_78%,var(--foreground))] hover:bg-card",
         "text-base whitespace-nowrap shadow-xs outline-none",
         "data-[placeholder]:text-muted-foreground",
         "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45",

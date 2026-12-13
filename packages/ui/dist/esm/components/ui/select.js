@@ -19,7 +19,10 @@ const Select = SelectPrimitive.Root;
 const SelectGroup = SelectPrimitive.Group;
 const SelectValue = SelectPrimitive.Value;
 function SelectTrigger({ className, children, ...props }) {
-    return (_jsxs(SelectPrimitive.Trigger, { "data-slot": "select-trigger", className: cn("flex h-10 w-full items-center justify-between gap-2 px-3 py-2", "rounded-[var(--radius-input,var(--radius-control))] border border-input bg-background", "text-base whitespace-nowrap shadow-xs outline-none", "data-[placeholder]:text-muted-foreground", "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45", "disabled:cursor-not-allowed disabled:opacity-50", "aria-invalid:border-destructive aria-invalid:ring-destructive/25", "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4", "transition-[color,box-shadow,border-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)]", 
+    return (_jsxs(SelectPrimitive.Trigger, { "data-slot": "select-trigger", className: cn("flex h-10 w-full items-center justify-between gap-2 px-3 py-2", "rounded-[var(--radius-input)] border border-input bg-card", 
+        // hover: рамка темнеет к тексту — триггер должен отвечать на курсор,
+        // иначе выглядит как статичная плашка с текстом.
+        "hover:border-[color-mix(in_oklab,var(--input)_78%,var(--foreground))] hover:bg-card", "text-base whitespace-nowrap shadow-xs outline-none", "data-[placeholder]:text-muted-foreground", "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45", "disabled:cursor-not-allowed disabled:opacity-50", "aria-invalid:border-destructive aria-invalid:ring-destructive/25", "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4", "transition-[color,box-shadow,border-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)]", 
         // Шеврон поворачивается на открытии — единственное движение в триггере
         "[&>svg:last-child]:transition-transform [&>svg:last-child]:duration-[var(--motion-base)] [&>svg:last-child]:ease-[var(--ease-brand)]", "data-[state=open]:[&>svg:last-child]:rotate-180", className), ...props, children: [children, _jsx(SelectPrimitive.Icon, { asChild: true, children: _jsx(ChevronDown, { className: "size-4 opacity-60" }) })] }));
 }

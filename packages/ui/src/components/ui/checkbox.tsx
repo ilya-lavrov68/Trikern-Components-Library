@@ -21,7 +21,11 @@ function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxP
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       className={cn(
-        "peer size-4 shrink-0 rounded-[4px] border border-input shadow-xs outline-none",
+        "peer size-4 shrink-0 rounded-[var(--radius-micro)] border border-input shadow-xs outline-none",
+        "transition-[border-color,background-color] duration-[var(--motion-fast)]",
+        // Рамка темнеет под курсором: до клика видно, что с элементом
+        // можно взаимодействовать.
+        "hover:border-[color-mix(in_oklab,var(--input)_55%,var(--foreground))]",
         "bg-background",
         "transition-[color,box-shadow,background-color,border-color]",
         "duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
