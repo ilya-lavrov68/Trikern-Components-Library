@@ -427,6 +427,20 @@ test('кнопка знает свои состояния, а не только 
   assert(/aria-disabled/.test(button), 'отключение не через aria-disabled')
 })
 
+test('Field держит счётчик, префикс и связи', () => {
+  // Field — микро-форма, а не обёртка: он берёт на себя то, что в каждом
+  // проекте пишут заново.
+  const f = fs.readFileSync(path.join(UI, 'field.tsx'), 'utf8')
+  assert(/maxLength\?:\s*number/.test(f), 'нет лимита символов')
+  assert(/prefix\?:\s*React\.ReactNode/.test(f), 'нет префикса')
+  assert(/suffix\?:\s*React\.ReactNode/.test(f), 'нет суффикса')
+  // Счётчик обязан быть в aria-describedby, иначе скринридер о нём молчит
+  assert(/counterId/.test(f) && /aria-describedby/.test(f), 'счётчик не связан с полем')
+  assert(/aria-live/.test(f), 'счётчик не объявляется при вводе')
+  // Появление ошибки — мгновенное, без перехода: это факт, не анимация
+  assert(/role=\{?\s*error\s*\?\s*"alert"/.test(f) || /role=\{error \? "alert"/.test(f), 'ошибка без role=alert')
+})
+
 console.log('\nДвижение')
 
 test('ни одна длительность не превышает 300 мс', () => {

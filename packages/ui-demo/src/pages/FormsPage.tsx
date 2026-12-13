@@ -46,6 +46,32 @@ export default function FormsPage() {
         </div>
       </Demo>
 
+      <Demo
+        title="Field"
+        note="счётчик, префикс, ошибка — в одном компоненте"
+        code={`<Field label="Сумма" prefix="€" suffix="EUR" maxLength={20}>\n  <Input />\n</Field>`}
+      >
+        <div className="grid max-w-xl gap-6">
+          <Field label="Сумма" prefix="€" suffix="EUR" helperText="Перевод внутри банка бесплатный">
+            <Input defaultValue="1 250" />
+          </Field>
+          <Field
+            label="Название проекта"
+            maxLength={40}
+            helperText="До 40 символов — так название влезает в боковую панель"
+          >
+            <Input defaultValue="Line Launcher" placeholder="Например, Line Launcher" />
+          </Field>
+          <Field label="Домен" suffix=".trikern.com" error="Такой домен уже занят">
+            <Input defaultValue="app" />
+          </Field>
+          <p className="text-small text-muted-foreground">
+            Введите текст в поле «Название проекта» — счётчик меняется, а на подходе к пределу
+            становится предупреждающим.
+          </p>
+        </div>
+      </Demo>
+
       <Demo title="Input" note="3 варианта; по умолчанию filled" code={`<Input variant="outline" placeholder="…" />`}>
         <div className="grid max-w-xl gap-5">
           {/* Подпись — над полем и честная: по умолчанию у Input variant="filled",
