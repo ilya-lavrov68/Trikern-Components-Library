@@ -48,4 +48,3 @@ function ColorPalette({ className }) {
     return (_jsxs("section", { "data-slot": "color-palette", className: cn("space-y-8", className), children: [_jsxs("div", { className: "space-y-3", children: [_jsx("h3", { className: "font-heading text-lg font-semibold", children: "Brand scale" }), _jsx("div", { className: "grid grid-cols-4 gap-3 sm:grid-cols-6 lg:grid-cols-11", children: SCALE.map((step) => (_jsx(Swatch, { token: `brand-${step}`, label: String(step) }, step))) })] }), _jsxs("div", { className: "space-y-3", children: [_jsx("h3", { className: "font-heading text-lg font-semibold", children: "Semantic" }), _jsx("div", { className: "grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5", children: SEMANTIC.map((c) => (_jsx(Swatch, { token: c.name, fgToken: c.fg }, c.name))) })] })] }));
 }
 export { ColorPalette, Swatch };
-//# sourceMappingURL=color-palette.js.map

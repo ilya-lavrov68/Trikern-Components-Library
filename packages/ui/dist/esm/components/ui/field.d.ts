@@ -12,10 +12,11 @@ interface FieldProps {
     }>;
 }
 /**
- * Field — Label + контрол + helper/error.
- * Наличие частей управляется брифом (`brandbook brief`).
- * Связи a11y: label -> htmlFor, ошибка -> role="alert" и aria-describedby.
+ * Field — Label + контрол + helper/ошибка.
+ *
+ * Связи для скринридера: label → htmlFor, ошибка → role="alert" и
+ * aria-describedby. Ошибка появляется мгновенно (это факт о вводе),
+ * helper остаётся статичным.
  */
 declare function Field({ label, helperText, error, required, className, children }: FieldProps): React.JSX.Element;
 export { Field };
-//# sourceMappingURL=field.d.ts.map

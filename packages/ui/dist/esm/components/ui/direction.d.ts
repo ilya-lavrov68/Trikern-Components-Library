@@ -15,4 +15,3 @@ import * as DirectionPrimitive from "@radix-ui/react-direction";
 declare function DirectionProvider({ ...props }: React.ComponentProps<typeof DirectionPrimitive.Provider>): React.JSX.Element;
 declare const useDirection: typeof DirectionPrimitive.useDirection;
 export { DirectionProvider, useDirection };
-//# sourceMappingURL=direction.d.ts.map

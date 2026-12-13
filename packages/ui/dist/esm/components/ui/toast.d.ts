@@ -39,4 +39,3 @@ declare function useToast(): {
     dismiss: (toastKey?: number) => void;
 };
 export { Toast, ToastAction, ToastClose, ToastDescription, ToastProvider, ToastTitle, ToastViewport, toastVariants, useToast, };
-//# sourceMappingURL=toast.d.ts.map

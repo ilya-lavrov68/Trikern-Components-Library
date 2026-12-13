@@ -23,4 +23,3 @@ declare function Attachment({ name, size, icon, onRemove, removeLabel, className
 declare function AttachmentGroup({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
 export { Attachment, AttachmentGroup };
 export type { AttachmentProps };
-//# sourceMappingURL=attachment.d.ts.map

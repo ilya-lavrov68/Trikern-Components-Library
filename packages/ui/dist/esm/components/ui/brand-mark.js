@@ -89,4 +89,3 @@ function BrandMark({ variant = HAS_SOURCE_LOGOS ? "original" : "brand", size = 4
                 !source && variant === "light" && "text-ink", !source && variant === "dark" && "text-on-dark", (!source && variant === "brand") || source ? "text-foreground" : undefined, wordmarkClassName), children: wordmark })] }));
 }
 export { BrandMark, squirclePath, FALLBACK_SURFACES as BRAND_MARK_SURFACES };
-//# sourceMappingURL=brand-mark.js.map

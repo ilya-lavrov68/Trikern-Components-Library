@@ -1,8 +1,11 @@
 import * as React from "react";
 import { type VariantProps } from "class-variance-authority";
 /**
- * Input — брендовая база полей ввода.
- * Сгенерировано brandbook. Стиль по умолчанию: filled
+ * Input — базовое поле ввода.
+ *
+ * Граница — единственный сигнал, который меняется при фокусе: за 140 мс
+ * до цвета акцента, плюс кольцо. Фон не заливается, чтобы поле не
+ * «вспыхивало» на каждом клике.
  */
 declare const inputVariants: (props?: ({
     variant?: "outline" | "filled" | "underline" | null | undefined;
@@ -14,4 +17,3 @@ export interface InputProps extends Omit<React.ComponentProps<"input">, "size">,
 }
 declare function Input({ className, variant, inputSize, startIcon, endIcon, type, ...props }: InputProps): React.JSX.Element;
 export { Input, inputVariants };
-//# sourceMappingURL=input.d.ts.map

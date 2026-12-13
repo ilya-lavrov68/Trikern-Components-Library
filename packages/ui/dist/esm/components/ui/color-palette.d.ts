@@ -8,4 +8,3 @@ declare function ColorPalette({ className }: {
     className?: string;
 }): React.JSX.Element;
 export { ColorPalette, Swatch };
-//# sourceMappingURL=color-palette.d.ts.map

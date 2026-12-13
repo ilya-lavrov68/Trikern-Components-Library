@@ -11,7 +11,7 @@ export default function FeedbackPage() {
         <div className="grid gap-3">
           <Alert>
             <AlertTitle>Обычное сообщение</AlertTitle>
-            <AlertDescription>Компоненты собраны из одного источника — генератора.</AlertDescription>
+            <AlertDescription>Компоненты написаны руками под бренд — без генерации и шаблонов.</AlertDescription>
           </Alert>
           <Alert variant="info">
             <AlertTitle>К сведению</AlertTitle>

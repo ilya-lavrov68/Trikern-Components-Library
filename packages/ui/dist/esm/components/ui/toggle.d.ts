@@ -14,6 +14,10 @@ import { type VariantProps } from "class-variance-authority";
  *
  * Никогда не используйте Toggle для «включить функцию» в форме: состояние
  * потеряется при закрытии. Для настроек — Switch.
+ *
+ * Включённое состояние — surface-accent, а не второй цвет: в панели
+ * инструментов таких кнопок может быть пять, и герой-цвет на всех сразу
+ * превращает панель в светофор.
  */
 declare const toggleVariants: (props?: ({
     variant?: "default" | "outline" | null | undefined;
@@ -21,4 +25,3 @@ declare const toggleVariants: (props?: ({
 } & import("class-variance-authority/types").ClassProp) | undefined) => string;
 declare function Toggle({ className, variant, size, ...props }: React.ComponentProps<typeof TogglePrimitive.Root> & VariantProps<typeof toggleVariants>): React.JSX.Element;
 export { Toggle, toggleVariants };
-//# sourceMappingURL=toggle.d.ts.map

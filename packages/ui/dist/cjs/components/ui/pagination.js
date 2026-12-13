@@ -41,7 +41,10 @@ function PaginationItem({ ...props }) {
     return (0, jsx_runtime_1.jsx)("li", { "data-slot": "pagination-item", ...props });
 }
 function PaginationLink({ className, isActive, size = "md", ...props }) {
-    return ((0, jsx_runtime_1.jsx)("a", { "aria-current": isActive ? "page" : undefined, "data-slot": "pagination-link", "data-active": isActive, className: (0, utils_1.cn)((0, button_1.buttonVariants)({ variant: isActive ? "default" : "ghost", size: size === "icon" ? "icon" : "md" }), className), ...props }));
+    return ((0, jsx_runtime_1.jsx)("a", { "aria-current": isActive ? "page" : undefined, "data-slot": "pagination-link", "data-active": isActive, className: (0, utils_1.cn)(
+        // Ссылка страницы — это кнопка: движение приходит из buttonVariants
+        // (duration-[var(--motion-fast)]), отдельной шкалы не заводим.
+        (0, button_1.buttonVariants)({ variant: isActive ? "default" : "ghost", size: size === "icon" ? "icon" : "md" }), className), ...props }));
 }
 function PaginationPrevious({ className, ...props }) {
     return ((0, jsx_runtime_1.jsxs)(PaginationLink, { "aria-label": "\u041F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0430\u044F \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u0430", className: (0, utils_1.cn)("gap-1 px-2.5 sm:pl-2.5", className), ...props, children: [(0, jsx_runtime_1.jsx)(lucide_react_1.ChevronLeft, { className: "size-4" }), (0, jsx_runtime_1.jsx)("span", { className: "hidden sm:block", children: "\u041D\u0430\u0437\u0430\u0434" })] }));
@@ -52,4 +55,3 @@ function PaginationNext({ className, ...props }) {
 function PaginationEllipsis({ className, ...props }) {
     return ((0, jsx_runtime_1.jsxs)("span", { "aria-hidden": true, "data-slot": "pagination-ellipsis", className: (0, utils_1.cn)("flex size-9 items-center justify-center", className), ...props, children: [(0, jsx_runtime_1.jsx)(lucide_react_1.MoreHorizontal, { className: "size-4" }), (0, jsx_runtime_1.jsx)("span", { className: "sr-only", children: "\u0415\u0449\u0451 \u0441\u0442\u0440\u0430\u043D\u0438\u0446\u044B" })] }));
 }
-//# sourceMappingURL=pagination.js.map

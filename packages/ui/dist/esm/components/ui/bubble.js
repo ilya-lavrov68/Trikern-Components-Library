@@ -57,4 +57,3 @@ function BubbleMeta({ className, ...props }) {
     return _jsx("div", { "data-slot": "bubble-meta", className: cn("px-1 text-[0.6875rem] text-muted-foreground", className), ...props });
 }
 export { Bubble, BubbleContent, BubbleMeta };
-//# sourceMappingURL=bubble.js.map

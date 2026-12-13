@@ -19,4 +19,3 @@ import { ru } from "react-day-picker/locale";
  */
 declare function Calendar({ className, classNames, showOutsideDays, ...props }: React.ComponentProps<typeof DayPicker>): React.JSX.Element;
 export { Calendar, ru };
-//# sourceMappingURL=calendar.d.ts.map

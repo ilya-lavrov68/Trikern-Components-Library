@@ -20,4 +20,3 @@ function Spinner({ className, size = "md", label, ...props }) {
     return (_jsxs("span", { "data-slot": "spinner", role: "status", "aria-label": label ?? "Загрузка", className: cn("inline-flex items-center gap-2 text-muted-foreground", className), ...props, children: [_jsx(Loader2, { className: cn(dims, "motion-safe:animate-spin"), "aria-hidden": true }), label && _jsx("span", { className: "text-sm", children: label })] }));
 }
 export { Spinner };
-//# sourceMappingURL=spinner.js.map

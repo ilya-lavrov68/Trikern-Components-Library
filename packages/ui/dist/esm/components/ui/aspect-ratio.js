@@ -19,4 +19,3 @@ function AspectRatio({ ...props }) {
     return _jsx(AspectRatioPrimitive.Root, { "data-slot": "aspect-ratio", ...props });
 }
 export { AspectRatio };
-//# sourceMappingURL=aspect-ratio.js.map

@@ -53,4 +53,3 @@ function MessageAuthor({ className, ...props }) {
 function MessageTime({ className, ...props }) {
     return (0, jsx_runtime_1.jsx)("time", { "data-slot": "message-time", className: (0, utils_1.cn)("text-[0.6875rem] text-muted-foreground", className), ...props });
 }
-//# sourceMappingURL=message.js.map

@@ -94,4 +94,3 @@ function BrandMark({ variant = HAS_SOURCE_LOGOS ? "original" : "brand", size = 4
                 // задаётся темой, а не вариантом логотипа.
                 !source && variant === "light" && "text-ink", !source && variant === "dark" && "text-on-dark", (!source && variant === "brand") || source ? "text-foreground" : undefined, wordmarkClassName), children: wordmark })] }));
 }
-//# sourceMappingURL=brand-mark.js.map

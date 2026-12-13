@@ -44,4 +44,3 @@ const dotVariants = (0, class_variance_authority_1.cva)("size-1.5 rounded-full",
 function Marker({ className, variant, icon, children, ...props }) {
     return ((0, jsx_runtime_1.jsxs)("span", { "data-slot": "marker", "data-variant": variant, className: (0, utils_1.cn)(markerVariants({ variant }), className), ...props, children: [icon ?? (0, jsx_runtime_1.jsx)("span", { className: (0, utils_1.cn)(dotVariants({ variant })), "aria-hidden": true }), children] }));
 }
-//# sourceMappingURL=marker.js.map

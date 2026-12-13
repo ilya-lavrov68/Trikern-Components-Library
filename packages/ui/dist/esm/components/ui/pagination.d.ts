@@ -31,4 +31,3 @@ declare function PaginationPrevious({ className, ...props }: React.ComponentProp
 declare function PaginationNext({ className, ...props }: React.ComponentProps<typeof PaginationLink>): React.JSX.Element;
 declare function PaginationEllipsis({ className, ...props }: React.ComponentProps<"span">): React.JSX.Element;
 export { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious, };
-//# sourceMappingURL=pagination.d.ts.map

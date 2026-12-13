@@ -18,4 +18,3 @@ function DirectionProvider({ ...props }) {
 }
 const useDirection = DirectionPrimitive.useDirection;
 export { DirectionProvider, useDirection };
-//# sourceMappingURL=direction.js.map

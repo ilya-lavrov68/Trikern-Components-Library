@@ -52,4 +52,3 @@ declare function TableEmpty({ colSpan, title, description, icon, children, class
     className?: string;
 }): React.JSX.Element;
 export { Table, TableBody, TableCaption, TableCell, TableEmpty, TableFooter, TableHead, TableHeader, TableLoading, TableRow, };
-//# sourceMappingURL=table.d.ts.map

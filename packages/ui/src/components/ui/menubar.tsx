@@ -94,7 +94,7 @@ function MenubarItem({
       data-slot="menubar-item"
       data-variant={variant}
       className={cn(
-        "relative flex cursor-default items-center gap-2 rounded-[var(--radius-item)] px-2 py-1.5 text-sm outline-none select-none",
+        "relative flex cursor-default items-center gap-2 rounded-[var(--radius-item)] px-2 py-1.5 text-sm outline-none select-none transition-colors duration-[var(--motion-instant)] ease-[var(--ease-brand)]",
         "focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         "data-[variant=destructive]:text-destructive",
         inset && "pl-8",
@@ -110,7 +110,7 @@ function MenubarCheckboxItem({ className, children, checked, ...props }: React.C
     <MenubarPrimitive.CheckboxItem
       data-slot="menubar-checkbox-item"
       className={cn(
-        "relative flex cursor-default items-center gap-2 rounded-[var(--radius-item)] py-1.5 pr-2 pl-8 text-sm outline-none select-none",
+        "relative flex cursor-default items-center gap-2 rounded-[var(--radius-item)] py-1.5 pr-2 pl-8 text-sm outline-none select-none transition-colors duration-[var(--motion-instant)] ease-[var(--ease-brand)]",
         "focus:bg-accent data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         className,
       )}
@@ -130,7 +130,7 @@ function MenubarRadioItem({ className, children, ...props }: React.ComponentProp
     <MenubarPrimitive.RadioItem
       data-slot="menubar-radio-item"
       className={cn(
-        "relative flex cursor-default items-center gap-2 rounded-[var(--radius-item)] py-1.5 pr-2 pl-8 text-sm outline-none select-none",
+        "relative flex cursor-default items-center gap-2 rounded-[var(--radius-item)] py-1.5 pr-2 pl-8 text-sm outline-none select-none transition-colors duration-[var(--motion-instant)] ease-[var(--ease-brand)]",
         "focus:bg-accent data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         className,
       )}

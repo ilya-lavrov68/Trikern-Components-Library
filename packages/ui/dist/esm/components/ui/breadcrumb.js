@@ -31,7 +31,7 @@ function BreadcrumbItem({ className, ...props }) {
 }
 function BreadcrumbLink({ className, asChild, ...props }) {
     const Comp = asChild ? Slot : "a";
-    return (_jsx(Comp, { "data-slot": "breadcrumb-link", className: cn("transition-colors hover:text-foreground", className), ...props }));
+    return (_jsx(Comp, { "data-slot": "breadcrumb-link", className: cn("transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)] hover:text-foreground", className), ...props }));
 }
 function BreadcrumbPage({ className, ...props }) {
     return (_jsx("span", { "data-slot": "breadcrumb-page", role: "link", "aria-current": "page", "aria-disabled": "true", className: cn("font-normal text-foreground", className), ...props }));
@@ -43,4 +43,3 @@ function BreadcrumbEllipsis({ className, ...props }) {
     return (_jsxs("span", { "data-slot": "breadcrumb-ellipsis", role: "presentation", "aria-hidden": "true", className: cn("flex size-9 items-center justify-center", className), ...props, children: [_jsx(MoreHorizontal, { className: "size-4" }), _jsx("span", { className: "sr-only", children: "\u0415\u0449\u0451" })] }));
 }
 export { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator, BreadcrumbEllipsis, };
-//# sourceMappingURL=breadcrumb.js.map

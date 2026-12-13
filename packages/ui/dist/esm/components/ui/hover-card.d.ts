@@ -20,4 +20,3 @@ declare const HoverCard: React.FC<HoverCardPrimitive.HoverCardProps>;
 declare const HoverCardTrigger: React.ForwardRefExoticComponent<HoverCardPrimitive.HoverCardTriggerProps & React.RefAttributes<HTMLAnchorElement>>;
 declare function HoverCardContent({ className, align, sideOffset, ...props }: React.ComponentProps<typeof HoverCardPrimitive.Content>): React.JSX.Element;
 export { HoverCard, HoverCardTrigger, HoverCardContent };
-//# sourceMappingURL=hover-card.d.ts.map

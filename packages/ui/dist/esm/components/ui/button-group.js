@@ -35,4 +35,3 @@ function ButtonGroupSeparator({ className, ...props }) {
     return _jsx("div", { "data-slot": "button-group-separator", role: "separator", className: cn("mx-1 h-5 w-px bg-border", className), ...props });
 }
 export { ButtonGroup, ButtonGroupSeparator };
-//# sourceMappingURL=button-group.js.map

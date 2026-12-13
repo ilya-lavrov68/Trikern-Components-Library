@@ -18,4 +18,3 @@ declare function Spinner({ className, size, label, ...props }: React.ComponentPr
     label?: string;
 }): React.JSX.Element;
 export { Spinner };
-//# sourceMappingURL=spinner.d.ts.map

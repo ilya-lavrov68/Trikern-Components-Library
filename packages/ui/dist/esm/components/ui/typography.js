@@ -4,8 +4,13 @@ import { cva } from "class-variance-authority";
 import { cn } from "../../lib/utils.js";
 /**
  * Typography — шкала текста бренда.
- * Сгенерировано brandbook: heading Sora, body Inter,
- * вес 700, плотность normal.
+ *
+ * Две семьи: Sora для заголовков и титулов, Inter для тела, Geist Mono для
+ * кода. Шкала построена на плотном трекинге заголовков (tracking-tight):
+ * крупный текст без этого «рассыпается» и выглядит любительски.
+ *
+ * Роли, а не размеры: `display` — витринный титул, `h1`–`h4` — секции,
+ * `lead`/`body`/`small` — текст, `caption` — подпись, `code` — код.
  */
 const typographyVariants = cva("text-foreground", {
     variants: {
@@ -48,4 +53,3 @@ function Typography({ variant = "body", as, asChild, className, ...props }) {
     return (_jsx(Comp, { "data-slot": "typography", "data-variant": variant, className: cn(typographyVariants({ variant }), className), ...props }));
 }
 export { Typography, typographyVariants };
-//# sourceMappingURL=typography.js.map

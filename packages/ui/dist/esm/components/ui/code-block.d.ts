@@ -22,4 +22,3 @@ interface CodeBlockProps extends Omit<React.ComponentProps<"div">, "children"> {
 declare function CodeBlock({ code, language, filename, children, className, ...props }: CodeBlockProps): React.JSX.Element;
 export { CodeBlock };
 export type { CodeBlockProps };
-//# sourceMappingURL=code-block.d.ts.map

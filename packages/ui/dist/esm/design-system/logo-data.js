@@ -38,4 +38,3 @@ export const LOGO_ORIGIN = {
     "original": "Wavidence Original.svg",
     "white": "Wavidence White.svg"
 };
-//# sourceMappingURL=logo-data.js.map

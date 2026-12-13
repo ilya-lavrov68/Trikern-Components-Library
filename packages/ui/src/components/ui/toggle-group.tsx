@@ -54,6 +54,8 @@ function ToggleGroupItem({
   return (
     <ToggleGroupPrimitive.Item
       data-slot="toggle-group-item"
+      // Движение наследуется от toggleVariants: те же duration-[var(--motion-fast)]
+      // и easing — группа не должна «плыть» иначе, чем отдельный Toggle.
       className={cn(toggleVariants({ variant, size }), "min-w-0 shrink-0 px-2.5", className)}
       {...props}
     />

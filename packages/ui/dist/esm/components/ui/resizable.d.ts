@@ -40,4 +40,3 @@ declare function ResizableHandle({ withHandle, className, ...props }: React.Comp
     withHandle?: boolean;
 }): React.JSX.Element;
 export { ResizablePanelGroup, ResizablePanel, ResizableHandle };
-//# sourceMappingURL=resizable.d.ts.map

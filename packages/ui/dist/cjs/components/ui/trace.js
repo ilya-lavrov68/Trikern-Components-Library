@@ -33,11 +33,11 @@ function Trace({ className, defaultOpen = false, children, ...props }) {
 }
 function TraceHeader({ className, children, ...props }) {
     const ctx = React.useContext(TraceContext);
-    return ((0, jsx_runtime_1.jsxs)("button", { type: "button", onClick: ctx?.toggle, "aria-expanded": ctx?.open, className: (0, utils_1.cn)("flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium", "focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none", className), ...props, children: [(0, jsx_runtime_1.jsx)(lucide_react_1.ChevronRight, { className: (0, utils_1.cn)("size-3.5 shrink-0 transition-transform", ctx?.open && "rotate-90"), "aria-hidden": true }), children] }));
+    return ((0, jsx_runtime_1.jsxs)("button", { type: "button", onClick: ctx?.toggle, "aria-expanded": ctx?.open, className: (0, utils_1.cn)("flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium", "focus-visible:ring-[3px] focus-visible:ring-ring/45 focus-visible:outline-none", className), ...props, children: [(0, jsx_runtime_1.jsx)(lucide_react_1.ChevronRight, { className: (0, utils_1.cn)("size-3.5 shrink-0 transition-transform duration-[var(--motion-base)] ease-[var(--ease-brand)]", "motion-reduce:transition-none", ctx?.open && "rotate-90"), "aria-hidden": true }), children] }));
 }
 const stepStyles = {
     done: { dot: "bg-emerald-500", label: "Готово" },
-    running: { dot: "bg-primary motion-safe:animate-pulse", label: "Выполняется" },
+    running: { dot: "bg-primary animate-trace-pulse", label: "Выполняется" },
     error: { dot: "bg-destructive", label: "Ошибка" },
     pending: { dot: "bg-muted-foreground", label: "Ожидает" },
 };
@@ -48,4 +48,3 @@ function TraceStep({ className, status = "done", title, detail, duration, ...pro
     const style = stepStyles[status];
     return ((0, jsx_runtime_1.jsxs)("div", { "data-slot": "trace-step", className: (0, utils_1.cn)("flex items-start gap-2.5 border-t px-3 py-2 text-sm", className), ...props, children: [(0, jsx_runtime_1.jsx)("span", { className: (0, utils_1.cn)("mt-1.5 size-1.5 shrink-0 rounded-full", style.dot), "aria-hidden": true }), (0, jsx_runtime_1.jsxs)("span", { className: "flex min-w-0 flex-col gap-0.5", children: [(0, jsx_runtime_1.jsxs)("span", { className: "flex items-center gap-2", children: [title, (0, jsx_runtime_1.jsx)("span", { className: "sr-only", children: style.label }), duration && (0, jsx_runtime_1.jsx)("span", { className: "text-xs text-muted-foreground", children: duration })] }), detail && (0, jsx_runtime_1.jsx)("span", { className: "font-mono text-xs break-words text-muted-foreground", children: detail })] })] }));
 }
-//# sourceMappingURL=trace.js.map

@@ -78,7 +78,10 @@ function Sidebar({ className, children, ...props }: React.ComponentProps<"aside"
       data-state={open ? "expanded" : "collapsed"}
       data-collapsible={open ? undefined : ""}
       className={cn(
-        "flex h-svh shrink-0 flex-col border-r bg-[var(--surface-container)] transition-[width] duration-200",
+        // Ширина — единственное, что анимируется: base, чтобы сворачивание
+        // читалось как движение панели, а не как подмена кадра.
+        "flex h-svh shrink-0 flex-col border-r bg-[var(--surface-container)] transition-[width] duration-[var(--motion-base)] ease-[var(--ease-brand)]",
+        "motion-reduce:transition-none",
         open ? "w-60" : "w-14",
         className,
       )}
@@ -149,9 +152,9 @@ function SidebarMenuButton({
       data-slot="sidebar-menu-button"
       data-active={isActive}
       className={cn(
-        "flex h-8 w-full items-center gap-2 overflow-hidden rounded-[var(--radius-item)] px-2 text-sm transition-colors",
+        "flex h-8 w-full items-center gap-2 overflow-hidden rounded-[var(--radius-item)] px-2 text-sm transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
         "hover:bg-accent hover:text-accent-foreground",
-        "focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
+        "focus-visible:ring-[3px] focus-visible:ring-ring/45 focus-visible:outline-none",
         "data-[active=true]:bg-primary/10 data-[active=true]:font-medium data-[active=true]:text-primary",
         "disabled:pointer-events-none disabled:opacity-50",
         "[&_svg]:size-4 [&_svg]:shrink-0",

@@ -1,0 +1,90 @@
+{
+  "_comment": "Справка по бренду Trikern. Это НЕ конфиг генератора: packages/brandbook удалён, компоненты @trikern/ui написаны руками. Файл фиксирует решения (цвета, шрифты, радиусы, движение), чтобы правки не расходились с брендом. Источник: брендбук Figma Ih58BdyyPcyEgJUbOi2VvM + ответы владельца.",
+  "name": "Trikern",
+  "description": "Продукт с корпоративным цифровым интерфейсом и синим акцентом #1957FB",
+  "audience": "B2B-продукт",
+  "traits": [
+    "технологичный",
+    "точный",
+    "уверенный"
+  ],
+  "references": {
+    "like": [
+      "Helium Browser",
+      "Revolut"
+    ],
+    "dislike": [
+      "перегруженный материал",
+      "радужные нейтрали"
+    ]
+  },
+  "logo": {
+    "enabled": true,
+    "bg": "#1957FB",
+    "fg": "#F4F4F4"
+  },
+  "shader": {
+    "provider": "hazeglow",
+    "note": "Свой GLSL не пишем. За градиентный фон отвечает пакет hazeglow (WebGL2). BrandShader — только обёртка: палитра из токенов темы, intro, emphasize.",
+    "presetShape": "mesh",
+    "paletteTokens": [
+      "--shader-deep",
+      "--primary",
+      "--shader-mid",
+      "--shader-highlight"
+    ],
+    "motion": "drift",
+    "grain": 0.42
+  },
+  "color": {
+    "primary": "#1957FB",
+    "secondary": "#211F26",
+    "accent": "#1957FB",
+    "accentActive": "#487AFF",
+    "neutral": "cool",
+    "darkMode": "default",
+    "light": {
+      "background": "#F4F4F4",
+      "foreground": "#1D192B",
+      "card": "#FFFFFF",
+      "muted": "#ECEAF1"
+    },
+    "surfaces": {
+      "background": "#000000",
+      "surface": "#141218",
+      "containerLow": "#1D1B20",
+      "container": "#211F26",
+      "containerHigh": "#1D192B",
+      "error": "#31111D",
+      "onSurface": "#F4F4F4"
+    },
+    "semantic": {
+      "success": "#4ADE80",
+      "warning": "#FBBF24",
+      "destructive": "#F87171",
+      "info": "#8EADFF"
+    },
+    "exactPrimary": true
+  },
+  "typography": {
+    "display": "Sora",
+    "heading": "Sora",
+    "ui": "Geist",
+    "body": "Inter",
+    "mono": "Geist Mono",
+    "baseSize": 15,
+    "density": "normal",
+    "headingWeight": 700,
+    "headingTransform": "none",
+    "tracking": "tight"
+  },
+  "motion": {
+    "note": "Единая шкала. Ничего дольше 300 мс.",
+    "instant": "90ms — нажатие, подсветка пункта меню",
+    "fast": "140ms — hover, фокус, вход поповеров",
+    "base": "200ms — появление поверхностей (диалог, тост, вкладка)",
+    "slow": "280ms — только вход шита и появление градиента",
+    "easeBrand": "cubic-bezier(0.22, 1, 0.36, 1)",
+    "easeBrandInOut": "cubic-bezier(0.65, 0, 0.35, 1)"
+  }
+}

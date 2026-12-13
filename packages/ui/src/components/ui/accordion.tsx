@@ -41,17 +41,24 @@ function AccordionTrigger({
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
         className={cn(
-          "flex flex-1 items-center justify-between gap-3 py-4 text-left text-sm font-bold outline-none",
-          "hover:text-primary motion-safe:transition-colors",
-          "focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:rounded-[var(--radius-badge,var(--radius-micro))]",
+          "group flex flex-1 items-center justify-between gap-3 py-4 text-left text-sm font-bold outline-none",
+          "hover:text-primary transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
+          "focus-visible:ring-[3px] focus-visible:ring-ring/45 focus-visible:rounded-[var(--radius-badge,var(--radius-micro))]",
           "disabled:pointer-events-none disabled:opacity-50",
-          "[&[data-state=open]>svg]:rotate-180",
+          "",
           className,
         )}
         {...props}
       >
         {children}
-        <ChevronDown className="size-4 shrink-0 text-muted-foreground motion-safe:transition-transform motion-safe:duration-200" />
+        <ChevronDown
+          className={cn(
+            "size-4 shrink-0 text-muted-foreground",
+            "transition-transform duration-[var(--motion-base)] ease-[var(--ease-brand)]",
+            "group-data-[state=open]:rotate-180",
+            "motion-reduce:transition-none",
+          )}
+        />
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
   )

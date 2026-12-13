@@ -14,4 +14,3 @@ import * as React from "react";
  */
 declare function NativeSelect({ className, children, ...props }: React.ComponentProps<"select">): React.JSX.Element;
 export { NativeSelect };
-//# sourceMappingURL=native-select.d.ts.map

@@ -3,6 +3,8 @@
 import * as React from "react"
 import * as CollapsiblePrimitive from "@radix-ui/react-collapsible"
 
+import { cn } from "../../lib/utils"
+
 /**
  * Collapsible — один сворачиваемый блок.
  *
@@ -29,7 +31,15 @@ function CollapsibleContent({ className, children, ...props }: React.ComponentPr
       className={className}
       {...props}
     >
-      <div className="overflow-hidden motion-safe:data-[state=open]:animate-accordion-down motion-safe:data-[state=closed]:animate-accordion-up">
+      <div
+        className={cn(
+          "overflow-hidden",
+          // Длительность и easing заданы в styles.css: --animate-accordion-*
+          // собраны из var(--motion-base) и var(--ease-brand).
+          "motion-safe:data-[state=open]:animate-accordion-down motion-safe:data-[state=closed]:animate-accordion-up",
+          "motion-reduce:animate-none",
+        )}
+      >
         {children}
       </div>
     </CollapsiblePrimitive.CollapsibleContent>

@@ -37,4 +37,3 @@ declare function CarouselItem({ className, ...props }: React.ComponentProps<"div
 declare function CarouselPrevious({ className, variant, size, ...props }: React.ComponentProps<typeof Button>): React.JSX.Element;
 declare function CarouselNext({ className, variant, size, ...props }: React.ComponentProps<typeof Button>): React.JSX.Element;
 export { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext, type CarouselApi };
-//# sourceMappingURL=carousel.d.ts.map

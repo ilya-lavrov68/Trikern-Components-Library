@@ -44,7 +44,7 @@
     "*.css"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.esm.json && tsc -p tsconfig.cjs.json && node ../brandbook/build-ui-package.js --finalize",
+    "build": "tsc -p tsconfig.esm.json && tsc -p tsconfig.cjs.json && node ../../scripts/finalize-dist.js",
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "npm run build"
   },
@@ -86,6 +86,7 @@
     "cmdk": "^1.0.0",
     "date-fns": "^4.1.0",
     "embla-carousel-react": "^8.3.0",
+    "hazeglow": "^0.6.1",
     "input-otp": "^1.2.0",
     "lucide-react": "^0.460.0",
     "react-day-picker": "^9.4.0",

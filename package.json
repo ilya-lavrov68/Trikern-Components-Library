@@ -2,7 +2,7 @@
   "name": "trikern-monorepo",
   "version": "0.1.0",
   "private": true,
-  "description": "Монорепозиторий Trikern: библиотека компонентов @trikern/ui, витрина и генератор дизайн-систем trikern-brandbook.",
+  "description": "Монорепозиторий Trikern: библиотека компонентов @trikern/ui и витрина.",
   "keywords": [
     "design-system",
     "shadcn",
@@ -28,9 +28,7 @@
     "typecheck": "npm run typecheck -w @trikern/ui && npm run typecheck -w @trikern/ui-demo",
     "demo": "npm run dev -w @trikern/ui-demo",
     "demo:build": "npm run build -w @trikern/ui-demo",
-    "test": "npm run test -w trikern-brandbook",
-    "sync": "npm run sync -w trikern-brandbook",
-    "sync:check": "npm run sync:check -w trikern-brandbook",
-    "logo:import": "node scripts/import-logo.js"
+    "logo:import": "node scripts/import-logo.js",
+    "test": "node packages/ui/tests/run.js"
   }
 }

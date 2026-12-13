@@ -35,8 +35,13 @@ const toastVariants = cva(
     "rounded-[var(--radius-card,var(--radius-item))] border p-4 pr-10 shadow-lg",
     "data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none",
     "data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)]",
-    "motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:slide-in-from-bottom-full",
-    "motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:fade-out-80",
+    // Тост выезжает снизу за base (200 мс): его читают, а не отслеживают.
+    // Уходит быстрее — интерфейс не должен ждать уведомление.
+    "data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom-4 data-[state=open]:fade-in-0",
+    "data-[state=open]:duration-[var(--motion-base)] data-[state=open]:ease-[var(--ease-brand)]",
+    "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-bottom-2",
+    "data-[state=closed]:duration-[var(--motion-fast)]",
+    "motion-reduce:animate-none",
   ],
   {
     variants: {
@@ -67,7 +72,7 @@ function ToastAction({ className, ...props }: React.ComponentProps<typeof ToastP
       className={cn(
         "inline-flex h-8 shrink-0 items-center justify-center rounded-full px-3 text-sm font-bold",
         "bg-primary text-primary-foreground outline-none hover:opacity-90",
-        "focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        "focus-visible:ring-[3px] focus-visible:ring-ring/45",
         className,
       )}
       {...props}
@@ -81,7 +86,7 @@ function ToastClose({ className, ...props }: React.ComponentProps<typeof ToastPr
       data-slot="toast-close"
       className={cn(
         "absolute top-3 right-3 rounded-full p-1 opacity-60 transition-opacity",
-        "hover:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
+        "hover:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/45 focus-visible:outline-none",
         "[&_svg]:size-4",
         className,
       )}

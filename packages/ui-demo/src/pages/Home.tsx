@@ -4,28 +4,28 @@ import { ALL_COMPONENTS, NAV } from "../lib/nav"
 import { navigate } from "../lib/ui"
 
 const STATS = [
-  { value: "126", label: "экспортов" },
-  { value: String(ALL_COMPONENTS.length), label: "компонентов" },
+  { value: String(ALL_COMPONENTS.length), label: "экспортов" },
+  { value: "300 мс", label: "потолок анимации" },
   { value: "2", label: "формата: ESM + CJS" },
   { value: "0", label: "ошибок типов" },
 ]
 
 const FEATURES = [
   {
-    title: "Один код с генератором",
-    body: "Компоненты собраны из тех же шаблонов, что выдаёт trikern-brandbook. Пакет и генератор не расходятся.",
+    title: "Один герой-цвет",
+    body: "Акцент #1957FB — единственный. Нейтрали держат синий подтон (hue 264), поэтому серый не выглядит грязным рядом с акцентом.",
   },
   {
-    title: "Бренд зафиксирован",
-    body: "Акцент #1957FB не подменяется шагом шкалы, active-accent #487AFF, шкала построена вокруг бренда.",
+    title: "Скорость — часть дизайна",
+    body: "Шкала движения 90 / 140 / 200 / 280 мс. Нажатие сжимает кнопку, а не масштабирует её. Медленнее 300 мс не бывает ничего.",
   },
   {
-    title: "Типы, которые работают",
-    body: "Свои .d.ts для ESM и CJS. publint: All good, attw: зелёный во всех режимах резолва.",
+    title: "Без ванильных контролов",
+    body: "Свои поля выбора на Radix, брендовые скроллбары. Нативный select из библиотеки удалён — системных роллеров в интерфейсе нет.",
   },
   {
-    title: "Доступность по умолчанию",
-    body: "Field связывает label и aria-describedby, Progress — role=progressbar, всё уважает prefers-reduced-motion.",
+    title: "Градиент на hazeglow",
+    body: "Свой GLSL не пишем: фон рисует hazeglow, а BrandShader передаёт ему палитру из токенов и держит стабильный API.",
   },
 ]
 
@@ -39,7 +39,7 @@ export default function Home() {
             <div>
               <h1 className="font-heading text-4xl font-extrabold tracking-tight text-white md:text-5xl">Trikern UI</h1>
               <p className="mt-1 text-base text-white/75">
-                Дизайн-система: компоненты, токены, логотип и живой шейдер
+                Дизайн-система: компоненты, токены, логотип и живой градиент
               </p>
             </div>
           </div>

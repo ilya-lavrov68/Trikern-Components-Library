@@ -20,4 +20,3 @@ declare function Marker({ className, variant, icon, children, ...props }: React.
     icon?: React.ReactNode;
 }): React.JSX.Element;
 export { Marker };
-//# sourceMappingURL=marker.d.ts.map

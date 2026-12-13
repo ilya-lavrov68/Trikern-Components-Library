@@ -57,4 +57,3 @@ declare function SidebarMenuButton({ className, isActive, asChild, ...props }: R
 declare function SidebarMenuBadge({ className, ...props }: React.ComponentProps<"span">): React.JSX.Element;
 declare function SidebarSeparator({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
 export { Sidebar, SidebarContent, SidebarContext, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarSeparator, SidebarTrigger, useSidebar, };
-//# sourceMappingURL=sidebar.d.ts.map

@@ -41,4 +41,3 @@ function MessageTime({ className, ...props }) {
     return _jsx("time", { "data-slot": "message-time", className: cn("text-[0.6875rem] text-muted-foreground", className), ...props });
 }
 export { Message, MessageGroup, MessageAvatar, MessageBody, MessageHeader, MessageAuthor, MessageTime, Bubble, BubbleContent, BubbleMeta };
-//# sourceMappingURL=message.js.map

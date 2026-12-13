@@ -44,4 +44,3 @@ function AlertTitle({ className, ...props }) {
 function AlertDescription({ className, ...props }) {
     return (0, jsx_runtime_1.jsx)("p", { "data-slot": "alert-description", className: (0, utils_1.cn)("text-sm opacity-85", className), ...props });
 }
-//# sourceMappingURL=alert.js.map

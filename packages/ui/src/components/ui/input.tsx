@@ -4,8 +4,11 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "../../lib/utils"
 
 /**
- * Input — брендовая база полей ввода.
- * Сгенерировано brandbook. Стиль по умолчанию: filled
+ * Input — базовое поле ввода.
+ *
+ * Граница — единственный сигнал, который меняется при фокусе: за 140 мс
+ * до цвета акцента, плюс кольцо. Фон не заливается, чтобы поле не
+ * «вспыхивало» на каждом клике.
  */
 const inputVariants = cva(
   [
@@ -14,16 +17,16 @@ const inputVariants = cva(
     "placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground",
     "file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium",
     "outline-none disabled:cursor-not-allowed disabled:opacity-50",
-    "motion-safe:transition-[color,box-shadow,border-color]",
+    "transition-[color,box-shadow,border-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
     "aria-invalid:border-destructive aria-invalid:ring-destructive/20",
   ],
   {
     variants: {
       variant: {
         outline:
-          "rounded-[var(--radius-input,var(--radius-control))] border border-input bg-background shadow-xs focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+          "rounded-[var(--radius-input,var(--radius-control))] border border-input bg-background shadow-xs focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45",
         filled:
-          "rounded-[var(--radius-input,var(--radius-control))] border border-transparent bg-muted focus-visible:bg-background focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+          "rounded-[var(--radius-input,var(--radius-control))] border border-transparent bg-muted focus-visible:bg-background focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45",
         underline:
           "rounded-none border-0 border-b-2 border-input px-0 focus-visible:border-primary",
       },

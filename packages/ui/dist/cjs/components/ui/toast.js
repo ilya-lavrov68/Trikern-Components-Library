@@ -32,8 +32,13 @@ const toastVariants = (0, class_variance_authority_1.cva)([
     "rounded-[var(--radius-card,var(--radius-item))] border p-4 pr-10 shadow-lg",
     "data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none",
     "data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)]",
-    "motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:slide-in-from-bottom-full",
-    "motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:fade-out-80",
+    // Тост выезжает снизу за base (200 мс): его читают, а не отслеживают.
+    // Уходит быстрее — интерфейс не должен ждать уведомление.
+    "data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom-4 data-[state=open]:fade-in-0",
+    "data-[state=open]:duration-[var(--motion-base)] data-[state=open]:ease-[var(--ease-brand)]",
+    "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-bottom-2",
+    "data-[state=closed]:duration-[var(--motion-fast)]",
+    "motion-reduce:animate-none",
 ], {
     variants: {
         variant: {
@@ -51,10 +56,10 @@ function Toast({ className, variant, ...props }) {
     return (0, jsx_runtime_1.jsx)(ToastPrimitive.Root, { "data-slot": "toast", className: (0, utils_1.cn)(toastVariants({ variant }), className), ...props });
 }
 function ToastAction({ className, ...props }) {
-    return ((0, jsx_runtime_1.jsx)(ToastPrimitive.Action, { "data-slot": "toast-action", className: (0, utils_1.cn)("inline-flex h-8 shrink-0 items-center justify-center rounded-full px-3 text-sm font-bold", "bg-primary text-primary-foreground outline-none hover:opacity-90", "focus-visible:ring-[3px] focus-visible:ring-ring/50", className), ...props }));
+    return ((0, jsx_runtime_1.jsx)(ToastPrimitive.Action, { "data-slot": "toast-action", className: (0, utils_1.cn)("inline-flex h-8 shrink-0 items-center justify-center rounded-full px-3 text-sm font-bold", "bg-primary text-primary-foreground outline-none hover:opacity-90", "focus-visible:ring-[3px] focus-visible:ring-ring/45", className), ...props }));
 }
 function ToastClose({ className, ...props }) {
-    return ((0, jsx_runtime_1.jsx)(ToastPrimitive.Close, { "data-slot": "toast-close", className: (0, utils_1.cn)("absolute top-3 right-3 rounded-full p-1 opacity-60 transition-opacity", "hover:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none", "[&_svg]:size-4", className), ...props, children: (0, jsx_runtime_1.jsx)(lucide_react_1.X, {}) }));
+    return ((0, jsx_runtime_1.jsx)(ToastPrimitive.Close, { "data-slot": "toast-close", className: (0, utils_1.cn)("absolute top-3 right-3 rounded-full p-1 opacity-60 transition-opacity", "hover:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/45 focus-visible:outline-none", "[&_svg]:size-4", className), ...props, children: (0, jsx_runtime_1.jsx)(lucide_react_1.X, {}) }));
 }
 function ToastTitle({ className, ...props }) {
     return (0, jsx_runtime_1.jsx)(ToastPrimitive.Title, { "data-slot": "toast-title", className: (0, utils_1.cn)("text-sm font-bold", className), ...props });
@@ -77,4 +82,3 @@ function useToast() {
     }, []);
     return { toasts, show, dismiss };
 }
-//# sourceMappingURL=toast.js.map

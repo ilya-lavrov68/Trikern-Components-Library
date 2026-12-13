@@ -59,7 +59,7 @@ const CHART_DATA = [
 
 const CHART_CONFIG = {
   revenue: { label: "Выручка", color: "var(--primary)" },
-  users: { label: "Пользователи", color: "var(--chart-2, #8EADFF)" },
+  users: { label: "Пользователи", color: "var(--chart-2)" },
 } satisfies ChartConfig
 
 const SLIDES = [

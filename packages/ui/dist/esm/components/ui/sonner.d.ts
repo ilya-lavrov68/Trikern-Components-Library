@@ -19,4 +19,3 @@ import { Toaster as SonnerToaster, toast } from "sonner";
 type ToasterProps = React.ComponentProps<typeof SonnerToaster>;
 declare function Toaster({ className, toastOptions, theme, ...props }: ToasterProps): React.JSX.Element;
 export { Toaster, toast };
-//# sourceMappingURL=sonner.d.ts.map

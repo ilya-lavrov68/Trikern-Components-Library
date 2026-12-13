@@ -27,4 +27,3 @@ declare function EmptyTitle({ className, ...props }: React.ComponentProps<"h3">)
 declare function EmptyDescription({ className, ...props }: React.ComponentProps<"p">): React.JSX.Element;
 declare function EmptyContent({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
 export { Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription, EmptyContent };
-//# sourceMappingURL=empty.d.ts.map

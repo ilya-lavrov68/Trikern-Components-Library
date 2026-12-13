@@ -40,7 +40,7 @@ function BreadcrumbItem({ className, ...props }) {
 }
 function BreadcrumbLink({ className, asChild, ...props }) {
     const Comp = asChild ? react_slot_1.Slot : "a";
-    return ((0, jsx_runtime_1.jsx)(Comp, { "data-slot": "breadcrumb-link", className: (0, utils_1.cn)("transition-colors hover:text-foreground", className), ...props }));
+    return ((0, jsx_runtime_1.jsx)(Comp, { "data-slot": "breadcrumb-link", className: (0, utils_1.cn)("transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)] hover:text-foreground", className), ...props }));
 }
 function BreadcrumbPage({ className, ...props }) {
     return ((0, jsx_runtime_1.jsx)("span", { "data-slot": "breadcrumb-page", role: "link", "aria-current": "page", "aria-disabled": "true", className: (0, utils_1.cn)("font-normal text-foreground", className), ...props }));
@@ -51,4 +51,3 @@ function BreadcrumbSeparator({ children, className, ...props }) {
 function BreadcrumbEllipsis({ className, ...props }) {
     return ((0, jsx_runtime_1.jsxs)("span", { "data-slot": "breadcrumb-ellipsis", role: "presentation", "aria-hidden": "true", className: (0, utils_1.cn)("flex size-9 items-center justify-center", className), ...props, children: [(0, jsx_runtime_1.jsx)(lucide_react_1.MoreHorizontal, { className: "size-4" }), (0, jsx_runtime_1.jsx)("span", { className: "sr-only", children: "\u0415\u0449\u0451" })] }));
 }
-//# sourceMappingURL=breadcrumb.js.map

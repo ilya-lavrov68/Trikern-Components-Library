@@ -35,4 +35,3 @@ declare function CommandSeparator({ className, ...props }: React.ComponentProps<
 declare function CommandItem({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.Item>): React.JSX.Element;
 declare function CommandShortcut({ className, ...props }: React.ComponentProps<"span">): React.JSX.Element;
 export { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut, };
-//# sourceMappingURL=command.d.ts.map

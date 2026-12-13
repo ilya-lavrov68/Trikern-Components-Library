@@ -5,12 +5,17 @@ import { Check, Minus } from "lucide-react";
 import { cn } from "../../lib/utils.js";
 /**
  * Checkbox — флажок на Radix.
+ *
  * indeterminate поддерживается («частично выбрано» в древовидных списках):
  *   <Checkbox checked="indeterminate" />
- * Фокус-кольцо видно с клавиатуры, клик по label с htmlFor переключает флажок.
+ *
+ * Галочка не появляется рывком: она прорастает из 60% за 90 мс. Это
+ * единственное движение — сам квадрат меняет цвет за fast. Клик по label
+ * с htmlFor переключает флажок, фокус-кольцо видно с клавиатуры.
  */
 function Checkbox({ className, ...props }) {
-    return (_jsx(CheckboxPrimitive.Root, { "data-slot": "checkbox", className: cn("peer size-4 shrink-0 rounded-[var(--radius-badge,var(--radius-micro))] border border-input shadow-xs outline-none", "bg-background motion-safe:transition-[color,box-shadow,background-color]", "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50", "disabled:cursor-not-allowed disabled:opacity-50", "aria-invalid:border-destructive aria-invalid:ring-destructive/20", "data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground", "data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground", className), ...props, children: _jsx(CheckboxPrimitive.Indicator, { "data-slot": "checkbox-indicator", className: "flex items-center justify-center text-current", children: props.checked === "indeterminate" ? _jsx(Minus, { className: "size-3.5" }) : _jsx(Check, { className: "size-3.5" }) }) }));
+    return (_jsx(CheckboxPrimitive.Root, { "data-slot": "checkbox", className: cn("peer size-4 shrink-0 rounded-[4px] border border-input shadow-xs outline-none", "bg-background", "transition-[color,box-shadow,background-color,border-color]", "duration-[var(--motion-fast)] ease-[var(--ease-brand)]", "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45", "disabled:cursor-not-allowed disabled:opacity-50", "aria-invalid:border-destructive aria-invalid:ring-destructive/25", "data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground", "data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground", className), ...props, children: _jsx(CheckboxPrimitive.Indicator, { "data-slot": "checkbox-indicator", className: cn("flex items-center justify-center text-current", 
+            // Галочка «прорастает»: 60% → 100% за instant, без отскока
+            "animate-in zoom-in-50 duration-[var(--motion-instant)] ease-[var(--ease-brand-emphasis)]", "motion-reduce:animate-none"), children: props.checked === "indeterminate" ? _jsx(Minus, { className: "size-3.5" }) : _jsx(Check, { className: "size-3.5" }) }) }));
 }
 export { Checkbox };
-//# sourceMappingURL=checkbox.js.map

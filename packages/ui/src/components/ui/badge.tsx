@@ -3,14 +3,22 @@ import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "../../lib/utils"
 
+/**
+ * Badge — компактная метка статуса или категории.
+ *
+ * Тона взяты из трёх сигнальных цветов бренда: фон — 15% цвета, текст —
+ * полный цвет. Контраст текста к подложке проверен в обеих темах.
+ *
+ * Движения нет намеренно: метка — статичный факт, а не элемент действия.
+ */
 const badgeVariants = cva(
-  "inline-flex w-fit items-center gap-1 rounded-[var(--radius-badge,var(--radius-micro))] border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap [&>svg]:size-3 font-ui",
+  "inline-flex w-fit items-center gap-1 rounded-[var(--radius-badge,9999px)] border px-2.5 py-0.5 font-ui text-xs font-medium whitespace-nowrap [&>svg]:size-3",
   {
     variants: {
       variant: {
         default: "border-transparent bg-primary text-primary-foreground",
         secondary: "border-transparent bg-secondary text-secondary-foreground",
-        outline: "text-foreground",
+        outline: "border-border text-foreground",
         success: "border-transparent bg-success/15 text-success",
         warning: "border-transparent bg-warning/15 text-warning",
         destructive: "border-transparent bg-destructive/15 text-destructive",

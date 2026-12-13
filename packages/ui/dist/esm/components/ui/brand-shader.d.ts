@@ -1,68 +1,42 @@
 import * as React from "react";
+import { type GradientConfig } from "hazeglow";
 /**
- * BrandShader — бумажный градиент бренда (WebGL2).
+ * BrandShader — градиентный фон бренда.
  *
- * Не shimmer и не полосы: плотная старая бумага. Зерно лежит в самом
- * материале — свет ломается на волокнах, а не наклеен поверх картинки.
+ * **За шейдеры отвечает hazeglow, не мы.** Свой GLSL не пишем и не
+ * поддерживаем: пакет `hazeglow` рисует на WebGL2, умеет grain, мягкое
+ * движение и меш-градиенты, смешивает цвета в Oklab и стоит ~13 КБ.
+ * Здесь — только обёртка: она переводит токены бренда в конфиг и держит
+ * стабильный API (`intro`, `emphasize`), чтобы страницы не зависели от
+ * деталей библиотеки.
  *
- * Как это устроено (та же школа, что grainy-градиенты hazeglow):
+ * Палитра берётся из CSS-переменных (hazeglow принимает `oklch()` и
+ * `var(--token)`), поэтому фон автоматически следует за темой и не
+ * содержит ни одного зашитого цвета.
  *
- *  1. **Domain warp.** Цвет выбирается по медленно плывущему gradient
- *     noise (Перлин), а координаты перед выборкой сдвигаются двумя
- *     октавами шума: крупной (клочья) и мелкой (волокна). Отсюда неровные,
- *     «мятые» переходы вместо математически ровного градиента.
- *  2. **Палитра бренда.** Тень → бренд-синий → светлее → блик (все точки —
- *     токены темы), смешивание в Oklab: переход не уходит в грязь, как при
- *     линейном RGB-миксе.
- *  3. **Зерно в две октавы.** Мелкое (по пикселю) — «песок», крупное —
- *     пятна плотности. На светлых участках зерно слабее: так ведёт себя
- *     настоящая бумага под светом.
- *  4. **Волокна.** Анизотропный шум с растяжением по X — штрихи, которые
- *     видны только вблизи. Это и отличает бумагу от шума с камеры.
- *
- * Поведение:
- *  - `prefers-reduced-motion` → один статичный кадр, без rAF;
- *  - WebGL2 недоступен → CSS-фон с тем же градиентом;
- *  - IntersectionObserver останавливает рендер вне вьюпорта;
- *  - масштаб зерна привязан к короткой стороне — на любом экране одинаков.
- *
- * API: forwardRef с imperative handle { intro(), emphasize() }.
+ * Если WebGL2 недоступен — рисуем тот же градиент обычным CSS. Контент
+ * никогда не оказывается на пустом фоне.
  */
-type Palette = {
-    /** Глубокая тень листа (тёмный край). */
-    deep: string;
-    /** Базовый цвет (синий бренда). */
-    start: string;
-    /** Середина градиента. */
-    mid: string;
-    /** Светлый участок/блик. */
-    highlight: string;
-    /** Сила зерна 0..1. */
-    grain: number;
-    /** Плотность волокон 0..1. */
-    fiber: number;
-    /** Масштаб крупных клякс (меньше — крупнее пятна). */
-    scale: number;
-    /** Непрозрачность всего слоя. */
-    alpha: number;
-};
-declare const DEFAULTS: Palette;
 export interface BrandShaderHandle {
-    /** Проиграть появление заново. */
+    /** Перезапустить появление. */
     intro: () => void;
-    /** Встряхнуть: движение временно ускоряется. */
+    /** Встряхнуть: движение на короткое время ускоряется. */
     emphasize: () => void;
 }
 interface BrandShaderProps extends React.HTMLAttributes<HTMLDivElement> {
-    palette?: Partial<Palette>;
+    /** Интенсивность зерна 0..1. */
+    grain?: number;
+    /** Скорость движения 0..2 (0 — статичная картинка). */
+    speed?: number;
     /** Фон приложения: фиксирует канвас на весь экран. */
     background?: boolean;
-    /** Запустить intro при монтировании. */
+    /** Стартовать с появления. */
     introOnMount?: boolean;
-    /** Не рендерить (например, для SSR-снапшотов). */
+    /** Не рендерить (для SSR-снапшотов и тестов). */
     paused?: boolean;
 }
+/** Базовый конфиг: мягкий меш в цветах бренда, без «каши». */
+declare const BRAND_CONFIG: GradientConfig;
 declare const BrandShader: React.ForwardRefExoticComponent<BrandShaderProps & React.RefAttributes<BrandShaderHandle>>;
-export { BrandShader, DEFAULTS as BRAND_SHADER_DEFAULTS };
-export type { Palette as BrandShaderPalette };
-//# sourceMappingURL=brand-shader.d.ts.map
+export { BrandShader, BRAND_CONFIG as BRAND_SHADER_CONFIG };
+export type { GradientConfig as BrandShaderConfig };

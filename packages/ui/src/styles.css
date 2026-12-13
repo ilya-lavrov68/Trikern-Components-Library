@@ -68,44 +68,71 @@
   --accent-950: oklch(0.24 0.1342 263.82);
 
   /* Semantic (light) */
-  --background: #F4F4F4;
-  --foreground: #1D192B;
-  --card: #FFFFFF;
-  --card-foreground: #1D192B;
-  --popover: #FFFFFF;
-  --popover-foreground: #1D192B;
+  /* ── Холодный монохром ────────────────────────────────────────────────
+     Палитра в духе Helium и Revolut: интерфейс почти бесцветный, цвет
+     отдан акценту и статусам. Нейтрали держат синий подтон (hue 264,
+     хрома ~0.005) — от этого «серый» не выглядит грязным рядом с #1957FB. */
+  --background: oklch(0.973 0.003 264);
+  --foreground: oklch(0.221 0.013 264);
+  --card: oklch(0.995 0 0);
+  --card-foreground: oklch(0.221 0.013 264);
+  --popover: oklch(0.995 0 0);
+  --popover-foreground: oklch(0.221 0.013 264);
+  /* Герой-цвет. Один на весь интерфейс. */
   --primary: #1957FB;
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: #ECEAF1;
-  --secondary-foreground: oklch(0.37 0 250);
-  --muted: #ECEAF1;
-  --muted-foreground: oklch(0.52 0 250);
-  --accent: oklch(0.941 0.028 263.82);
-  --accent-foreground: oklch(0.37 0.2003 263.82);
+  --secondary: oklch(0.951 0.005 264);
+  --secondary-foreground: oklch(0.35 0.012 264);
+  --muted: oklch(0.951 0.005 264);
+  --muted-foreground: oklch(0.53 0.012 264);
+  /* Accent — не второй цвет, а подсветка: синий той же семьи, 6% */
+  --accent: oklch(0.951 0.021 264);
+  --accent-foreground: oklch(0.44 0.196 264);
   --accent-active: #487AFF;
-  --destructive: oklch(0.52 0.1628 22.22);
+  /* Статусы. Яркость выровнена по одному уровню (L≈0.55), хрома ниже
+     акцента — чтобы не спорили с героем. Красный и оранжевый взяты
+     тёплыми намеренно: сигнал должен выбиваться, но не кричать. */
+  --destructive: oklch(0.55 0.194 25.5);
   --destructive-foreground: oklch(0.985 0 0);
-  --success: oklch(0.52 0.1377 151.71);
+  --success: oklch(0.53 0.132 152);
   --success-foreground: oklch(0.985 0 0);
-  --warning: oklch(0.52 0.1067 84.43);
+  --warning: oklch(0.55 0.118 72);
   --warning-foreground: oklch(0.985 0 0);
-  --info: oklch(0.52 0.121 267.64);
+  --info: oklch(0.53 0.148 264);
   --info-foreground: oklch(0.985 0 0);
-  --border: oklch(0.885 0 250);
-  --input: oklch(0.885 0 250);
-  --ring: oklch(0.61 0.2105 263.82);
+  --border: oklch(0.905 0.006 264);
+  --input: oklch(0.905 0.006 264);
+  --ring: oklch(0.55 0.196 264);
 
-  /* Brand surfaces (M3 dark roles) */
-  --surface: #141218;
-  --surface-container-low: #1D1B20;
-  --surface-container: #211F26;
-  --surface-container-high: #1D192B;
-  --surface-error: #31111D;
+  /* ── Серия для графиков ────────────────────────────────────────────────
+     Пять шагов одной холодной семьи: отличие по светлоте и хроме, а не по
+     цветовому тону. Радужный набор в бренде выглядел бы как чужая
+     библиотека; монохромная серия читается спокойно и не спорит с
+     герой-цветом. Порядок важен: 1 — главная серия. */
+  --chart-1: oklch(0.55 0.196 264);
+  --chart-2: oklch(0.72 0.115 264);
+  --chart-3: oklch(0.42 0.14 264);
+  --chart-4: oklch(0.82 0.06 264);
+  --chart-5: oklch(0.64 0.028 264);
+
+  /* ── Поверхности оверлеев ──────────────────────────────────────────────
+     Меню, поповеры и диалоги кладутся на --surface-container, подложка —
+     на --surface. Это не «M3 dark roles», а рабочие токены обеих тем:
+     в светлой теме панель белее фона, в тёмной — светлее подложки.
+     Раньше эти значения были только тёмными и не переопределялись в
+     dark-блоке, из-за чего меню на светлой теме рисовались тёмными. */
+  --surface: oklch(0.221 0.013 264);
+  --surface-container-low: oklch(0.995 0 0);
+  --surface-container: oklch(1 0 0);
+  --surface-container-high: oklch(0.985 0 0);
+  --surface-error: oklch(0.97 0.02 25.5);
+  /* «Чернила на тёмном» — фиксированные цвета логотипа и тултипа,
+     они не зависят от темы. */
   --ink: #1D192B;
   --on-dark: #F4F4F4;
   --brand-ink: #F4F4F4;
 
-  /* Палитра бумажного шейдера: тень → бренд → середина → блик.
+  /* Палитра градиента (hazeglow): тень → бренд → середина → блик.
      Цвета живут здесь, а не в компоненте, чтобы тема могла их менять. */
   --shader-deep: #071a66;
   --shader-mid: #3d76fd;
@@ -120,36 +147,53 @@
 /* ── Dark theme ─────────────────────────────────────────────────────────── */
 .dark,
 [data-theme="dark"] {
-  --background: oklch(0.145 0.004 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0.004 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0.004 0);
-  --popover-foreground: oklch(0.985 0 0);
+  /* Тот же монохром, но инвертированный: синий подтон сохраняем, чтобы
+     тёмная тема была холодной, а не «серой из коробки». */
+  --background: oklch(0.164 0.008 264);
+  --foreground: oklch(0.972 0.003 264);
+  --card: oklch(0.206 0.009 264);
+  --card-foreground: oklch(0.972 0.003 264);
+  --popover: oklch(0.219 0.010 264);
+  --popover-foreground: oklch(0.972 0.003 264);
   --primary: #1957FB;
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.269 0.004 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0.004 0);
-  --muted-foreground: oklch(0.71 0 250);
-  --accent: oklch(0.269 0.004 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.61 0.1661 22.22);
-  --destructive-foreground: oklch(0.985 0 0);
-  --success: oklch(0.61 0.1615 151.71);
-  --success-foreground: oklch(0.985 0 0);
-  --warning: oklch(0.61 0.1251 84.43);
-  --warning-foreground: oklch(0.985 0 0);
-  --info: oklch(0.61 0.1235 267.64);
-  --info-foreground: oklch(0.985 0 0);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: #1957FB;
+  --secondary: oklch(0.262 0.010 264);
+  --secondary-foreground: oklch(0.972 0.003 264);
+  --muted: oklch(0.262 0.010 264);
+  --muted-foreground: oklch(0.706 0.011 264);
+  --accent: oklch(0.281 0.030 264);
+  --accent-foreground: oklch(0.906 0.043 264);
+  /* На тёмном статусы светлее: L≈0.72, иначе теряются на фоне */
+  --destructive: oklch(0.72 0.166 25.5);
+  --destructive-foreground: oklch(0.164 0.008 264);
+  --success: oklch(0.72 0.140 152);
+  --success-foreground: oklch(0.164 0.008 264);
+  --warning: oklch(0.78 0.130 72);
+  --warning-foreground: oklch(0.164 0.008 264);
+  --info: oklch(0.72 0.130 264);
+  --info-foreground: oklch(0.164 0.008 264);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 13%);
+  --ring: #487AFF;
+  /* Серия графиков: тот же холодный набор, поднятый по светлоте,
+     чтобы линии читались на подложке 0.164 */
+  --chart-1: oklch(0.66 0.17 264);
+  --chart-2: oklch(0.82 0.10 264);
+  --chart-3: oklch(0.56 0.15 264);
+  --chart-4: oklch(0.90 0.05 264);
+  --chart-5: oklch(0.74 0.03 264);
 
-  /* На тёмной теме лист «старой бумаги» глубже, блик — холоднее */
+  /* На тёмной теме градиент глубже, блик — холоднее */
   --shader-deep: #04113f;
   --shader-mid: #2f66f0;
   --shader-highlight: #93b0ff;
+
+  /* Поверхности: панель светлее подложки, иначе меню сливается с фоном */
+  --surface: oklch(0.098 0.006 264);
+  --surface-container-low: oklch(0.206 0.009 264);
+  --surface-container: oklch(0.232 0.010 264);
+  --surface-container-high: oklch(0.262 0.011 264);
+  --surface-error: oklch(0.28 0.05 25.5);
 }
 
 /* Mapping в Tailwind-утилиты: bg-primary, text-muted-foreground, bg-brand-100 …
@@ -248,11 +292,32 @@
   --shadow-md: 0 4px 12px oklch(0 0 0 / 0.08);
   --shadow-lg: 0 12px 32px oklch(0 0 0 / 0.12);
 
+  /* ── Движение ──────────────────────────────────────────────────────────
+     Скорость — часть бренда, поэтому это токены, а не «на глаз» в каждом
+     компоненте. Правила:
+       instant — нажатие, смена состояния иконки (90 мс)
+       fast    — hover, focus, смена цвета (140 мс)
+       base    — появление поверхностей, раскрытие (200 мс)
+       slow    — только то, что не блокирует (280 мс); ничего дольше
+     Кривые: out — интерфейс отвечает и тормозит в конце; in-out — для
+     раскрытия; spring-подобная — для выделения. */
+  --motion-instant: 90ms;
+  --motion-fast: 140ms;
+  --motion-base: 200ms;
+  --motion-slow: 280ms;
+  --ease-brand: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-brand-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-brand-emphasis: cubic-bezier(0.34, 1.56, 0.64, 1);
+
   /* Движение: неопределённый прогресс и «дыхание» бренд-элементов */
-  --animate-progress-indeterminate: progress-indeterminate 1.4s ease-in-out infinite;
-  --animate-shimmer: shimmer 2.2s ease-in-out infinite;
-  --animate-accordion-down: accordion-down 200ms ease-out;
-  --animate-accordion-up: accordion-up 200ms ease-out;
+  --animate-progress-indeterminate: progress-indeterminate 1.1s var(--ease-brand-in-out) infinite;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-accordion-down: accordion-down var(--motion-base) var(--ease-brand);
+  --animate-accordion-up: accordion-up var(--motion-base) var(--ease-brand-in-out);
+  /* Заглушка загрузки: медленнее интерфейса намеренно — это фон, а не действие */
+  --animate-skeleton-shimmer: skeleton-shimmer 1.4s var(--ease-brand-in-out) infinite;
+  /* Индикатор «выполняется»: точка дышит быстрее заглушки, но без вспышек */
+  --animate-trace-pulse: trace-pulse 1.2s var(--ease-brand-in-out) infinite;
 }
 
 @keyframes accordion-down {
@@ -274,4 +339,98 @@
 @keyframes shimmer {
   0%   { background-position: 200% 0; }
   100% { background-position: -200% 0; }
+}
+
+/* Мягкое «дыхание» заглушки: прозрачность вместо яркости, чтобы на тёмной
+   теме каркас не вспыхивал белым. */
+@keyframes skeleton-shimmer {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.55; }
+}
+
+/* Точка в статусе «выполняется»: масштаб вместо прозрачности — на тонкой
+   точке изменение размера заметнее, чем выцветание. */
+@keyframes trace-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.5; transform: scale(0.8); }
+}
+
+/* ── Прокрутка ───────────────────────────────────────────────────────────
+   Системный ползунок — белая плашка с гребёнкой — самый заметный признак
+   «не наш» в интерфейсе. В библиотеке его быть не должно: скроллбар либо
+   тонкий брендовый, либо невидим до наведения.
+
+   Правило: ползунок 8px на десктопе, 6px на узких экранах; цвет —
+   muted-foreground с прозрачностью, чтобы не спорил с содержимым;
+   скругление — pill. Firefox стилизуется через scrollbar-* свойства,
+   WebKit/Blink — через ::-webkit-scrollbar. */
+
+@layer base {
+  /* Firefox */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--muted-foreground) 35%, transparent) transparent;
+  }
+
+  /* WebKit / Blink */
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: color-mix(in oklab, var(--muted-foreground) 32%, transparent);
+    border-radius: 9999px;
+    /* Просвет между ползунком и краем: ползунок выглядит тоньше, чем
+       занимает трек — плашка не липнет к содержимому. */
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in oklab, var(--muted-foreground) 55%, transparent);
+  }
+
+  *::-webkit-scrollbar-thumb:active {
+    background-color: color-mix(in oklab, var(--primary) 70%, transparent);
+  }
+
+  *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  /* Узкие экраны: 6px вместо 8 — на телефоне скроллбар только мешает */
+  @media (max-width: 640px) {
+    *::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+  }
+
+  /* Полностью скрытый скроллбар — для меню, где прокрутка очевидна по
+     контексту (никаких визуальных «полос» внутри поповеров). */
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Тонкий вариант для плотных списков: 4px, виден только при наведении */
+  .scrollbar-thin {
+    scrollbar-width: thin;
+  }
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+
+  /* Отступ под скроллбар стабилен — контент не «прыгает» при появлении */
+  html {
+    scrollbar-gutter: stable;
+  }
 }

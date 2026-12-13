@@ -52,4 +52,3 @@ function Toaster({ className, toastOptions, theme, ...props }) {
         }, ...props }));
 }
 export { Toaster, toast };
-//# sourceMappingURL=sonner.js.map

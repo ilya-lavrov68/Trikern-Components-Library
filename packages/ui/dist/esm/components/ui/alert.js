@@ -38,4 +38,3 @@ function AlertDescription({ className, ...props }) {
     return _jsx("p", { "data-slot": "alert-description", className: cn("text-sm opacity-85", className), ...props });
 }
 export { Alert, AlertDescription, AlertTitle, alertVariants };
-//# sourceMappingURL=alert.js.map

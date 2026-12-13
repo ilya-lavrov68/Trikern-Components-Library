@@ -5,6 +5,7 @@ exports.CollapsibleTrigger = exports.Collapsible = void 0;
 exports.CollapsibleContent = CollapsibleContent;
 const jsx_runtime_1 = require("react/jsx-runtime");
 const CollapsiblePrimitive = require("@radix-ui/react-collapsible");
+const utils_1 = require("../../lib/utils.js");
 /**
  * Collapsible — один сворачиваемый блок.
  *
@@ -25,6 +26,8 @@ exports.Collapsible = Collapsible;
 const CollapsibleTrigger = CollapsiblePrimitive.CollapsibleTrigger;
 exports.CollapsibleTrigger = CollapsibleTrigger;
 function CollapsibleContent({ className, children, ...props }) {
-    return ((0, jsx_runtime_1.jsx)(CollapsiblePrimitive.CollapsibleContent, { "data-slot": "collapsible-content", className: className, ...props, children: (0, jsx_runtime_1.jsx)("div", { className: "overflow-hidden motion-safe:data-[state=open]:animate-accordion-down motion-safe:data-[state=closed]:animate-accordion-up", children: children }) }));
+    return ((0, jsx_runtime_1.jsx)(CollapsiblePrimitive.CollapsibleContent, { "data-slot": "collapsible-content", className: className, ...props, children: (0, jsx_runtime_1.jsx)("div", { className: (0, utils_1.cn)("overflow-hidden", 
+            // Длительность и easing заданы в styles.css: --animate-accordion-*
+            // собраны из var(--motion-base) и var(--ease-brand).
+            "motion-safe:data-[state=open]:animate-accordion-down motion-safe:data-[state=closed]:animate-accordion-up", "motion-reduce:animate-none"), children: children }) }));
 }
-//# sourceMappingURL=collapsible.js.map

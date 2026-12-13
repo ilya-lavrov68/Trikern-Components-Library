@@ -31,4 +31,3 @@ function DateRangePicker({ value, onChange, placeholder = "Выберите пе
             : placeholder;
     return ((0, jsx_runtime_1.jsxs)(popover_1.Popover, { open: open, onOpenChange: setOpen, children: [(0, jsx_runtime_1.jsx)(popover_1.PopoverTrigger, { asChild: true, children: (0, jsx_runtime_1.jsxs)(button_1.Button, { variant: "outline", disabled: disabled, className: (0, utils_1.cn)("w-full justify-start gap-2 font-normal", !value?.from && "text-muted-foreground", className), children: [(0, jsx_runtime_1.jsx)(lucide_react_1.CalendarDays, { className: "size-4 shrink-0", "aria-hidden": true }), label] }) }), (0, jsx_runtime_1.jsx)(popover_1.PopoverContent, { className: "w-auto p-0", align: "start", children: (0, jsx_runtime_1.jsx)(calendar_1.Calendar, { mode: "range", selected: value?.from ? value : undefined, defaultMonth: value?.from, onSelect: onChange, numberOfMonths: 2, autoFocus: true }) })] }));
 }
-//# sourceMappingURL=date-picker.js.map

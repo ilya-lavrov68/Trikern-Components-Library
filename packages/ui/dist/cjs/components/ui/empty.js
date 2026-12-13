@@ -54,4 +54,3 @@ function EmptyDescription({ className, ...props }) {
 function EmptyContent({ className, ...props }) {
     return (0, jsx_runtime_1.jsx)("div", { "data-slot": "empty-content", className: (0, utils_1.cn)("flex flex-wrap items-center justify-center gap-2", className), ...props });
 }
-//# sourceMappingURL=empty.js.map

@@ -7,7 +7,10 @@ import { cn } from "../../lib/utils"
 
 /**
  * Tabs — переключатель разделов на Radix (roving tabindex, стрелки ←/→).
- * Активный триггер подчёркнут акцентным цветом; фокус виден с клавиатуры.
+ *
+ * Активный триггер получает герой-цвет. Переход цвета — fast: вкладка
+ * должна отвечать на клик раньше, чем пользователь дочитает её название.
+ * Стрелки и Home/End работают по умолчанию, фокус виден с клавиатуры.
  */
 const Tabs = TabsPrimitive.Root
 
@@ -32,11 +35,11 @@ function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPr
         "inline-flex h-8 items-center justify-center gap-1.5 rounded-[var(--radius-pill,9999px)] px-3.5",
         "text-sm font-bold whitespace-nowrap text-muted-foreground outline-none select-none",
         "hover:text-foreground",
-        "focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        "focus-visible:ring-[3px] focus-visible:ring-ring/45",
         "disabled:pointer-events-none disabled:opacity-50",
-        "data-[state=active]:bg-primary data-[state=active]:text-primary-foreground",
+        "data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        "motion-safe:transition-colors",
+        "transition-[color,background-color,box-shadow] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
         className,
       )}
       {...props}
@@ -48,7 +51,13 @@ function TabsContent({ className, ...props }: React.ComponentProps<typeof TabsPr
   return (
     <TabsPrimitive.Content
       data-slot="tabs-content"
-      className={cn("mt-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50", className)}
+      className={cn(
+        "mt-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/45",
+        // Контент проявляется, а не подменяется мгновенно
+        "data-[state=active]:animate-in data-[state=active]:fade-in-0 data-[state=active]:duration-[var(--motion-base)]",
+        "motion-reduce:animate-none",
+        className,
+      )}
       {...props}
     />
   )

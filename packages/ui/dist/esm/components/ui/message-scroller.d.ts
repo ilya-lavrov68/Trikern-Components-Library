@@ -22,4 +22,3 @@ interface MessageScrollerProps extends React.ComponentProps<"div"> {
 declare function MessageScroller({ className, children, autoScroll, bottomLabel, ...props }: MessageScrollerProps): React.JSX.Element;
 export { MessageScroller };
 export type { MessageScrollerProps };
-//# sourceMappingURL=message-scroller.d.ts.map

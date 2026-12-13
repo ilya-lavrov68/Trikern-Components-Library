@@ -20,7 +20,10 @@ function SidebarProvider({ defaultOpen = true, className, children, ...props }) 
 }
 function Sidebar({ className, children, ...props }) {
     const { open } = useSidebar();
-    return (_jsx("aside", { "data-slot": "sidebar", "data-state": open ? "expanded" : "collapsed", "data-collapsible": open ? undefined : "", className: cn("flex h-svh shrink-0 flex-col border-r bg-[var(--surface-container)] transition-[width] duration-200", open ? "w-60" : "w-14", className), ...props, children: children }));
+    return (_jsx("aside", { "data-slot": "sidebar", "data-state": open ? "expanded" : "collapsed", "data-collapsible": open ? undefined : "", className: cn(
+        // Ширина — единственное, что анимируется: base, чтобы сворачивание
+        // читалось как движение панели, а не как подмена кадра.
+        "flex h-svh shrink-0 flex-col border-r bg-[var(--surface-container)] transition-[width] duration-[var(--motion-base)] ease-[var(--ease-brand)]", "motion-reduce:transition-none", open ? "w-60" : "w-14", className), ...props, children: children }));
 }
 function SidebarTrigger({ className, ...props }) {
     const { toggle } = useSidebar();
@@ -53,7 +56,7 @@ function SidebarMenuItem({ className, ...props }) {
 }
 function SidebarMenuButton({ className, isActive, asChild, ...props }) {
     const { open } = useSidebar();
-    return (_jsx("button", { "data-slot": "sidebar-menu-button", "data-active": isActive, className: cn("flex h-8 w-full items-center gap-2 overflow-hidden rounded-[var(--radius-item)] px-2 text-sm transition-colors", "hover:bg-accent hover:text-accent-foreground", "focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none", "data-[active=true]:bg-primary/10 data-[active=true]:font-medium data-[active=true]:text-primary", "disabled:pointer-events-none disabled:opacity-50", "[&_svg]:size-4 [&_svg]:shrink-0", !open && "justify-center px-0", className), ...props }));
+    return (_jsx("button", { "data-slot": "sidebar-menu-button", "data-active": isActive, className: cn("flex h-8 w-full items-center gap-2 overflow-hidden rounded-[var(--radius-item)] px-2 text-sm transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)]", "hover:bg-accent hover:text-accent-foreground", "focus-visible:ring-[3px] focus-visible:ring-ring/45 focus-visible:outline-none", "data-[active=true]:bg-primary/10 data-[active=true]:font-medium data-[active=true]:text-primary", "disabled:pointer-events-none disabled:opacity-50", "[&_svg]:size-4 [&_svg]:shrink-0", !open && "justify-center px-0", className), ...props }));
 }
 function SidebarMenuBadge({ className, ...props }) {
     const { open } = useSidebar();
@@ -63,4 +66,3 @@ function SidebarSeparator({ className, ...props }) {
     return _jsx("div", { "data-slot": "sidebar-separator", role: "separator", className: cn("my-1 h-px bg-border", className), ...props });
 }
 export { Sidebar, SidebarContent, SidebarContext, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarSeparator, SidebarTrigger, useSidebar, };
-//# sourceMappingURL=sidebar.js.map

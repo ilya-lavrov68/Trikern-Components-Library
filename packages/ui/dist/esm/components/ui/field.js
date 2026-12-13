@@ -4,9 +4,11 @@ import * as React from "react";
 import { cn } from "../../lib/utils.js";
 import { Label } from "./label.js";
 /**
- * Field — Label + контрол + helper/error.
- * Наличие частей управляется брифом (`brandbook brief`).
- * Связи a11y: label -> htmlFor, ошибка -> role="alert" и aria-describedby.
+ * Field — Label + контрол + helper/ошибка.
+ *
+ * Связи для скринридера: label → htmlFor, ошибка → role="alert" и
+ * aria-describedby. Ошибка появляется мгновенно (это факт о вводе),
+ * helper остаётся статичным.
  */
 function Field({ label, helperText, error, required, className, children }) {
     const generatedId = React.useId();
@@ -20,4 +22,3 @@ function Field({ label, helperText, error, required, className, children }) {
             }), hasDesc && (_jsx("p", { id: descId, className: cn("text-xs", error ? "text-destructive" : "text-muted-foreground"), role: error ? "alert" : undefined, children: error ?? helperText }))] }));
 }
 export { Field };
-//# sourceMappingURL=field.js.map

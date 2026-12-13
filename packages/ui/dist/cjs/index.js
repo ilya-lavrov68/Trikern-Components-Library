@@ -64,7 +64,6 @@ __exportStar(require("./components/ui/input-otp.js"), exports);
 __exportStar(require("./components/ui/item.js"), exports);
 __exportStar(require("./components/ui/kbd.js"), exports);
 __exportStar(require("./components/ui/menubar.js"), exports);
-__exportStar(require("./components/ui/native-select.js"), exports);
 __exportStar(require("./components/ui/navigation-menu.js"), exports);
 __exportStar(require("./components/ui/scroll-area.js"), exports);
 __exportStar(require("./components/ui/slider.js"), exports);
@@ -90,4 +89,3 @@ __exportStar(require("./components/ui/input.js"), exports);
 var utils_1 = require("./lib/utils.js");
 Object.defineProperty(exports, "cn", { enumerable: true, get: function () { return utils_1.cn; } });
 __exportStar(require("./design-system/tokens.js"), exports);
-//# sourceMappingURL=index.js.map

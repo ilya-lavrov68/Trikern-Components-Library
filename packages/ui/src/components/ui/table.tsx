@@ -59,7 +59,9 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        "border-b border-border motion-safe:transition-colors",
+        // Подсветка строки под курсором — instant: при переборе строк
+        // задержка читается как «таблица тормозит».
+        "border-b border-border transition-colors duration-[var(--motion-instant)] ease-[var(--ease-brand)]",
         "hover:bg-secondary/40 data-[state=selected]:bg-accent",
         className,
       )}

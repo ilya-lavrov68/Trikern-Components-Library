@@ -53,8 +53,10 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }) {
                     return _jsx(ChevronRight, { className: cn("size-4", chevronClassName), ...chevronProps });
                 return _jsx(ChevronDown, { className: cn("size-4", chevronClassName), ...chevronProps });
             },
-            DayButton: ({ className: dayClassName, day, modifiers, ...dayProps }) => (_jsx("button", { ...dayProps, className: cn(buttonVariants({ variant: "ghost" }), "size-9 p-0 font-normal", modifiers.selected && "bg-primary text-primary-foreground hover:bg-primary", modifiers.today && !modifiers.selected && "bg-accent", dayClassName) })),
+            DayButton: ({ className: dayClassName, day, modifiers, ...dayProps }) => (_jsx("button", { ...dayProps, className: cn(
+                // Движение дня приходит из buttonVariants: ячейка календаря —
+                // это кнопка, отдельной шкалы для сетки не заводим.
+                buttonVariants({ variant: "ghost" }), "size-9 p-0 font-normal", modifiers.selected && "bg-primary text-primary-foreground hover:bg-primary", modifiers.today && !modifiers.selected && "bg-accent", dayClassName) })),
         }, ...props }));
 }
 export { Calendar, ru };
-//# sourceMappingURL=calendar.js.map

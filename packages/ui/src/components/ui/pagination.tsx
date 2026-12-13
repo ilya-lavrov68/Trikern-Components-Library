@@ -56,6 +56,8 @@ function PaginationLink({ className, isActive, size = "md", ...props }: Paginati
       data-slot="pagination-link"
       data-active={isActive}
       className={cn(
+        // Ссылка страницы — это кнопка: движение приходит из buttonVariants
+        // (duration-[var(--motion-fast)]), отдельной шкалы не заводим.
         buttonVariants({ variant: isActive ? "default" : "ghost", size: size === "icon" ? "icon" : "md" }),
         className,
       )}

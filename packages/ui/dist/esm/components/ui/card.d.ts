@@ -1,8 +1,14 @@
 import * as React from "react";
 import { type VariantProps } from "class-variance-authority";
 /**
- * Card — brand variants.
- * Сгенерировано brandbook. Варианты: default, interactive, featured, media
+ * Card — поверхность для группировки контента.
+ *
+ * Четыре варианта: default (плоская), interactive (кликабельная —
+ * поднимается на 2px при наведении), featured (акцентная), media
+ * (картинка вплотную к краю).
+ *
+ * Интерактивная карта реагирует на fast и не «прыгает»:
+ * подъём 2px читается как отклик, 8px — как анимация ради анимации.
  */
 declare const cardVariants: (props?: ({
     variant?: "default" | "media" | "interactive" | "featured" | null | undefined;
@@ -23,4 +29,3 @@ declare function CardAction({ className, ...props }: React.ComponentProps<"div">
 declare function CardContent({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
 declare function CardFooter({ className, ...props }: React.ComponentProps<"div">): React.JSX.Element;
 export { Card, CardMedia, CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter, cardVariants, };
-//# sourceMappingURL=card.d.ts.map

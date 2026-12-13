@@ -42,4 +42,3 @@ function Marker({ className, variant, icon, children, ...props }) {
     return (_jsxs("span", { "data-slot": "marker", "data-variant": variant, className: cn(markerVariants({ variant }), className), ...props, children: [icon ?? _jsx("span", { className: cn(dotVariants({ variant })), "aria-hidden": true }), children] }));
 }
 export { Marker };
-//# sourceMappingURL=marker.js.map

@@ -9,7 +9,7 @@ declare const stepStyles: {
         readonly label: "Готово";
     };
     readonly running: {
-        readonly dot: "bg-primary motion-safe:animate-pulse";
+        readonly dot: "bg-primary animate-trace-pulse";
         readonly label: "Выполняется";
     };
     readonly error: {
@@ -28,4 +28,3 @@ declare function TraceStep({ className, status, title, detail, duration, ...prop
     duration?: string;
 }): React.JSX.Element | null;
 export { Trace, TraceHeader, TraceStep };
-//# sourceMappingURL=trace.d.ts.map

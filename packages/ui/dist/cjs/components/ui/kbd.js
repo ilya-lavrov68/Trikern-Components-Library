@@ -20,4 +20,3 @@ function Kbd({ className, ...props }) {
 function KbdGroup({ className, ...props }) {
     return (0, jsx_runtime_1.jsx)("span", { "data-slot": "kbd-group", className: (0, utils_1.cn)("inline-flex items-center gap-1", className), ...props });
 }
-//# sourceMappingURL=kbd.js.map

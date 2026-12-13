@@ -12,4 +12,3 @@ declare function Kbd({ className, ...props }: React.ComponentProps<"kbd">): Reac
 /** KbdGroup — несколько клавиш подряд, например ⌘ + K. */
 declare function KbdGroup({ className, ...props }: React.ComponentProps<"span">): React.JSX.Element;
 export { Kbd, KbdGroup };
-//# sourceMappingURL=kbd.d.ts.map

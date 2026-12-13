@@ -15,4 +15,3 @@ function Combobox({ options, value, onChange, placeholder = "Выберите…
                                         }, children: [_jsx(Check, { className: cn("size-4", value === option.value ? "opacity-100" : "opacity-0"), "aria-hidden": true }), option.label] }, option.value))) })] })] }) })] }));
 }
 export { Combobox };
-//# sourceMappingURL=combobox.js.map

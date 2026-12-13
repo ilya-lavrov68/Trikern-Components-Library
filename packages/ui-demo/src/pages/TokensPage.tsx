@@ -1,16 +1,23 @@
+import * as React from "react"
 import { ColorPalette, Separator, tokens } from "@trikern/ui"
 
 import { Demo, PageHeader } from "../lib/ui"
 
+/**
+ * Токены бренда. Цвет не дублируется в коде витрины: подпись читается из
+ * живого CSS-переменной через getComputedStyle. Раньше здесь лежали
+ * зашитые hex'ы — после смены палитры витрина продолжила показывать
+ * старые (#F87171 вместо #CA2C2F), и это было видно только глазами.
+ */
 const BRAND = [
-  ["--primary", "#1957FB", "BrandAccent"],
-  ["--accent-active", "#487AFF", "ActiveBrandAccent"],
-  ["--primary-foreground", "#FFFFFF", "на акценте"],
-  ["--success", "#4ADE80", "success"],
-  ["--warning", "#FBBF24", "warning"],
-  ["--destructive", "#F87171", "destructive"],
-  ["--info", "#8EADFF", "info"],
-  ["--on-dark", "#E6E0E9", "on-dark"],
+  ["--primary", "BrandAccent"],
+  ["--accent-active", "ActiveBrandAccent"],
+  ["--primary-foreground", "на акценте"],
+  ["--success", "success"],
+  ["--warning", "warning"],
+  ["--destructive", "destructive"],
+  ["--info", "info"],
+  ["--on-dark", "on-dark"],
 ] as const
 
 const RADII = [
@@ -21,23 +28,47 @@ const RADII = [
   ["pill", "9999px", "button"],
 ] as const
 
+/**
+ * Карточка токена: плашка красится живой переменной, а подпись показывает
+ * и нормализованное значение (браузер сам переводит oklch в rgb/hex).
+ */
+function TokenCard({ name, label }: { name: string; label: string }) {
+  const ref = React.useRef<HTMLDivElement>(null)
+  const [value, setValue] = React.useState("—")
+
+  React.useEffect(() => {
+    if (!ref.current) return
+    const read = () =>
+      setValue(getComputedStyle(ref.current!).getPropertyValue(name).trim() || "—")
+    read()
+    // Тема меняется классом на <html> — перечитываем при переключении
+    const observer = new MutationObserver(read)
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme"] })
+    return () => observer.disconnect()
+  }, [name])
+
+  return (
+    <div className="overflow-hidden rounded-[var(--radius-control)] border border-border">
+      <div ref={ref} className="h-20" style={{ background: `var(${name})` }} />
+      <div className="grid gap-0.5 bg-card p-2">
+        <span className="text-xs font-medium">{label}</span>
+        <code className="text-[11px] text-muted-foreground">{name}</code>
+        <code className="text-[11px] text-muted-foreground">{value}</code>
+      </div>
+    </div>
+  )
+}
+
 export default function TokensPage() {
   const scale = tokens.color.scales.primary
   return (
     <div className="grid gap-6">
-      <PageHeader title="Токены" hint="Зафиксированы брендбуком. Не хардкодьте цвета — используйте утилиты" />
+      <PageHeader title="Токены" hint="Значения читаются из живых CSS-переменных темы. Не хардкодьте цвета — используйте утилиты" />
 
-      <Demo title="Брендовые токены" note="значения из brand/trikern.json" code={`bg-primary · bg-accent-active · text-success`}>
+      <Demo title="Брендовые токены" note="значение — из getComputedStyle, тема переключаема" code={`bg-primary · bg-accent-active · text-success`}>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {BRAND.map(([name, hex, label]) => (
-            <div key={name} className="overflow-hidden rounded-[var(--radius-control)] border border-border">
-              <div className="h-20" style={{ background: `var(${name})` }} />
-              <div className="grid gap-0.5 bg-card p-2">
-                <span className="text-xs font-medium">{label}</span>
-                <code className="text-[11px] text-muted-foreground">{name}</code>
-                <code className="text-[11px] text-muted-foreground">{hex}</code>
-              </div>
-            </div>
+          {BRAND.map(([name, label]) => (
+            <TokenCard key={name} name={name} label={label} />
           ))}
         </div>
       </Demo>
@@ -50,7 +81,7 @@ export default function TokensPage() {
                 <div className="flex h-24 flex-col items-center justify-end pb-2">
                   <span
                     className="text-[10px] font-medium"
-                    style={{ color: Number(step) >= 500 ? "#fff" : "#1D192B" }}
+                    style={{ color: Number(step) >= 500 ? "var(--primary-foreground)" : "var(--foreground)" }}
                   >
                     {step}
                   </span>
