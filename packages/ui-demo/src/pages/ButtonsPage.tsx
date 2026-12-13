@@ -1,9 +1,30 @@
+import * as React from "react"
+
 import { Badge, Button, cn } from "@trikern/ui"
 
 import { Demo, PageHeader } from "../lib/ui"
 
 const VARIANTS = ["default", "secondary", "outline", "ghost", "link", "destructive"] as const
 const SIZES = ["sm", "md", "lg", "icon"] as const
+
+/** Живой пример: нажали → загрузка → подтверждение. */
+function ActionButton() {
+  const [state, setState] = React.useState<"idle" | "loading" | "success">("idle")
+  return (
+    <Button
+      loading={state === "loading"}
+      success={state === "success"}
+      onClick={() => {
+        setState("loading")
+        // Имитация запроса: 900 мс — типичный ответ API
+        setTimeout(() => setState("success"), 900)
+        setTimeout(() => setState("idle"), 900 + 1600)
+      }}
+    >
+      {state === "success" ? "Готово" : state === "loading" ? "Отправляем" : "Отправить"}
+    </Button>
+  )
+}
 
 export default function ButtonsPage() {
   return (
@@ -48,7 +69,39 @@ export default function ButtonsPage() {
         </div>
       </Demo>
 
-      <Demo title="Button" note="состояния" code={`<Button fullWidth>На всю ширину</Button>`}>
+      <Demo
+        title="Button"
+        note="состояние — часть API, а не ваша забота"
+        code={`<Button loading />\n<Button success>Сохранено</Button>\n<Button disabledReason="Нет прав">Удалить</Button>`}
+      >
+        <div className="grid gap-6">
+          <div className="grid gap-2">
+            <span className="font-mono text-nano uppercase tracking-wider text-muted-foreground">
+              живой переход: нажатие → загрузка → подтверждение
+            </span>
+            <div className="flex flex-wrap items-center gap-3">
+              <ActionButton />
+              <span className="text-small text-muted-foreground">
+                спиннер 900 мс, галочка 1.5 с, затем возврат
+              </span>
+            </div>
+          </div>
+          <div className="grid gap-2">
+            <span className="font-mono text-nano uppercase tracking-wider text-muted-foreground">
+              disabledReason — причина вместо немого disabled
+            </span>
+            <div className="flex flex-wrap items-center gap-3 pt-8">
+              <Button disabledReason="Нужны права администратора">Удалить проект</Button>
+              <Button variant="outline" disabledReason="Сначала сохраните изменения">
+                Опубликовать
+              </Button>
+              <span className="text-small text-muted-foreground">наведите — причина в подсказке</span>
+            </div>
+          </div>
+        </div>
+      </Demo>
+
+      <Demo title="Button" note="ширина и disabled" code={`<Button fullWidth>На всю ширину</Button>`}>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <Button disabled>Отключена</Button>
           <Button variant="outline" disabled>

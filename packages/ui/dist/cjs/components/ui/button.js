@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.buttonVariants = void 0;
 exports.Button = Button;
 const jsx_runtime_1 = require("react/jsx-runtime");
+const React = require("react");
 const react_slot_1 = require("@radix-ui/react-slot");
 const class_variance_authority_1 = require("class-variance-authority");
 const lucide_react_1 = require("lucide-react");
@@ -11,13 +12,26 @@ const utils_1 = require("../../lib/utils.js");
  * Button — основная кнопка бренда.
  *
  * Характер: спокойная поверхность, один герой-цвет, ответ на нажатие
- * быстрее, чем глаз успевает заметить. Дизайн в духе Helium и Revolut:
- * кнопка не «прыгает», а сжимается на 1px и меняет цвет за 90 мс —
- * ощущение скорости даёт именно сжатие, а не длинный градиент.
+ * быстрее, чем глаз успевает заметить. Кнопка не «прыгает» и не съезжает:
+ * нажатие видно цветом за 90 мс. Сдвиг сбивает клик по соседям и читается
+ * как дешёвый эффект.
  *
- * Скорость — из токенов, не «на глаз»:
- *   hover / focus  → --motion-fast (140 мс)
+ * Скорость — из токенов:
  *   нажатие        → --motion-instant (90 мс)
+ *   hover / фокус  → --motion-fast (140 мс)
+ *
+ * ── Чем отличается от shadcn ──────────────────────────────────────────────
+ *
+ * У shadcn Button — это набор классов. Здесь кнопка знает своё состояние:
+ *
+ *   loading        спиннер, блокировка повторного нажатия, aria-busy
+ *   success        галочка на 1.5 с после действия, затем возврат
+ *   disabledReason причина отключения в подсказке вместо немого disabled
+ *
+ * Три состояния — ровно те, которые на каждом экране пишут заново
+ * («а если загрузка? а как показать, что сработало? а почему нельзя?»).
+ * Кнопка берёт их на себя: UX одинаков во всём продукте, а не зависит от
+ * того, вспомнил ли автор экрана.
  *
  * Варианты:
  *   default      герой-цвет (один CTA на экран)
@@ -32,31 +46,28 @@ const utils_1 = require("../../lib/utils.js");
 const buttonVariants = (0, class_variance_authority_1.cva)([
     "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap",
     "font-ui text-base leading-none font-semibold select-none",
-    "rounded-[var(--radius-button,9999px)]",
-    // Форма и цвет переключаются на fast, трансформация — на instant:
-    // сжатие должно быть мгновенным, иначе кнопка «плывёт».
+    "rounded-[var(--radius-button)]",
     "transition-[background-color,border-color,color,opacity]",
     "duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
-    // Нажатие видно цветом и тенью, но кнопка не едет и не масштабируется:
-    // смещение сбивает клик по соседним элементам и выглядит дешёво.
+    // Нажатие отвечает за 90 мс — быстрее, чем глаз успевает заметить
     "active:duration-[var(--motion-instant)]",
     "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/45 focus-visible:ring-offset-0",
+    // aria-disabled, а не disabled: у настоящего disabled браузер не
+    // показывает подсказку, и причина отключения остаётся неизвестной.
+    "aria-disabled:opacity-45 aria-disabled:cursor-not-allowed",
     "disabled:pointer-events-none disabled:opacity-45",
     "aria-invalid:ring-destructive/25 aria-invalid:border-destructive",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-    // Иконки внутри кнопки дышат чуть иначе текста
     "[&_svg]:transition-transform [&_svg]:duration-[var(--motion-instant)]",
 ], {
     variants: {
         variant: {
             default: [
                 "bg-primary text-primary-foreground",
-                // Без тени: кнопку держат цвет и контраст, а не объём. Тень на
-                // интерфейсном элементе — декорация, которая спорит с содержанием
-                // и работает только на одном фоне.
+                // Без тени: кнопку держат цвет и контраст, а не объём.
                 "hover:bg-[color-mix(in_oklab,var(--primary)_92%,white)]",
                 "active:bg-[color-mix(in_oklab,var(--primary)_88%,black)]",
-            ].join(""),
+            ].join(" "),
             secondary: "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklab,var(--secondary)_80%,var(--foreground))]",
             outline: "border border-border bg-card text-foreground hover:bg-accent hover:text-accent-foreground hover:border-[color-mix(in_oklab,var(--border)_60%,var(--foreground))]",
             ghost: "text-foreground hover:bg-accent hover:text-accent-foreground",
@@ -82,7 +93,45 @@ const buttonVariants = (0, class_variance_authority_1.cva)([
     },
 });
 exports.buttonVariants = buttonVariants;
-function Button({ className, variant, size, fullWidth, asChild = false, loading = false, leftIcon, rightIcon, disabled, children, ...props }) {
+/** Длительность подтверждения: дольше — мешает, короче — не заметно. */
+const SUCCESS_MS = 1500;
+function Button({ className, variant, size, fullWidth, asChild = false, loading = false, success = false, disabledReason, leftIcon, rightIcon, disabled, children, successDuration = SUCCESS_MS, onClick, onMouseEnter, onFocus, ...props }) {
     const Comp = asChild ? react_slot_1.Slot : "button";
-    return ((0, jsx_runtime_1.jsx)(Comp, { "data-slot": "button", "data-variant": variant, "data-loading": loading || undefined, className: (0, utils_1.cn)(buttonVariants({ variant, size, fullWidth, className })), disabled: disabled || loading, "aria-busy": loading || undefined, ...props, children: asChild ? (children) : ((0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, { children: [loading ? (0, jsx_runtime_1.jsx)(lucide_react_1.Loader2, { className: "animate-spin", "aria-hidden": true }) : leftIcon, children, !loading && rightIcon] })) }));
+    const [hovered, setHovered] = React.useState(false);
+    // Успех держится недолго и гаснет сам: это подтверждение, а не режим.
+    const [showSuccess, setShowSuccess] = React.useState(success);
+    React.useEffect(() => {
+        if (!success) {
+            setShowSuccess(false);
+            return;
+        }
+        setShowSuccess(true);
+        const t = setTimeout(() => setShowSuccess(false), successDuration);
+        return () => clearTimeout(t);
+    }, [success, successDuration]);
+    // Отключение по причине: клик не проходит, но элемент остаётся
+    // фокусируемым — иначе причину не узнать ни мышью, ни клавиатурой.
+    const blocked = Boolean(disabled || disabledReason);
+    const locked = loading || showSuccess;
+    const handleClick = (e) => {
+        if (blocked || locked) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+        }
+        onClick?.(e);
+    };
+    const button = ((0, jsx_runtime_1.jsx)(Comp, { "data-slot": "button", "data-variant": variant, "data-loading": loading || undefined, "data-success": showSuccess || undefined, className: (0, utils_1.cn)(buttonVariants({ variant, size, fullWidth, className })), disabled: disabled && !disabledReason ? true : undefined, "aria-disabled": blocked && !disabled ? true : undefined, "aria-busy": loading || undefined, onClick: handleClick, onMouseEnter: (e) => {
+            setHovered(true);
+            onMouseEnter?.(e);
+        }, onMouseLeave: () => setHovered(false), onFocus: (e) => {
+            setHovered(true);
+            onFocus?.(e);
+        }, onBlur: () => setHovered(false), ...props, children: asChild ? (children) : ((0, jsx_runtime_1.jsxs)(jsx_runtime_1.Fragment, { children: [loading ? ((0, jsx_runtime_1.jsx)(lucide_react_1.Loader2, { className: "animate-spin motion-reduce:animate-none", "aria-hidden": true })) : showSuccess ? ((0, jsx_runtime_1.jsx)(lucide_react_1.Check, { className: "animate-in zoom-in-50 duration-[var(--motion-fast)]", "aria-hidden": true })) : (leftIcon), children, !loading && !showSuccess && rightIcon] })) }));
+    // Подсказку показываем и при наведении, и при фокусе с клавиатуры —
+    // поэтому оборачиваем в собственный лёгкий тултип, а не полагаемся на
+    // нативный title (он медленный и не стилизуется).
+    if (!disabledReason)
+        return button;
+    return ((0, jsx_runtime_1.jsxs)("span", { className: "relative inline-flex", children: [button, hovered && ((0, jsx_runtime_1.jsx)("span", { role: "tooltip", className: (0, utils_1.cn)("pointer-events-none absolute bottom-[calc(100%+6px)] left-0 z-50", "w-max max-w-xs rounded-[var(--radius-micro)] px-2.5 py-1.5 font-ui text-micro font-medium", "bg-[var(--on-dark)] text-[var(--ink)]", "animate-in fade-in-0 duration-[var(--motion-fast)] ease-[var(--ease-brand)] motion-reduce:animate-none"), children: disabledReason }))] }));
 }

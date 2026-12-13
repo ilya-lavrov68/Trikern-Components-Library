@@ -409,6 +409,24 @@ test('границы задают цвет явно', () => {
   assert(offenders.length === 0, `граница без цвета: ${offenders.slice(0, 4).join(' | ')}`)
 })
 
+test('кнопка знает свои состояния, а не только вид', () => {
+  // Смешанный подход: кнопка умная на один шаг. Три состояния, которые
+  // на каждом экране пишут заново, — loading, success, disabledReason.
+  const button = fs.readFileSync(path.join(UI, 'button.tsx'), 'utf8')
+  assert(/loading\?:\s*boolean/.test(button), 'нет пропа loading')
+  assert(/success\?:\s*boolean/.test(button), 'нет пропа success')
+  assert(/disabledReason\?:\s*string/.test(button), 'нет пропа disabledReason')
+  // Успех обязан гаснуть сам, иначе кнопка залипает в «готово»
+  assert(/setTimeout/.test(button) && /successDuration/.test(button), 'success не сбрасывается по таймеру')
+  // Загрузка обязана блокировать повторное нажатие
+  assert(/locked/.test(button), 'нет блокировки во время loading/success')
+  // Доступность: busy и причина
+  assert(/aria-busy/.test(button), 'нет aria-busy для загрузки')
+  assert(/role="tooltip"/.test(button), 'причина отключения не озвучивается')
+  // aria-disabled вместо disabled: нативная блокировка не даёт показать причину
+  assert(/aria-disabled/.test(button), 'отключение не через aria-disabled')
+})
+
 console.log('\nДвижение')
 
 test('ни одна длительность не превышает 300 мс', () => {
