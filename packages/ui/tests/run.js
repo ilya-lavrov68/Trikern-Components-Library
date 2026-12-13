@@ -468,7 +468,6 @@ test('Table знает плотность и залипающую шапку', (
 test('Dialog держит размер, иконку и не закрывается во время запроса', () => {
   const d = fs.readFileSync(path.join(UI, 'dialog.tsx'), 'utf8')
 
-  // Размер по типу содержимого, а не max-w-lg на каждом окне
   for (const size of ['sm', 'md', 'lg']) {
     assert(d.includes(size + ': "max-w-'), `нет размера ${size}`)
   }
@@ -490,8 +489,31 @@ test('Dialog держит размер, иконку и не закрывает�
     assert(d.includes(tone + ':'), `нет тона ${tone}`)
   }
 
-  // Тени диалогу не нужны: глубина — светлота и граница
   assert(!/shadow-/.test(d), 'у диалога появилась тень')
+})
+
+test('Sheet скругляет только внутреннюю кромку и держит фокус', () => {
+  const sh = fs.readFileSync(path.join(UI, 'sheet.tsx'), 'utf8')
+
+  // Панель прижата к краю экрана: скруглять наружные углы — рисовать их
+  // в пустоте. У правой панели скруглён только левый край.
+  assert(/side: "right", size: "compact"..*rounded-l-/.test(sh) || /rounded-l-\[var\(--radius-panel\)\]/.test(sh), 'нет скругления внутренней кромки')
+  assert(!/^\s*rounded-\[var\(--radius-panel\)\]"?,\s*$/m.test(sh), 'скругление задано на все углы')
+
+  // Размер — через min(), иначе панель шире экрана на телефоне
+  assert(/w-\[min\(/.test(sh), 'ширина без min() — панель вылезет за экран')
+
+  // Прокрутка принадлежит телу
+  assert(/data-slot="sheet-body"/.test(sh), 'нет SheetBody')
+  assert(/onOpenAutoFocus/.test(sh) && /preventDefault/.test(sh), 'фокус не перехвачен на панель')
+
+  // busy: ни Esc, ни клик мимо, ни крестик
+  assert(/busy\?:\s*boolean/.test(sh), 'нет пропа busy')
+  assert((sh.match(/if \(busy\) event\.preventDefault\(\)/g) || []).length === 2, 'Esc и клик мимо не блокируются')
+  assert(/showCloseButton && !busy/.test(sh), 'крестик виден во время запроса')
+
+  // Тени не нужны
+  assert(!/shadow-/.test(sh), 'у панели появилась тень')
 })
 
 

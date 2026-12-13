@@ -2,6 +2,9 @@ import * as React from "react"
 import { Archive, Loader2, Trash2 } from "lucide-react"
 
 import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
   Button,
   Dialog,
   DialogBody,
@@ -31,6 +34,7 @@ import {
   SelectTrigger,
   SelectValue,
   Sheet,
+  SheetBody,
   SheetClose,
   SheetContent,
   SheetDescription,
@@ -119,14 +123,16 @@ export default function OverlaysPage() {
                     <SheetTitle>Панель · {side}</SheetTitle>
                     <SheetDescription>Форма внутри боковой панели.</SheetDescription>
                   </SheetHeader>
-                  <div className="grid gap-4 py-4">
-                    <Field label="Имя">
-                      <Input placeholder="Новый проект" />
-                    </Field>
-                    <Field label="Описание">
-                      <Textarea rows={3} placeholder="Коротко о задаче" />
-                    </Field>
-                  </div>
+                  <SheetBody>
+                    <div className="grid gap-4">
+                      <Field label="Имя">
+                        <Input placeholder="Новый проект" />
+                      </Field>
+                      <Field label="Описание">
+                        <Textarea rows={3} placeholder="Коротко о задаче" />
+                      </Field>
+                    </div>
+                  </SheetBody>
                   <SheetFooter>
                     <SheetClose asChild>
                       <Button variant="ghost">Отмена</Button>
@@ -157,6 +163,14 @@ export default function OverlaysPage() {
             ))}
           </div>
         </div>
+      </Demo>
+
+      <Demo
+        title="Sheet — панель фильтров"
+        note="длинное тело прокручивается, шапка и действия на месте"
+        code={`<SheetContent side="right">\n  <SheetHeader>…</SheetHeader>\n  <SheetBody>…</SheetBody>\n  <SheetFooter>…</SheetFooter>\n</SheetContent>`}
+      >
+        <FiltersSheetDemo />
       </Demo>
 
       <div className="grid gap-6 md:grid-cols-2">
@@ -360,5 +374,131 @@ function LongBodyDialogDemo() {
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  )
+}
+
+const FILTERS = ["Активные", "Архивные", "Черновики", "На паузе", "Завершённые", "Просроченные"]
+
+function FiltersSheetDemo() {
+  const [busy, setBusy] = React.useState(false)
+  const [picked, setPicked] = React.useState<string[]>(["Активные"])
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Sheet>
+        <SheetTrigger asChild>
+          <Button variant="outline">Фильтры</Button>
+        </SheetTrigger>
+        <SheetContent side="right">
+          <SheetHeader>
+            <SheetTitle>Фильтры</SheetTitle>
+            <SheetDescription>Выберите статусы и период.</SheetDescription>
+          </SheetHeader>
+          <SheetBody>
+            <div className="grid gap-4">
+              <div className="flex flex-col gap-2">
+                <span className="text-small font-medium">Статус</span>
+                {FILTERS.map((f) => (
+                  <label key={f} className="flex cursor-pointer items-center gap-2 text-base">
+                    <input
+                      type="checkbox"
+                      className="size-4 accent-[var(--primary)]"
+                      checked={picked.includes(f)}
+                      onChange={(e) =>
+                        setPicked((prev) => (e.target.checked ? [...prev, f] : prev.filter((x) => x !== f)))
+                      }
+                    />
+                    {f}
+                  </label>
+                ))}
+              </div>
+              <Field label="Период" maxLength={40}>
+                <Input placeholder="Например, последний месяц" />
+              </Field>
+              <Field label="Ответственный" maxLength={40}>
+                <Input placeholder="Имя" />
+              </Field>
+              <Field label="Проект" maxLength={40}>
+                <Input placeholder="Название" />
+              </Field>
+              <Field label="Метка" maxLength={40}>
+                <Input placeholder="design" />
+              </Field>
+              <Field label="Сортировка" maxLength={40}>
+                <Input placeholder="По дате" />
+              </Field>
+              <Alert variant="info">
+                <AlertTitle>Плотность vs высота</AlertTitle>
+                <AlertDescription>
+                  Тело прокручивается отдельно: заголовок и кнопки не уезжают, даже когда фильтров
+                  больше, чем помещается.
+                </AlertDescription>
+              </Alert>
+            </div>
+          </SheetBody>
+          <SheetFooter>
+            <SheetClose asChild>
+              <Button variant="ghost">Сбросить</Button>
+            </SheetClose>
+            <Button
+              loading={busy}
+              onClick={() => {
+                setBusy(true)
+                window.setTimeout(() => {
+                  setBusy(false)
+                  toast.success("Фильтры применены")
+                }, 1500)
+              }}
+            >
+              Применить
+            </Button>
+          </SheetFooter>
+        </SheetContent>
+      </Sheet>
+
+      <Sheet>
+        <SheetTrigger asChild>
+          <Button variant="outline">Панель в процессе</Button>
+        </SheetTrigger>
+        <BusySheetDemo />
+      </Sheet>
+    </div>
+  )
+}
+
+function BusySheetDemo() {
+  const [saving, setSaving] = React.useState(false)
+  return (
+    <SheetContent side="right" size="compact" busy={saving}>
+      <SheetHeader>
+        <SheetTitle>{saving ? "Сохраняем…" : "Новая заметка"}</SheetTitle>
+        <SheetDescription>
+          {saving ? "Панель не закроется до конца операции." : "Пока идёт запрос, Esc и клик мимо не работают."}
+        </SheetDescription>
+      </SheetHeader>
+      <SheetBody>
+        <Field label="Текст" maxLength={200}>
+          <Textarea rows={6} placeholder="Что нужно помнить" disabled={saving} />
+        </Field>
+      </SheetBody>
+      <SheetFooter>
+        {saving ? null : (
+          <SheetClose asChild>
+            <Button variant="ghost">Отмена</Button>
+          </SheetClose>
+        )}
+        <Button
+          loading={saving}
+          onClick={() => {
+            setSaving(true)
+            window.setTimeout(() => {
+              setSaving(false)
+              toast.success("Заметка сохранена")
+            }, 1800)
+          }}
+        >
+          Сохранить
+        </Button>
+      </SheetFooter>
+    </SheetContent>
   )
 }
