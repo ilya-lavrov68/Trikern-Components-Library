@@ -1300,6 +1300,42 @@ test('собранный dist не лежит в git', () => {
   }
 })
 
+test('Choice держит связи, а не повторяет разметку', () => {
+  // Смысл компонента один: id генерируется, htmlFor ставится, описание
+  // связывается через aria-describedby. Если хоть одно звено пропадёт,
+  // клик по подписи перестанет работать, а скринридер прочтёт «флажок»
+  // без имени — и это не падает и не видно глазами.
+  const src = fs.readFileSync(path.join(UI, 'choice.tsx'), 'utf8')
+  const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')
+
+  assert(/useId\(\)/.test(code), 'id не генерируется')
+  assert(/htmlFor=\{id\}/.test(code), 'нет htmlFor — подпись не связана с контролом')
+  assert(/aria-describedby/.test(code), 'описание не связано')
+  assert(/disabled/.test(code), 'disabled не доезжает до подписи')
+
+  // Три вида контрола: флажок, переключатель, радиокнопка.
+  for (const k of ['checkbox', 'switch', 'radio']) {
+    assert(new RegExp(`"${k}"`).test(code), `нет вида ${k}`)
+  }
+
+  // Своя разметка не нужна: label берётся пропсом, а не children.
+  assert(/label: React\.ReactNode/.test(src), 'подпись не пропс')
+
+  // Импорт, а не require: файл — ESM, require внутри упадёт в рантайме.
+  assert(!/require\(/.test(code), 'require внутри ESM-модуля')
+  assert(/from "\.\/checkbox"/.test(code), 'Checkbox не импортирован')
+})
+
+test('ChoiceGroup: ошибка принадлежит группе, а не флажку', () => {
+  const src = fs.readFileSync(path.join(UI, 'choice.tsx'), 'utf8')
+  const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')
+  // «Выберите хотя бы один» относится ко всем сразу: role=group,
+  // подпись через aria-labelledby, ошибка через role=alert.
+  assert(/role="group"/.test(code), 'нет role=group')
+  assert(/aria-labelledby/.test(code), 'группа не связана с подписью')
+  assert(/role="alert"/.test(code), 'ошибка группы не объявляется')
+})
+
 // ── Итог ────────────────────────────────────────────────────────────────────
 const total = passed + failures.length
 console.log(`\n${passed}/${total} тестов прошло`)

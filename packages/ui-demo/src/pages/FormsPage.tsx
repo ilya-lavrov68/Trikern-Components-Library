@@ -1,6 +1,8 @@
 import * as React from "react"
 
 import {
+  Choice,
+  ChoiceGroup,
   Checkbox,
   Field,
   Input,
@@ -23,6 +25,8 @@ export default function FormsPage() {
   const [agreed, setAgreed] = React.useState(true)
   const [beta, setBeta] = React.useState(false)
   const [density, setDensity] = React.useState("comfortable")
+
+  const [channels, setChannels] = React.useState<string[]>(["mail"])
 
   return (
     <div className="grid gap-8">
@@ -118,41 +122,48 @@ export default function FormsPage() {
       </Demo>
 
       <div className="grid gap-6 md:grid-cols-2">
-        <Demo title="Checkbox" note="controlled и uncontrolled" code={`<Checkbox checked={v} onCheckedChange={setV} />`}>
+        <Demo
+          title="Choice"
+          note="флажок + подпись одной строкой: id, htmlFor и описание держит компонент"
+          code={`<Choice label="Текст" description="Пояснение" onCheckedChange={setV} />`}
+        >
           <div className="grid gap-4">
-            <div className="flex items-center gap-2">
-              <Checkbox id="digest" checked={agreed} onCheckedChange={(v) => setAgreed(Boolean(v))} />
-              <Label htmlFor="digest">Присылать дайджест (controlled: {String(agreed)})</Label>
-            </div>
-            <div className="flex items-center gap-2">
-              <Checkbox id="terms" defaultChecked />
-              <Label htmlFor="terms">Принять условия (uncontrolled)</Label>
-            </div>
-            <div className="flex items-center gap-2">
-              <Checkbox id="disabled" disabled />
-              <Label htmlFor="disabled" className="text-muted-foreground">
-                Недоступен
-              </Label>
-            </div>
+            <Choice
+              label={`Присылать дайджест (controlled: ${String(agreed)})`}
+              checked={agreed}
+              onCheckedChange={setAgreed}
+            />
+            <Choice
+              label="Принять условия (uncontrolled)"
+              description="Подпись целиком — область нажатия, а не квадрат 16px."
+              defaultChecked
+            />
+            <Choice label="Недоступен" disabled description="Описание тоже приглушено." />
+            <Choice label="Ошибка" invalid description="Отмеченный флажок нельзя снять." />
           </div>
         </Demo>
 
-        <Demo title="Switch" note="включение чего-то" code={`<Switch checked={v} onCheckedChange={setV} />`}>
+        <Demo
+          title="Choice kind=switch"
+          note="переключатель: тот же компонент, другой вид"
+          code={`<Choice kind="switch" label="Бета-функции" />`}
+        >
           <div className="grid gap-4">
-            <div className="flex items-center gap-2">
-              <Switch id="b" checked={beta} onCheckedChange={setBeta} />
-              <Label htmlFor="b">Бета-функции ({beta ? "вкл" : "выкл"})</Label>
-            </div>
-            <div className="flex items-center gap-2">
-              <Switch id="b2" defaultChecked />
-              <Label htmlFor="b2">По умолчанию включён</Label>
-            </div>
-            <div className="flex items-center gap-2">
-              <Switch id="b3" disabled />
-              <Label htmlFor="b3" className="text-muted-foreground">
-                Недоступен
-              </Label>
-            </div>
+            <Choice
+              kind="switch"
+              label={`Бета-функции (${beta ? "вкл" : "выкл"})`}
+              checked={beta}
+              onCheckedChange={setBeta}
+            />
+            <Choice kind="switch" label="По умолчанию включён" defaultChecked />
+            <Choice kind="switch" label="Недоступен" disabled />
+            <Choice
+              kind="switch"
+              label="Уведомления на почту"
+              controlSide="end"
+              description="Контрол справа: для длинных подписей в списках настроек."
+              defaultChecked
+            />
           </div>
         </Demo>
       </div>
@@ -177,6 +188,32 @@ export default function FormsPage() {
 
       <Separator />
 
+      <Demo
+        title="ChoiceGroup"
+        note="ошибка группы: «выберите хотя бы один» относится ко всем"
+        code={`<ChoiceGroup label="Каналы" error={!any && "Выберите хотя бы один"}>`}
+      >
+        <ChoiceGroup
+          label="Каналы уведомлений"
+          error={channels.length === 0 ? "Выберите хотя бы один канал" : undefined}
+        >
+          {[
+            ["mail", "Почта"],
+            ["push", "Пуш"],
+            ["sms", "СМС"],
+          ].map(([v, l]) => (
+            <Choice
+              key={v}
+              label={l}
+              checked={channels.includes(v)}
+              onCheckedChange={(on: boolean) =>
+                setChannels((prev) => (on ? [...prev, v] : prev.filter((x) => x !== v)))
+              }
+            />
+          ))}
+        </ChoiceGroup>
+      </Demo>
+
       <Demo title="Форма целиком" note="как это выглядит в реальном экране" code="Field + Select + Checkbox + Button">
         <form
           className="grid max-w-lg gap-5"
@@ -198,10 +235,7 @@ export default function FormsPage() {
               </SelectContent>
             </Select>
           </Field>
-          <div className="flex items-center gap-2">
-            <Checkbox id="notify" defaultChecked />
-            <Label htmlFor="notify">Уведомлять о релизах</Label>
-          </div>
+          <Choice label="Уведомлять о релизах" defaultChecked />
         </form>
       </Demo>
     </div>

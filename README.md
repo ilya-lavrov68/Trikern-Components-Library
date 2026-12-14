@@ -6,7 +6,7 @@
 
 **Дизайн-система на React + Tailwind. Написана руками, под один бренд.**
 
-[![Компоненты](https://img.shields.io/badge/компонентов-69-1957FB?style=flat-square)](packages/ui)
+[![Компоненты](https://img.shields.io/badge/компонентов-70-1957FB?style=flat-square)](packages/ui)
 [![Тесты](https://img.shields.io/badge/тесты-22%2F22-4ADE80?style=flat-square)](packages/ui/tests/run.js)
 [![Лицензия](https://img.shields.io/badge/лицензия-MIT-8EADFF?style=flat-square)](LICENSE)
 
@@ -58,7 +58,7 @@ Browser и Revolut. Отсюда три правила, которые держ�
 
 | Пакет | Что это |
 |---|---|
-| <img src="site/assets/favicon.svg" width="20" align="top" /> **[`@trikern/ui`](packages/ui)** | Библиотека: 69 компонентов и 9 блоков, токены, логотип, градиентный фон. Обычный исходник |
+| <img src="site/assets/favicon.svg" width="20" align="top" /> **[`@trikern/ui`](packages/ui)** | Библиотека: 70 компонентов и 9 блоков, токены, логотип, градиентный фон. Обычный исходник |
 | [`@trikern/ui-demo`](packages/ui-demo) | Витрина → GitHub Pages |
 
 ```
@@ -247,7 +247,7 @@ npm run demo:build   # сборка витрины в packages/ui-demo/dist
 ```
 packages/
 ├─ ui/                        @trikern/ui — библиотека
-│  ├─ src/components/ui/      69 компонентов, исходник правится руками
+│  ├─ src/components/ui/      70 компонентов, исходник правится руками
 │  ├─ src/styles.css          токены: цвет, радиусы, движение, прокрутка
 │  ├─ brand/trikern.json      справка по бренду (не конфиг генератора)
 │  ├─ tests/run.js            тесты инвариантов
