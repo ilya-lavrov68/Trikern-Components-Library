@@ -9,7 +9,7 @@ const STATS = [
   { value: "70", label: "компонентов" },
   { value: "9", label: "блоков" },
   { value: "332", label: "экспорта" },
-  { value: "79", label: "тестов" },
+  { value: "80", label: "тестов" },
 ]
 
 const FEATURES = [
@@ -27,7 +27,7 @@ const FEATURES = [
   },
   {
     title: "Градиент на hazeglow",
-    body: "Свой GLSL не пишем: фон рисует hazeglow, а BrandShader передаёт ему палитру из токенов и держит стабильный API.",
+    body: "Свой GLSL не пишем: фон рисует hazeglow по конфигу из его генератора, а BrandShader разворачивает share-строку и держит стабильный API.",
   },
 ]
 

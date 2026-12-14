@@ -86,9 +86,9 @@ import { Button, Card, CardHeader, CardTitle, CardContent } from "@trikern/ui";
 - **`<Toaster/>` и Radix-порталы рендерятся только на клиенте.** В SSR их нет —
   это нормально, уведомления появляются после гидрации. Не оборачивай `<Toaster/>`
   в проверки `typeof window` — он сам это делает.
-- `BrandShader` требует WebGL2; без него пакет сам отдаёт CSS-фолбэк
-  (`canvas[data-fallback="css"]` + CSS-градиент). Проп `paused` **не рендерит**
-  канвас вовсе — это способ сделать статичный SSR-снапшот.
+- `BrandShader` требует WebGL2; без него обёртка рисует CSS-приближение из
+  токенов `--shader-*`. Проп `paused` **не рендерит** канвас вовсе — это способ
+  сделать статичный SSR-снапшот.
 
 ## 3. Чего не делать
 
@@ -243,8 +243,11 @@ const ref = React.useRef<BrandShaderHandle>(null);
 <BrandShader ref={ref} background={false} introOnMount paused={false} />
 ref.current?.emphasize();
 ```
-Пропсы `BrandShader`: `palette` (переопределение цветов), `background`
-(фиксирует канвас на весь экран), `introOnMount`, `paused`. Ref даёт
+Конфиг градиента — share-строка из https://hazeglow.dev/generator (`#c=…`),
+лежит в `brand-shader.tsx` как `HAZEGLOW_SHARE` и разворачивается `decodeConfig`;
+поля руками не пишутся — другая строка из генератора. Пропсы `BrandShader`:
+`grain`, `speed`, `background` (фиксирует канвас на весь экран), `introOnMount`,
+`paused`. Ref даёт
 `{ intro(), emphasize() }`. `<BrandMark variant="brand|dark|light|mono|outline"
 size={40} withWordmark />` — логотип-сквиркл, векторный, без растра.
 

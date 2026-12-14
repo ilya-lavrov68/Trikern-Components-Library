@@ -220,7 +220,7 @@ export default function DataPage() {
           <Accordion type="single" collapsible defaultValue="a1">
             <AccordionItem value="a1">
               <AccordionTrigger>Что внутри пакета?</AccordionTrigger>
-              <AccordionContent>31 компонент, токены, логотип и градиентный фон на hazeglow.</AccordionContent>
+              <AccordionContent>70 компонентов, 9 блоков, токены, логотип и градиентный фон на hazeglow.</AccordionContent>
             </AccordionItem>
             <AccordionItem value="a2">
               <AccordionTrigger>Какие форматы сборки?</AccordionTrigger>

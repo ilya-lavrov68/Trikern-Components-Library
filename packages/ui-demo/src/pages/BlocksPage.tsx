@@ -139,7 +139,7 @@ export default function BlocksPage() {
                   badge: "Популярный",
                   featured: true,
                   features: [
-                    { label: "Все 60 компонентов" },
+                    { label: "Все 70 компонентов" },
                     { label: "Блоки страниц" },
                     { label: "Тема: светлая и тёмная" },
                   ],

@@ -22,9 +22,10 @@
 глубины.
 
 **Градиентный фон рисует [`hazeglow`](https://github.com/hazeglow/hazeglow).**
-Свой GLSL в пакете не пишется: `BrandShader` — обёртка, которая передаёт
-hazeglow палитру из токенов темы и держит стабильный API (`intro`,
-`emphasize`).
+Свой GLSL в пакете не пишется. Конфиг собирается в
+[генераторе hazeglow](https://hazeglow.dev/generator): в `brand-shader.tsx`
+лежит share-строка из ссылки `#c=…` и разворачивается `decodeConfig`.
+`BrandShader` — обёртка со стабильным API (`intro`, `emphasize`).
 
 ## С чего начать
 
@@ -116,10 +117,11 @@ import { Button, Card, CardHeader, CardTitle, BrandShader } from "@trikern/ui";
 
 ## Особенности
 
-- **`BrandShader`** — WebGL2, «плотная старая бумага» в цветах бренда:
-  domain-warped gradient noise, две октавы зерна и растянутые волокна,
-  смешивание палитры в Oklab. Состояния `intro`/`emphasize`, пауза вне
-  вьюпорта, статичный кадр при `prefers-reduced-motion`, CSS-фолбэк без WebGL.
+- **`BrandShader`** — WebGL2-градиент на hazeglow по конфигу владельца из
+  генератора: форма blob, палитра из шести цветов, зерно и медленный drift,
+  смешивание в Oklab. Состояния `intro`/`emphasize`, пауза вне вьюпорта,
+  статичный кадр при `prefers-reduced-motion`, CSS-фолбэк из токенов
+  `--shader-*` без WebGL.
 - **`Toaster`** (sonner) и Radix-порталы рендерятся только на клиенте — в SSR
   их нет. В Next.js это нормально: уведомления появляются после гидрации.
 - **`DropdownMenu`** открывается по `pointerdown`, а не `click`.

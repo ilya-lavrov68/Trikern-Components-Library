@@ -25,16 +25,13 @@
   },
   "shader": {
     "provider": "hazeglow",
-    "note": "Свой GLSL не пишем. За градиентный фон отвечает пакет hazeglow (WebGL2). BrandShader — только обёртка: палитра из токенов темы, intro, emphasize.",
-    "presetShape": "mesh",
-    "paletteTokens": [
-      "--shader-deep",
-      "--primary",
-      "--shader-mid",
-      "--shader-highlight"
-    ],
+    "note": "Свой GLSL не пишем. Конфиг градиента собран владельцем в https://hazeglow.dev/generator и лежит в brand-shader.tsx share-строкой HAZEGLOW_SHARE; поля руками не правятся. BrandShader — обёртка: intro, emphasize, CSS-фолбэк без WebGL2.",
+    "shape": "blob",
+    "palette": ["#050e7a", "#1232e0", "#2a52f0", "#8f9cf4", "#4754ff", "#e59cf4"],
+    "background": "#000000",
     "motion": "drift",
-    "grain": 0.42
+    "speed": 1,
+    "grain": 0.312
   },
   "color": {
     "primary": "#1957FB",

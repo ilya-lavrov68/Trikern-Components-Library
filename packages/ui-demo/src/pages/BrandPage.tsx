@@ -58,7 +58,7 @@ export default function BrandPage() {
 
       <Demo
         title="BrandShader"
-        note="hazeglow: WebGL2-меш в цветах темы, зерно и мягкое движение"
+        note="hazeglow по конфигу из генератора: форма blob, шесть цветов, зерно и медленный drift"
         code={`const ref = useRef<BrandShaderHandle>(null)\n<BrandShader ref={ref} introOnMount />\nref.current?.emphasize()`}
       >
         <div className="grid gap-4">
@@ -68,7 +68,7 @@ export default function BrandPage() {
               {/* drop-shadow здесь — не глубина, а контраст: белый текст на
                 насыщенном градиенте без него местами проваливается. */}
             <span className="font-heading text-h2 font-bold">Градиент бренда</span>
-              <span className="text-base text-white/70">hazeglow, grain, drift</span>
+              <span className="text-base text-white/70">hazeglow: blob, grain 0.312, drift</span>
             </div>
           </div>
           <div className="flex flex-wrap gap-2">

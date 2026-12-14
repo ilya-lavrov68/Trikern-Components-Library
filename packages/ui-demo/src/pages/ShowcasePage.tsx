@@ -66,7 +66,7 @@ const CHART_CONFIG = {
 const SLIDES = [
   { title: "Бренд", body: "Логотип дизайнера встроен как есть — цвета не нормализуются." },
   { title: "Токены", body: "Акцент #1957FB финальный, шкала построена вокруг него." },
-  { title: "Компоненты", body: "71 компонент: от Button до Trace для агентов." },
+  { title: "Компоненты", body: "70 компонентов: от Button до Trace для агентов." },
 ]
 
 export default function ShowcasePage() {

@@ -8,7 +8,7 @@
 
 [![Компоненты](https://img.shields.io/badge/компонентов-70-1957FB?style=flat-square)](packages/ui)
 [![Блоки](https://img.shields.io/badge/блоков-9-1957FB?style=flat-square)](packages/ui/src/components/blocks)
-[![Тесты](https://img.shields.io/badge/тесты-79%2F79-4ADE80?style=flat-square)](packages/ui/tests/run.js)
+[![Тесты](https://img.shields.io/badge/тесты-80%2F80-4ADE80?style=flat-square)](packages/ui/tests/run.js)
 [![Лицензия](https://img.shields.io/badge/лицензия-MIT-8EADFF?style=flat-square)](LICENSE)
 
 [**Витрина компонентов**](https://ilya-lavrov68.github.io/Trikern-Components-Library/),
@@ -228,7 +228,12 @@ CSS-переменные. Тёмная тема включается класс�
 
 **За шейдеры отвечает [`hazeglow`](https://github.com/hazeglow/hazeglow), не мы.**
 Свой GLSL не пишем и не поддерживаем. `hazeglow` — WebGL2-рендерер
-меш-градиентов с зерном и мягким движением, ~13 КБ, смешивает цвета в Oklab.
+градиентных фонов с зерном и мягким движением, ~13 КБ, смешивает цвета в Oklab.
+
+**Конфиг градиента собирается в [генераторе hazeglow](https://hazeglow.dev/generator)**,
+а не пишется руками: в `brand-shader.tsx` лежит share-строка из ссылки `#c=…`
+и разворачивается `decodeConfig` из пакета. Другой градиент — собрать в
+генераторе и заменить строку.
 
 `BrandShader` — тонкая обёртка, чтобы страницы не зависели от деталей пакета:
 
@@ -238,10 +243,10 @@ CSS-переменные. Тёмная тема включается класс�
 <BrandShader grain={0.3} speed={0.4} />
 ```
 
-Палитра берётся из токенов темы (`--primary`, `--shader-*`), поэтому фон сам
-следует за светлой и тёмной темой и не содержит зашитых цветов. Если WebGL2
-недоступен или устройство рисует программно, обёртка показывает тот же
-градиент обычным CSS — контент никогда не остаётся на пустом фоне.
+Если WebGL2 недоступен или устройство рисует программно, обёртка показывает
+приближение градиента обычным CSS из токенов `--shader-*` (они совпадают с
+палитрой конфига, это проверяет тест) — контент никогда не остаётся на
+пустом фоне.
 
 ---
 
@@ -249,7 +254,7 @@ CSS-переменные. Тёмная тема включается класс�
 
 ```bash
 npm run build        # packages/ui: tsc (esm + cjs) + dist/styles.css
-npm test             # 75 инвариантов исходников
+npm test             # 80 инвариантов исходников
 npm run demo         # витрина на :5173 — требует npm run build до запуска
 npm run typecheck    # ui + ui-demo
 npm run demo:build   # сборка витрины в packages/ui-demo/dist
@@ -296,7 +301,7 @@ packages/
 │  ├─ src/components/blocks/    9 блоков страниц
 │  ├─ src/styles.css            токены: цвет, радиусы, движение, прокрутка
 │  ├─ brand/trikern.json        справка по бренду (не конфиг генератора)
-│  ├─ tests/run.js              75 тестов инвариантов
+│  ├─ tests/run.js              80 тестов инвариантов
 │  └─ dist/                     сборка, НЕ коммитится (npm run build)
 ├─ ui-demo/                     витрина → GitHub Pages
 scripts/

@@ -393,15 +393,65 @@ test('каждый интерактивный компонент имеет hove
   assert(missing.length === 0, `нет hover: ${missing.join(', ')}`)
 })
 
-test('шейдер выставляет буфер канваса по контейнеру', () => {
-  // hazeglow читает размер из атрибутов canvas, а не из CSS. Без явной
-  // подгонки канвас остаётся 300×150 и растягивается стилями — картинка
-  // мутная. Проверяем, что обёртка это делает и следит за ресайзом.
+test('градиент бренда — конфиг владельца из генератора hazeglow', () => {
+  // Владелец собрал градиент в hazeglow.dev/generator и прислал share-ссылку
+  // #c=<base64>. Строка хранится как есть и разворачивается decodeConfig
+  // из пакета; поля руками не пишутся (hazeglow: «pick a config, don't
+  // write one field by field»).
+  //
+  // Раньше здесь стоял самодельный конфиг shape:"mesh" с пустым mesh:
+  // у mesh цвета берутся из точек mesh, palette игнорируется — на экране
+  // оставался пустой холст. Этот тест не даёт вернуть пустой шейп и
+  // сверяет CSS-фолбэк с палитрой конфига.
   const shader = fs.readFileSync(path.join(UI, 'brand-shader.tsx'), 'utf8')
-  assert(/devicePixelRatio/.test(shader), 'не учитывается DPR')
-  assert(/ResizeObserver/.test(shader), 'нет слежения за размером контейнера')
-  assert(/canvas\.width\s*=/.test(shader), 'буфер канваса не выставляется')
-  assert(/canvas\.height\s*=/.test(shader), 'высота буфера не выставляется')
+  const m = shader.match(/HAZEGLOW_SHARE\s*=\s*"([A-Za-z0-9_-]+)"/)
+  assert(m, 'нет share-строки HAZEGLOW_SHARE')
+  const share = m[1]
+  const config = JSON.parse(Buffer.from(share, 'base64url').toString('utf8'))
+  assert(config.version === 1, 'version должен быть 1')
+  assert(
+    ['pill', 'band', 'blob', 'ring', 'mesh'].includes(config.shape),
+    `неизвестная форма ${config.shape}`,
+  )
+  assert(
+    config.shape !== 'mesh' || (Array.isArray(config.mesh) && config.mesh.length > 0),
+    'shape "mesh" без точек: цвета берутся из mesh, palette игнорируется — пустой холст',
+  )
+  assert(Array.isArray(config.palette) && config.palette.length >= 2, 'палитра пуста')
+  assert(shader.includes('decodeConfig'), 'конфиг не разворачивается через decodeConfig')
+  // Строка каноническая: encodeConfig возвращает ту же, значит градиент
+  // открывается в генераторе обратно без потерь.
+  assert(
+    Buffer.from(JSON.stringify(config)).toString('base64url') === share,
+    'строка не каноническая: encodeConfig её не воспроизведёт',
+  )
+  // CSS-фолбэк без WebGL2 рисует те же цвета: токены --shader-* обязаны
+  // совпадать с палитрой и фоном конфига.
+  const rootBlock = styles.slice(styles.indexOf(':root {'), styles.indexOf('.dark,'))
+  const bg = rootBlock.match(/--shader-bg:\s*(#[0-9a-fA-F]{6})/)?.[1]
+  assert(bg, 'нет --shader-bg')
+  assert(
+    bg.toLowerCase() === String(config.background).toLowerCase(),
+    `--shader-bg ${bg} ≠ фону конфига ${config.background}`,
+  )
+  const tokens = [...rootBlock.matchAll(/--shader-(\d+):\s*(#[0-9a-fA-F]{6})/g)]
+    .sort((a, b) => Number(a[1]) - Number(b[1]))
+    .map((x) => x[2].toLowerCase())
+  const palette = config.palette.map((c) => String(c).toLowerCase())
+  assert(
+    JSON.stringify(tokens) === JSON.stringify(palette),
+    `токены ${tokens.join(' ')} ≠ палитре ${palette.join(' ')}`,
+  )
+})
+
+test('шейдер не переписывает буфер канваса — размером владеет hazeglow', () => {
+  // В hazeglow 0.6.1 ResizeObserver и DPR (≤2) внутри компонента: он сам
+  // выставляет canvas.width/height по контейнеру. Ручная подгонка поверх
+  // этого — гонка с пакетом, а не исправление. Проверяем, что её нет.
+  const shader = fs.readFileSync(path.join(UI, 'brand-shader.tsx'), 'utf8')
+  const code = shader.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '')
+  assert(!/canvas\.width\s*=/.test(code), 'ручная подгонка canvas.width поверх hazeglow')
+  assert(!/ResizeObserver/.test(code), 'свой ResizeObserver поверх hazeglow')
 })
 
 test('в интерфейсе нет теней', () => {
