@@ -3,13 +3,13 @@
  * scripts/finalize-dist.js
  *
  * Пост-обработка сборки `@trikern/ui` — то, что TypeScript сам не делает.
- * Запускается после двух прогонов tsc (esm + cjs).
+ * Запускается после прогона tsc (только ESM: пакет ESM-only, потому что
+ * @solar-icons/react и hazeglow отдают лишь import-условие).
  *
  * 1. styles.css       src/styles.css → dist/styles.css
  * 2. ESM-импорты      дописывает `.js` (Node ESM требует расширение)
- * 3. CJS типы         те же ссылки в .d.ts (иначе tsc не находит файл)
- * 4. source maps      убирает: пути вели в ../../src и торчали наружу
- * 5. type=commonjs    package.json внутри dist/cjs
+ * 3. source maps      убирает: пути вели в ../../src и торчали наружу
+ * 4. dist/cjs         удаляет устаревшую папку от прежней dual-сборки
  *
  * Зачем отдельный скрипт: раньше это жило в сборщике пакета, который тянул
  * за собой генератор брендбука. Генератора больше нет, а пост-обработка
@@ -21,6 +21,7 @@ const path = require('node:path');
 const PKG = path.resolve(__dirname, '..', 'packages', 'ui');
 const DIST = path.join(PKG, 'dist');
 const ESM = path.join(DIST, 'esm');
+/** Остаток прежней dual-сборки; только для удаления. */
 const CJS = path.join(DIST, 'cjs');
 const STYLES_SRC = path.join(PKG, 'src', 'styles.css');
 
@@ -77,7 +78,7 @@ function stripSourceMaps(dir) {
 
 function main() {
   if (!fs.existsSync(DIST)) {
-    console.error('✗ dist не собран: сначала tsc -p tsconfig.esm.json && tsconfig.cjs.json');
+    console.error('✗ dist не собран: сначала tsc -p tsconfig.esm.json');
     process.exit(1);
   }
 
@@ -88,17 +89,17 @@ function main() {
   const esmFixed = addJsExtensions(ESM);
   if (esmFixed) console.log(`ESM: .js дописан в ${esmFixed} файлах dist/esm`);
 
-  const cjsTyped = addJsExtensions(CJS);
-  if (cjsTyped) console.log(`CJS: типы поправлены в ${cjsTyped} файлах dist/cjs`);
-
+  // Пакет ESM-only: папка от прежней CJS-сборки в dist не должна
+  // пережить пересборку и уехать в тарболл — убираем её, если она есть.
   if (fs.existsSync(CJS)) {
-    fs.writeFileSync(path.join(CJS, 'package.json'), '{ "type": "commonjs" }\n', 'utf8');
+    fs.rmSync(CJS, { recursive: true, force: true });
+    console.log('Устаревшая dist/cjs удалена');
   }
 
-  const maps = stripSourceMaps(ESM) + stripSourceMaps(CJS);
+  const maps = stripSourceMaps(ESM);
   if (maps) console.log(`Карты исходников убраны из dist: ${maps} файлов`);
 
-  console.log('dist готов: esm + cjs + styles.css');
+  console.log('dist готов: esm + styles.css');
 }
 
 main();

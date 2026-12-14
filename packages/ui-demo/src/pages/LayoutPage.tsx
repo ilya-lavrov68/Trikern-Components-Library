@@ -1,5 +1,12 @@
 import * as React from "react"
-import { ChevronDown } from "lucide-react"
+import {
+  AltArrowDownIcon,
+  ChecklistIcon,
+  FolderIcon,
+  SettingsIcon,
+  UsersGroupRoundedIcon,
+  WidgetIcon,
+} from "@solar-icons/react/linear"
 import {
   AspectRatio,
   Button,
@@ -58,12 +65,14 @@ export default function LayoutPage() {
 
       <Demo
         title="Sidebar"
-        note="боковая навигация — попробуйте свернуть"
+        note="боковая навигация: сворачивается в иконки, на узком экране — Sheet"
         code={`<SidebarProvider>
   <Sidebar>
     <SidebarMenu>
       <SidebarMenuItem>
-        <SidebarMenuButton isActive>Обзор</SidebarMenuButton>
+        <SidebarMenuButton isActive tooltip="Обзор">
+          <WidgetIcon /><span>Обзор</span>
+        </SidebarMenuButton>
       </SidebarMenuItem>
     </SidebarMenu>
   </Sidebar>
@@ -82,16 +91,23 @@ export default function LayoutPage() {
                   <SidebarGroupLabel>Работа</SidebarGroupLabel>
                   <SidebarMenu>
                     <SidebarMenuItem>
-                      <SidebarMenuButton isActive>Обзор</SidebarMenuButton>
+                      <SidebarMenuButton isActive tooltip="Обзор">
+                        <WidgetIcon />
+                        <span>Обзор</span>
+                      </SidebarMenuButton>
                     </SidebarMenuItem>
                     <SidebarMenuItem>
-                      <SidebarMenuButton>
-                        Задачи
+                      <SidebarMenuButton tooltip="Задачи">
+                        <ChecklistIcon />
+                        <span>Задачи</span>
                         <SidebarMenuBadge>4</SidebarMenuBadge>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                     <SidebarMenuItem>
-                      <SidebarMenuButton>Файлы</SidebarMenuButton>
+                      <SidebarMenuButton tooltip="Файлы">
+                        <FolderIcon />
+                        <span>Файлы</span>
+                      </SidebarMenuButton>
                     </SidebarMenuItem>
                   </SidebarMenu>
                 </SidebarGroup>
@@ -100,19 +116,28 @@ export default function LayoutPage() {
                   <SidebarGroupLabel>Команда</SidebarGroupLabel>
                   <SidebarMenu>
                     <SidebarMenuItem>
-                      <SidebarMenuButton>Участники</SidebarMenuButton>
+                      <SidebarMenuButton tooltip="Участники">
+                        <UsersGroupRoundedIcon />
+                        <span>Участники</span>
+                      </SidebarMenuButton>
                     </SidebarMenuItem>
                   </SidebarMenu>
                 </SidebarGroup>
               </SidebarContent>
               <SidebarFooter>
-                <SidebarMenuButton>Настройки</SidebarMenuButton>
+                <SidebarMenuButton tooltip="Настройки">
+                  <SettingsIcon />
+                  <span>Настройки</span>
+                </SidebarMenuButton>
               </SidebarFooter>
             </Sidebar>
-            <SidebarInset className="p-4">
-              <p className="text-base text-muted-foreground">
-                В свёрнутом виде подписи остаются для скринридера (sr-only) — иконка без текста нечитаема.
-              </p>
+            <SidebarInset className="gap-3 p-4">
+              <div className="flex items-center gap-2">
+                <SidebarTrigger className="md:hidden" />
+                <span className="text-base text-muted-foreground">
+                  Сверните панель кнопкой в её шапке или Cmd/Ctrl+B — подписи останутся у скринридера, а иконки получат подсказки.
+                </span>
+              </div>
             </SidebarInset>
           </SidebarProvider>
         </div>
@@ -154,7 +179,7 @@ export default function LayoutPage() {
 
           <div>
             <p className="mb-2 font-mono text-micro text-muted-foreground">с разделителями и align="start"</p>
-            <ItemGroup className="rounded-[var(--radius-item)] border">
+            <ItemGroup className="rounded-[var(--radius-item)] border border-border">
               {PEOPLE.slice(0, 2).map((p, i) => (
                 <React.Fragment key={p.name}>
                   {i > 0 && <ItemSeparator />}
@@ -201,7 +226,7 @@ export default function LayoutPage() {
         note="тонкий ползунок вместо системного"
         code={`<ScrollArea className="h-40"><div className="p-4">…</div></ScrollArea>`}
       >
-        <ScrollArea className="h-40 rounded-[var(--radius-item)] border">
+        <ScrollArea className="h-40 rounded-[var(--radius-item)] border border-border">
           <div className="grid gap-3 p-4">
             {Array.from({ length: 12 }, (_, i) => (
               <p key={i} className="text-base">
@@ -224,7 +249,7 @@ export default function LayoutPage() {
           <CollapsibleTrigger asChild>
             <Button variant="outline" className="justify-between">
               Технические детали
-              <ChevronDown
+              <AltArrowDownIcon
                 aria-hidden
                 className={cn(
                   "size-4 text-muted-foreground motion-safe:transition-transform",
@@ -234,7 +259,7 @@ export default function LayoutPage() {
             </Button>
           </CollapsibleTrigger>
           <CollapsibleContent>
-            <div className="mt-2 grid gap-2 rounded-[var(--radius-item)] border bg-muted/40 p-3 text-base">
+            <div className="mt-2 grid gap-2 rounded-[var(--radius-item)] border border-border bg-muted/40 p-3 text-base">
               <p>Высота измеряется через --radix-collapsible-content-height, поэтому длина текста не важна.</p>
               <p className="text-muted-foreground">Анимация отключается при prefers-reduced-motion.</p>
             </div>
@@ -244,7 +269,7 @@ export default function LayoutPage() {
 
       <div className="grid gap-6 md:grid-cols-2">
         <Demo title="AspectRatio" note="пропорции без скачков вёрстки" code={`<AspectRatio ratio={16 / 9}>…</AspectRatio>`}>
-          <div className="rounded-[var(--radius-item)] border border-dashed p-3">
+          <div className="rounded-[var(--radius-item)] border border-border border-dashed p-3">
             <AspectRatio ratio={16 / 9} className="overflow-hidden rounded-[var(--radius-item)] bg-primary/10">
               <div className="grid h-full w-full place-items-center text-base text-primary">16 : 9</div>
             </AspectRatio>

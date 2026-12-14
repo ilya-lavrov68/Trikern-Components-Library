@@ -1,10 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { PanelLeft } from "lucide-react"
+import { Slot } from "@radix-ui/react-slot"
+import { PanelLeftCloseIcon, PanelLeftOpenIcon } from "@solar-icons/react/linear"
 
 import { cn } from "../../lib/utils"
 import { Button } from "./button"
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "./sheet"
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./tooltip"
 
 /**
  * Sidebar — боковая навигация приложения.
@@ -24,11 +27,15 @@ import { Button } from "./button"
  *     <main><SidebarTrigger /><PageContent /></main>
  *   </SidebarProvider>
  *
- * Сворачивается в иконки на средних экранах и уезжает за край на мобильном
- * (состояние — в SidebarProvider, доступно через useSidebar).
+ * На десктопе сворачивается в иконки (collapsible="icon", по умолчанию) или
+ * уезжает целиком (collapsible="offcanvas"); на узком экране (<768px) та же
+ * навигация выезжает как Sheet. Состояние живёт в SidebarProvider и доступно
+ * через useSidebar; Cmd/Ctrl+B переключает панель, как в редакторах.
  *
- * Главное: в свёрнутом виде подписи остаются для скринридера (sr-only) и
- * появляются как Tooltip — иначе иконка без текста нечитаема.
+ * Главное: в свёрнутом виде подписи остаются в DOM (их читает скринридер),
+ * а при наведении на пункт с пропом `tooltip` всплывает подсказка — иначе
+ * иконка без текста нечитаема. Подпись пункта оборачивайте в <span>:
+ * без обёртки её нечем спрятать визуально, не потеряв для скринридера.
  *
  * Для сайта-визитки с тремя разделами Sidebar не нужен: навигация в шапке
  * проще и не отнимает 250 px.
@@ -50,6 +57,21 @@ function useSidebar() {
   return context
 }
 
+/** Узкий экран: до 768px панель не помещается рядом с контентом. */
+const MOBILE_BREAKPOINT = 768
+
+function useIsMobile() {
+  const [isMobile, setIsMobile] = React.useState(false)
+  React.useEffect(() => {
+    const mql = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`)
+    const sync = () => setIsMobile(mql.matches)
+    sync()
+    mql.addEventListener("change", sync)
+    return () => mql.removeEventListener("change", sync)
+  }, [])
+  return isMobile
+}
+
 function SidebarProvider({
   defaultOpen = true,
   className,
@@ -58,31 +80,97 @@ function SidebarProvider({
 }: React.ComponentProps<"div"> & { defaultOpen?: boolean }) {
   const [open, setOpen] = React.useState(defaultOpen)
   const [openMobile, setOpenMobile] = React.useState(false)
-  const isMobile = false
-  const toggle = React.useCallback(() => setOpen((v) => !v), [])
+  const isMobile = useIsMobile()
+  const toggle = React.useCallback(() => {
+    if (isMobile) setOpenMobile((v) => !v)
+    else setOpen((v) => !v)
+  }, [isMobile])
+
+  // Cmd/Ctrl+B — привычка из редакторов и Figma. Клавишу не забираем,
+  // если фокус в поле ввода: там B — буква, а не команда.
+  React.useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== "b" || !(event.metaKey || event.ctrlKey)) return
+      const target = event.target as HTMLElement | null
+      if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return
+      event.preventDefault()
+      toggle()
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [toggle])
+
+  const value = React.useMemo(
+    () => ({ open, setOpen, openMobile, setOpenMobile, isMobile, toggle }),
+    [open, openMobile, isMobile, toggle],
+  )
 
   return (
-    <SidebarContext.Provider value={{ open, setOpen, openMobile, setOpenMobile, isMobile, toggle }}>
-      <div data-slot="sidebar-wrapper" data-state={open ? "expanded" : "collapsed"} className={cn("flex min-h-svh w-full", className)} {...props}>
-        {children}
-      </div>
+    <SidebarContext.Provider value={value}>
+      {/* Провайдер подсказок здесь, чтобы свёрнутые пункты работали без
+          обёртки у потребителя: задержка — 400 мс, как у Tooltip по умолчанию. */}
+      <TooltipProvider delayDuration={400}>
+        <div
+          data-slot="sidebar-wrapper"
+          data-state={isMobile ? (openMobile ? "expanded" : "collapsed") : open ? "expanded" : "collapsed"}
+          className={cn("flex min-h-svh w-full", className)}
+          {...props}
+        >
+          {children}
+        </div>
+      </TooltipProvider>
     </SidebarContext.Provider>
   )
 }
 
-function Sidebar({ className, children, ...props }: React.ComponentProps<"aside">) {
-  const { open } = useSidebar()
+function Sidebar({
+  className,
+  children,
+  side = "left",
+  collapsible = "icon",
+  ...props
+}: React.ComponentProps<"aside"> & {
+  side?: "left" | "right"
+  /** icon — сворачивается в колонку иконок; offcanvas — уезжает целиком. */
+  collapsible?: "icon" | "offcanvas"
+}) {
+  const { open, isMobile, openMobile, setOpenMobile } = useSidebar()
+
+  // На мобильном та же навигация — в Sheet: ловушка фокуса, Esc, клик по
+  // подложке и возврат фокуса уже есть у Radix Dialog, дублировать нечего.
+  if (isMobile) {
+    return (
+      <Sheet open={openMobile} onOpenChange={setOpenMobile}>
+        <SheetContent
+          data-slot="sidebar"
+          data-mobile="true"
+          side={side}
+          className={cn(
+            "w-[min(18rem,100%)] border-0 bg-[var(--surface-container)] p-0 sm:max-w-none",
+            className,
+          )}
+          showCloseButton={false}
+        >
+          <SheetTitle className="sr-only">Навигация</SheetTitle>
+          <SheetDescription className="sr-only">Разделы приложения</SheetDescription>
+          <div className="flex h-full flex-col">{children}</div>
+        </SheetContent>
+      </Sheet>
+    )
+  }
+
   return (
     <aside
       data-slot="sidebar"
       data-state={open ? "expanded" : "collapsed"}
-      data-collapsible={open ? undefined : ""}
+      data-collapsible={open ? undefined : collapsible}
       className={cn(
         // Ширина — единственное, что анимируется: base, чтобы сворачивание
         // читалось как движение панели, а не как подмена кадра.
-        "flex h-svh shrink-0 flex-col border-r bg-[var(--surface-container)] transition-[width] duration-[var(--motion-base)] ease-[var(--ease-brand)]",
+        "flex h-svh shrink-0 flex-col bg-[var(--surface-container)] transition-[width] duration-[var(--motion-base)] ease-[var(--ease-brand)]",
         "motion-reduce:transition-none",
-        open ? "w-60" : "w-14",
+        side === "left" ? "border-r border-border" : "border-l border-border",
+        open ? "w-60" : collapsible === "offcanvas" ? "w-0 overflow-hidden border-0" : "w-14",
         className,
       )}
       {...props}
@@ -92,11 +180,24 @@ function Sidebar({ className, children, ...props }: React.ComponentProps<"aside"
   )
 }
 
-function SidebarTrigger({ className, ...props }: React.ComponentProps<typeof Button>) {
-  const { toggle } = useSidebar()
+function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<typeof Button>) {
+  const { toggle, open, isMobile, openMobile } = useSidebar()
+  const expanded = isMobile ? openMobile : open
   return (
-    <Button variant="ghost" size="icon" onClick={toggle} aria-label="Свернуть меню" className={cn("size-8", className)} {...props}>
-      <PanelLeft className="size-4" />
+    <Button
+      variant="ghost"
+      size="icon"
+      data-slot="sidebar-trigger"
+      onClick={(event) => {
+        toggle()
+        onClick?.(event)
+      }}
+      aria-expanded={expanded}
+      aria-label={expanded ? "Свернуть боковую панель" : "Развернуть боковую панель"}
+      className={cn("size-8", className)}
+      {...props}
+    >
+      {expanded ? <PanelLeftCloseIcon className="size-4" /> : <PanelLeftOpenIcon className="size-4" />}
     </Button>
   )
 }
@@ -106,7 +207,19 @@ function SidebarInset({ className, ...props }: React.ComponentProps<"main">) {
 }
 
 function SidebarHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="sidebar-header" className={cn("flex h-14 items-center gap-2 border-b px-3", className)} {...props} />
+  const { open, isMobile } = useSidebar()
+  const expanded = open || isMobile
+  return (
+    <div
+      data-slot="sidebar-header"
+      className={cn(
+        "flex h-14 shrink-0 items-center gap-2 border-b border-border",
+        expanded ? "px-3" : "justify-center px-2",
+        className,
+      )}
+      {...props}
+    />
+  )
 }
 
 function SidebarContent({ className, ...props }: React.ComponentProps<"div">) {
@@ -114,7 +227,7 @@ function SidebarContent({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 function SidebarFooter({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="sidebar-footer" className={cn("flex flex-col gap-2 border-t p-2", className)} {...props} />
+  return <div data-slot="sidebar-footer" className={cn("flex flex-col gap-2 border-t border-border p-2", className)} {...props} />
 }
 
 function SidebarGroup({ className, ...props }: React.ComponentProps<"div">) {
@@ -122,11 +235,11 @@ function SidebarGroup({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 function SidebarGroupLabel({ className, ...props }: React.ComponentProps<"div">) {
-  const { open } = useSidebar()
+  const { open, isMobile } = useSidebar()
   return (
     <div
       data-slot="sidebar-group-label"
-      className={cn("px-2 py-1 text-micro font-medium text-muted-foreground", !open && "sr-only", className)}
+      className={cn("px-2 py-1 text-micro font-medium text-muted-foreground", !open && !isMobile && "sr-only", className)}
       {...props}
     />
   )
@@ -144,36 +257,59 @@ function SidebarMenuButton({
   className,
   isActive,
   asChild,
+  tooltip,
   ...props
-}: React.ComponentProps<"button"> & { isActive?: boolean; asChild?: boolean }) {
-  const { open } = useSidebar()
-  return (
-    <button
+}: React.ComponentProps<"button"> & {
+  isActive?: boolean
+  asChild?: boolean
+  /** Подсказка в свёрнутом виде: иконка без подписи нечитаема. */
+  tooltip?: string
+}) {
+  const { open, isMobile } = useSidebar()
+  const expanded = open || isMobile
+  const Comp = asChild ? Slot : "button"
+  const button = (
+    <Comp
       data-slot="sidebar-menu-button"
       data-active={isActive}
+      // type="button" только у настоящей кнопки: у Slot это был бы лишний
+      // атрибут на <a> из asChild.
+      {...(asChild ? {} : { type: "button" as const })}
       className={cn(
         "flex h-8 w-full items-center gap-2 overflow-hidden rounded-[var(--radius-item)] px-2 text-base transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
-        "hover:bg-accent hover:text-accent-foreground active:bg-[color-mix(in_oklab,var(--accent)_86%,var(--foreground))] active:text-accent-foreground active:duration-[var(--motion-instant)]",
+        "hover:bg-accent hover:text-accent-foreground",
         "focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color) focus-visible:outline-none",
         "data-[active=true]:bg-primary/10 data-[active=true]:font-medium data-[active=true]:text-primary",
         "disabled:pointer-events-none disabled:opacity-50",
         "[&_svg]:size-4 [&_svg]:shrink-0",
-        !open && "justify-center px-0",
+        // Свёрнутый пункт: подпись (обёрнутая в <span>) уходит в sr-only —
+        // скринридер её читает, а глаз видит иконку по центру. Бейдж
+        // (data-slot) прячется сам и под правило не попадает.
+        !expanded && "justify-center px-0 [&>span:not([data-slot])]:sr-only",
         className,
       )}
       {...props}
     />
   )
+  if (expanded || !tooltip) return button
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{button}</TooltipTrigger>
+      <TooltipContent side="right" align="center">
+        {tooltip}
+      </TooltipContent>
+    </Tooltip>
+  )
 }
 
 function SidebarMenuBadge({ className, ...props }: React.ComponentProps<"span">) {
-  const { open } = useSidebar()
+  const { open, isMobile } = useSidebar()
   return (
     <span
       data-slot="sidebar-menu-badge"
       className={cn(
         "ml-auto rounded-full bg-primary px-1.5 text-nano font-medium text-primary-foreground tabular-nums",
-        !open && "sr-only",
+        !open && !isMobile && "sr-only",
         className,
       )}
       {...props}

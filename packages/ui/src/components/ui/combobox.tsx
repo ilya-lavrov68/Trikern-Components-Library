@@ -1,8 +1,7 @@
 "use client"
 
 import * as React from "react"
-// avoid-ai-design-ignore: I3 — Check — отметка выбранного пункта списка
-import { Check, ChevronsUpDown } from "lucide-react"
+import { CheckIcon, ChevronsUpDownIcon } from "@solar-icons/react/linear"
 
 import { cn } from "../../lib/utils"
 import { Button } from "./button"
@@ -72,11 +71,13 @@ function Combobox({
           className={cn("w-full justify-between font-normal", !selected && "text-muted-foreground", className)}
         >
           {selected ? selected.label : placeholder}
-          <ChevronsUpDown className="size-4 shrink-0 opacity-50" aria-hidden />
+          <ChevronsUpDownIcon className="size-4 shrink-0 opacity-50" aria-hidden />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
-        <Command>
+      {/* PopoverContent уже несёт стекло и радиус — Command внутри него
+          идёт без своей поверхности (surface="bare"). */}
+      <PopoverContent className="w-[var(--radix-popover-trigger-width)] overflow-hidden p-0" align="start">
+        <Command surface="bare">
           <CommandInput placeholder={searchPlaceholder} />
           <CommandList>
             <CommandEmpty>{emptyText}</CommandEmpty>
@@ -91,7 +92,7 @@ function Combobox({
                     setOpen(false)
                   }}
                 >
-                  <Check
+                  <CheckIcon
                     className={cn("size-4", value === option.value ? "opacity-100" : "opacity-0")}
                     aria-hidden
                   />

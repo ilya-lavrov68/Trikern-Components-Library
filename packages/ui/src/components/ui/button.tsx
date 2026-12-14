@@ -1,8 +1,7 @@
 import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
 import { cva, type VariantProps } from "class-variance-authority"
-// avoid-ai-design-ignore: I3 — Check — галочка состояния success, не декор
-import { Check, Loader2 } from "lucide-react"
+import { CheckIcon, LoaderIcon } from "@solar-icons/react/linear"
 
 import { cn } from "../../lib/utils"
 
@@ -49,7 +48,6 @@ const buttonVariants = cva(
     "transition-[background-color,border-color,color,opacity]",
     "duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
     // Нажатие отвечает за 90 мс — быстрее, чем глаз успевает заметить
-    "active:duration-[var(--motion-instant)]",
     "outline-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color) focus-visible:ring-offset-0",
     // aria-disabled, а не disabled: у настоящего disabled браузер не
     // показывает подсказку, и причина отключения остаётся неизвестной.
@@ -66,16 +64,15 @@ const buttonVariants = cva(
           "bg-primary text-primary-foreground",
           // Без тени: кнопку держат цвет и контраст, а не объём.
           "hover:bg-[color-mix(in_oklab,var(--primary)_92%,white)]",
-          "active:bg-[color-mix(in_oklab,var(--primary)_88%,black)]",
         ].join(" "),
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklab,var(--secondary)_80%,var(--foreground))] active:bg-[color-mix(in_oklab,var(--secondary)_70%,var(--foreground))]",
+          "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklab,var(--secondary)_80%,var(--foreground))]",
         outline:
-          "border border-border bg-card text-foreground hover:bg-accent hover:text-accent-foreground hover:border-[color-mix(in_oklab,var(--border)_60%,var(--foreground))] active:bg-[color-mix(in_oklab,var(--accent)_86%,var(--foreground))] active:text-accent-foreground active:border-[color-mix(in_oklab,var(--border)_40%,var(--foreground))]",
-        ghost: "text-foreground hover:bg-accent hover:text-accent-foreground active:bg-[color-mix(in_oklab,var(--accent)_86%,var(--foreground))] active:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline hover:text-[color-mix(in_oklab,var(--primary)_85%,black)] active:text-[color-mix(in_oklab,var(--primary)_72%,var(--foreground))] px-0",
+          "border border-border bg-card text-foreground hover:bg-accent hover:text-accent-foreground hover:border-[color-mix(in_oklab,var(--border)_60%,var(--foreground))]",
+        ghost: "text-foreground hover:bg-accent hover:text-accent-foreground",
+        link: "text-primary underline-offset-4 hover:underline hover:text-[color-mix(in_oklab,var(--primary)_85%,black)] px-0",
         destructive:
-          "bg-destructive text-destructive-foreground hover:bg-[color-mix(in_oklab,var(--destructive)_88%,black)] active:bg-[color-mix(in_oklab,var(--destructive)_80%,black)] focus-visible:ring-destructive/35",
+          "bg-destructive text-destructive-foreground hover:bg-[color-mix(in_oklab,var(--destructive)_88%,black)] focus-visible:ring-destructive/35",
       },
       size: {
         // Высота и паддинги по одной сетке: 32 / 40 / 48
@@ -199,9 +196,9 @@ function Button({
       ) : (
         <>
           {loading ? (
-            <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden />
+            <LoaderIcon className="animate-spin motion-reduce:animate-none" aria-hidden />
           ) : showSuccess ? (
-            <Check className="animate-in zoom-in-50 duration-[var(--motion-fast)] motion-reduce:animate-none" aria-hidden />
+            <CheckIcon className="animate-in zoom-in-50 duration-[var(--motion-fast)] motion-reduce:animate-none" aria-hidden />
           ) : (
             leftIcon
           )}

@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Inbox } from "lucide-react"
+import { InboxIcon } from "@solar-icons/react/linear"
 
 import { cn } from "../../lib/utils"
 import { Skeleton } from "./skeleton"
@@ -90,7 +90,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
     <thead
       data-slot="table-header"
       className={cn(
-        "[&_tr]:border-b",
+        "[&_tr]:border-b [&_tr]:border-border",
         // Фон обязателен и должен лежать на th: sticky работает на thead,
         // но строки идут под ним, и без своего фона они просвечивают
         // сквозь шапку — текст накладывается.
@@ -112,7 +112,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
   return (
     <tfoot
       data-slot="table-footer"
-      className={cn("border-t bg-secondary/50 font-medium [&>tr]:last:border-b-0", className)}
+      className={cn("border-t border-border bg-secondary/50 font-medium [&>tr]:last:border-b-0", className)}
       {...props}
     />
   )
@@ -126,7 +126,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
         // Подсветка строки под курсором — instant: при переборе строк
         // задержка читается как «таблица тормозит».
         "border-b border-border transition-colors duration-[var(--motion-instant)] ease-[var(--ease-brand)]",
-        "hover:bg-secondary/40 active:bg-secondary/60 data-[state=selected]:bg-accent",
+        "hover:bg-secondary/40 data-[state=selected]:bg-accent",
         className,
       )}
       {...props}
@@ -213,7 +213,7 @@ function TableEmpty({
         <TableCell colSpan={colSpan} className={cn("py-12", className)}>
           <div className="flex flex-col items-center gap-2 text-center">
             <span className="text-muted-foreground [&_svg]:size-8" aria-hidden="true">
-              {icon ?? <Inbox />}
+              {icon ?? <InboxIcon />}
             </span>
             <p className="font-bold text-foreground">{title}</p>
             {description ? <p className="max-w-sm text-base text-muted-foreground">{description}</p> : null}

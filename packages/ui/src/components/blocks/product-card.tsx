@@ -75,7 +75,7 @@ const ProductCard = React.forwardRef<HTMLDivElement, ProductCardProps>(function 
       className={cn(
         "group h-full gap-4 overflow-hidden p-0",
         "transition-[border-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
-        interactive && "group-hover:border-[color-mix(in_oklab,var(--border)_55%,var(--foreground))] group-active:border-[color-mix(in_oklab,var(--border)_40%,var(--foreground))] group-active:duration-[var(--motion-instant)]",
+        interactive && "group-hover:border-[color-mix(in_oklab,var(--border)_55%,var(--foreground))]",
         soldOut && "opacity-75",
         className,
       )}

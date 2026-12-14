@@ -1,5 +1,5 @@
 import * as React from "react"
-import { LayoutGrid, List } from "lucide-react"
+import { WidgetIcon, ListIcon } from "@solar-icons/react/linear"
 import {
   Combobox,
   Command,
@@ -93,7 +93,7 @@ export default function AdvancedPage() {
   </CommandList>
 </Command>`}
       >
-        <div className="max-w-md overflow-hidden rounded-[var(--radius-item)] border">
+        <div className="max-w-md overflow-hidden rounded-[var(--radius-item)] border border-border">
           <Command>
             <CommandInput placeholder="Поиск или команда…" />
             <CommandList>
@@ -237,10 +237,10 @@ export default function AdvancedPage() {
             <Separator />
             <ToggleGroup type="single" value={view} onValueChange={(v) => v && setView(v)}>
               <ToggleGroupItem value="grid" aria-label="Сетка">
-                <LayoutGrid aria-hidden />
+                <WidgetIcon aria-hidden />
               </ToggleGroupItem>
               <ToggleGroupItem value="list" aria-label="Список">
-                <List aria-hidden />
+                <ListIcon aria-hidden />
               </ToggleGroupItem>
             </ToggleGroup>
             <span className="font-mono text-micro text-muted-foreground">view: {view}</span>
@@ -271,7 +271,7 @@ export default function AdvancedPage() {
             </Typography>
           </TabsContent>
           <TabsContent value="code">
-            <pre className="overflow-x-auto rounded-[var(--radius-item)] border bg-muted/50 p-3 text-micro">
+            <pre className="overflow-x-auto rounded-[var(--radius-item)] border border-border bg-muted/50 p-3 text-micro">
               <code>{`<Tabs defaultValue="preview">\n  <TabsList>…</TabsList>\n</Tabs>`}</code>
             </pre>
           </TabsContent>

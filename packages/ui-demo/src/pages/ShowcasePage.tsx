@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Mail } from "lucide-react"
+import { LetterIcon } from "@solar-icons/react/linear"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -143,7 +143,7 @@ export default function ShowcasePage() {
           <CarouselContent>
             {SLIDES.map((s, i) => (
               <CarouselItem key={s.title}>
-                <div className="grid h-36 place-items-center rounded-[var(--radius-item)] border bg-muted/40 p-6 text-center">
+                <div className="grid h-36 place-items-center rounded-[var(--radius-item)] border border-border bg-muted/40 p-6 text-center">
                   <div>
                     <Badge variant="outline" className="mb-2">
                       слайд {i + 1}
@@ -171,11 +171,11 @@ export default function ShowcasePage() {
   <EmptyContent><Button>Новая задача</Button></EmptyContent>
 </Empty>`}
       >
-        <div className="grid gap-4 rounded-[var(--radius-item)] border border-dashed">
+        <div className="grid gap-4 rounded-[var(--radius-item)] border border-border border-dashed">
           <Empty>
             <EmptyHeader>
               <EmptyMedia variant="icon">
-                <Mail aria-hidden />
+                <LetterIcon aria-hidden />
               </EmptyMedia>
               <EmptyTitle>Пока ни одной задачи</EmptyTitle>
               <EmptyDescription>Создайте первую — она появится здесь.</EmptyDescription>
@@ -235,7 +235,7 @@ export default function ShowcasePage() {
       <div className="grid gap-6 md:grid-cols-2">
         <Demo title="ContextMenu" note="правый клик" code={`<ContextMenuTrigger>Правый клик</ContextMenuTrigger>`}>
           <ContextMenu>
-            <ContextMenuTrigger className="grid h-32 place-items-center rounded-[var(--radius-item)] border border-dashed text-base text-muted-foreground">
+            <ContextMenuTrigger className="grid h-32 place-items-center rounded-[var(--radius-item)] border border-border border-dashed text-base text-muted-foreground">
               Правый клик по этой области
             </ContextMenuTrigger>
             <ContextMenuContent>

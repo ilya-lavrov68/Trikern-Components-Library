@@ -2,8 +2,7 @@
 
 import * as React from "react"
 import * as MenubarPrimitive from "@radix-ui/react-menubar"
-// avoid-ai-design-ignore: I3 — Check/Circle/ChevronRight — отметки и подменю
-import { Check, ChevronRight, Circle } from "lucide-react"
+import { CheckIcon, AltArrowRightIcon, CircleIcon } from "@solar-icons/react/linear"
 
 import { cn } from "../../lib/utils"
 
@@ -57,8 +56,8 @@ function MenubarTrigger({ className, ...props }: React.ComponentProps<typeof Men
     <MenubarPrimitive.Trigger
       data-slot="menubar-trigger"
       className={cn(
-        "flex cursor-pointer items-center rounded-[var(--radius-control)] px-2 py-1 text-base font-medium outline-none select-none",
-        "focus:bg-accent data-[state=open]:bg-accent active:bg-[color-mix(in_oklab,var(--accent)_86%,var(--foreground))] active:duration-[var(--motion-instant)]",
+        "flex cursor-pointer items-center rounded-[var(--radius-micro)] px-2 py-1 text-base font-medium outline-none select-none",
+        "focus:bg-accent data-[state=open]:bg-accent",
         className,
       )}
       {...props}
@@ -76,6 +75,13 @@ function MenubarContent({ className, align = "start", alignOffset = -4, sideOffs
         sideOffset={sideOffset}
         className={cn(
           "z-50 min-w-[12rem] overflow-hidden rounded-[var(--radius-panel)] surface-glass p-1 text-foreground font-ui",
+          // Вход и выход — как у DropdownMenu: меню — прямой отклик на клик,
+          // fast на открытие и instant на закрытие, с гашением в reduced-motion.
+          "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.98]",
+          "data-[state=open]:duration-[var(--motion-fast)] data-[state=open]:ease-[var(--ease-brand)]",
+          "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-[0.98]",
+          "data-[state=closed]:duration-[var(--motion-instant)]",
+          "motion-reduce:animate-none",
           className,
         )}
         {...props}
@@ -95,8 +101,8 @@ function MenubarItem({
       data-slot="menubar-item"
       data-variant={variant}
       className={cn(
-        "relative flex cursor-pointer items-center gap-2 rounded-[var(--radius-control)] px-2 py-1 text-base leading-5 outline-none select-none transition-colors duration-[var(--motion-instant)] ease-[var(--ease-brand)]",
-        "focus:bg-accent focus:text-accent-foreground active:bg-[color-mix(in_oklab,var(--accent)_86%,var(--foreground))] active:text-accent-foreground active:duration-[var(--motion-instant)] data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        "relative flex cursor-pointer items-center gap-2 rounded-[var(--radius-inner)] px-2 py-1 text-base leading-5 outline-none select-none transition-colors duration-[var(--motion-instant)] ease-[var(--ease-brand)]",
+        "focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         "data-[variant=destructive]:text-destructive",
         inset && "pl-8",
         className,
@@ -111,15 +117,15 @@ function MenubarCheckboxItem({ className, children, checked, ...props }: React.C
     <MenubarPrimitive.CheckboxItem
       data-slot="menubar-checkbox-item"
       className={cn(
-        "relative flex cursor-pointer items-center gap-2 rounded-[var(--radius-control)] py-1 pr-2 pl-8 text-base leading-5 outline-none select-none transition-colors duration-[var(--motion-instant)] ease-[var(--ease-brand)]",
-        "focus:bg-accent active:bg-[color-mix(in_oklab,var(--accent)_86%,var(--foreground))] active:duration-[var(--motion-instant)] data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        "relative flex cursor-pointer items-center gap-2 rounded-[var(--radius-inner)] py-1 pr-2 pl-8 text-base leading-5 outline-none select-none transition-colors duration-[var(--motion-instant)] ease-[var(--ease-brand)]",
+        "focus:bg-accent data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         className,
       )}
       checked={checked}
       {...props}
     >
       <span className="pointer-events-none absolute left-2 flex size-3.5 items-center justify-center">
-        <MenubarPrimitive.ItemIndicator><Check className="size-4" /></MenubarPrimitive.ItemIndicator>
+        <MenubarPrimitive.ItemIndicator><CheckIcon className="size-4" /></MenubarPrimitive.ItemIndicator>
       </span>
       {children}
     </MenubarPrimitive.CheckboxItem>
@@ -131,14 +137,14 @@ function MenubarRadioItem({ className, children, ...props }: React.ComponentProp
     <MenubarPrimitive.RadioItem
       data-slot="menubar-radio-item"
       className={cn(
-        "relative flex cursor-pointer items-center gap-2 rounded-[var(--radius-control)] py-1 pr-2 pl-8 text-base leading-5 outline-none select-none transition-colors duration-[var(--motion-instant)] ease-[var(--ease-brand)]",
-        "focus:bg-accent active:bg-[color-mix(in_oklab,var(--accent)_86%,var(--foreground))] active:duration-[var(--motion-instant)] data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        "relative flex cursor-pointer items-center gap-2 rounded-[var(--radius-inner)] py-1 pr-2 pl-8 text-base leading-5 outline-none select-none transition-colors duration-[var(--motion-instant)] ease-[var(--ease-brand)]",
+        "focus:bg-accent data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         className,
       )}
       {...props}
     >
       <span className="pointer-events-none absolute left-2 flex size-3.5 items-center justify-center">
-        <MenubarPrimitive.ItemIndicator><Circle className="size-2 fill-current" /></MenubarPrimitive.ItemIndicator>
+        <MenubarPrimitive.ItemIndicator><CircleIcon className="size-2 fill-current stroke-none" strokeWidth={0} /></MenubarPrimitive.ItemIndicator>
       </span>
       {children}
     </MenubarPrimitive.RadioItem>
@@ -166,15 +172,15 @@ function MenubarSubTrigger({ className, inset, children, ...props }: React.Compo
     <MenubarPrimitive.SubTrigger
       data-slot="menubar-sub-trigger"
       className={cn(
-        "flex cursor-pointer items-center gap-2 rounded-[var(--radius-control)] px-2 py-1 text-base leading-5 outline-none select-none",
-        "focus:bg-accent data-[state=open]:bg-accent active:bg-[color-mix(in_oklab,var(--accent)_86%,var(--foreground))] active:duration-[var(--motion-instant)]",
+        "flex cursor-pointer items-center gap-2 rounded-[var(--radius-inner)] px-2 py-1 text-base leading-5 outline-none select-none",
+        "focus:bg-accent data-[state=open]:bg-accent",
         inset && "pl-8",
         className,
       )}
       {...props}
     >
       {children}
-      <ChevronRight className="ml-auto size-4" />
+      <AltArrowRightIcon className="ml-auto size-4" />
     </MenubarPrimitive.SubTrigger>
   )
 }
@@ -183,7 +189,13 @@ function MenubarSubContent({ className, ...props }: React.ComponentProps<typeof 
   return (
     <MenubarPrimitive.SubContent
       data-slot="menubar-sub-content"
-      className={cn("z-50 min-w-[8rem] overflow-hidden rounded-[var(--radius-item)] surface-glass p-1 text-foreground", className)}
+      className={cn(
+        "z-50 min-w-[8rem] overflow-hidden rounded-[var(--radius-panel)] surface-glass p-1 text-foreground",
+        "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.98]",
+        "data-[state=open]:duration-[var(--motion-fast)] data-[state=open]:ease-[var(--ease-brand)]",
+        "motion-reduce:animate-none",
+        className,
+      )}
       {...props}
     />
   )

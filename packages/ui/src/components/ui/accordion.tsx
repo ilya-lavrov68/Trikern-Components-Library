@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import * as AccordionPrimitive from "@radix-ui/react-accordion"
-import { ChevronDown } from "lucide-react"
+import { AltArrowDownIcon } from "@solar-icons/react/linear"
 
 import { cn } from "../../lib/utils"
 
@@ -42,16 +42,15 @@ function AccordionTrigger({
         data-slot="accordion-trigger"
         className={cn(
           "group flex flex-1 items-center justify-between gap-3 py-4 text-left text-base font-bold outline-none",
-          "hover:text-primary active:text-[color-mix(in_oklab,var(--primary)_80%,var(--foreground))] transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)] active:duration-[var(--motion-instant)]",
+          "hover:text-primary transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
           "focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color) focus-visible:rounded-[var(--radius-badge,var(--radius-micro))]",
           "disabled:pointer-events-none disabled:opacity-50",
-          "",
           className,
         )}
         {...props}
       >
         {children}
-        <ChevronDown
+        <AltArrowDownIcon
           className={cn(
             "size-4 shrink-0 text-muted-foreground",
             "transition-transform duration-[var(--motion-base)] ease-[var(--ease-brand)]",

@@ -33,8 +33,6 @@ const cardVariants = cva(
           // Наведение меняет цвет, а не положение: граница темнеет к тексту,
           // фон остаётся. Ничего не съезжает относительно сетки.
           "hover:border-[color-mix(in_oklab,var(--border)_55%,var(--foreground))]",
-          "active:border-[color-mix(in_oklab,var(--border)_40%,var(--foreground))]",
-          "active:duration-[var(--motion-instant)]",
           "outline-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
         ].join(" "),
         featured: "border-2 border-primary bg-card ring-4 ring-primary/10",

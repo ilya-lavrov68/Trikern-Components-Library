@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import * as RadioGroupPrimitive from "@radix-ui/react-radio-group"
-import { Circle } from "lucide-react"
+import { CircleIcon } from "@solar-icons/react/linear"
 
 import { cn } from "../../lib/utils"
 
@@ -39,8 +39,6 @@ function RadioGroupItem({ className, ...props }: React.ComponentProps<typeof Rad
       className={cn(
         "aspect-square size-4 shrink-0 rounded-full border border-input bg-card outline-none",
         "hover:border-[color-mix(in_oklab,var(--input)_55%,var(--foreground))]",
-        "active:border-[color-mix(in_oklab,var(--input)_40%,var(--foreground))]",
-        "active:duration-[var(--motion-instant)]",
         "transition-[color,background-color,border-color]",
         "duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
         "focus-visible:border-ring focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
@@ -59,7 +57,7 @@ function RadioGroupItem({ className, ...props }: React.ComponentProps<typeof Rad
           "motion-reduce:animate-none",
         )}
       >
-        <Circle className="size-2 fill-current stroke-none" />
+        <CircleIcon className="size-2 fill-current stroke-none" strokeWidth={0} />
       </RadioGroupPrimitive.Indicator>
     </RadioGroupPrimitive.Item>
   )

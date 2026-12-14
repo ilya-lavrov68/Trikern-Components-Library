@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { GripVertical } from "lucide-react"
+import { GripVerticalIcon } from "@solar-icons/react/linear"
 import * as ResizablePrimitive from "react-resizable-panels"
 
 import { cn } from "../../lib/utils"
@@ -54,8 +54,8 @@ function ResizableHandle({
       {...props}
     >
       {withHandle && (
-        <div className="z-10 flex h-4 w-3 items-center justify-center rounded-sm border border-border bg-border">
-          <GripVertical className="size-2.5" />
+        <div className="z-10 flex h-4 w-3 items-center justify-center rounded-[var(--radius-micro)] border border-border bg-border">
+          <GripVerticalIcon className="size-2.5" />
         </div>
       )}
     </ResizablePrimitive.PanelResizeHandle>

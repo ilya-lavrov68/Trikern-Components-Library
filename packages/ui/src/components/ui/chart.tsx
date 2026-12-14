@@ -181,10 +181,10 @@ function ChartTooltipContent({
             >
               <div
                 className={cn(
-                  "shrink-0 rounded-[2px]",
+                  "shrink-0 rounded-[var(--radius-micro)]",
                   indicator === "dot" && "size-2.5",
                   indicator === "line" && "w-1",
-                  indicator === "dashed" && "w-0 border-[1.5px] border-dashed bg-transparent",
+                  indicator === "dashed" && "w-0 border-[1.5px] border-dashed border-muted-foreground bg-transparent",
                 )}
                 style={{ backgroundColor: indicator === "dashed" ? undefined : indicatorColor, borderColor: indicatorColor }}
               />
@@ -232,7 +232,7 @@ function ChartLegendContent({
             {itemConfig?.icon && !hideIcon ? (
               <itemConfig.icon />
             ) : (
-              <div className="size-2 shrink-0 rounded-[2px]" style={{ backgroundColor: item.color }} />
+              <div className="size-2 shrink-0 rounded-[var(--radius-micro)]" style={{ backgroundColor: item.color }} />
             )}
             {itemConfig?.label}
           </div>

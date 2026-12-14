@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react"
+import { AltArrowDownIcon, AltArrowLeftIcon, AltArrowRightIcon } from "@solar-icons/react/linear"
 import { DayPicker, getDefaultClassNames } from "react-day-picker"
 import { ru } from "react-day-picker/locale"
 
@@ -18,8 +18,9 @@ import { buttonVariants } from "./button"
  * бронирование, отчёты). Навигация с клавиатуры: стрелки, PageUp/Down по
  * месяцам, Home/End по краям недели — её делает react-day-picker.
  *
- * Локаль 'ru' подключается из react-day-picker/locale — иначе месяцы и дни
- * будут английскими. Первый день недели в локали уже задан (понедельник).
+ * Локаль по умолчанию — 'ru' из react-day-picker/locale (первый день недели
+ * понедельник); другая передаётся пропом locale. `ru` реэкспортируется,
+ * чтобы не тянуть локаль из второго пакета вручную.
  *
  * Праздники, выходные и недоступные даты — через modifiers + disabled,
  * а не через CSS: скринридер должен знать, что дата недоступна.
@@ -28,12 +29,17 @@ function Calendar({
   className,
   classNames,
   showOutsideDays = true,
+  locale = ru,
   ...props
 }: React.ComponentProps<typeof DayPicker>) {
   const defaultClassNames = getDefaultClassNames()
 
   return (
     <DayPicker
+      // Локаль по умолчанию русская: Витрина и DatePicker говорят по-русски,
+      // и английские «December/Su Mo Tu» в календаре рядом с «12 дек. 2025»
+      // читались как недоделка. Переопределяется пропом locale.
+      locale={locale}
       showOutsideDays={showOutsideDays}
       className={cn("p-3", className)}
       classNames={{
@@ -74,9 +80,9 @@ function Calendar({
       }}
       components={{
         Chevron: ({ orientation, className: chevronClassName, ...chevronProps }) => {
-          if (orientation === "left") return <ChevronLeft className={cn("size-4", chevronClassName)} {...chevronProps} />
-          if (orientation === "right") return <ChevronRight className={cn("size-4", chevronClassName)} {...chevronProps} />
-          return <ChevronDown className={cn("size-4", chevronClassName)} {...chevronProps} />
+          if (orientation === "left") return <AltArrowLeftIcon className={cn("size-4", chevronClassName)} {...chevronProps} />
+          if (orientation === "right") return <AltArrowRightIcon className={cn("size-4", chevronClassName)} {...chevronProps} />
+          return <AltArrowDownIcon className={cn("size-4", chevronClassName)} {...chevronProps} />
         },
         DayButton: ({ className: dayClassName, day, modifiers, ...dayProps }) => (
           <button
@@ -86,7 +92,7 @@ function Calendar({
               // это кнопка, отдельной шкалы для сетки не заводим.
               buttonVariants({ variant: "ghost" }),
               "size-9 p-0 font-normal",
-              modifiers.selected && "bg-primary text-primary-foreground hover:bg-primary active:bg-[color-mix(in_oklab,var(--primary)_88%,black)]",
+              modifiers.selected && "bg-primary text-primary-foreground hover:bg-primary",
               modifiers.today && !modifiers.selected && "bg-accent",
               dayClassName,
             )}

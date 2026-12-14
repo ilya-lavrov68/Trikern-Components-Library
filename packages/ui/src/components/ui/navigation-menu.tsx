@@ -3,7 +3,7 @@
 import * as React from "react"
 import * as NavigationMenuPrimitive from "@radix-ui/react-navigation-menu"
 import { cva } from "class-variance-authority"
-import { ChevronDown } from "lucide-react"
+import { AltArrowDownIcon } from "@solar-icons/react/linear"
 
 import { cn } from "../../lib/utils"
 
@@ -61,14 +61,14 @@ function NavigationMenuItem({ ...props }: React.ComponentProps<typeof Navigation
 }
 
 const navigationMenuTriggerStyle = cva(
-  "group inline-flex h-9 w-max items-center justify-center gap-1 rounded-[var(--radius-control)] px-3 text-base font-medium outline-none transition-[color,background-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)] hover:bg-accent hover:text-accent-foreground active:bg-[color-mix(in_oklab,var(--accent)_86%,var(--foreground))] active:text-accent-foreground focus:bg-accent focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color) disabled:pointer-events-none disabled:opacity-50 data-[state=open]:bg-accent/50 data-[active=true]:bg-accent/50",
+  "group inline-flex h-9 w-max items-center justify-center gap-1 rounded-[var(--radius-control)] px-3 text-base font-medium outline-none transition-[color,background-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)] hover:bg-accent hover:text-accent-foreground focus:bg-accent focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color) disabled:pointer-events-none disabled:opacity-50 data-[state=open]:bg-accent/50 data-[active=true]:bg-accent/50",
 )
 
 function NavigationMenuTrigger({ className, children, ...props }: React.ComponentProps<typeof NavigationMenuPrimitive.Trigger>) {
   return (
     <NavigationMenuPrimitive.Trigger data-slot="navigation-menu-trigger" className={cn(navigationMenuTriggerStyle(), "group", className)} {...props}>
       {children}
-      <ChevronDown className="size-3 transition-transform duration-[var(--motion-base)] ease-[var(--ease-brand)] group-data-[state=open]:rotate-180 motion-reduce:transition-none" aria-hidden />
+      <AltArrowDownIcon className="size-3 transition-transform duration-[var(--motion-base)] ease-[var(--ease-brand)] group-data-[state=open]:rotate-180 motion-reduce:transition-none" aria-hidden />
     </NavigationMenuPrimitive.Trigger>
   )
 }
@@ -92,8 +92,8 @@ function NavigationMenuLink({ className, ...props }: React.ComponentProps<typeof
     <NavigationMenuPrimitive.Link
       data-slot="navigation-menu-link"
       className={cn(
-        "flex flex-col gap-1 rounded-[var(--radius-control)] p-2 text-base outline-none transition-colors duration-[var(--motion-fast)]",
-        "hover:bg-accent focus:bg-accent active:bg-[color-mix(in_oklab,var(--accent)_86%,var(--foreground))] active:text-accent-foreground focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
+        "flex flex-col gap-1 rounded-[var(--radius-item)] p-2 text-base outline-none transition-colors duration-[var(--motion-fast)]",
+        "hover:bg-accent focus:bg-accent focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
         "data-[active=true]:bg-accent/50",
         className,
       )}
@@ -126,7 +126,7 @@ function NavigationMenuIndicator({ className, ...props }: React.ComponentProps<t
       className={cn("top-full z-[1] flex h-1.5 items-end justify-center overflow-hidden data-[state=hidden]:animate-out data-[state=hidden]:fade-out", className)}
       {...props}
     >
-      <div className="relative top-[60%] size-2 rotate-45 rounded-tl-sm bg-border" />
+      <div className="relative top-[60%] size-2 rotate-45 rounded-tl-[var(--radius-control)] bg-border" />
     </NavigationMenuPrimitive.Indicator>
   )
 }

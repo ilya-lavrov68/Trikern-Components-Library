@@ -118,7 +118,7 @@ export default function AIPage() {
         note="лента держится у нижнего края, пока вы не ушли выше"
         code={`<MessageScroller><MessageGroup>…</MessageGroup></MessageScroller>`}
       >
-        <div className="max-w-lg rounded-[var(--radius-item)] border">
+        <div className="max-w-lg rounded-[var(--radius-item)] border border-border">
           <MessageScroller className="p-2">
             <MessageGroup>
               {Array.from({ length: 14 }, (_, i) => (
@@ -234,7 +234,7 @@ export default function AIPage() {
             finishLabel="Собрать брендбук"
           />
           {answers && (
-            <pre className="mt-4 overflow-x-auto rounded-[var(--radius-item)] border bg-muted/50 p-3 text-micro">
+            <pre className="mt-4 overflow-x-auto rounded-[var(--radius-item)] border border-border bg-muted/50 p-3 text-micro">
               <code>{JSON.stringify(answers, null, 2)}</code>
             </pre>
           )}

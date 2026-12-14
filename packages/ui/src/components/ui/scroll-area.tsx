@@ -66,7 +66,7 @@ function ScrollBar({
     >
       <ScrollAreaPrimitive.Thumb
         data-slot="scroll-area-thumb"
-        className="relative flex-1 rounded-full bg-muted-foreground/35 transition-colors duration-[var(--motion-fast)] hover:bg-muted-foreground/55 active:bg-muted-foreground/75" />
+        className="relative flex-1 rounded-full bg-muted-foreground/35 transition-colors duration-[var(--motion-fast)] hover:bg-muted-foreground/55" />
     </ScrollAreaPrimitive.Scrollbar>
   )
 }

@@ -24,6 +24,7 @@ const RADII = [
   ["micro", "4px", "badge"],
   ["control", "8px", "input"],
   ["item", "12px", "card"],
+  ["inner", "16px", "пункт в меню"],
   ["panel", "20px", "panel"],
   ["pill", "9999px", "button"],
 ] as const

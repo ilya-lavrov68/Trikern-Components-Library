@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { OTPInput, OTPInputContext } from "input-otp"
-import { Minus } from "lucide-react"
+import { MinusIcon } from "@solar-icons/react/linear"
 
 import { cn } from "../../lib/utils"
 
@@ -77,7 +77,7 @@ function InputOTPSlot({
 function InputOTPSeparator({ ...props }: React.ComponentProps<"div">) {
   return (
     <div data-slot="input-otp-separator" role="separator" {...props}>
-      <Minus className="size-4 text-muted-foreground" />
+      <MinusIcon className="size-4 text-muted-foreground" />
     </div>
   )
 }

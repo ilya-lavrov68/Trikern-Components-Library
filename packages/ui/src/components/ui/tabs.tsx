@@ -34,8 +34,7 @@ function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPr
       className={cn(
         "inline-flex h-8 items-center justify-center gap-1.5 rounded-[var(--radius-pill,9999px)] px-3.5",
         "text-base font-bold whitespace-nowrap text-muted-foreground outline-none select-none",
-        "hover:text-foreground active:bg-[color-mix(in_oklab,var(--accent)_86%,var(--foreground))] active:text-foreground",
-        "active:duration-[var(--motion-instant)]",
+        "hover:text-foreground",
         "focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
         "disabled:pointer-events-none disabled:opacity-50",
         "data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=",

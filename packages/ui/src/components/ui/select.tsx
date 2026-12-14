@@ -2,8 +2,7 @@
 
 import * as React from "react"
 import * as SelectPrimitive from "@radix-ui/react-select"
-// avoid-ai-design-ignore: I3 — Check/ChevronDown/ChevronUp — отметка пункта и шевроны
-import { Check, ChevronDown, ChevronUp } from "lucide-react"
+import { CheckIcon, AltArrowDownIcon, AltArrowUpIcon } from "@solar-icons/react/linear"
 
 import { cn } from "../../lib/utils"
 import { fieldBase, fieldStates } from "./input"
@@ -55,7 +54,7 @@ function SelectTrigger({
     >
       {children}
       <SelectPrimitive.Icon asChild>
-        <ChevronDown className="size-4 opacity-60" />
+        <AltArrowDownIcon className="size-4 opacity-60" />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   )
@@ -91,7 +90,7 @@ function SelectContent({
         {...props}
       >
         <SelectPrimitive.ScrollUpButton className="flex h-6 cursor-default items-center justify-center text-muted-foreground">
-          <ChevronUp className="size-4" />
+          <AltArrowUpIcon className="size-4" />
         </SelectPrimitive.ScrollUpButton>
         <SelectPrimitive.Viewport
           // Ширина меню не обязана равняться триггеру: для четырёх коротких
@@ -106,7 +105,7 @@ function SelectContent({
           {children}
         </SelectPrimitive.Viewport>
         <SelectPrimitive.ScrollDownButton className="flex h-6 cursor-default items-center justify-center text-muted-foreground">
-          <ChevronDown className="size-4" />
+          <AltArrowDownIcon className="size-4" />
         </SelectPrimitive.ScrollDownButton>
       </SelectPrimitive.Content>
     </SelectPrimitive.Portal>
@@ -130,11 +129,10 @@ function SelectItem({ className, children, ...props }: React.ComponentProps<type
       className={cn(
         // py-1 + leading-5 = 28px, как пункт меню. py-2 давал 40px —
         // пункт был выше самого триггера, что уж совсем нелогично.
-        "relative flex w-full cursor-pointer items-center gap-2 rounded-[var(--radius-control)] py-1 pr-8 pl-2",
+        "relative flex w-full cursor-pointer items-center gap-2 rounded-[var(--radius-item)] py-1 pr-8 pl-2",
         "text-base leading-5 outline-none select-none",
         "transition-colors duration-[var(--motion-instant)]",
         "focus:bg-accent focus:text-accent-foreground data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground",
-        "active:bg-[color-mix(in_oklab,var(--accent)_86%,var(--foreground))] active:text-accent-foreground data-[highlighted]:active:bg-[color-mix(in_oklab,var(--accent)_86%,var(--foreground))]",
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
@@ -143,7 +141,7 @@ function SelectItem({ className, children, ...props }: React.ComponentProps<type
     >
       <span className="absolute right-2 flex size-4 items-center justify-center">
         <SelectPrimitive.ItemIndicator>
-          <Check className="size-4" />
+          <CheckIcon className="size-4" />
         </SelectPrimitive.ItemIndicator>
       </span>
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>

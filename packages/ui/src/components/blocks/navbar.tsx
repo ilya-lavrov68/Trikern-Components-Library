@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Menu } from "lucide-react"
+import { HamburgerMenuIcon } from "@solar-icons/react/linear"
 
 import { cn } from "../../lib/utils"
 import { Button } from "../ui/button"
@@ -115,7 +115,7 @@ const Navbar = React.forwardRef<HTMLElement, NavbarProps>(function Navbar(
             <Sheet>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="size-9 md:hidden" aria-label="Открыть меню">
-                  <Menu />
+                  <HamburgerMenuIcon />
                 </Button>
               </SheetTrigger>
               <SheetContent side="right" size="compact">
@@ -134,7 +134,7 @@ const Navbar = React.forwardRef<HTMLElement, NavbarProps>(function Navbar(
                             "flex h-11 items-center rounded-[var(--radius-control)] px-3",
                             "font-ui text-base font-medium",
                             "transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
-                            "hover:bg-muted active:bg-[color-mix(in_oklab,var(--muted)_86%,var(--foreground))] active:duration-[var(--motion-instant)]",
+                            "hover:bg-muted",
                             "outline-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
                             item.current ? "text-foreground" : "text-muted-foreground",
                           )}
@@ -177,7 +177,7 @@ function NavLink({ className, current, ...props }: NavLinkProps) {
         "outline-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
         current
           ? "text-foreground after:absolute after:inset-x-3 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-primary"
-          : "text-muted-foreground hover:bg-muted hover:text-foreground active:bg-[color-mix(in_oklab,var(--muted)_86%,var(--foreground))] active:text-foreground active:duration-[var(--motion-instant)]",
+          : "text-muted-foreground hover:bg-muted hover:text-foreground",
         className,
       )}
       {...props}

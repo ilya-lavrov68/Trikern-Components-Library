@@ -75,7 +75,7 @@ const Footer = React.forwardRef<HTMLElement, FooterProps>(function Footer(
                           className={cn(
                             "text-base text-muted-foreground",
                             "transition-[color,opacity] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
-                            "hover:text-foreground active:text-foreground active:opacity-80 active:duration-[var(--motion-instant)]",
+                            "hover:text-foreground",
                             "rounded-[var(--radius-micro)] outline-none",
                             "focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
                           )}

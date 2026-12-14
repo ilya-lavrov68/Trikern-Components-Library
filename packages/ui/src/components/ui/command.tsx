@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { Command as CommandPrimitive } from "cmdk"
-import { Search } from "lucide-react"
+import { MagnifierIcon } from "@solar-icons/react/linear"
 
 import { cn } from "../../lib/utils"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./dialog"
@@ -28,12 +28,23 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
  * Фильтрация по умолчанию нечувствительна к опечаткам в начале слова;
  * CommandDialog — готовое модальное окно для ⌘K.
  */
-function Command({ className, ...props }: React.ComponentProps<typeof CommandPrimitive>) {
+/**
+ * `surface="bare"` — Command кладут внутрь панели, которая уже несёт
+ * поверхность (Popover у Combobox, Dialog у CommandDialog): второй
+ * `surface-glass` поверх первого даёт двойное размытие и двойную кромку,
+ * заметные как «панель в панели». Внутри своей поверхности Command
+ * остаётся без фона, радиуса и тени.
+ */
+function Command({ className, surface = "panel", ...props }: React.ComponentProps<typeof CommandPrimitive> & {
+  surface?: "panel" | "bare"
+}) {
   return (
     <CommandPrimitive
       data-slot="command"
+      data-surface={surface}
       className={cn(
-        "flex size-full flex-col overflow-hidden rounded-[var(--radius-panel)] surface-glass text-popover-foreground font-ui",
+        "flex size-full flex-col overflow-hidden text-popover-foreground font-ui",
+        surface === "panel" && "rounded-[var(--radius-panel)] surface-glass",
         className,
       )}
       {...props}
@@ -54,7 +65,7 @@ function CommandDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
-        <Command className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-micro [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground">
+        <Command surface="bare" className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-micro [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground">
           {children}
         </Command>
       </DialogContent>
@@ -64,8 +75,8 @@ function CommandDialog({
 
 function CommandInput({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.Input>) {
   return (
-    <div data-slot="command-input-wrapper" className="flex h-10 items-center gap-2 border-b px-3">
-      <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+    <div data-slot="command-input-wrapper" className="flex h-10 items-center gap-2 border-b border-border px-3">
+      <MagnifierIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
       <CommandPrimitive.Input
         data-slot="command-input"
         className={cn(
@@ -117,12 +128,11 @@ function CommandItem({ className, ...props }: React.ComponentProps<typeof Comman
     <CommandPrimitive.Item
       data-slot="command-item"
       className={cn(
-        "relative flex cursor-pointer items-center gap-2 rounded-[var(--radius-control)] px-2 py-1 text-base leading-5 outline-none select-none",
+        "relative flex cursor-pointer items-center gap-2 rounded-[var(--radius-inner)] px-2 py-1 text-base leading-5 outline-none select-none",
         // В палитре команд курсор прыгает по списку стрелками — подсветка
         // обязана быть мгновенной, иначе непонятно, что выбрано сейчас.
         "transition-colors duration-[var(--motion-instant)] ease-[var(--ease-brand)]",
         "data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground",
-        "active:bg-[color-mix(in_oklab,var(--accent)_86%,var(--foreground))] active:text-accent-foreground data-[selected=true]:active:bg-[color-mix(in_oklab,var(--accent)_86%,var(--foreground))]",
         "data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50",
         "[&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0",
         className,

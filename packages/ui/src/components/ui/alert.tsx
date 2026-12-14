@@ -1,6 +1,7 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
-import { Info, CircleCheck, TriangleAlert, CircleAlert, type LucideIcon } from "lucide-react"
+import { InfoCircleIcon, CheckCircleIcon, DangerTriangleIcon, DangerCircleIcon } from "@solar-icons/react/linear"
+import type { Icon } from "@solar-icons/react/lib/types"
 
 import { cn } from "../../lib/utils"
 
@@ -25,12 +26,12 @@ const alertVariants = cva(
   },
 )
 
-const ICONS: Record<string, LucideIcon> = {
-  default: Info,
-  info: Info,
-  success: CircleCheck,
-  warning: TriangleAlert,
-  destructive: CircleAlert,
+const ICONS: Record<string, Icon> = {
+  default: InfoCircleIcon,
+  info: InfoCircleIcon,
+  success: CheckCircleIcon,
+  warning: DangerTriangleIcon,
+  destructive: DangerCircleIcon,
 }
 
 function Alert({
@@ -44,7 +45,7 @@ function Alert({
     /** Передать false, чтобы убрать иконку; свой компонент — чтобы заменить. */
     icon?: React.ReactNode | false
   }) {
-  const Icon = ICONS[variant ?? "default"] ?? Info
+  const Icon = ICONS[variant ?? "default"] ?? InfoCircleIcon
   const role = variant === "destructive" ? "alert" : "status"
   return (
     <div

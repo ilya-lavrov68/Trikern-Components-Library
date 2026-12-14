@@ -121,7 +121,7 @@ import { Button, Card, CardHeader, CardTitle, BrandShader } from "@trikern/ui";
 тёмной 0.74–0.80 — это подобрано под контраст 4.5:1 на 15–20%-подложке,
 а не «на глаз»; см. тест «статусы: текст на тонированной подложке».
 
-Радиусы: micro 4 / control 8 / item 12 / panel 20 / pill 9999.
+Радиусы: micro 4 / control 8 / item 12 / inner 16 / panel 20 / pill 9999; вложенные концентричны — внутренний радиус равен внешнему минус отступ.
 Роли: button=pill, input=control, card=item, badge=micro.
 
 ## Особенности
@@ -140,7 +140,7 @@ import { Button, Card, CardHeader, CardTitle, BrandShader } from "@trikern/ui";
 
 ```bash
 npm run typecheck   # tsc --noEmit
-npm run build       # dist/esm + dist/cjs + styles.css (из src)
+npm run build       # dist/esm + styles.css (из src; пакет ESM-only)
 ```
 
 ## Лицензия

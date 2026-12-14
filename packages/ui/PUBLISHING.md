@@ -119,33 +119,35 @@ cd packages/ui
 npm run build
 ```
 
-Четыре шага, и каждый решает конкретную проблему:
+Два шага, и каждый решает конкретную проблему:
 
 | Шаг | Что делает | Зачем |
 |---|---|---|
-| generate | шаблоны → `src/` | один источник правды для генератора и пакета |
-| tsc esm | `src` → `dist/esm` + `.d.ts` | современные сборщики (Vite, Next.js) |
-| tsc cjs | `src` → `dist/cjs` + `.d.ts` | старые CommonJS-проекты, Jest, Node `require` |
-| finalize | `@source` в CSS, `.js` в импортах, типы CJS, чистка карт | чтобы потребитель не спотыкался |
+| tsc esm | `src` → `dist/esm` + `.d.ts` | сборщики (Vite, Next.js, webpack 5) и Node ESM |
+| finalize | `@source` в CSS, `.js` в импортах, чистка карт и `dist/cjs` | чтобы потребитель не спотыкался |
 
-**Почему два формата.** ESM (`import`) — современный стандарт, но не всё его
-понимает; CJS (`require`) — старый, но до сих пор в Jest и части тулчейнов.
-Поле `exports` — это маршрутизатор: npm смотрит, чем импортируют, и отдаёт
-нужный файл.
+**Пакет только ESM.** Раньше собирались две папки — `dist/esm` и `dist/cjs` —
+под dual package. С переходом на `@solar-icons/react` и уже живший в пакете
+`hazeglow` CJS-сборка перестала открываться в Node: оба пакета объявляют в
+`exports` только `import`-условие, и `require()` на них падает с
+`ERR_PACKAGE_PATH_NOT_EXPORTED`. Собирать `dist/cjs`, который гарантированно
+не грузится, — хуже, чем не собирать его вовсе, поэтому `tsconfig.cjs.json`
+удалён, `exports` отдаёт один `default`, а `finalize` убирает оставшуюся
+`dist/cjs` от старых сборок.
 
 ```json
 "exports": {
-  ".": {
-    "import": { "types": "./dist/esm/index.d.ts", "default": "./dist/esm/index.js" },
-    "require": { "types": "./dist/cjs/index.d.ts", "default": "./dist/cjs/index.js" }
-  }
+  ".": { "types": "./dist/esm/index.d.ts", "default": "./dist/esm/index.js" },
+  "./tokens": { "types": "./dist/esm/design-system/tokens.d.ts", "default": "./dist/esm/design-system/tokens.js" }
 }
 ```
 
-**Тонкость, на которой мы реально споткнулись.** `types` нужны **свои** для
-каждой ветки. Если отдать ESM-декларации и для `require`, TypeScript у
-CommonJS-потребителя увидит типы от другого формата — и будет ругаться на то,
-чего нет. Именно это и показали линтеры (см. §7).
+Кому нужен CommonJS: бандлеры (Vite, webpack, esbuild) спокойно потребляют
+ESM из `require`-графа, так что «CJS-проект» со сборщиком — не проблема.
+Не работают только «голый» `require('@trikern/ui')` в Node и Jest без
+трансформации ESM. Для них придётся либо включить ESM-режим, либо ждать
+dual-совместимых версий зависимостей — но не пересобирать пакет в CJS:
+он всё равно упрётся в их `exports`.
 
 ---
 
@@ -176,7 +178,8 @@ npx npm-check-updates          # что можно обновить (опцио�
 ```
 
 `publint` должен сказать **All good!**. `attw` покажет таблицу режимов
-(`node10`, `node16 CJS`, `node16 ESM`, `bundler`) — все зелёные. Жёлтая
+(`node10`, `node16` ESM, `bundler`) — строки CJS будут помечены как
+«ESM only», это ожидаемо: пакет сознательно ESM-only (см. §3). Жёлтая
 строка `styles.css` — норма: CSS не JS-модуль, линтер его не понимает.
 
 Почему это важно: `tsc --noEmit` в проекте проверяет **ваш** код, а линтеры —
@@ -209,7 +212,7 @@ npm view @trikern/ui version
 ```bash
 cd /tmp && mkdir smoke && cd smoke && npm init -y
 npm i @trikern/ui
-node -e "console.log(Object.keys(require('@trikern/ui')).length)"   # 126
+node --input-type=module -e "import('@trikern/ui').then(m => console.log(Object.keys(m).length))"   # 333
 ```
 
 И на сайте `npmjs.com/package/@trikern/ui` — README отрисован, лицензия MIT,
@@ -257,8 +260,8 @@ git push --follow-tags
 | `E404` при `npm view` | имени нет — оно свободно | это **хорошо** перед публикацией |
 | `ETARGET` у потребителя | версии не существует | опубликована ли она? `npm view pkg versions` |
 | «не обновилось» у потребителя | кэш той же версии | поднять версию (не `npm cache clean` у всех) |
-| `publint: types interpreted as ESM` | типы для `require` ведут в ESM | свои `types` в каждой ветке `exports` |
-| `attw: Masquerading as ESM` | то же, снаружи | то же |
+| `attw: Masquerading as ESM` | типы для `require` ведут в ESM | пакет ESM-only: свой `types` в ESM-ветке, `require`-ветки нет |
+| `ERR_PACKAGE_PATH_NOT_EXPORTED` у потребителя | он зовёт `require('@trikern/ui')` | нужен `import` (или бандлер); см. §3 |
 
 Ключевой навык: **читать первую строку ошибки, а не последнюю**. npm
 дописывает стек и советы, а суть — в `npm error code` и первой строке.

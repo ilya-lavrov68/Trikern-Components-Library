@@ -2,8 +2,8 @@
 
 import * as React from "react"
 import { format } from "date-fns"
-import { ru } from "date-fns/locale"
-import { CalendarDays } from "lucide-react"
+import { ru as dateFnsRu } from "date-fns/locale"
+import { CalendarDateIcon } from "@solar-icons/react/linear"
 
 import { cn } from "../../lib/utils"
 import { Button } from "./button"
@@ -53,11 +53,11 @@ function DatePicker({
           disabled={disabled}
           className={cn("w-full justify-start gap-2 font-normal", !value && "text-muted-foreground", className)}
         >
-          <CalendarDays className="size-4 shrink-0" aria-hidden />
-          {value ? format(value, "d MMM yyyy", { locale: ru }) : placeholder}
+          <CalendarDateIcon className="size-4 shrink-0" aria-hidden />
+          {value ? format(value, "d MMM yyyy", { locale: dateFnsRu }) : placeholder}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-auto p-0" align="start">
+      <PopoverContent className="w-auto overflow-hidden p-0" align="start">
         <Calendar
           mode="single"
           selected={value}
@@ -96,9 +96,9 @@ function DateRangePicker({
   const [open, setOpen] = React.useState(false)
   const label =
     value?.from && value?.to
-      ? `${format(value.from, "d MMM", { locale: ru })} — ${format(value.to, "d MMM yyyy", { locale: ru })}`
+      ? `${format(value.from, "d MMM", { locale: dateFnsRu })} — ${format(value.to, "d MMM yyyy", { locale: dateFnsRu })}`
       : value?.from
-        ? format(value.from, "d MMM yyyy", { locale: ru })
+        ? format(value.from, "d MMM yyyy", { locale: dateFnsRu })
         : placeholder
 
   return (
@@ -109,11 +109,11 @@ function DateRangePicker({
           disabled={disabled}
           className={cn("w-full justify-start gap-2 font-normal", !value?.from && "text-muted-foreground", className)}
         >
-          <CalendarDays className="size-4 shrink-0" aria-hidden />
+          <CalendarDateIcon className="size-4 shrink-0" aria-hidden />
           {label}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-auto p-0" align="start">
+      <PopoverContent className="w-auto overflow-hidden p-0" align="start">
         <Calendar
           mode="range"
           selected={value?.from ? (value as { from: Date; to?: Date }) : undefined}
