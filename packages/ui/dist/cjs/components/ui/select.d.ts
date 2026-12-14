@@ -11,6 +11,10 @@ import * as SelectPrimitive from "@radix-ui/react-select";
  *       <SelectItem value="base">Базовый</SelectItem>
  *     </SelectContent>
  *   </Select>
+ *
+ * Триггер и пункт — контролы одного размера с Input: 40px и 28px.
+ * Это не косметика: триггер Select стоит рядом с Input в одной форме, и
+ * разница в 4px читается как небрежность, хотя по отдельности всё ровно.
  */
 declare const Select: React.FC<SelectPrimitive.SelectProps>;
 declare const SelectGroup: React.ForwardRefExoticComponent<SelectPrimitive.SelectGroupProps & React.RefAttributes<HTMLDivElement>>;

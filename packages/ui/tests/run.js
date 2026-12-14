@@ -492,6 +492,30 @@ test('Dialog держит размер, иконку и не закрывает�
   assert(!/shadow-/.test(d), 'у диалога появилась тень')
 })
 
+test('Select: пункт ниже триггера, ширина по содержимому', () => {
+  const sel = fs.readFileSync(path.join(UI, 'select.tsx'), 'utf8')
+  const code = sel.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n')
+
+  // py-2 давал пункт 40px — выше самого триггера (40px). Пункт списка
+  // не может быть больше контрола, который его открывает.
+  assert(/py-1 pr-8 pl-2/.test(sel) || /py-1 /.test(sel), 'пункт не 28px')
+  assert(/leading-5/.test(sel), 'нет явного интерлиньяжа 20px')
+
+  // Одна поверхность — один радиус
+  assert(/select-content[\s\S]{0,600}radius-panel|radius-panel[\s\S]{0,600}select-item/.test(sel), 'у списка не радиус панели')
+
+  // Ширина по содержимому: Radix пишет minWidth инлайном, поэтому нужен !
+  assert(/!min-w-/.test(code), 'ширина списка привязана к триггеру')
+  assert(!code.includes('w-full min-w-[var(--radix-select-trigger-width)]'), 'viewport тянется на ширину триггера')
+
+  // Курсор и отсутствие разрядки на метке
+  assert(/cursor-pointer/.test(sel), 'пункт без курсора-поинтера')
+  assert(!code.includes('tracking-wide'), 'вернулась разрядка на метке')
+
+  // Триггер той же высоты, что Input md — 40px
+  assert(/h-10 w-full items-center justify-between/.test(sel), 'триггер не 40px')
+})
+
 test('DropdownMenu: пункт 28px, радиус панели, шорткат без разрядки', () => {
   const dm = fs.readFileSync(path.join(UI, 'dropdown-menu.tsx'), 'utf8')
 
