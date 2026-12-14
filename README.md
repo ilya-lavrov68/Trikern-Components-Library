@@ -2,8 +2,6 @@
 
 <img src="site/assets/LinkPreview.jpg" alt="Trikern" width="1280" height="640" />
 
-# Trikern
-
 **Дизайн-система на React + Tailwind. Написана руками, под один бренд.**
 
 [![Компоненты](https://img.shields.io/badge/компонентов-70-1957FB?style=flat-square)](packages/ui)
