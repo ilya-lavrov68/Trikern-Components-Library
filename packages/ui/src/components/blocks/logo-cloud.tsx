@@ -59,7 +59,7 @@ const LogoCloud = React.forwardRef<HTMLDivElement, LogoCloudProps>(function Logo
       {label && (
         <p
           data-slot="logo-cloud-label"
-          className="font-ui text-micro font-medium tracking-wider text-muted-foreground uppercase"
+          className="font-ui text-base text-muted-foreground"
         >
           {label}
         </p>

@@ -1,7 +1,6 @@
 import * as React from "react"
 
 import { cn } from "../../lib/utils"
-import { Badge } from "../ui/badge"
 
 /**
  * Hero — первый экран.
@@ -27,7 +26,6 @@ import { Badge } from "../ui/badge"
  * готовый узел, чтобы блок не решал за вас, картинка это или видео.
  */
 interface HeroProps extends Omit<React.ComponentProps<"section">, "title"> {
-  eyebrow?: React.ReactNode
   title: React.ReactNode
   /** Вводный абзац. Одна-две строки: больше — это уже статья. */
   description?: React.ReactNode
@@ -42,7 +40,7 @@ interface HeroProps extends Omit<React.ComponentProps<"section">, "title"> {
 }
 
 const Hero = React.forwardRef<HTMLElement, HeroProps>(function Hero(
-  { className, eyebrow, title, description, actions, media, note, layout = "centered", children, ...props },
+  { className, title, description, actions, media, note, layout = "centered", children, ...props },
   ref,
 ) {
   const centered = layout === "centered"
@@ -52,13 +50,6 @@ const Hero = React.forwardRef<HTMLElement, HeroProps>(function Hero(
       data-slot="hero-copy"
       className={cn("flex flex-col gap-5", centered ? "items-center text-center" : "items-start")}
     >
-      {eyebrow && (
-        <Badge data-slot="hero-eyebrow" variant="outline" className="gap-2 bg-card py-1">
-          <span aria-hidden className="size-1.5 rounded-full bg-primary" />
-          {eyebrow}
-        </Badge>
-      )}
-
       <h1
         data-slot="hero-title"
         className={cn(

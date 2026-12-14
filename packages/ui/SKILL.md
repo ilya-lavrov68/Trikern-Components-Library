@@ -193,7 +193,7 @@ BRAND_MARK_SURFACES, BRAND_SHADER_DEFAULTS, squirclePath
   </SheetContent>
 </Sheet>
 ```
-- side: `right` `left` `top` `bottom` · size: `compact` `default` `wide` `fullscreen`
+- side: `right` `left` `top` `bottom`; size: `compact` `default` `wide` `fullscreen`
 
 ### Table + состояния
 ```tsx
@@ -272,7 +272,7 @@ size={40} withWordmark />` — логотип-сквиркл, векторный
 | `--primary` / `bg-primary` | `#1957FB` |
 | `--accent-active` | `#487AFF` |
 | `--success` `--warning` `--destructive` `--info` | `#4ADE80` `#FBBF24` `#F87171` `#8EADFF` |
-| радиусы | micro 4 · control 8 · item 12 · panel 20 · pill 9999 |
+| радиусы | micro 4, control 8, item 12, panel 20, pill 9999 |
 
 Для JS (графики, canvas) — `import { tokens } from "@trikern/ui/tokens"`:
 `tokens.color.primary`, `tokens.color.scales.primary[600]`, `tokens.shape.radius`,

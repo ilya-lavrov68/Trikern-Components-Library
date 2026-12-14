@@ -13,11 +13,11 @@ const STATS = [
 const FEATURES = [
   {
     title: "Один герой-цвет",
-    body: "Акцент #1957FB — единственный. Нейтрали держат синий подтон (hue 264), поэтому серый не выглядит грязным рядом с акцентом.",
+    body: "Акцент #1957FB — единственный. Нейтрали в светлой теме собраны вокруг hue 264, в тёмной — чистые нейтрали без цветного подтона.",
   },
   {
     title: "Скорость — часть дизайна",
-    body: "Шкала движения 90 / 140 / 200 / 280 мс. Кнопка не едет и не сжимается при нажатии — состояние видно цветом и тенью. Медленнее 300 мс не бывает ничего.",
+    body: "Шкала движения 90 / 140 / 200 / 280 мс. Кнопка не едет и не сжимается при нажатии — состояние видно цветом. Медленнее 300 мс не бывает ничего.",
   },
   {
     title: "Без ванильных контролов",
@@ -119,7 +119,7 @@ import { Button, Card, BrandMark } from "@trikern/ui";`}</code>
                 <span className="text-muted-foreground motion-safe:transition-transform group-hover:translate-x-0.5">→</span>
               </div>
               <div className="mt-1 text-micro text-muted-foreground">{n.description}</div>
-              <div className="mt-2 font-mono text-[11px] text-muted-foreground/70">{n.components.join(" · ")}</div>
+              <div className="mt-2 font-mono text-[11px] text-muted-foreground/70">{n.components.join(", ")}</div>
             </button>
           ))}
         </div>

@@ -1167,6 +1167,40 @@ test('блоки доступны с клавиатуры: фокус виден
   }
 })
 
+test('нет нейрослопных подписей: капса-надзаголовка и точек-разделителей', () => {
+  // Два признака, по которым узнаётся сгенерированная вёрстка:
+  //   1. «ГЛАВНАЯ» капсом над заголовком (eyebrow) — ярлык, который ничего
+  //      не добавляет: заголовок и так говорит, о чём раздел;
+  //   2. «·» как декоративный разделитель между словами в интерфейсе —
+  //      вместо запятой, двоеточия или пробела.
+  // Оба — редфлаг: так пишет генератор, человек выбирает знак по смыслу.
+  const offenders = []
+  for (const { file, text } of readBlocks()) {
+    const code = codeOf(text)
+    if (/uppercase/.test(code)) offenders.push(`блок ${file}: uppercase`)
+    if (/\beyebrow\b/.test(text)) offenders.push(`блок ${file}: eyebrow`)
+  }
+  for (const f of fs.readdirSync(UI).filter((x) => x.endsWith('.tsx'))) {
+    const src = fs.readFileSync(path.join(UI, f), 'utf8')
+    if (/\buppercase\b/.test(src)) offenders.push(`${f}: uppercase`)
+  }
+  const demo = path.resolve(ROOT, '..', 'ui-demo', 'src')
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name)
+      if (entry.isDirectory()) walk(full)
+      else if (/\.(tsx?|css)$/.test(entry.name)) {
+        const src = fs.readFileSync(full, 'utf8')
+        if (src.includes('\u00b7')) offenders.push(`${path.relative(demo, full)}: точка-разделитель`)
+      }
+    }
+  }
+  walk(demo)
+  const readme = fs.readFileSync(path.resolve(ROOT, '..', '..', 'README.md'), 'utf8')
+  if (readme.includes('\u00b7')) offenders.push('README.md: точка-разделитель')
+  assert(offenders.length === 0, `вернулся признак: ${[...new Set(offenders)].slice(0, 8).join(', ')}`)
+})
+
 console.log('\nДокументация')
 
 test('числа в документации совпадают с исходником', () => {

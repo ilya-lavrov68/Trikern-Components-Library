@@ -170,7 +170,6 @@ export default function App() {
           <footer className="mt-14 flex flex-wrap items-center gap-3 border-t border-border pt-6 text-base text-muted-foreground">
             <BrandMark size={20} variant="white" />
             <span>© {new Date().getFullYear()} Trikern</span>
-            <span className="text-muted-foreground/60">·</span>
             <a className="hover:text-foreground" href="https://github.com/ilya-lavrov68/Trikern-Components-Library">
               Репозиторий
             </a>

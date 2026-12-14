@@ -53,7 +53,7 @@ export default function FeedbackPage() {
 
       <Demo
         title="Toast"
-        note="sonner · 4 вида + promise"
+        note="sonner: четыре вида и promise"
         code={`toast.success("Сохранено")\ntoast.promise(p, { loading, success, error })`}
       >
         <div className="flex flex-wrap gap-2">

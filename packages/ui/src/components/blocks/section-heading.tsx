@@ -23,7 +23,6 @@ import { cn } from "../../lib/utils"
  * но отступ между ним и заголовком задан здесь, а не на каждом вызове.
  */
 interface SectionHeadingProps extends Omit<React.ComponentProps<"div">, "title"> {
-  eyebrow?: React.ReactNode
   title: React.ReactNode
   description?: React.ReactNode
   /** Кнопки или ссылка справа. */
@@ -34,7 +33,7 @@ interface SectionHeadingProps extends Omit<React.ComponentProps<"div">, "title">
 }
 
 const SectionHeading = React.forwardRef<HTMLDivElement, SectionHeadingProps>(function SectionHeading(
-  { className, eyebrow, title, description, actions, align = "start", size = "section", ...props },
+  { className, title, description, actions, align = "start", size = "section", ...props },
   ref,
 ) {
   const centered = align === "center"
@@ -54,11 +53,6 @@ const SectionHeading = React.forwardRef<HTMLDivElement, SectionHeadingProps>(fun
       {...props}
     >
       <div className={cn("flex min-w-0 flex-col gap-2", centered && "items-center")}>
-        {eyebrow && (
-          <span className="font-ui text-micro font-medium tracking-wider text-muted-foreground uppercase">
-            {eyebrow}
-          </span>
-        )}
         <h2
           className={cn(
             "font-heading font-extrabold tracking-tight text-balance text-foreground",

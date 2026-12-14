@@ -129,7 +129,7 @@ export default function OverlaysPage() {
                 </SheetTrigger>
                 <SheetContent side={side}>
                   <SheetHeader>
-                    <SheetTitle>Панель · {side}</SheetTitle>
+                    <SheetTitle>Панель: {side}</SheetTitle>
                     <SheetDescription>Форма внутри боковой панели.</SheetDescription>
                   </SheetHeader>
                   <SheetBody>
@@ -164,7 +164,7 @@ export default function OverlaysPage() {
                 </SheetTrigger>
                 <SheetContent side="right" size={size}>
                   <SheetHeader>
-                    <SheetTitle>Размер · {size}</SheetTitle>
+                    <SheetTitle>Размер: {size}</SheetTitle>
                     <SheetDescription>От compact до fullscreen.</SheetDescription>
                   </SheetHeader>
                 </SheetContent>
@@ -325,7 +325,7 @@ export default function OverlaysPage() {
           </TooltipProvider>
         </Demo>
 
-        <Demo title="Toast" note="sonner · только на клиенте" code={`toast.success("Сохранено", { description: "…" })`}>
+        <Demo title="Toast" note="sonner, только на клиенте" code={`toast.success("Сохранено", { description: "…" })`}>
           <div className="flex flex-wrap gap-2">
             <Button size="sm" onClick={() => toast("Обычное уведомление")}>
               toast()

@@ -40,7 +40,7 @@ export default function ButtonsPage() {
             const bare = v === "ghost" || v === "link"
             return (
               <div key={v} className="grid justify-items-start gap-2.5">
-                <span className="font-mono text-nano uppercase tracking-wider text-muted-foreground">{v}</span>
+                <span className="font-mono text-nano text-muted-foreground">{v}</span>
                 <div
                   className={
                     bare
@@ -63,7 +63,7 @@ export default function ButtonsPage() {
               <Button size={s} aria-label={s === "icon" ? "Иконка" : undefined}>
                 {s === "icon" ? "★" : `size ${s}`}
               </Button>
-              <span className="font-mono text-nano uppercase tracking-wider text-muted-foreground">{s}</span>
+              <span className="font-mono text-nano text-muted-foreground">{s}</span>
             </div>
           ))}
         </div>
@@ -76,7 +76,7 @@ export default function ButtonsPage() {
       >
         <div className="grid gap-6">
           <div className="grid gap-2">
-            <span className="font-mono text-nano uppercase tracking-wider text-muted-foreground">
+            <span className="font-mono text-nano text-muted-foreground">
               живой переход: нажатие → загрузка → подтверждение
             </span>
             <div className="flex flex-wrap items-center gap-3">
@@ -87,7 +87,7 @@ export default function ButtonsPage() {
             </div>
           </div>
           <div className="grid gap-2">
-            <span className="font-mono text-nano uppercase tracking-wider text-muted-foreground">
+            <span className="font-mono text-nano text-muted-foreground">
               disabledReason — причина вместо немого disabled
             </span>
             <div className="flex flex-wrap items-center gap-3 pt-8">

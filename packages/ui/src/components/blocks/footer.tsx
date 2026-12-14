@@ -64,7 +64,7 @@ const Footer = React.forwardRef<HTMLElement, FooterProps>(function Footer(
             >
               {columns.map((column) => (
                 <nav key={column.title} aria-label={column.title} className="flex flex-col gap-3">
-                  <h3 className="font-ui text-micro font-medium tracking-wider text-foreground uppercase">
+                  <h3 className="font-ui text-base font-medium text-foreground">
                     {column.title}
                   </h3>
                   <ul className="flex flex-col gap-2">

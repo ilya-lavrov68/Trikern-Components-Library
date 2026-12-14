@@ -11,8 +11,8 @@
 [![Тесты](https://img.shields.io/badge/тесты-75%2F75-4ADE80?style=flat-square)](packages/ui/tests/run.js)
 [![Лицензия](https://img.shields.io/badge/лицензия-MIT-8EADFF?style=flat-square)](LICENSE)
 
-[**Витрина компонентов**](https://ilya-lavrov68.github.io/Trikern-Components-Library/) ·
-[Пакет](packages/ui) ·
+[**Витрина компонентов**](https://ilya-lavrov68.github.io/Trikern-Components-Library/),
+[Пакет](packages/ui),
 [Для агентов](AGENTS.md)
 
 </div>
@@ -179,41 +179,36 @@ CSS-переменные. Тёмная тема включается класс�
 
 ### Компоненты
 
-**База** — Button · Badge · Input · Textarea · Label · Field · Choice ·
-ChoiceGroup · Card (+7 частей) · Typography · ColorPalette
+**База** — Button, Badge, Input, Textarea, Label, Field, Choice, ChoiceGroup, Card (+7 частей), Typography, ColorPalette
 
-**Бренд** — BrandMark · BrandShader · BrandSection
+**Бренд** — BrandMark, BrandShader, BrandSection
 
-**Данные** — Table (+10 частей) · DataTable · Progress · Avatar · Skeleton ·
-Separator · Accordion · Tabs · Chart
+**Данные** — Table (+10 частей), DataTable, Progress, Avatar, Skeleton, Separator, Accordion, Tabs, Chart
 
-**Формы** — Select · Combobox · Checkbox · Switch · RadioGroup · Slider ·
-InputOTP · Calendar · DatePicker · Toggle · ToggleGroup · ButtonGroup
+**Формы** — Select, Combobox, Checkbox, Switch, RadioGroup, Slider, InputOTP, Calendar, DatePicker, Toggle, ToggleGroup, ButtonGroup
 
-**Оверлеи** — Dialog · AlertDialog · Sheet · Drawer · DropdownMenu ·
-ContextMenu · Menubar · Popover · Tooltip · HoverCard · NavigationMenu ·
-Command · Toast · Toaster
+**Оверлеи** — Dialog, AlertDialog, Sheet, Drawer, DropdownMenu, ContextMenu, Menubar, Popover, Tooltip, HoverCard, NavigationMenu, Command, Toast, Toaster
 
-**Отклик** — Alert (+3 части) · Spinner · Empty
+**Отклик** — Alert (+3 части), Spinner, Empty
 
-**Компоновка** — Sidebar · Item · ResizablePanelGroup · ScrollArea ·
-Collapsible · AspectRatio · Breadcrumb · Pagination · Kbd
+**Компоновка** — Sidebar, Item, ResizablePanelGroup, ScrollArea, Collapsible, AspectRatio, Breadcrumb, Pagination, Kbd
 
-**Код и ИИ** — CodeBlock · Message · Bubble · MessageScroller · Attachment ·
-Marker · Questionnaire · Trace · Carousel
+**Код и ИИ** — CodeBlock, Message, Bubble, MessageScroller, Attachment, Marker, Questionnaire, Trace, Carousel
 
-**Утилиты** — `cn` · `tokens` · варианты (`buttonVariants`, …)
+**Утилиты** — `cn`, `tokens`, варианты (`buttonVariants`, …)
 
 Каждый компонент — на [витрине](https://ilya-lavrov68.github.io/Trikern-Components-Library/)
 с живым примером и кодом.
 
 ### Блоки
 
-Секции страниц. Контракт один: **пропсы вместо разметки** — блок копируют
-целиком и меняют в нём данные, а не классы.
+Секции страниц. Контракт один: **блок — это раскладка и данные, а не
+поверхность**. Кромку, радиус, фон, метки и панели дают примитивы (`Card`,
+`Badge`, `Sheet`, `Separator`), а блок отвечает за композицию и слоты
+(`actions`, `media`, `left/center/right`). Разбор расхождений с shadcn и
+правила для новых блоков — в [packages/ui/BLOCKS.md](packages/ui/BLOCKS.md).
 
-`Section` · `SectionHeading` · `Navbar` · `Hero` · `LogoCloud` ·
-`PricingCard` · `PricingGrid` · `ProductCard` · `CTA` · `Footer`
+`Section`, `SectionHeading`, `Navbar`, `Hero`, `LogoCloud`, `PricingCard`, `PricingGrid`, `ProductCard`, `CTA`, `Footer`
 
 **Вертикальный ритм держит `Section`.** Отступы заданы padding, а не margin:
 у margin соседних блоков поля схлопываются, и два блока по 48px дают на
@@ -316,6 +311,6 @@ site/assets/                    логотип и фавикон
 
 <img src="site/assets/logo-white.svg" alt="" width="28" height="28" />
 
-**MIT** · Сделано в Trikern
+**MIT**. Сделано в Trikern
 
 </div>

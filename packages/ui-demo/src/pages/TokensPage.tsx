@@ -65,7 +65,7 @@ export default function TokensPage() {
     <div className="grid gap-8">
       <PageHeader title="Токены" hint="Значения читаются из живых CSS-переменных темы. Не хардкодьте цвета — используйте утилиты" />
 
-      <Demo title="Брендовые токены" note="значение — из getComputedStyle, тема переключаема" code={`bg-primary · bg-accent-active · text-success`}>
+      <Demo title="Брендовые токены" note="значение — из getComputedStyle, тема переключаема" code={`bg-primary  bg-accent-active  text-success`}>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {BRAND.map(([name, label]) => (
             <TokenCard key={name} name={name} label={label} />
@@ -90,7 +90,7 @@ export default function TokensPage() {
             ))}
           </div>
           <p className="text-micro text-muted-foreground">
-            primary = {tokens.color.primary} · scale[600] = {scale[600]} · шкала построена вокруг бренда
+            primary = {tokens.color.primary}, scale[600] = {scale[600]}; шкала построена вокруг бренда
           </p>
         </div>
       </Demo>

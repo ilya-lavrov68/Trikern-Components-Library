@@ -25,7 +25,7 @@ export default function BrandPage() {
     <div className="grid gap-8">
       <PageHeader title="Бренд" hint="Логотип дизайнера, градиент на hazeglow, секция с плашкой" />
 
-      <Demo title="BrandMark" note="3 варианта дизайнера · SVG как есть, без перерисовки" code={`<BrandMark variant="original" size={48} />\n<BrandMark variant="white" size={48} />`}>
+      <Demo title="BrandMark" note="три варианта дизайнера: SVG как есть, без перерисовки" code={`<BrandMark variant="original" size={48} />\n<BrandMark variant="white" size={48} />`}>
         <div className="grid gap-8">
           <div className="flex flex-wrap items-end gap-6">
             {VARIANTS.map((v) => (
@@ -58,7 +58,7 @@ export default function BrandPage() {
 
       <Demo
         title="BrandShader"
-        note="hazeglow · WebGL2-меш в цветах темы, зерно и мягкое движение"
+        note="hazeglow: WebGL2-меш в цветах темы, зерно и мягкое движение"
         code={`const ref = useRef<BrandShaderHandle>(null)\n<BrandShader ref={ref} introOnMount />\nref.current?.emphasize()`}
       >
         <div className="grid gap-4">
@@ -68,7 +68,7 @@ export default function BrandPage() {
               {/* drop-shadow здесь — не глубина, а контраст: белый текст на
                 насыщенном градиенте без него местами проваливается. */}
             <span className="font-heading text-2xl font-bold [text-shadow:0_1px_2px_oklch(0.221_0.013_264/0.35)]">Градиент бренда</span>
-              <span className="text-base text-white/70">hazeglow · grain · drift</span>
+              <span className="text-base text-white/70">hazeglow, grain, drift</span>
             </div>
           </div>
           <div className="flex flex-wrap gap-2">

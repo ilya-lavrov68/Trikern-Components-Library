@@ -116,7 +116,7 @@ function SelectLabel({ className, ...props }: React.ComponentProps<typeof Select
   return (
     <SelectPrimitive.Label
       data-slot="select-label"
-      className={cn("px-2 py-1.5 text-micro font-bold text-muted-foreground uppercase", className)}
+      className={cn("px-2 py-1.5 text-micro font-medium text-muted-foreground", className)}
       {...props}
     />
   )

@@ -49,12 +49,12 @@ export default function BlocksPage() {
     <>
       <PageHeader
         title="Блоки"
-        hint="Секции страниц: пропсы вместо разметки, ритм держит Section"
+        hint="Секции страниц: слоты для содержимого, ритм держит Section"
       />
 
       <Demo
         title="Страница из блоков"
-        note="Hero → LogoCloud → PricingGrid → CTA → Footer, собрано целиком"
+        note="Hero, LogoCloud, PricingGrid, CTA и Footer на одной странице"
         className="mb-8"
       >
         <div className="-mx-6 -my-8 overflow-hidden rounded-[var(--radius-item)] border border-border">
@@ -88,7 +88,6 @@ export default function BlocksPage() {
           />
 
           <Hero
-            eyebrow="Вышла версия 2.0"
             title="Компоненты, которые знают своё состояние"
             description="Библиотека Trikern: токены бренда, стекло, доступность и движение по шкале — без сборки из десятка кусков."
             actions={
@@ -115,7 +114,6 @@ export default function BlocksPage() {
           </Section>
 
           <Section
-            eyebrow="Тарифы"
             title="Платите за то, чем пользуетесь"
             description="Три тарифа, без скрытых лимитов и доплат за то, что уже входит."
           >
@@ -167,7 +165,6 @@ export default function BlocksPage() {
           </Section>
 
           <Section
-            eyebrow="Каталог"
             title="Компоненты"
             description="Каждый с анатомией, состояниями и тестом."
             actions={<Button variant="outline">Смотреть все</Button>}

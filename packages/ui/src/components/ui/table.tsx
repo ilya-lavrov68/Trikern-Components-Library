@@ -141,7 +141,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
       data-slot="table-head"
       className={cn(
         densityStyles[density].head,
-        "text-left align-middle text-micro font-bold tracking-wide text-muted-foreground uppercase whitespace-nowrap",
+        "text-left align-middle text-micro font-medium text-muted-foreground whitespace-nowrap",
         "[&:has([role=checkbox])]:pr-0",
         className,
       )}

@@ -62,7 +62,6 @@ const CONTAINER = {
 
 interface SectionProps extends Omit<React.ComponentProps<"section">, "title"> {
   /** Надзаголовок: короткая рубрика над основным текстом. */
-  eyebrow?: React.ReactNode
   title?: React.ReactNode
   /** Подзаголовок под заголовком. */
   description?: React.ReactNode
@@ -82,7 +81,6 @@ const Section = React.forwardRef<HTMLElement, SectionProps>(function Section(
     className,
     spacing = "normal",
     surface = "transparent",
-    eyebrow,
     title,
     description,
     actions,
@@ -102,7 +100,6 @@ const Section = React.forwardRef<HTMLElement, SectionProps>(function Section(
   const header = (
     <SectionHeading
       data-slot="section-header"
-      eyebrow={eyebrow}
       title={title}
       description={description}
       actions={actions}
@@ -117,7 +114,7 @@ const Section = React.forwardRef<HTMLElement, SectionProps>(function Section(
     />
   )
 
-  const hasHeader = Boolean(eyebrow || title || description || actions)
+  const hasHeader = Boolean(title || description || actions)
 
   return (
     <section

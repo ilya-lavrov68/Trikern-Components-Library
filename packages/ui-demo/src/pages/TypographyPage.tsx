@@ -12,7 +12,7 @@ const VARIANTS = [
   ["body", "Обычный текст для интерфейсов и документов. Оптимальная длина строки и межстрочный интервал."],
   ["small", "Мелкий текст — подписи под полями и второстепенные детали."],
   ["muted", "Приглушённый текст для пояснений."],
-  ["caption", "Caption · подпись к медиа"],
+  ["caption", "Caption — подпись к медиа"],
   ["code", "const ui = \"@trikern/ui\""],
   ["blockquote", "Цитата в брендовом стиле — с акцентной линией слева."],
 ] as const
@@ -54,7 +54,7 @@ const ROLES = [
 export default function TypographyPage() {
   return (
     <div className="grid gap-8">
-      <PageHeader title="Типографика" hint="Три роли бренда: Sora · Geist · Inter" />
+      <PageHeader title="Типографика" hint="Три роли бренда: Sora, Geist, Inter" />
 
       <Demo
         title="Роли шрифта"
@@ -64,7 +64,7 @@ export default function TypographyPage() {
         <div className="grid gap-4">
           {ROLES.map((r) => (
             <div key={r.role} className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-border/40 pb-3 last:border-0 last:pb-0">
-              <code className="min-w-[7.5rem] font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+              <code className="min-w-[7.5rem] font-mono text-nano text-muted-foreground">
                 {r.role}
               </code>
               <span className={`${r.cls} text-2xl`}>{r.family}</span>
@@ -72,9 +72,9 @@ export default function TypographyPage() {
             </div>
           ))}
           <div className="flex flex-wrap items-center gap-3 pt-1">
-            <Button size="sm">Кнопка · Geist</Button>
-            <Badge variant="secondary">Бейдж · Geist</Badge>
-            <Typography variant="caption">Caption · Geist</Typography>
+            <Button size="sm">Кнопка — Geist</Button>
+            <Badge variant="secondary">Бейдж — Geist</Badge>
+            <Typography variant="caption">Caption — Geist</Typography>
             <Typography variant="body" className="text-base">А это Inter — текст</Typography>
           </div>
         </div>
@@ -84,7 +84,7 @@ export default function TypographyPage() {
         <div className="grid gap-5">
           {VARIANTS.map(([variant, sample]) => (
             <div key={variant} className="grid gap-2 border-b border-border/50 pb-4 last:border-0 last:pb-0">
-              <code className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">{variant}</code>
+              <code className="font-mono text-nano text-muted-foreground">{variant}</code>
               <Typography variant={variant}>{sample}</Typography>
             </div>
           ))}
@@ -118,7 +118,7 @@ export default function TypographyPage() {
           <Typography variant="blockquote">
             Если документация и код живут отдельно, они обязательно разойдутся.
           </Typography>
-          <Typography variant="caption">Последнее обновление · v0.1.0</Typography>
+          <Typography variant="caption">Последнее обновление: v0.1.0</Typography>
         </article>
       </Demo>
     </div>
