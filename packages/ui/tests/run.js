@@ -1177,6 +1177,18 @@ test('числа в документации совпадают с исходн�
   assert(readme.includes(`${blocks.length} блоков`), `README: не ${blocks.length} блоков`)
   assert(skill.includes(`${ui.length} компонентов`), `SKILL.md: не ${ui.length} компонентов`)
   assert(guide.includes(`${ui.length} компонентов`), `GUIDE.md: не ${ui.length} компонентов`)
+
+  // Мета-описание витрины — тоже документация: оно уезжает в поиск и в
+  // превью ссылок. Там ещё стояло «31 компонент».
+  const demoIndex = path.resolve(ROOT, '..', 'ui-demo', 'index.html')
+  if (fs.existsSync(demoIndex)) {
+    const html = fs.readFileSync(demoIndex, 'utf8')
+    const stale = html.match(/(\d+)\s+компонент/gi) || []
+    for (const m of stale) {
+      const n = parseInt(m, 10)
+      assert(n === ui.length, `витрина index.html: «${m}» вместо ${ui.length}`)
+    }
+  }
 })
 
 test('index.ts экспортирует каждый модуль один раз', () => {
@@ -1334,6 +1346,38 @@ test('ChoiceGroup: ошибка принадлежит группе, а не ф�
   assert(/role="group"/.test(code), 'нет role=group')
   assert(/aria-labelledby/.test(code), 'группа не связана с подписью')
   assert(/role="alert"/.test(code), 'ошибка группы не объявляется')
+})
+
+test('документация не врёт про палитру', () => {
+  // README описывал «синие подтоны нейтралей» как свойство всей системы,
+  // хотя тёмная тема — чёрная палитра X с хромой 0. Владелец прочёл и
+  // спросил, почему в README то, чего быть не должно.
+  //
+  // Правило: если документ говорит «холодный монохром / синий подтон»,
+  // он обязан оговорить, что это светлая тема, и упомянуть чёрную тёмную.
+  const readme = fs.readFileSync(path.resolve(ROOT, '..', '..', 'README.md'), 'utf8')
+  const pkgReadme = fs.readFileSync(path.resolve(ROOT, 'README.md'), 'utf8')
+
+  for (const [name, text] of [['README.md', readme], ['packages/ui/README.md', pkgReadme]]) {
+    // Запрещённая формулировка: подтон как свойство всей системы, без
+    // разделения тем. Ищем «синие подтоны» без слова «светл» рядом.
+    // Точка внутри «хрома ~0.005» рвёт наивный [^.], поэтому смотрим
+    // окно без учёта точек, а границей служит конец предложения из
+    // завершающей точки с пробелом.
+    const bad = /синие подтоны[\s\S]{0,120}?(выглядят чистым холодным|рядом с акцентом)/i.test(text)
+    assert(!bad, `${name}: подтон описан как свойство всей системы`)
+
+    if (/синий подтон|холодный монохром/i.test(text)) {
+      assert(/светл/i.test(text), `${name}: подтон упомянут без оговорки про светлую тему`)
+      assert(/тёмн|черн|чёрн/i.test(text), `${name}: нет упоминания тёмной темы`)
+      assert(/хрома 0|хромой 0|0 0 0/.test(text), `${name}: не сказано, что в тёмной хрома 0`)
+    }
+  }
+
+  // И факт из styles.css: в тёмной теме нейтрали без оттенка.
+  const dark = styles.slice(styles.indexOf('.dark,'))
+  assert(/--background: oklch\(0 0 0\)/.test(dark), 'фон тёмной темы не чистый чёрный')
+  assert(/--card: oklch\(0\.204 0 0\)/.test(dark), 'карточка тёмной темы с оттенком')
 })
 
 // ── Итог ────────────────────────────────────────────────────────────────────
