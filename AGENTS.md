@@ -42,7 +42,8 @@
    Порядок: `@import "tailwindcss"` → `@import "tw-animate-css"` →
    `@import "@trikern/ui/styles.css"`.
 2. **`packages/ui/src` — обычный исходник.** Правка руками, генерации нет.
-   После правок в `src` пересобирай `dist`: `npm run build` (он коммитится).
+   После правок в `src` пересобирай `dist`: `npm run build` (он НЕ коммитится —
+   артефакт в `.gitignore`, витрина резолвит `@trikern/ui` в него).
 3. **За шейдеры отвечает `hazeglow`.** Свой GLSL не пишем. Конфиг градиента
    собирает владелец в https://hazeglow.dev/generator, а в `brand-shader.tsx`
    лежит share-строка `#c=…` (разворачивается `decodeConfig`). Поля руками не
@@ -76,7 +77,7 @@ packages/ui/              @trikern/ui — библиотека
     styles.css            токены: цвет, радиусы, движение, прокрутка
   brand/trikern.json      справка по бренду (не конфиг генератора)
   tests/run.js            тесты инвариантов
-  dist/                   сборка (tsc), коммитится
+  dist/                   сборка (tsc), НЕ коммитится
   SKILL.md                скилл использования компонентов
 packages/ui-demo/         витрина (Vite + React 19 + Tailwind v4) → GitHub Pages
 scripts/                  import-logo.js, finalize-dist.js

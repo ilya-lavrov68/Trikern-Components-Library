@@ -1680,6 +1680,101 @@ test('в className нет литералов вида {WORD}: подстанов
   assert(offenders.length === 0, offenders.slice(0, 5).join(' | '))
 })
 
+test('SKILL.md перечисляет все экспорты пакета, и только их', () => {
+  // Список «что есть» в SKILL.md разошёлся с пакетом: было 99 имён из 333,
+  // а BRAND_SHADER_DEFAULTS к тому моменту уже не существовал. Сверяем
+  // список с исходниками: ценности, которые экспортируют модули ui/,
+  // blocks/ и утилиты. Типы (ButtonProps и т.п.) не перечисляем — они в .d.ts.
+  const valueExports = (file) => {
+    const t = fs.readFileSync(file, 'utf8')
+    const out = new Set()
+    for (const m of t.matchAll(/^export (?:declare )?(?:function|const|class|let|var|enum) ([A-Za-z0-9_]+)/gm)) out.add(m[1])
+    for (const m of t.matchAll(/^export \{(?!\s*type)([^}]+)\}/gm)) {
+      for (const n of m[1].split(',')) {
+        const v = n.trim()
+        if (!v || v.startsWith('type ')) continue
+        out.add(v.split(/\s+as\s+/).pop().trim())
+      }
+    }
+    return [...out]
+  }
+  const actual = new Set()
+  for (const dir of [UI, BLOCKS]) {
+    for (const f of fs.readdirSync(dir).filter((f) => /\.tsx?$/.test(f))) {
+      for (const n of valueExports(path.join(dir, f))) actual.add(n)
+    }
+  }
+  for (const n of valueExports(path.join(SRC, 'lib', 'utils.ts'))) if (n !== 'twMerge') actual.add(n)
+  for (const n of valueExports(path.join(SRC, 'design-system', 'tokens.ts'))) actual.add(n)
+
+  const skill = fs.readFileSync(path.join(ROOT, 'SKILL.md'), 'utf8')
+  const block = skill.match(/```ts\n([\s\S]*?)```/)[1]
+  // Строки-комментарии-заголовки групп — разделители, а не имена.
+  const listed = new Set(
+    block.replace(/^\/\/.*$/gm, ',').replace(/\s+/g, ' ').split(',').map((x) => x.trim()).filter(Boolean),
+  )
+  const missing = [...actual].filter((n) => !listed.has(n)).sort()
+  const extra = [...listed].filter((n) => !actual.has(n)).sort()
+  assert(missing.length === 0, `SKILL.md не перечисляет ${missing.length}: ${missing.slice(0, 10).join(', ')}`)
+  assert(extra.length === 0, `SKILL.md перечисляет лишнее: ${extra.slice(0, 10).join(', ')}`)
+  assert(listed.size === actual.size, `SKILL.md: ${listed.size} имён против ${actual.size} в исходниках`)
+})
+
+test('hex в документации есть в палитре styles.css', () => {
+  // Доки показывали палитру ДО правок контраста: success #4ADE80, фон
+  // #F4F4F4, панель #141218 — значения, которых в styles.css уже нет.
+  // Записанный hex не падает и не мигает — его просто читают и верят.
+  // Правило: каждый хекс в README пакета, SKILL.md и brand/trikern.json
+  // обязан существовать в styles.css — буквально или как oklch→sRGB.
+  const toHex = (l, c, hDeg) => {
+    const rgb = oklchToRgb(l, c, hDeg)
+    return '#' + rgb.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('').toUpperCase()
+  }
+  const allowed = new Set()
+  for (const m of styles.matchAll(/oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\)/g)) {
+    allowed.add(toHex(+m[1], +m[2], +m[3]))
+  }
+  for (const m of styles.matchAll(/#[0-9a-fA-F]{6}\b/g)) allowed.add(m[0].toUpperCase())
+
+  const docs = [
+    path.join(ROOT, 'README.md'),
+    path.join(ROOT, 'SKILL.md'),
+    path.join(ROOT, 'brand', 'trikern.json'),
+  ]
+  const offenders = []
+  for (const file of docs) {
+    const text = fs.readFileSync(file, 'utf8')
+    for (const line of text.split('\n')) {
+      if (/img\.shields\.io/.test(line)) continue // бейджи — не токены
+      for (const m of line.matchAll(/#[0-9a-fA-F]{6}\b/g)) {
+        if (!allowed.has(m[0].toUpperCase())) offenders.push(`${path.basename(file)}: ${m[0]}`)
+      }
+    }
+  }
+  assert(offenders.length === 0, `нет в styles.css: ${[...new Set(offenders)].slice(0, 8).join(', ')}`)
+})
+
+test('JS-токены совпадают со styles.css', () => {
+  // tokens.ts — ручная проекция styles.css, и она разъезжалась: secondary
+  // был #211F26 (старая тёмная поверхность), statuses — чужие oklch,
+  // baseSize 15 при --text-base 14px, shadow "soft" при полном отказе от
+  // теней. Сверяем то, что читает витрина и код.
+  const t = fs.readFileSync(path.join(SRC, 'design-system', 'tokens.ts'), 'utf8')
+  const val = (re) => (t.match(re) || [])[1]
+  assert(val(/primary:\s*"(#[0-9A-Fa-f]{6})"/) === '#1957FB', 'tokens.color.primary ≠ #1957FB')
+
+  const light = styles.slice(0, styles.indexOf('.dark,'))
+  const lightVal = (name) => (light.match(new RegExp(`--${name}:\\s*([^;]+);`)) || [])[1]?.trim()
+  assert(val(/secondary:\s*"([^"]+)"/) === lightVal('secondary'), `tokens.color.secondary ≠ --secondary (${lightVal('secondary')})`)
+  for (const n of ['success', 'warning', 'destructive', 'info']) {
+    const inTs = val(new RegExp(`${n}:\\s*"(oklch\\([^)]+\\))"`))
+    assert(inTs === lightVal(n), `tokens.color.semantic.${n} = ${inTs}, в styles.css ${lightVal(n)}`)
+  }
+  const baseRem = styles.match(/--text-base:\s*([\d.]+)rem/)
+  assert(+val(/baseSize:\s*(\d+)/) === +baseRem[1] * 16, `baseSize ${val(/baseSize:\s*(\d+)/)} ≠ --text-base ${+baseRem[1] * 16}px`)
+  assert(/shadow:\s*"none"/.test(t), 'tokens.shape.shadow должен быть "none": теней в системе нет')
+})
+
 // ── Итог ────────────────────────────────────────────────────────────────────
 const total = passed + failures.length
 console.log(`\n${passed}/${total} тестов прошло`)

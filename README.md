@@ -8,7 +8,7 @@
 
 [![Компоненты](https://img.shields.io/badge/компонентов-71-1957FB?style=flat-square)](packages/ui)
 [![Блоки](https://img.shields.io/badge/блоков-9-1957FB?style=flat-square)](packages/ui/src/components/blocks)
-[![Тесты](https://img.shields.io/badge/тесты-85%2F85-4ADE80?style=flat-square)](packages/ui/tests/run.js)
+[![Тесты](https://img.shields.io/badge/тесты-88%2F88-4ADE80?style=flat-square)](packages/ui/tests/run.js)
 [![Лицензия](https://img.shields.io/badge/лицензия-MIT-8EADFF?style=flat-square)](LICENSE)
 
 [**Витрина компонентов**](https://ilya-lavrov68.github.io/Trikern-Components-Library/),
@@ -255,7 +255,7 @@ CSS-переменные. Тёмная тема включается класс�
 
 ```bash
 npm run build        # packages/ui: tsc (esm + cjs) + dist/styles.css
-npm test             # 85 инвариантов исходников
+npm test             # 88 инвариантов исходников
 npm run scan         # сканер признаков ИИ (avoid-ai-design, вендорен)
 npm run demo         # витрина на :5173 — требует npm run build до запуска
 npm run typecheck    # ui + ui-demo
@@ -303,7 +303,7 @@ packages/
 │  ├─ src/components/blocks/    9 блоков страниц
 │  ├─ src/styles.css            токены: цвет, радиусы, движение, прокрутка
 │  ├─ brand/trikern.json        справка по бренду (не конфиг генератора)
-│  ├─ tests/run.js              85 тестов инвариантов
+│  ├─ tests/run.js              88 тестов инвариантов
 │  └─ dist/                     сборка, НЕ коммитится (npm run build)
 ├─ ui-demo/                     витрина → GitHub Pages
 DESIGN.md                       контракт токенов для агентов (lint: @google/design.md)

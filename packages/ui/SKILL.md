@@ -99,7 +99,7 @@ import { Button, Card, CardHeader, CardTitle, CardContent } from "@trikern/ui";
 | `npm i @trikern/ui` | 404, пакета в реестре нет | тарболл / git |
 | Свой `<div className="rounded-lg border p-4">` вместо `Card` | разъедется с брендом | `Card` + части |
 | `style={{ background: "#1957FB" }}` | хардкод мимо токенов | `bg-primary`, `bg-accent-active` |
-| Правка `dist/styles.css` руками | перезапишется сборкой | правь `brand/trikern.json` |
+| Правка `dist/styles.css` руками | перезапишется сборкой | правь `src/styles.css` |
 | Свой `cn()` / `clsx` сверх пакета | дублирование | `import { cn } from "@trikern/ui"` |
 
 ## 4. Что есть
@@ -114,40 +114,81 @@ import { Button, Card, CardHeader, CardTitle, CardContent } from "@trikern/ui";
 отключай правило. Прозу и витрину он не читает — заголовки и CTA проверяй
 глазами по `ANTI-SLOP.md`.
 
-**333 экспорта.** Полный список — ниже, он же на диске в
-`packages/ui/src/index.ts`.
+**333 экспорта** (проверено тестом против исходников): по группам ниже,
+источник — `packages/ui/src/index.ts`. В длинных семействах перечислены
+все части (Dialog* — 13 имён), а не «+Trigger, Content…».
 
 ```ts
 // База
-Button, Input, Label, Field, Card, CardHeader, CardTitle, CardDescription,
-CardContent, CardFooter, CardMedia, CardAction, Badge, Typography, ColorPalette
+Button, buttonVariants, fieldBase, fieldStates, Input, inputVariants, Label, Field, Card,
+CardMedia, CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter,
+cardVariants, Badge, badgeVariants, Typography, typographyVariants, ColorPalette, Swatch,
+Separator, Kbd, KbdGroup, AspectRatio, Skeleton, SkeletonGroup, Spinner, Avatar, AvatarFallback,
+AvatarImage, Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription, EmptyContent, Item,
+ItemGroup, ItemMedia, ItemContent, ItemTitle, ItemDescription, ItemActions, ItemSeparator,
+ScrollArea, ScrollBar, ResizablePanelGroup, ResizablePanel, ResizableHandle
 // Бренд
-BrandMark, BrandShader, BrandSection
+BRAND_MARK_VARIANTS, BrandMark, squirclePath, BRAND_MARK_SURFACES, BrandShader,
+BRAND_SHADER_CONFIG, BrandSection
 // Оверлеи
-Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle,
-DialogDescription, DialogFooter, DialogClose, DialogPortal, DialogOverlay,
-Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle, SheetDescription,
-SheetFooter, SheetClose, SheetPortal, SheetOverlay,
-Popover, PopoverTrigger, PopoverContent, PopoverAnchor,
-DropdownMenu (+Trigger, Content, Item, Label, Separator, Group, CheckboxItem,
-  RadioGroup, RadioItem, Sub, SubTrigger, SubContent, Shortcut, Portal),
-Tooltip, TooltipTrigger, TooltipContent, TooltipProvider,
-Toast, ToastProvider, ToastTitle, ToastDescription, ToastClose, ToastAction,
-ToastViewport, Toaster, toast, useToast
-// Данные
-Table, TableHeader, TableBody, TableFooter, TableRow, TableHead, TableCell,
-TableCaption, TableLoading, TableEmpty,
-Progress, Skeleton, SkeletonGroup, Separator, Avatar, AvatarImage, AvatarFallback,
+Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader,
+DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, dialogContentVariants,
+dialogIconVariants, AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogOverlay,
+AlertDialogPortal, AlertDialogTitle, AlertDialogTrigger, alertDialogContentVariants, Sheet,
+SheetBody, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetOverlay,
+SheetPortal, SheetTitle, SheetTrigger, sheetVariants, Drawer, DrawerClose, DrawerContent,
+DrawerDescription, DrawerFooter, DrawerHeader, DrawerOverlay, DrawerPortal, DrawerTitle,
+DrawerTrigger, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, HoverCard,
+HoverCardTrigger, HoverCardContent, Tooltip, TooltipArrow, TooltipContent, TooltipProvider,
+TooltipTrigger, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup,
+DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup,
+DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub,
+DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, ContextMenu,
+ContextMenuCheckboxItem, ContextMenuContent, ContextMenuGroup, ContextMenuItem,
+ContextMenuLabel, ContextMenuPortal, ContextMenuRadioGroup, ContextMenuRadioItem,
+ContextMenuSeparator, ContextMenuShortcut, ContextMenuSub, ContextMenuSubContent,
+ContextMenuSubTrigger, ContextMenuTrigger, Menubar, MenubarCheckboxItem, MenubarContent,
+MenubarGroup, MenubarItem, MenubarLabel, MenubarMenu, MenubarPortal, MenubarRadioGroup,
+MenubarRadioItem, MenubarSeparator, MenubarShortcut, MenubarSub, MenubarSubContent,
+MenubarSubTrigger, MenubarTrigger, Toast, ToastAction, ToastClose, ToastDescription,
+ToastProvider, ToastTitle, ToastViewport, toastVariants, useToast, Toaster, toast, Command,
+CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList,
+CommandSeparator, CommandShortcut
+// Навигация
+Tabs, TabsContent, TabsList, TabsTrigger, Breadcrumb, BreadcrumbList, BreadcrumbItem,
+BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator, BreadcrumbEllipsis, Pagination,
+PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext,
+PaginationPrevious, NavigationMenu, NavigationMenuContent, NavigationMenuIndicator,
+NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger,
+NavigationMenuViewport, navigationMenuTriggerStyle, Sidebar, SidebarContent, SidebarContext,
+SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarInset, SidebarMenu,
+SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarSeparator,
+SidebarTrigger, useSidebar, Collapsible, CollapsibleTrigger, CollapsibleContent,
+DirectionProvider, useDirection, Carousel, CarouselContent, CarouselItem, CarouselPrevious,
+CarouselNext
 // Формы
-Select (+Trigger, Content, Item, Label, Group, Value, Separator),
-Checkbox, Switch, RadioGroup, RadioGroupItem, Textarea, Accordion (+Item,
-  Trigger, Content), Tabs (+List, Trigger, Content)
+Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger,
+SelectValue, Combobox, Checkbox, Switch, RadioGroup, RadioGroupItem, Textarea, InputOTP,
+InputOTPGroup, InputOTPSlot, InputOTPSeparator, Slider, Toggle, toggleVariants, ToggleGroup,
+ToggleGroupItem, ButtonGroup, ButtonGroupSeparator, Calendar, ru, DatePicker, DateRangePicker,
+Choice, ChoiceGroup, Questionnaire, Accordion, AccordionContent, AccordionItem, AccordionTrigger
+// Данные
+Table, TableBody, TableCaption, TableCell, TableEmpty, TableFooter, TableHead, TableHeader,
+TableLoading, TableRow, DataTable, ChartContainer, ChartTooltip, ChartTooltipContent,
+ChartLegend, ChartLegendContent, ChartStyle, useChart, Progress, Trace, TraceHeader, TraceStep,
+CodeBlock
 // Отклик
-Alert, AlertTitle, AlertDescription, ErrorState
-// Утилиты и варианты
-cn, tokens, buttonVariants, badgeVariants, cardVariants, inputVariants,
-sheetVariants, typographyVariants, alertVariants, toastVariants,
-BRAND_MARK_SURFACES, BRAND_SHADER_DEFAULTS, squirclePath
+Alert, AlertDescription, AlertTitle, alertVariants, ErrorState
+// Чат
+Bubble, BubbleContent, BubbleMeta, Message, MessageGroup, MessageAvatar, MessageBody,
+MessageHeader, MessageAuthor, MessageTime, Attachment, AttachmentGroup, Marker, MessageScroller
+// Блоки
+Section, sectionSpacing, sectionSurface, sectionContainer, SectionHeading, Navbar, NavLink,
+Hero, LogoCloud, PricingCard, PricingGrid, ProductCard, CTA, Footer, BLOCK_CONTAINER,
+BLOCK_PANEL
+// Утилиты
+cn, tokens
 ```
 
 ## 5. API, которое чаще всего нужно
@@ -282,9 +323,10 @@ size={40} withWordmark />` — логотип-сквиркл, векторный
 
 | Токен | Значение |
 |---|---|
-| `--primary` / `bg-primary` | `#1957FB` |
+| `--primary` / `bg-primary` | `#1957FB` (обе темы) |
 | `--accent-active` | `#487AFF` |
-| `--success` `--warning` `--destructive` `--info` | `#4ADE80` `#FBBF24` `#F87171` `#8EADFF` |
+| `--background` | светлая `oklch(0.973 0.003 264)`, тёмная `oklch(0 0 0)` |
+| `--success` `--warning` `--destructive` `--info` | светлая `oklch(0.44 0.132 152)` `oklch(0.465 0.118 72)` `oklch(0.46 0.194 25.5)` `oklch(0.47 0.148 264)`, тёмная — свои (0.74–0.80) |
 | радиусы | micro 4, control 8, item 12, panel 20, pill 9999 |
 
 Для JS (графики, canvas) — `import { tokens } from "@trikern/ui/tokens"`:

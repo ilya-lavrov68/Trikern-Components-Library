@@ -9,7 +9,7 @@ const STATS = [
   { value: "70", label: "компонентов" },
   { value: "9", label: "блоков" },
   { value: "333", label: "экспорта" },
-  { value: "85", label: "тестов" },
+  { value: "88", label: "тестов" },
 ]
 
 const FEATURES = [

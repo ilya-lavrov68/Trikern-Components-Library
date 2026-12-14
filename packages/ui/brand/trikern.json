@@ -27,7 +27,14 @@
     "provider": "hazeglow",
     "note": "Свой GLSL не пишем. Конфиг градиента собран владельцем в https://hazeglow.dev/generator и лежит в brand-shader.tsx share-строкой HAZEGLOW_SHARE; поля руками не правятся. BrandShader — обёртка: intro, emphasize, CSS-фолбэк без WebGL2.",
     "shape": "blob",
-    "palette": ["#050e7a", "#1232e0", "#2a52f0", "#8f9cf4", "#4754ff", "#e59cf4"],
+    "palette": [
+      "#050e7a",
+      "#1232e0",
+      "#2a52f0",
+      "#8f9cf4",
+      "#4754ff",
+      "#e59cf4"
+    ],
     "background": "#000000",
     "motion": "drift",
     "speed": 1,
@@ -35,31 +42,38 @@
   },
   "color": {
     "primary": "#1957FB",
-    "secondary": "#211F26",
+    "secondary": "oklch(0.951 0.005 264)",
     "accent": "#1957FB",
     "accentActive": "#487AFF",
     "neutral": "cool",
     "darkMode": "default",
+    "_note": "Источник правды — packages/ui/src/styles.css. Значения здесь — светлая тема (:root); тёмные переопределения — в блоке .dark того же файла. Сверяет тест «trikern.json не расходится со styles.css».",
     "light": {
-      "background": "#F4F4F4",
-      "foreground": "#1D192B",
-      "card": "#FFFFFF",
-      "muted": "#ECEAF1"
+      "background": "oklch(0.973 0.003 264)",
+      "foreground": "oklch(0.221 0.013 264)",
+      "card": "oklch(0.995 0 0)",
+      "muted": "oklch(0.951 0.005 264)"
+    },
+    "dark": {
+      "background": "oklch(0 0 0)",
+      "foreground": "oklch(0.929 0.001 264)",
+      "card": "oklch(0.204 0 0)",
+      "muted": "oklch(0.282 0 0)"
     },
     "surfaces": {
-      "background": "#000000",
-      "surface": "#141218",
-      "containerLow": "#1D1B20",
-      "container": "#211F26",
-      "containerHigh": "#1D192B",
-      "error": "#31111D",
+      "background": "oklch(0 0 0)",
+      "surface": "oklch(0.098 0 0)",
+      "containerLow": "oklch(0.204 0 0)",
+      "container": "oklch(0.233 0 0)",
+      "containerHigh": "oklch(0.262 0 0)",
+      "error": "oklch(0.28 0.05 25.5)",
       "onSurface": "#F4F4F4"
     },
     "semantic": {
-      "success": "#4ADE80",
-      "warning": "#FBBF24",
-      "destructive": "#F87171",
-      "info": "#8EADFF"
+      "success": "oklch(0.44 0.132 152)",
+      "warning": "oklch(0.465 0.118 72)",
+      "destructive": "oklch(0.46 0.194 25.5)",
+      "info": "oklch(0.47 0.148 264)"
     },
     "exactPrimary": true
   },
