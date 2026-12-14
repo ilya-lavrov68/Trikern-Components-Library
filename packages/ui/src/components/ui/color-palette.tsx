@@ -66,7 +66,7 @@ function ColorPalette({ className }: { className?: string }) {
   return (
     <section data-slot="color-palette" className={cn("space-y-8", className)}>
       <div className="space-y-3">
-        <h3 className="font-heading text-lg font-semibold">Brand scale</h3>
+        <h3 className="font-heading text-h3 font-extrabold tracking-tight">Brand scale</h3>
         <div className="grid grid-cols-4 gap-3 sm:grid-cols-6 lg:grid-cols-11">
           {SCALE.map((step) => (
             <Swatch key={step} token={`brand-${step}`} label={String(step)} />
@@ -74,7 +74,7 @@ function ColorPalette({ className }: { className?: string }) {
         </div>
       </div>
       <div className="space-y-3">
-        <h3 className="font-heading text-lg font-semibold">Semantic</h3>
+        <h3 className="font-heading text-h3 font-extrabold tracking-tight">Semantic</h3>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {SEMANTIC.map((c) => (
             <Swatch key={c.name} token={c.name} fgToken={c.fg} />

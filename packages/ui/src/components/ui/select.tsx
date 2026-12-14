@@ -5,6 +5,7 @@ import * as SelectPrimitive from "@radix-ui/react-select"
 import { Check, ChevronDown, ChevronUp } from "lucide-react"
 
 import { cn } from "../../lib/utils"
+import { fieldBase, fieldStates } from "./input"
 
 /**
  * Select — список выбора на Radix: полная поддержка клавиатуры
@@ -35,16 +36,13 @@ function SelectTrigger({
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       className={cn(
-        "flex h-10 w-full items-center justify-between gap-2 px-3",
-        "rounded-[var(--radius-input)] border border-input bg-card",
-        // hover: рамка темнеет к тексту — триггер должен отвечать на курсор,
-        // иначе выглядит как статичная плашка с текстом.
-        "hover:border-[color-mix(in_oklab,var(--input)_78%,var(--foreground))] hover:bg-card",
-        "text-base whitespace-nowrap outline-none",
+        // Тот же набор, что у Input: треггер Select стоит рядом с полями
+        // в одной форме и не должен отличаться ни рамкой, ни фоном, ни
+        // состоянием фокуса.
+        "flex h-10 items-center justify-between gap-2 px-3 whitespace-nowrap",
+        fieldBase,
+        fieldStates,
         "data-[placeholder]:text-muted-foreground",
-        "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45",
-        "disabled:cursor-not-allowed disabled:opacity-50",
-        "aria-invalid:border-destructive aria-invalid:ring-destructive/25",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         "transition-[color,border-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
         // Шеврон поворачивается на открытии — единственное движение в триггере

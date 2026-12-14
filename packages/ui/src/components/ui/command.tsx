@@ -33,7 +33,7 @@ function Command({ className, ...props }: React.ComponentProps<typeof CommandPri
     <CommandPrimitive
       data-slot="command"
       className={cn(
-        "flex size-full flex-col overflow-hidden rounded-[var(--radius-card)] bg-popover text-popover-foreground font-ui",
+        "flex size-full flex-col overflow-hidden rounded-[var(--radius-panel)] bg-[var(--surface-container)] text-popover-foreground font-ui",
         className,
       )}
       {...props}
@@ -111,7 +111,7 @@ function CommandItem({ className, ...props }: React.ComponentProps<typeof Comman
     <CommandPrimitive.Item
       data-slot="command-item"
       className={cn(
-        "relative flex cursor-default items-center gap-2 rounded-[var(--radius-item)] px-2 py-1.5 text-base outline-none select-none",
+        "relative flex cursor-pointer items-center gap-2 rounded-[var(--radius-control)] px-2 py-1 text-base leading-5 outline-none select-none",
         // В палитре команд курсор прыгает по списку стрелками — подсветка
         // обязана быть мгновенной, иначе непонятно, что выбрано сейчас.
         "transition-colors duration-[var(--motion-instant)] ease-[var(--ease-brand)]",
@@ -126,7 +126,7 @@ function CommandItem({ className, ...props }: React.ComponentProps<typeof Comman
 }
 
 function CommandShortcut({ className, ...props }: React.ComponentProps<"span">) {
-  return <span data-slot="command-shortcut" className={cn("ml-auto font-mono text-micro tracking-widest text-muted-foreground", className)} {...props} />
+  return <span data-slot="command-shortcut" className={cn("ml-auto font-mono text-micro tabular-nums text-muted-foreground", className)} {...props} />
 }
 
 export {

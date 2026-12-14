@@ -21,6 +21,12 @@ import { cn } from "../../lib/utils"
  *
  * Тема — «system» по умолчанию (повторяет класс .dark на <html>).
  * Ставится через `theme`, чтобы не тянуть next-themes.
+ *
+ * Поверхность — стекло: уведомление висит над контентом, и размытие
+ * показывает, что под ним что-то есть, не перекрывая это полностью.
+ * Кромка — внутренняя подсветка 1px, без линии и без тени.
+ * Стекло не используют карточки и поля: там нужна читаемость, а не
+ * глубина. Чем реже приём, тем сильнее эффект.
  */
 type ToasterProps = React.ComponentProps<typeof SonnerToaster>
 
@@ -67,18 +73,32 @@ function Toaster({ className, toastOptions, theme, ...props }: ToasterProps) {
         loading: <Loader2 className="size-4 animate-spin" />,
       }}
       toastOptions={{
-        // Поверхность и радиус — те же, что у dialog/select/dropdown
+        // Стекло — единственная поверхность библиотеки с размытием.
+        // У X уведомление висит над лентой: содержимое под ним размыто,
+        // а кромка не нарисована линией — её видно по перепаду светлоты.
+        //
+        // sonner рисует радиус, границу и тень из своих CSS-переменных,
+        // поэтому недостаточно classNames: --border-radius и --shadow
+        // перебивают классы утилит. Тень обнуляем здесь же — иначе
+        // возвращается дефолтная rgba(0,0,0,0.1) 4px 12px, которую
+        // запрещают правила системы.
+        style: {
+          "--border-radius": "var(--radius-panel)",
+          "--border-width": "0px",
+          "--shadow": "none",
+          background: "transparent",
+        } as React.CSSProperties,
         classNames: {
-          toast: cn(
-            "group toast",
-            "rounded-[var(--radius-card,var(--radius-item))]",
-            "border-border bg-[var(--surface-container)] text-foreground",
-          ),
+          // sonner задаёт border и box-shadow литералами в своей таблице,
+          // не через переменные, — переменные ниже их не перебивают.
+          // !border-0 и !shadow-none — единственный способ, иначе
+          // возвращается rgba(0,0,0,0.1) 4px 12px и серая рамка.
+          toast: cn("group toast", "surface-glass-soft", "!border-0 !shadow-none", "text-foreground"),
           title: "text-base font-bold",
           description: "text-base text-muted-foreground",
           actionButton: "rounded-full bg-primary px-3 text-micro font-bold text-primary-foreground",
           cancelButton: "rounded-full bg-secondary px-3 text-micro font-medium text-secondary-foreground",
-          closeButton: "border-border bg-[var(--surface-container)] text-muted-foreground",
+          closeButton: "text-muted-foreground",
         },
         ...toastOptions,
         // motion не отключаем: sonner сам уважает prefers-reduced-motion

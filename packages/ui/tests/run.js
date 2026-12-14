@@ -337,10 +337,15 @@ test('каждый интерактивный компонент имеет hove
   // Компонент без hover на десктопе читается как «мёртвый»: пользователь
   // не понимает, кликабельно ли это. Исключения — статичные элементы.
   const interactive = ['button.tsx', 'input.tsx', 'select.tsx', 'checkbox.tsx', 'switch.tsx', 'textarea.tsx']
+  // Textarea и Select берут hover из общей фабрики в input.tsx — проверять
+  // их отдельно значит требовать копию класса в каждом файле.
+  const factory = fs.readFileSync(path.join(UI, 'input.tsx'), 'utf8')
+  const fromFactory = ['input.tsx', 'select.tsx', 'textarea.tsx']
   const missing = []
   for (const f of interactive) {
     const src = fs.readFileSync(path.join(UI, f), 'utf8')
-    if (!/hover:/.test(src)) missing.push(f)
+    const shared = fromFactory.includes(f) && /hover:/.test(factory) && /fieldStates/.test(src)
+    if (!/hover:/.test(src) && !shared) missing.push(f)
   }
   assert(missing.length === 0, `нет hover: ${missing.join(', ')}`)
 })
@@ -492,6 +497,50 @@ test('Dialog держит размер, иконку и не закрывает�
   assert(!/shadow-/.test(d), 'у диалога появилась тень')
 })
 
+test('Поля собираются из одной фабрики, а не из копий', () => {
+  const input = fs.readFileSync(path.join(UI, 'input.tsx'), 'utf8')
+  const ta = fs.readFileSync(path.join(UI, 'textarea.tsx'), 'utf8')
+  const sel = fs.readFileSync(path.join(UI, 'select.tsx'), 'utf8')
+
+  // Одна фабрика: пока у каждого поля свои классы, они расходятся —
+  // именно это и случилось (Input залитый, Select с рамкой, Textarea на bg-background)
+  assert(/export \{ fieldBase, fieldStates \}/.test(input), 'фабрика не экспортируется')
+  assert(/fieldBase/.test(ta) && /fieldStates/.test(ta), 'Textarea не на фабрике')
+  assert(/fieldBase/.test(sel) && /fieldStates/.test(sel), 'Select не на фабрике')
+
+  // Фон полей — карточка, не подложка: залитое поле без рамки рядом
+  // с полем в рамке — два компонента на вид
+  {
+    const taCode = ta.split('\n').filter((l) => !l.trim().startsWith('*') && !l.trim().startsWith('//')).join('\n')
+    assert(!taCode.includes('bg-background'), 'Textarea на bg-background')
+  }
+  assert(/bg-card/.test(input), 'фабрика без bg-card')
+
+  // Дефолт — рамка: filled остаётся вариантом, а не основным видом
+  assert(/variant: "outline",/.test(input), 'дефолт не outline')
+})
+
+test('Стекло: одна утилита, без теней и с запасом для старых браузеров', () => {
+  const css = fs.readFileSync(path.join(SRC, 'styles.css'), 'utf8')
+  const sonner = fs.readFileSync(path.join(UI, 'sonner.tsx'), 'utf8')
+
+  assert(/--glass-fill/.test(css) && /--glass-blur/.test(css), 'нет токенов стекла')
+  assert(/\.surface-glass-soft \{/.test(css) || /\.surface-glass-soft\s*\{/.test(css), 'нет утилиты стекла')
+  assert(/backdrop-filter: blur/.test(css), 'стекло без размытия')
+
+  // Без поддержки backdrop-filter полупрозрачность без размытия выглядит грязью
+  assert(/@supports not/.test(css), 'нет фолбэка для браузеров без backdrop-filter')
+
+  // Тень у тоста приходит из sonner литералом — обнулять надо на месте
+  assert(/!border-0 !shadow-none/.test(sonner), 'тень sonner не обнулена')
+  assert(/surface-glass-soft/.test(sonner), 'тост не на стекле')
+
+  // Стекло — только у уведомлений. Карточки и поля не размываются:
+  // там важна читаемость, а не глубина.
+  assert(!/surface-glass/.test(fs.readFileSync(path.join(UI, 'card.tsx'), 'utf8')), 'стекло протекло в карточку')
+  assert(!/surface-glass/.test(fs.readFileSync(path.join(UI, 'input.tsx'), 'utf8')), 'стекло протекло в поле')
+})
+
 test('Select: пункт ниже триггера, ширина по содержимому', () => {
   const sel = fs.readFileSync(path.join(UI, 'select.tsx'), 'utf8')
   const code = sel.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n')
@@ -513,7 +562,7 @@ test('Select: пункт ниже триггера, ширина по содер
   assert(!code.includes('tracking-wide'), 'вернулась разрядка на метке')
 
   // Триггер той же высоты, что Input md — 40px
-  assert(/h-10 w-full items-center justify-between/.test(sel), 'триггер не 40px')
+  assert(/h-10 items-center justify-between/.test(sel) && /flex/.test(sel), 'триггер не 40px')
 })
 
 test('DropdownMenu: пункт 28px, радиус панели, шорткат без разрядки', () => {
@@ -659,8 +708,14 @@ test('все интерактивные компоненты ходят на mot
     'pagination.tsx', 'breadcrumb.tsx', 'command.tsx',
     'input-otp.tsx', 'progress.tsx', 'card.tsx',
   ]
+  // Поля берут transition из общей фабрики — она в input.tsx, и её
+  // наличие проверяется там. Требовать копию токена в каждом файле
+  // значит требовать копию класса, от которой мы как раз ушли.
+  const fromFactory = ['textarea.tsx', 'select.tsx']
+  const factoryHasMotion = fs.readFileSync(path.join(UI, 'input.tsx'), 'utf8').includes('var(--motion-')
   const bad = interactive.filter((file) => {
     const text = fs.readFileSync(path.join(UI, file), 'utf8')
+    if (fromFactory.includes(file) && factoryHasMotion) return false
     return !text.includes('var(--motion-')
   })
   assert(bad.length === 0, `без motion-токенов: ${bad.join(', ')}`)

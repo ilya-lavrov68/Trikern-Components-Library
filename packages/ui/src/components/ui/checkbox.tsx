@@ -21,14 +21,16 @@ function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxP
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       className={cn(
-        "peer size-4 shrink-0 rounded-[var(--radius-micro)] border border-input outline-none",
-        "transition-[border-color,background-color] duration-[var(--motion-fast)]",
+        // Квадрат 16px: меньше — промах на тач-экране, больше — не встаёт
+        // в строку с 14px-текстом. Радиус 4px здесь единственное место,
+        // где он уместен: у квадрата углы и должны быть почти прямыми.
+        "peer size-4 shrink-0 rounded-[var(--radius-micro)] border border-input bg-card outline-none",
         // Рамка темнеет под курсором: до клика видно, что с элементом
         // можно взаимодействовать.
         "hover:border-[color-mix(in_oklab,var(--input)_55%,var(--foreground))]",
-        "bg-background",
-        "transition-[color,background-color,border-color]",
-        "duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
+        // transition объявляется один раз: два списка свойств конкурируют,
+        // и второй молча отменяет первый.
+        "transition-[color,background-color,border-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
         "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45",
         "disabled:cursor-not-allowed disabled:opacity-50",
         "aria-invalid:border-destructive aria-invalid:ring-destructive/25",

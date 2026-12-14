@@ -1,10 +1,38 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.inputVariants = void 0;
+exports.inputVariants = exports.fieldStates = exports.fieldBase = void 0;
 exports.Input = Input;
 const jsx_runtime_1 = require("react/jsx-runtime");
 const class_variance_authority_1 = require("class-variance-authority");
 const utils_1 = require("../../lib/utils.js");
+/**
+ * ── Общая фабрика полей ──────────────────────────────────────────────────
+ * Input, Textarea, Select и NativeSelect должны быть одним контролом с
+ * разной обвязкой. Пока у каждого свои классы, они расходятся: в одной
+ * форме оказываются залитое поле без рамки, поле с рамкой и поле на
+ * другом фоне, и это читается как ошибка сборки, даже если всё «ровно».
+ *
+ * Здесь одно место, где заданы рамка, фон, фокус, ошибка и переход.
+ * Компоненты добавляют только то, что действительно отличается: высоту
+ * (Input) или ресайз (Textarea).
+ */
+const fieldBase = [
+    "w-full min-w-0 font-ui bg-card text-base text-foreground",
+    "rounded-[var(--radius-input)] border border-input",
+    "placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground",
+    "outline-none",
+    "transition-[color,border-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
+    "aria-invalid:border-destructive aria-invalid:ring-destructive/25",
+    "disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-muted/60",
+];
+exports.fieldBase = fieldBase;
+/** Состояния, которые одинаковы у всех полей: hover, фокус, кольцо ошибки. */
+const fieldStates = [
+    "hover:border-[color-mix(in_oklab,var(--input)_78%,var(--foreground))]",
+    "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45",
+    "aria-invalid:focus-visible:ring-destructive/25",
+];
+exports.fieldStates = fieldStates;
 /**
  * Input — базовое поле ввода.
  *
@@ -13,28 +41,29 @@ const utils_1 = require("../../lib/utils.js");
  * «вспыхивало» на каждом клике.
  */
 const inputVariants = (0, class_variance_authority_1.cva)([
-    "flex w-full min-w-0 bg-transparent text-base md:text-base",
-    "font-ui",
-    "placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground",
+    "flex",
+    ...fieldBase,
+    ...fieldStates,
     "file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-base file:font-medium",
-    "outline-none disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-muted/60",
-    "transition-[color,border-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
-    "aria-invalid:border-destructive aria-invalid:ring-destructive/20",
 ], {
     variants: {
         variant: {
-            outline: "rounded-[var(--radius-input)] border border-input bg-card hover:border-[color-mix(in_oklab,var(--input)_78%,var(--foreground))] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45",
-            filled: "rounded-[var(--radius-input)] border border-transparent bg-muted hover:bg-[color-mix(in_oklab,var(--muted)_92%,var(--foreground))] focus-visible:bg-card focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45",
-            underline: "rounded-none border-0 border-b-2 border-input px-0 focus-visible:border-primary",
+            outline: "",
+            filled: "border-transparent bg-muted hover:bg-[color-mix(in_oklab,var(--muted)_92%,var(--foreground))] focus-visible:bg-card focus-visible:border-ring",
+            underline: "rounded-none border-0 border-b-2 border-input bg-transparent px-0 focus-visible:border-primary",
         },
         inputSize: {
-            sm: "h-8 px-2.5 text-base",
-            md: "h-10 px-3 py-2",
-            lg: "h-12 px-4 text-base",
+            sm: "h-8 px-2.5",
+            md: "h-10 px-3",
+            lg: "h-12 px-4",
         },
     },
     defaultVariants: {
-        variant: "filled",
+        // outline, а не filled: рядом в форме стоит Select с рамкой и белым
+        // фоном. Залитое поле без рамки рядом с ним читалось как два разных
+        // компонента из двух разных библиотек. filled остаётся для плотных
+        // панелей, где рамки в каждом поле — шум.
+        variant: "outline",
         inputSize: "md",
     },
 });

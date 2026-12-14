@@ -1,25 +1,28 @@
 import * as React from "react"
 
 import { cn } from "../../lib/utils"
+import { fieldBase, fieldStates } from "./input"
 
 /**
  * Textarea — многострочное поле в том же ритме, что и Input.
- * Вертикальный ресайз разрешён (горизонтальный выключен, чтобы не ломать сетку).
- * Счётчик символов — отдельным блоком рядом с label (см. Field), не внутри.
+ *
+ * Стили берутся из общей фабрики (fieldBase/fieldStates в input.tsx),
+ * а не переписываются здесь: иначе Textarea незаметно разойдётся с Input
+ * по фону, рамке или фокусу — ровно это и случилось (bg-background
+ * против bg-card у соседнего поля).
+ *
+ * Ресайз вертикальный: горизонтальный ломает сетку формы.
+ * Счётчик символов — отдельным блоком рядом с label (см. Field).
  */
 function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
   return (
     <textarea
       data-slot="textarea"
       className={cn(
-        "flex min-h-20 w-full rounded-[var(--radius-input)] border border-input bg-background px-3 py-2",
-        "hover:border-[color-mix(in_oklab,var(--input)_78%,var(--foreground))]",
-        "text-base outline-none placeholder:text-muted-foreground",
+        "flex min-h-20 px-3 py-2",
+        fieldBase,
+        fieldStates,
         "field-sizing-content resize-y",
-        "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45",
-        "disabled:cursor-not-allowed disabled:opacity-50",
-        "aria-invalid:border-destructive aria-invalid:ring-destructive/20",
-        "transition-[color,border-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
         className,
       )}
       {...props}

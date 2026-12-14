@@ -11,6 +11,7 @@ const jsx_runtime_1 = require("react/jsx-runtime");
 const SelectPrimitive = require("@radix-ui/react-select");
 const lucide_react_1 = require("lucide-react");
 const utils_1 = require("../../lib/utils.js");
+const input_1 = require("./input.js");
 /**
  * Select — список выбора на Radix: полная поддержка клавиатуры
  * (↑/↓, Home/End, набор с клавиатуры), typeahead и aria-activedescendant.
@@ -34,10 +35,11 @@ exports.SelectGroup = SelectGroup;
 const SelectValue = SelectPrimitive.Value;
 exports.SelectValue = SelectValue;
 function SelectTrigger({ className, children, ...props }) {
-    return ((0, jsx_runtime_1.jsxs)(SelectPrimitive.Trigger, { "data-slot": "select-trigger", className: (0, utils_1.cn)("flex h-10 w-full items-center justify-between gap-2 px-3", "rounded-[var(--radius-input)] border border-input bg-card", 
-        // hover: рамка темнеет к тексту — триггер должен отвечать на курсор,
-        // иначе выглядит как статичная плашка с текстом.
-        "hover:border-[color-mix(in_oklab,var(--input)_78%,var(--foreground))] hover:bg-card", "text-base whitespace-nowrap outline-none", "data-[placeholder]:text-muted-foreground", "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45", "disabled:cursor-not-allowed disabled:opacity-50", "aria-invalid:border-destructive aria-invalid:ring-destructive/25", "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4", "transition-[color,border-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)]", 
+    return ((0, jsx_runtime_1.jsxs)(SelectPrimitive.Trigger, { "data-slot": "select-trigger", className: (0, utils_1.cn)(
+        // Тот же набор, что у Input: треггер Select стоит рядом с полями
+        // в одной форме и не должен отличаться ни рамкой, ни фоном, ни
+        // состоянием фокуса.
+        "flex h-10 items-center justify-between gap-2 px-3 whitespace-nowrap", input_1.fieldBase, input_1.fieldStates, "data-[placeholder]:text-muted-foreground", "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4", "transition-[color,border-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)]", 
         // Шеврон поворачивается на открытии — единственное движение в триггере
         "[&>svg:last-child]:transition-transform [&>svg:last-child]:duration-[var(--motion-base)] [&>svg:last-child]:ease-[var(--ease-brand)]", "data-[state=open]:[&>svg:last-child]:rotate-180", className), ...props, children: [children, (0, jsx_runtime_1.jsx)(SelectPrimitive.Icon, { asChild: true, children: (0, jsx_runtime_1.jsx)(lucide_react_1.ChevronDown, { className: "size-4 opacity-60" }) })] }));
 }

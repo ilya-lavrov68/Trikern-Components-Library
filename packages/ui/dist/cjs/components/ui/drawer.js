@@ -51,7 +51,7 @@ function DrawerHeader({ className, ...props }) {
 function DrawerFooter({ className, ...props }) {
     return (0, jsx_runtime_1.jsx)("div", { "data-slot": "drawer-footer", className: (0, utils_1.cn)("mt-auto flex flex-col gap-2 p-4", className), ...props });
 }
-const DrawerTitle = React.forwardRef(({ className, ...props }, ref) => ((0, jsx_runtime_1.jsx)(vaul_1.Drawer.Title, { ref: ref, className: (0, utils_1.cn)("text-lg font-semibold", className), ...props })));
+const DrawerTitle = React.forwardRef(({ className, ...props }, ref) => ((0, jsx_runtime_1.jsx)(vaul_1.Drawer.Title, { ref: ref, className: (0, utils_1.cn)("text-h3 font-extrabold tracking-tight", className), ...props })));
 exports.DrawerTitle = DrawerTitle;
 DrawerTitle.displayName = vaul_1.Drawer.Title.displayName;
 const DrawerDescription = React.forwardRef(({ className, ...props }, ref) => ((0, jsx_runtime_1.jsx)(vaul_1.Drawer.Description, { ref: ref, className: (0, utils_1.cn)("text-base text-muted-foreground", className), ...props })));
