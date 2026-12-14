@@ -86,6 +86,7 @@ __exportStar(require("./components/ui/message-scroller.js"), exports);
 __exportStar(require("./components/ui/questionnaire.js"), exports);
 __exportStar(require("./components/ui/trace.js"), exports);
 __exportStar(require("./components/ui/input.js"), exports);
+__exportStar(require("./components/blocks/index.js"), exports);
 var utils_1 = require("./lib/utils.js");
 Object.defineProperty(exports, "cn", { enumerable: true, get: function () { return utils_1.cn; } });
 __exportStar(require("./design-system/tokens.js"), exports);

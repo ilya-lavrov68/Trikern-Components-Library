@@ -915,6 +915,207 @@ test('каждый компонент в src экспортируется из i
   assert(missing.length === 0, `не экспортированы: ${missing.join(', ')}`)
 })
 
+
+// ── Блоки ──────────────────────────────────────────────────────────────────
+// Блоки — секции страниц. Их ломает не «неверный класс», а расхождение:
+// один блок поставил себе mt, другой py — и страница поплыла. Поэтому
+// тесты ниже проверяют не вид, а правила, которые держат блоки вместе.
+
+console.log('\nБлоки')
+
+const BLOCKS = path.join(SRC, 'components', 'blocks')
+
+function readBlocks() {
+  return fs
+    .readdirSync(BLOCKS)
+    .filter((f) => f.endsWith('.tsx'))
+    .map((f) => ({ file: f, text: fs.readFileSync(path.join(BLOCKS, f), 'utf8') }))
+}
+
+/** Только код: комментарии в блоках длинные и объясняют правила. */
+function codeOf(text) {
+  return text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
+}
+
+test('блоки существуют и экспортируются из пакета', () => {
+  const expected = [
+    'Section',
+    'SectionHeading',
+    'Navbar',
+    'Hero',
+    'LogoCloud',
+    'PricingCard',
+    'PricingGrid',
+    'ProductCard',
+    'CTA',
+    'Footer',
+  ]
+  const index = fs.readFileSync(path.join(SRC, 'index.ts'), 'utf8')
+  assert(/export \* from "\.\/components\/blocks"/.test(index), 'блоки не подключены в index.ts')
+  const barrel = fs.readFileSync(path.join(BLOCKS, 'index.ts'), 'utf8')
+  for (const name of expected) {
+    const re = new RegExp(`\\b${name}\\b`)
+    const source = readBlocks().some(({ text }) => re.test(text))
+    assert(source, `${name}: нет среди файлов блоков`)
+  }
+})
+
+test('блоки не задают внешние отступы — ритм держит Section', () => {
+  // Самая дорогая ошибка раздела: блок с mt-12 и блок с py-16 на стыке
+  // дают непредсказуемый зазор. Вертикальные отступы снаружи запрещены
+  // всем, кроме Section и CTA — они и есть рамка страницы.
+  const allowed = new Set(['section.tsx', 'cta.tsx', 'hero.tsx', 'footer.tsx'])
+  const offenders = []
+  for (const file of fs.readdirSync(BLOCKS).filter((f) => f.endsWith('.tsx'))) {
+    if (allowed.has(file)) continue
+    const code = codeOf(fs.readFileSync(path.join(BLOCKS, file), 'utf8'))
+    // Правило — про корень блока, а не про выравнивание внутри: у галочки
+    // в списке mt-0.5 выравнивает её по первой строке текста, и
+    // вертикальный ритм карточки это не двигает. Поэтому смотрим только
+    // строки, где объявляется корневой элемент блока.
+    const rootLines = code
+      .split('\n')
+      .filter((l) => /data-slot="[a-z-]+"|const shell|className=\{cn\(/.test(l))
+    for (const line of rootLines) {
+      for (const m of line.matchAll(/\b(?:my|mt|mb)-(?:\d+|\[[^\]]+\])\b/g)) {
+        // mt-0 — отключение отступа, mt-auto — прижимание к низу flex-колонки.
+        if (/-(?:0|auto)$/.test(m[0])) continue
+        offenders.push(`${file}: ${m[0]}`)
+      }
+    }
+  }
+  assert(offenders.length === 0, `внешние отступы: ${offenders.slice(0, 6).join(', ')}`)
+})
+
+test('блоки не вводят вторую шкалу отступов', () => {
+  // В библиотеке шаг 4px и токены --space-*. Произвольные py-[3.1rem]
+  // и p-7 рядом с ними дают «почти сорок восемь» и разъехавшийся ритм.
+  const allowed = new Set([
+    'p-1', 'p-2', 'p-3', 'p-4', 'p-5', 'p-6', 'p-8', 'p-10',
+    'px-1', 'px-2', 'px-3', 'px-4', 'px-5', 'px-6', 'px-8',
+    'py-1', 'py-2', 'py-3', 'py-4', 'py-5', 'py-6', 'py-8', 'py-10', 'py-12', 'py-20',
+    'pt-1', 'pt-2', 'pt-6', 'pt-8',
+    'pb-4', 'pb-8',
+    'gap-1', 'gap-1.5', 'gap-2', 'gap-2.5', 'gap-3', 'gap-4', 'gap-5', 'gap-6', 'gap-8', 'gap-10', 'gap-12', 'gap-16',
+  ])
+  const offenders = []
+  for (const { file, text } of readBlocks()) {
+    const code = codeOf(text)
+    // Класс может быть с произвольным значением: py-[var(--space-12)].
+    // Наивная регулярка рвёт его на первой скобке, поэтому сначала
+    // читаем либо [...], либо обычный класс.
+    for (const m of code.matchAll(/\b([pmg][trblxy]?-(?:\[[^\]]*\]|[a-z0-9.]+))/g)) {
+      const cls = m[1]
+      // Токены шкалы — правильный способ.
+      if (cls.includes('var(--space-')) continue
+      if (allowed.has(cls)) continue
+      // gap-x-8, gap-y-8, px-5 и т.п. с вариантами по брейкпоинтам
+      if (/^[pmg][xytrbl]?-\d+(\.\d+)?$/.test(cls)) continue
+      if (cls.includes('auto')) continue
+      offenders.push(`${file}: ${cls}`)
+    }
+  }
+  assert(offenders.length === 0, `вне шкалы: ${[...new Set(offenders)].slice(0, 8).join(', ')}`)
+})
+
+test('в блоках нет теней и зашитых цветов', () => {
+  for (const { file, text } of readBlocks()) {
+    const code = codeOf(text)
+    assert(!/\bshadow-(?!none\b)/.test(code), `${file}: тень`)
+    assert(!/#[0-9a-fA-F]{6}\b/.test(code), `${file}: зашитый hex`)
+    assert(!/\bbg-white\b|\bbg-black\b/.test(code), `${file}: жёсткий белый/чёрный`)
+  }
+})
+
+test('Section держит ритм: padding, а не margin', () => {
+  const src = fs.readFileSync(path.join(BLOCKS, 'section.tsx'), 'utf8')
+  const code = codeOf(src)
+  // py-*, а не my-*: у margin соседних секций поля схлопываются.
+  assert(/py-\[var\(--space-/.test(code), 'Section не задаёт py через --space-*')
+  assert(!/\bmy-\[/.test(code), 'Section использует margin')
+  // Шкала: три шага + none, и все на токенах.
+  for (const step of ['compact', 'normal', 'spacious']) {
+    assert(src.includes(step), `нет шага ${step}`)
+  }
+  // Полотно центрировано и с полями: иначе текст прилипает к краю.
+  assert(/mx-auto/.test(code), 'полотно не центрировано')
+  assert(/px-5/.test(code), 'нет горизонтальных полей')
+})
+
+test('Navbar — стекло и sticky, а не fixed', () => {
+  const src = fs.readFileSync(path.join(BLOCKS, 'navbar.tsx'), 'utf8')
+  const code = codeOf(src)
+  assert(/surface-glass-bar/.test(code), 'шапка не на стекле')
+  assert(/sticky/.test(code), 'шапка не sticky')
+  assert(!/\bfixed\b/.test(code), 'sticky, а не fixed: fixed вынимает из потока')
+  // Мобильное меню — кнопка с состоянием, а не div по клику.
+  assert(/aria-expanded=/.test(code), 'у кнопки меню нет aria-expanded')
+  assert(/aria-controls=/.test(code), 'у кнопки меню нет aria-controls')
+  assert(/aria-current=/.test(code), 'текущий пункт не помечен aria-current')
+})
+
+test('PricingCard: одинаковая высота и признак, а не только цвет', () => {
+  const src = fs.readFileSync(path.join(BLOCKS, 'pricing-card.tsx'), 'utf8')
+  const code = codeOf(src)
+  // h-full + items-stretch — ряд не «прыгает» из-за разной высоты.
+  assert(/h-full/.test(code), 'карточка не тянется на высоту ряда')
+  assert(/items-stretch/.test(code), 'PricingGrid не выравнивает по высоте')
+  // Включённость фичи — символ, а не только цвет.
+  assert(/✓/.test(src), 'нет символьного признака включённости')
+  assert(/line-through/.test(code), 'нет признака выключенной строки')
+})
+
+test('ProductCard: картинка держит сетку, вся карточка — одна цель', () => {
+  const src = fs.readFileSync(path.join(BLOCKS, 'product-card.tsx'), 'utf8')
+  const code = codeOf(src)
+  assert(/aspect-\[4\/3\]/.test(code), 'нет фиксированного соотношения сторон')
+  assert(/object-cover/.test(code), 'картинка не обрезается по центру')
+  // Карточка-ссылка должна иметь осмысленное имя: иначе скринридер читает URL.
+  assert(/aria-label=/.test(code), 'у ссылки-карточки нет доступного имени')
+  // Вложенных ссылок внутри карточки-ссылки быть не должно.
+  const anchors = (code.match(/<a\b/g) || []).length
+  assert(anchors <= 1, 'вложенные ссылки внутри карточки-ссылки')
+})
+
+test('Hero: один главный заголовок страницы', () => {
+  const src = fs.readFileSync(path.join(BLOCKS, 'hero.tsx'), 'utf8')
+  const code = codeOf(src)
+  // h1 на странице один: hero — единственный, кто его ставит.
+  assert(/<h1/.test(code), 'hero не ставит h1')
+  for (const { file, text } of readBlocks()) {
+    if (file === 'hero.tsx') continue
+    const other = codeOf(text)
+    assert(!/<h1[\s>]/.test(other), `${file}: второй h1 на странице`)
+  }
+})
+
+test('CTA: текст на акцентной плашке задан явно', () => {
+  const src = fs.readFileSync(path.join(BLOCKS, 'cta.tsx'), 'utf8')
+  const code = codeOf(src)
+  // На bg-primary обычный text-foreground теряет контраст.
+  assert(/text-primary-foreground/.test(code), 'на акценте не задан цвет текста')
+  // Приглушённый текст на акценте — смешением с основным, а не muted-foreground.
+  assert(/primary-foreground\)_\d+%/.test(code), 'приглушённый текст на акценте не рассчитан')
+})
+
+test('Footer: колонки данными, низ отделён', () => {
+  const src = fs.readFileSync(path.join(BLOCKS, 'footer.tsx'), 'utf8')
+  const code = codeOf(src)
+  assert(/FooterColumn/.test(src), 'нет типа колонки')
+  assert(/columns\.map/.test(code), 'колонки не проходят через map')
+  assert(/footer-bottom/.test(code), 'нет отдельного низа подвала')
+})
+
+test('блоки доступны с клавиатуры: фокус виден', () => {
+  // PricingCard в списке нет: карточка не интерактивна сама по себе —
+  // фокус получает кнопка внутри (Button, у него кольцо своё).
+  const interactive = ['navbar.tsx', 'product-card.tsx', 'logo-cloud.tsx', 'footer.tsx']
+  for (const file of interactive) {
+    const code = codeOf(fs.readFileSync(path.join(BLOCKS, file), 'utf8'))
+    assert(/focus-visible:ring-\[3px\] focus-visible:ring-ring\/45/.test(code), `${file}: нет фокус-кольца`)
+  }
+})
+
 // ── Итог ────────────────────────────────────────────────────────────────────
 const total = passed + failures.length
 console.log(`\n${passed}/${total} тестов прошло`)

@@ -68,5 +68,6 @@ export * from "./components/ui/message-scroller.js";
 export * from "./components/ui/questionnaire.js";
 export * from "./components/ui/trace.js";
 export * from "./components/ui/input.js";
+export * from "./components/blocks/index.js";
 export { cn } from "./lib/utils.js";
 export * from "./design-system/tokens.js";

@@ -16,6 +16,7 @@ import LayoutPage from "./pages/LayoutPage"
 import AdvancedPage from "./pages/AdvancedPage"
 import AIPage from "./pages/AIPage"
 import ShowcasePage from "./pages/ShowcasePage"
+import BlocksPage from "./pages/BlocksPage"
 import { NAV, type PageId } from "./lib/nav"
 import { navigate, useHashRoute } from "./lib/ui"
 
@@ -34,6 +35,7 @@ const PAGES: Record<PageId, React.ComponentType> = {
   advanced: AdvancedPage,
   ai: AIPage,
   showcase: ShowcasePage,
+  blocks: BlocksPage,
 }
 
 function useTheme() {
