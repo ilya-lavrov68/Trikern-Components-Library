@@ -43,12 +43,17 @@ jobs:
       - name: Tests (ui)
         run: npm test
 
+      # dist пакета больше не коммитится: это артефакт сборки, он в
+      # .gitignore. А витрина резолвит @trikern/ui через main/module/types —
+      # то есть в dist. Без этой сборки падает и typecheck, и сборка витрины
+      # с «Cannot find module '@trikern/ui'». Порядок обязателен:
+      # build пакета → typecheck (ему нужны .d.ts) → сборка витрины.
+      - name: Build ui package
+        run: npm run build
+
       - name: Typecheck (ui + demo)
         run: npm run typecheck
 
-      # dist пакета коммитится, поэтому витрина собирается из того, что лежит
-      # в ветке. Сборку dist проверяет `npm run build` локально и перед релизом —
-      # CI не пересобирает пакет, чтобы не расходиться с коммитом.
       - name: Build demo
         working-directory: packages/ui-demo
         run: npm run build
