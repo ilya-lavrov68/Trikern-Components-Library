@@ -525,8 +525,21 @@ test('Стекло: одна утилита, без теней и с запас�
   const sonner = fs.readFileSync(path.join(UI, 'sonner.tsx'), 'utf8')
 
   assert(/--glass-fill/.test(css) && /--glass-blur/.test(css), 'нет токенов стекла')
-  assert(/\.surface-glass-soft \{/.test(css) || /\.surface-glass-soft\s*\{/.test(css), 'нет утилиты стекла')
+  // @utility, а не @layer utilities: только так Tailwind префиксует утилиту
+  // вариантами. С классом из @layer max-lg:surface-glass-bar не генерируется,
+  // и navbar молча остаётся без стекла — так и случилось.
+  assert(/@utility surface-glass\s*\{/.test(css), 'стекло не через @utility')
+  assert(/@utility surface-glass-soft\s*\{/.test(css), 'нет мягкой версии')
+  assert(/@utility surface-glass-bar\s*\{/.test(css), 'нет версии для шапок')
   assert(/backdrop-filter: blur/.test(css), 'стекло без размытия')
+
+  // Кромка — 2px приглушённого серого, а не 1px чистого цвета:
+  // у X невидимость края сделана цветом, а не толщиной
+  assert(/inset 0 0 0 2px var\(--glass-edge\)/.test(css), 'кромка не 2px')
+  assert(/--glass-edge: oklch\(0\.55 0\.006 264/.test(css), 'кромка не приглушённый серый')
+
+  // Шапка плотнее уведомлений: под ней прокручивается страница целиком
+  assert(/--glass-fill-strong/.test(css), 'нет плотного заполнения для шапок')
 
   // Без поддержки backdrop-filter полупрозрачность без размытия выглядит грязью
   assert(/@supports not/.test(css), 'нет фолбэка для браузеров без backdrop-filter')

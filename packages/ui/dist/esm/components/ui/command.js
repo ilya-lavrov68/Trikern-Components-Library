@@ -38,13 +38,13 @@ function CommandList({ className, ...props }) {
     return (_jsx(CommandPrimitive.List, { "data-slot": "command-list", className: cn("max-h-[300px] scroll-py-1 overflow-x-hidden overflow-y-auto scrollbar-thin", className), ...props }));
 }
 function CommandEmpty({ ...props }) {
-    return _jsx(CommandPrimitive.Empty, { "data-slot": "command-empty", className: "py-6 text-center text-base text-muted-foreground", ...props });
+    return (_jsx(CommandPrimitive.Empty, { "data-slot": "command-empty", className: "py-8 text-center text-base text-muted-foreground", ...props }));
 }
 function CommandGroup({ className, ...props }) {
     return (_jsx(CommandPrimitive.Group, { "data-slot": "command-group", className: cn("overflow-hidden p-1 text-foreground", className), ...props }));
 }
 function CommandSeparator({ className, ...props }) {
-    return _jsx(CommandPrimitive.Separator, { "data-slot": "command-separator", className: cn("-mx-1 h-px bg-border", className), ...props });
+    return _jsx(CommandPrimitive.Separator, { "data-slot": "command-separator", className: cn("my-1 h-px bg-border", className), ...props });
 }
 function CommandItem({ className, ...props }) {
     return (_jsx(CommandPrimitive.Item, { "data-slot": "command-item", className: cn("relative flex cursor-pointer items-center gap-2 rounded-[var(--radius-control)] px-2 py-1 text-base leading-5 outline-none select-none", 

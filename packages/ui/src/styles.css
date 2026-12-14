@@ -198,10 +198,17 @@
   --glass-fill: oklch(0.995 0 0 / 72%);
   --glass-blur: 16px;
   --glass-saturate: 180%;
-  /* Кромка — не линия, а подсветка: 1px внутри почти белого не виден,
-     а полупрозрачный светлый контур над размытием даёт ту самую
-     «мягкую, незаметную» границу. */
-  --glass-edge: oklch(1 0 0 / 55%);
+  /* Кромка — 2px приглушённого серого, и это важнее толщины.
+     У X невидимость края сделана не тонкостью линии, а её цветом:
+     полупрозрачный серый на границе с размытием не читается как контур,
+     он читается как ослабление самого стекла. Чистый белый или чистый
+     чёрный сразу выдал бы рамку. */
+  --glass-edge: oklch(0.55 0.006 264 / 10%);
+
+  /* Плотная версия — для шапок и навбаров. Там стекло темнее, чем у
+     уведомлений: под шапкой прокручивается контент целой страницы,
+     и 72% белого не удерживают текст навигации читаемым. */
+  --glass-fill-strong: oklch(0.955 0.004 264 / 82%);
 
 }
 
@@ -253,7 +260,11 @@
      «светится» и перетягивает внимание с содержимого. Кромка — очень
      слабая белая, чтобы контур читался на границе с чёрным. */
   --glass-fill: oklch(0.206 0.009 264 / 72%);
-  --glass-edge: oklch(1 0 0 / 10%);
+  /* На тёмном приглушённый серый работает так же: кромка темнее стекла
+     на волосок, а не светлее. Светлая кромка на чёрном выглядит
+     подсветкой изнутри — эффект другой. */
+  --glass-edge: oklch(0.35 0.008 264 / 45%);
+  --glass-fill-strong: oklch(0.178 0.008 264 / 84%);
 
   /* Поверхности: панель светлее подложки, иначе меню сливается с фоном */
   --surface: oklch(0.098 0.006 264);
@@ -597,30 +608,47 @@
    inset 0 0 0 1px — это не тень в смысле «глубина»: она не отбрасывается
    на другие элементы, а подсвечивает сам край. Запрет на box-shadow
    касается объёма, а не контура. */
-@layer utilities {
-  .surface-glass {
-    background-color: var(--glass-fill);
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-    box-shadow: inset 0 0 0 1px var(--glass-edge);
-  }
+/* Стекло объявлено через @utility, а не @layer utilities: только так
+   Tailwind умеет префиксовать утилиту вариантами (lg:, max-lg:, hover:).
+   Класс из @layer utilities в max-lg:surface-glass-bar просто не
+   генерируется — и navbar молча остаётся без стекла. */
+@utility surface-glass {
+  background-color: var(--glass-fill);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  /* Кромка 2px: у X невидимость края — вопрос цвета, а не толщины.
+     2px полупрозрачного серого читаются как ослабление стекла, 1px
+     чистого цвета — как рамка. */
+  box-shadow: inset 0 0 0 2px var(--glass-edge);
+}
 
-  /* Узкая версия: тост в ленте — 12px размытия достаточно, 16px уже
-     съедает содержимое под ним целиком. */
-  .surface-glass-soft {
-    background-color: var(--glass-fill);
-    -webkit-backdrop-filter: blur(12px) saturate(var(--glass-saturate));
-    backdrop-filter: blur(12px) saturate(var(--glass-saturate));
-    box-shadow: inset 0 0 0 1px var(--glass-edge);
-  }
+/* Узкая версия: тост в ленте — 12px размытия достаточно, 16px уже
+   съедает содержимое под ним целиком. */
+@utility surface-glass-soft {
+  background-color: var(--glass-fill);
+  -webkit-backdrop-filter: blur(12px) saturate(var(--glass-saturate));
+  backdrop-filter: blur(12px) saturate(var(--glass-saturate));
+  box-shadow: inset 0 0 0 2px var(--glass-edge);
+}
 
-  /* Браузер без поддержки backdrop-filter: полупрозрачная поверхность
-     без размытия выглядит грязной — даём плотную подложку. */
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .surface-glass,
-    .surface-glass-soft {
-      background-color: var(--surface-container);
-      box-shadow: none;
-    }
+/* Шапки и навбары: темнее и плотнее, размытие сильнее — под ними
+   прокручивается страница целиком. Кромка рисуется только снизу:
+   у прижатой к краю экрана шапки верхняя и боковые висят вне вьюпорта
+   и всё равно не видны. */
+@utility surface-glass-bar {
+  background-color: var(--glass-fill-strong);
+  -webkit-backdrop-filter: blur(24px) saturate(var(--glass-saturate));
+  backdrop-filter: blur(24px) saturate(var(--glass-saturate));
+  box-shadow: inset 0 -2px 0 0 var(--glass-edge);
+}
+
+/* Браузер без поддержки backdrop-filter: полупрозрачная поверхность
+   без размытия выглядит грязной — даём плотную подложку. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .surface-glass,
+  .surface-glass-soft,
+  .surface-glass-bar {
+    background-color: var(--surface-container);
+    box-shadow: none;
   }
 }

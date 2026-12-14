@@ -68,7 +68,10 @@ export default function App() {
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
-      <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-xl">
+      {/* Шапка — стекло, а не «фон с прозрачностью». Кромка снизу 2px
+          приглушённого серого заменяет border: линия border на размытой
+          поверхности выглядит как рамка, а не как край стекла. */}
+      <header className="surface-glass-bar sticky top-0 z-40">
         <div className="mx-auto flex h-16 w-[min(94%,84rem)] items-center gap-3">
           <button
             onClick={() => setMenuOpen((v) => !v)}
@@ -119,7 +122,9 @@ export default function App() {
         <aside
           className={cn(
             "w-60 shrink-0 py-8",
-            "max-lg:fixed max-lg:inset-y-16 max-lg:left-0 max-lg:z-30 max-lg:w-full max-lg:max-w-xs max-lg:overflow-y-auto max-lg:border-r max-lg:border-border max-lg:bg-background max-lg:px-4 max-lg:transition-transform",
+            // Мобильный navbar — то же стекло, что у шапки: два разных
+            // материала на одном экране читаются как ошибка.
+            "max-lg:fixed max-lg:inset-y-16 max-lg:left-0 max-lg:z-30 max-lg:w-full max-lg:max-w-xs max-lg:overflow-y-auto max-lg:surface-glass-bar max-lg:px-4 max-lg:transition-transform",
             menuOpen ? "max-lg:translate-x-0" : "max-lg:-translate-x-full",
           )}
         >

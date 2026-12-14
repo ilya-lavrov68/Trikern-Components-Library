@@ -49,13 +49,13 @@ function CommandList({ className, ...props }) {
     return ((0, jsx_runtime_1.jsx)(cmdk_1.Command.List, { "data-slot": "command-list", className: (0, utils_1.cn)("max-h-[300px] scroll-py-1 overflow-x-hidden overflow-y-auto scrollbar-thin", className), ...props }));
 }
 function CommandEmpty({ ...props }) {
-    return (0, jsx_runtime_1.jsx)(cmdk_1.Command.Empty, { "data-slot": "command-empty", className: "py-6 text-center text-base text-muted-foreground", ...props });
+    return ((0, jsx_runtime_1.jsx)(cmdk_1.Command.Empty, { "data-slot": "command-empty", className: "py-8 text-center text-base text-muted-foreground", ...props }));
 }
 function CommandGroup({ className, ...props }) {
     return ((0, jsx_runtime_1.jsx)(cmdk_1.Command.Group, { "data-slot": "command-group", className: (0, utils_1.cn)("overflow-hidden p-1 text-foreground", className), ...props }));
 }
 function CommandSeparator({ className, ...props }) {
-    return (0, jsx_runtime_1.jsx)(cmdk_1.Command.Separator, { "data-slot": "command-separator", className: (0, utils_1.cn)("-mx-1 h-px bg-border", className), ...props });
+    return (0, jsx_runtime_1.jsx)(cmdk_1.Command.Separator, { "data-slot": "command-separator", className: (0, utils_1.cn)("my-1 h-px bg-border", className), ...props });
 }
 function CommandItem({ className, ...props }) {
     return ((0, jsx_runtime_1.jsx)(cmdk_1.Command.Item, { "data-slot": "command-item", className: (0, utils_1.cn)("relative flex cursor-pointer items-center gap-2 rounded-[var(--radius-control)] px-2 py-1 text-base leading-5 outline-none select-none", 
