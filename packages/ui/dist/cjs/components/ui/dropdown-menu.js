@@ -69,7 +69,7 @@ function DropdownMenuContent({ className, sideOffset = 6, ...props }) {
             // Радиус панели: меню, диалог и панель — одна поверхность одного
             // уровня. 12px у меню рядом с 20px у диалога читались как
             // компоненты из разных библиотек.
-            "rounded-[var(--radius-panel)] border border-border bg-[var(--surface-container)] p-1 text-foreground", "origin-[var(--radix-dropdown-menu-content-transform-origin)]", 
+            "rounded-[var(--radius-panel)] surface-glass p-1 text-foreground", "origin-[var(--radix-dropdown-menu-content-transform-origin)]", 
             // Меню — прямой отклик на клик: вход fast, выход instant.
             "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.98]", "data-[state=open]:duration-[var(--motion-fast)] data-[state=open]:ease-[var(--ease-brand)]", "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-[0.98]", "data-[state=closed]:duration-[var(--motion-instant)]", "motion-reduce:animate-none", className), ...props }) }));
 }
@@ -100,5 +100,5 @@ function DropdownMenuSubTrigger({ className, inset, children, ...props }) {
     return ((0, jsx_runtime_1.jsxs)(DropdownMenuPrimitive.SubTrigger, { "data-slot": "dropdown-menu-sub-trigger", className: (0, utils_1.cn)(itemBase, "data-[state=open]:bg-accent", inset && "pl-8", className), ...props, children: [children, (0, jsx_runtime_1.jsx)(lucide_react_1.ChevronRight, { className: "ml-auto size-4" })] }));
 }
 function DropdownMenuSubContent({ className, ...props }) {
-    return ((0, jsx_runtime_1.jsx)(DropdownMenuPrimitive.SubContent, { "data-slot": "dropdown-menu-sub-content", className: (0, utils_1.cn)("z-50 min-w-[8rem] overflow-hidden rounded-[var(--radius-panel)] border border-border", "bg-[var(--surface-container)] p-1 text-foreground", "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.98]", "data-[state=open]:duration-[var(--motion-fast)] data-[state=open]:ease-[var(--ease-brand)]", "motion-reduce:animate-none", className), ...props }));
+    return ((0, jsx_runtime_1.jsx)(DropdownMenuPrimitive.SubContent, { "data-slot": "dropdown-menu-sub-content", className: (0, utils_1.cn)("z-50 min-w-[8rem] overflow-hidden rounded-[var(--radius-panel)] border border-border", "surface-glass p-1 text-foreground", "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.98]", "data-[state=open]:duration-[var(--motion-fast)] data-[state=open]:ease-[var(--ease-brand)]", "motion-reduce:animate-none", className), ...props }));
 }

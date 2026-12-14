@@ -411,18 +411,22 @@ test('в интерфейсе нет теней', () => {
   assert(!/--shadow-(xs|sm|md|lg|xl):/.test(styles), 'объявлены токены --shadow-*')
 })
 
-test('оверлеи отличаются от подложки границей', () => {
-  // Без тени меню и диалоги опираются только на границу и светлоту
-  // поверхности. Если граница пропадёт, панель сольётся с фоном.
+test('оверлеи отличаются от подложки кромкой', () => {
+  // Без тени меню и диалоги опираются только на кромку и светлоту
+  // поверхности. Если кромка пропадёт, панель сольётся с фоном.
+  //
+  // Кромку рисует стекло: inset-тенью, а не border. Border снаружи плюс
+  // inset-кромка внутри дали бы двойной контур в 2px. Поэтому тест
+  // принимает оба способа, но требует, чтобы способ был.
   const overlays = ['dropdown-menu.tsx', 'popover.tsx', 'dialog.tsx', 'select.tsx', 'hover-card.tsx', 'context-menu.tsx']
   const missing = []
   for (const f of overlays) {
     const src = fs.readFileSync(path.join(UI, f), 'utf8')
-    if (!/bg-\[var\(--surface-container\)\][^"']*\bborder\b|\bborder\b[^"']*bg-\[var\(--surface-container\)\]/.test(src)) {
-      missing.push(f)
-    }
+    const hasBorder = /\bborder\b/.test(src)
+    const hasGlassEdge = /surface-glass/.test(src)
+    if (!hasBorder && !hasGlassEdge) missing.push(f)
   }
-  assert(missing.length === 0, `без границы: ${missing.join(', ')}`)
+  assert(missing.length === 0, `без кромки: ${missing.join(', ')}`)
 })
 
 test('границы задают цвет явно', () => {
@@ -552,7 +556,7 @@ test('Поля собираются из одной фабрики, а не из
   assert(/variant: "outline",/.test(input), 'дефолт не outline')
 })
 
-test('Стекло: одна утилита, без теней и с запасом для старых браузеров', () => {
+test('Стекло: одна утилита, 1px кромка и блик, запас для старых браузеров', () => {
   const css = fs.readFileSync(path.join(SRC, 'styles.css'), 'utf8')
   const sonner = fs.readFileSync(path.join(UI, 'sonner.tsx'), 'utf8')
 
@@ -565,10 +569,17 @@ test('Стекло: одна утилита, без теней и с запас�
   assert(/@utility surface-glass-bar\s*\{/.test(css), 'нет версии для шапок')
   assert(/backdrop-filter: blur/.test(css), 'стекло без размытия')
 
-  // Кромка — 2px приглушённого серого, а не 1px чистого цвета:
-  // у X невидимость края сделана цветом, а не толщиной
-  assert(/inset 0 0 0 2px var\(--glass-edge\)/.test(css), 'кромка не 2px')
-  assert(/--glass-edge: oklch\(0\.55 0\.006 264/.test(css), 'кромка не приглушённый серый')
+  // Кромка — 1px приглушённого серого: у X невидимость края сделана цветом,
+  // а не толщиной. Сначала стояло 2px — владелец поправил, у X 1px.
+  assert(/inset 0 0 0 1px var\(--glass-edge\)/.test(css), 'кромка не 1px')
+  assert(!/0 0 0 2px var\(--glass-edge\)/.test(css), 'где-то остался 2px')
+  assert(/inset 0 -1px 0 0 var\(--glass-edge\)/.test(css), 'у шапки кромка не 1px снизу')
+  assert(/--glass-edge: oklch\(0\.55 0\.003 264/.test(css), 'кромка не приглушённый серый')
+
+  // Внутренний блик сверху — вторая половина стекла: с ним поверхность
+  // читается слоем материала, без него кромка просто обводит плоскость.
+  assert(/--glass-highlight/.test(css), 'нет токена блика')
+  assert(/inset 0 1px 0 0 var\(--glass-highlight\)/.test(css), 'нет блика сверху')
 
   // Шапка плотнее уведомлений: под ней прокручивается страница целиком
   assert(/--glass-fill-strong/.test(css), 'нет плотного заполнения для шапок')
@@ -580,10 +591,38 @@ test('Стекло: одна утилита, без теней и с запас�
   assert(/!border-0 !shadow-none/.test(sonner), 'тень sonner не обнулена')
   assert(/surface-glass-soft/.test(sonner), 'тост не на стекле')
 
-  // Стекло — только у уведомлений. Карточки и поля не размываются:
+  // Стекло — только у парящих слоёв. Карточки и поля не размываются:
   // там важна читаемость, а не глубина.
   assert(!/surface-glass/.test(fs.readFileSync(path.join(UI, 'card.tsx'), 'utf8')), 'стекло протекло в карточку')
   assert(!/surface-glass/.test(fs.readFileSync(path.join(UI, 'input.tsx'), 'utf8')), 'стекло протекло в поле')
+})
+
+test('Стекло применено во всех парящих слоях, а не в двух местах', () => {
+  // Правило кромки сначала стояло только у тоста и шапки, а диалоги,
+  // меню и поповеры оставались плотными: два разных материала на одном
+  // экране читаются как небрежность. Список ниже — все парящие слои
+  // библиотеки. Новый оверлей обязан попасть в стекло или объяснить,
+  // почему он плотный.
+  const floating = [
+    'dialog.tsx', 'alert-dialog.tsx', 'sheet.tsx', 'drawer.tsx',
+    'popover.tsx', 'dropdown-menu.tsx', 'context-menu.tsx', 'select.tsx',
+    'menubar.tsx', 'navigation-menu.tsx', 'hover-card.tsx', 'command.tsx',
+  ]
+  const missing = []
+  for (const f of floating) {
+    const src = fs.readFileSync(path.join(UI, f), 'utf8')
+    if (!/surface-glass/.test(src)) missing.push(f)
+  }
+  assert(missing.length === 0, `без стекла: ${missing.join(', ')}`)
+
+  // Плотная поверхность под стеклом была бы двойной работой: фон уже
+  // залит через --glass-fill. Ловим остатки, чтобы не вернулись.
+  const solid = []
+  for (const f of floating) {
+    const src = fs.readFileSync(path.join(UI, f), 'utf8')
+    if (/bg-\[var\(--surface-container\)\]/.test(src)) solid.push(f)
+  }
+  assert(solid.length === 0, `плотная поверхность под стеклом: ${solid.join(', ')}`)
 })
 
 test('Select: пункт ниже триггера, ширина по содержимому', () => {

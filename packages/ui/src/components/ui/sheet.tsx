@@ -64,7 +64,7 @@ function SheetOverlay({ className, ...props }: React.ComponentProps<typeof Sheet
 
 const sheetVariants = cva(
   [
-    "fixed z-50 flex flex-col bg-[var(--surface-container)] p-6 text-foreground outline-none",
+    "fixed z-50 flex flex-col surface-glass p-6 text-foreground outline-none",
     // Выезд — единственное движение панели. Появление поверхности без scale:
     // масштаб на панели во всю высоту читается как рывок.
     "data-[state=open]:animate-in data-[state=open]:duration-[var(--motion-slow)]",

@@ -42,7 +42,7 @@ const DrawerOverlay = React.forwardRef(({ className, ...props }, ref) => ((0, js
     className: (0, utils_1.cn)("fixed inset-0 z-50 bg-[var(--surface)]/80", className), ...props })));
 exports.DrawerOverlay = DrawerOverlay;
 DrawerOverlay.displayName = vaul_1.Drawer.Overlay.displayName;
-const DrawerContent = React.forwardRef(({ className, children, ...props }, ref) => ((0, jsx_runtime_1.jsxs)(DrawerPortal, { children: [(0, jsx_runtime_1.jsx)(DrawerOverlay, {}), (0, jsx_runtime_1.jsxs)(vaul_1.Drawer.Content, { ref: ref, className: (0, utils_1.cn)("fixed inset-x-0 bottom-0 z-50 mt-24 flex h-auto flex-col rounded-t-[var(--radius-card)] border border-border bg-[var(--surface-container)]", className), ...props, children: [(0, jsx_runtime_1.jsx)("div", { className: "mx-auto mt-3 h-1.5 w-12 shrink-0 rounded-full bg-muted" }), children] })] })));
+const DrawerContent = React.forwardRef(({ className, children, ...props }, ref) => ((0, jsx_runtime_1.jsxs)(DrawerPortal, { children: [(0, jsx_runtime_1.jsx)(DrawerOverlay, {}), (0, jsx_runtime_1.jsxs)(vaul_1.Drawer.Content, { ref: ref, className: (0, utils_1.cn)("fixed inset-x-0 bottom-0 z-50 mt-24 flex h-auto flex-col rounded-t-[var(--radius-card)] surface-glass", className), ...props, children: [(0, jsx_runtime_1.jsx)("div", { className: "mx-auto mt-3 h-1.5 w-12 shrink-0 rounded-full bg-muted" }), children] })] })));
 exports.DrawerContent = DrawerContent;
 DrawerContent.displayName = "DrawerContent";
 function DrawerHeader({ className, ...props }) {

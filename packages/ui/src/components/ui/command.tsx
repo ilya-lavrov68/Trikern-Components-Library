@@ -33,7 +33,7 @@ function Command({ className, ...props }: React.ComponentProps<typeof CommandPri
     <CommandPrimitive
       data-slot="command"
       className={cn(
-        "flex size-full flex-col overflow-hidden rounded-[var(--radius-panel)] bg-[var(--surface-container)] text-popover-foreground font-ui",
+        "flex size-full flex-col overflow-hidden rounded-[var(--radius-panel)] surface-glass text-popover-foreground font-ui",
         className,
       )}
       {...props}

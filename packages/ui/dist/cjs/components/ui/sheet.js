@@ -60,7 +60,7 @@ function SheetOverlay({ className, ...props }) {
     return ((0, jsx_runtime_1.jsx)(SheetPrimitive.Overlay, { "data-slot": "sheet-overlay", className: (0, utils_1.cn)("fixed inset-0 z-50 bg-[var(--surface)]/80 backdrop-blur-sm", "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:duration-[var(--motion-base)]", "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-[var(--motion-fast)]", "motion-reduce:animate-none", className), ...props }));
 }
 const sheetVariants = (0, class_variance_authority_1.cva)([
-    "fixed z-50 flex flex-col bg-[var(--surface-container)] p-6 text-foreground outline-none",
+    "fixed z-50 flex flex-col surface-glass p-6 text-foreground outline-none",
     // Выезд — единственное движение панели. Появление поверхности без scale:
     // масштаб на панели во всю высоту читается как рывок.
     "data-[state=open]:animate-in data-[state=open]:duration-[var(--motion-slow)]",

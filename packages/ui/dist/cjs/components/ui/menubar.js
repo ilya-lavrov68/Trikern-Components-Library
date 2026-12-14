@@ -59,7 +59,7 @@ function MenubarTrigger({ className, ...props }) {
     return ((0, jsx_runtime_1.jsx)(MenubarPrimitive.Trigger, { "data-slot": "menubar-trigger", className: (0, utils_1.cn)("flex cursor-pointer items-center rounded-[var(--radius-control)] px-2 py-1 text-base font-medium outline-none select-none", "focus:bg-accent data-[state=open]:bg-accent", className), ...props }));
 }
 function MenubarContent({ className, align = "start", alignOffset = -4, sideOffset = 6, ...props }) {
-    return ((0, jsx_runtime_1.jsx)(MenubarPortal, { children: (0, jsx_runtime_1.jsx)(MenubarPrimitive.Content, { "data-slot": "menubar-content", align: align, alignOffset: alignOffset, sideOffset: sideOffset, className: (0, utils_1.cn)("z-50 min-w-[12rem] overflow-hidden rounded-[var(--radius-panel)] border border-border bg-[var(--surface-container)] p-1 text-foreground font-ui", className), ...props }) }));
+    return ((0, jsx_runtime_1.jsx)(MenubarPortal, { children: (0, jsx_runtime_1.jsx)(MenubarPrimitive.Content, { "data-slot": "menubar-content", align: align, alignOffset: alignOffset, sideOffset: sideOffset, className: (0, utils_1.cn)("z-50 min-w-[12rem] overflow-hidden rounded-[var(--radius-panel)] surface-glass p-1 text-foreground font-ui", className), ...props }) }));
 }
 function MenubarItem({ className, inset, variant = "default", ...props }) {
     return ((0, jsx_runtime_1.jsx)(MenubarPrimitive.Item, { "data-slot": "menubar-item", "data-variant": variant, className: (0, utils_1.cn)("relative flex cursor-pointer items-center gap-2 rounded-[var(--radius-control)] px-2 py-1 text-base leading-5 outline-none select-none transition-colors duration-[var(--motion-instant)] ease-[var(--ease-brand)]", "focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50", "data-[variant=destructive]:text-destructive", inset && "pl-8", className), ...props }));
@@ -86,5 +86,5 @@ function MenubarSubTrigger({ className, inset, children, ...props }) {
     return ((0, jsx_runtime_1.jsxs)(MenubarPrimitive.SubTrigger, { "data-slot": "menubar-sub-trigger", className: (0, utils_1.cn)("flex cursor-pointer items-center gap-2 rounded-[var(--radius-control)] px-2 py-1 text-base leading-5 outline-none select-none", "focus:bg-accent data-[state=open]:bg-accent", inset && "pl-8", className), ...props, children: [children, (0, jsx_runtime_1.jsx)(lucide_react_1.ChevronRight, { className: "ml-auto size-4" })] }));
 }
 function MenubarSubContent({ className, ...props }) {
-    return ((0, jsx_runtime_1.jsx)(MenubarPrimitive.SubContent, { "data-slot": "menubar-sub-content", className: (0, utils_1.cn)("z-50 min-w-[8rem] overflow-hidden rounded-[var(--radius-item)] border border-border bg-[var(--surface-container)] p-1 text-foreground", className), ...props }));
+    return ((0, jsx_runtime_1.jsx)(MenubarPrimitive.SubContent, { "data-slot": "menubar-sub-content", className: (0, utils_1.cn)("z-50 min-w-[8rem] overflow-hidden rounded-[var(--radius-item)] surface-glass p-1 text-foreground", className), ...props }));
 }

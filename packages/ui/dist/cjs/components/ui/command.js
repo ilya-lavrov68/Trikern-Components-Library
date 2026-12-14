@@ -37,7 +37,7 @@ const dialog_1 = require("./dialog.js");
  * CommandDialog — готовое модальное окно для ⌘K.
  */
 function Command({ className, ...props }) {
-    return ((0, jsx_runtime_1.jsx)(cmdk_1.Command, { "data-slot": "command", className: (0, utils_1.cn)("flex size-full flex-col overflow-hidden rounded-[var(--radius-panel)] bg-[var(--surface-container)] text-popover-foreground font-ui", className), ...props }));
+    return ((0, jsx_runtime_1.jsx)(cmdk_1.Command, { "data-slot": "command", className: (0, utils_1.cn)("flex size-full flex-col overflow-hidden rounded-[var(--radius-panel)] surface-glass text-popover-foreground font-ui", className), ...props }));
 }
 function CommandDialog({ title = "Команды", description = "Поиск по командам и разделам", children, ...props }) {
     return ((0, jsx_runtime_1.jsx)(dialog_1.Dialog, { ...props, children: (0, jsx_runtime_1.jsxs)(dialog_1.DialogContent, { className: "overflow-hidden p-0", children: [(0, jsx_runtime_1.jsxs)(dialog_1.DialogHeader, { className: "sr-only", children: [(0, jsx_runtime_1.jsx)(dialog_1.DialogTitle, { children: title }), (0, jsx_runtime_1.jsx)(dialog_1.DialogDescription, { children: description })] }), (0, jsx_runtime_1.jsx)(Command, { className: "[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-micro [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground", children: children })] }) }));

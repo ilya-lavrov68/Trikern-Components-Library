@@ -67,7 +67,7 @@ function DropdownMenuContent({
           // Радиус панели: меню, диалог и панель — одна поверхность одного
           // уровня. 12px у меню рядом с 20px у диалога читались как
           // компоненты из разных библиотек.
-          "rounded-[var(--radius-panel)] border border-border bg-[var(--surface-container)] p-1 text-foreground",
+          "rounded-[var(--radius-panel)] surface-glass p-1 text-foreground",
           "origin-[var(--radix-dropdown-menu-content-transform-origin)]",
           // Меню — прямой отклик на клик: вход fast, выход instant.
           "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.98]",
@@ -217,7 +217,7 @@ function DropdownMenuSubContent({
       data-slot="dropdown-menu-sub-content"
       className={cn(
         "z-50 min-w-[8rem] overflow-hidden rounded-[var(--radius-panel)] border border-border",
-        "bg-[var(--surface-container)] p-1 text-foreground",
+        "surface-glass p-1 text-foreground",
         "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.98]",
         "data-[state=open]:duration-[var(--motion-fast)] data-[state=open]:ease-[var(--ease-brand)]",
         "motion-reduce:animate-none",

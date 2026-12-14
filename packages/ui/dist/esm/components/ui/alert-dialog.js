@@ -58,7 +58,7 @@ function AlertDialogOverlay({ className, ...props }) {
  */
 const alertDialogContentVariants = cva([
     "fixed top-1/2 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col",
-    "overflow-hidden rounded-[var(--radius-panel)] border border-border bg-[var(--surface-container)] p-6 pt-7 font-ui text-foreground",
+    "overflow-hidden rounded-[var(--radius-panel)] surface-glass p-6 pt-7 font-ui text-foreground",
     // Появление поверхности: без scale — окно не должно «наезжать».
     "data-[state=open]:animate-in data-[state=open]:fade-in-0",
     "data-[state=open]:slide-in-from-bottom-1 data-[state=open]:duration-[var(--motion-base)]",

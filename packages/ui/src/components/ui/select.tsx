@@ -77,7 +77,7 @@ function SelectContent({
           // 448px четыре коротких варианта превращались в полосы пустоты.
           "[&]:!min-w-[8rem]",
           "font-ui",
-          "rounded-[var(--radius-panel)] border border-border bg-[var(--surface-container)] p-1 text-foreground",
+          "rounded-[var(--radius-panel)] surface-glass p-1 text-foreground",
           position === "popper" && "data-[side=bottom]:translate-y-1 data-[side=top]:-translate-y-1",
           // Вход и выход одной парой: 140 мс, origin у триггера
           "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.98]",

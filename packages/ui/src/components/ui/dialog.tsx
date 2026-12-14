@@ -46,7 +46,7 @@ const dialogContentVariants = cva(
   [
     "fixed top-1/2 left-1/2 z-50 flex w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col",
     "max-h-[calc(100dvh-2rem)] overflow-hidden",
-    "font-ui rounded-[var(--radius-panel)] border border-border bg-[var(--surface-container)] p-6 text-foreground",
+    "font-ui surface-glass rounded-[var(--radius-panel)] p-6 text-foreground",
     // Появление поверхности: проявление + подъём на 4px. Без масштаба —
     // окно не должно «наезжать» на экран, оно просто появляется сверху.
     "data-[state=open]:animate-in data-[state=open]:fade-in-0",

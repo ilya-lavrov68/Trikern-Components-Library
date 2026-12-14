@@ -109,7 +109,7 @@ function NavigationMenuViewport({ className, ...props }: React.ComponentProps<ty
         data-slot="navigation-menu-viewport"
         className={cn(
           "relative mt-1.5 h-[var(--radix-navigation-menu-viewport-height)] w-full origin-[top_center] overflow-hidden",
-          "rounded-[var(--radius-panel)] border border-border bg-[var(--surface-container)] md:w-[var(--radix-navigation-menu-viewport-width)]",
+          "rounded-[var(--radius-panel)] surface-glass md:w-[var(--radix-navigation-menu-viewport-width)]",
           "motion-safe:duration-[var(--motion-fast)] motion-safe:data-[state=open]:animate-in motion-safe:data-[state=closed]:animate-out",
           className,
         )}
