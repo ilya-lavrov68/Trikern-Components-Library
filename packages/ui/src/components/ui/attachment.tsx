@@ -1,5 +1,5 @@
 import * as React from "react"
-import { FileText, X } from "lucide-react"
+import { DocumentTextIcon, CloseIcon } from "@solar-icons/react/linear"
 
 import { cn } from "../../lib/utils"
 
@@ -43,7 +43,7 @@ function Attachment({
       {...props}
     >
       <span className="flex size-8 shrink-0 items-center justify-center rounded-[var(--radius-item)] bg-background text-muted-foreground">
-        {icon ?? <FileText className="size-4" aria-hidden />}
+        {icon ?? <DocumentTextIcon className="size-4" aria-hidden />}
       </span>
       <span className="flex min-w-0 flex-col">
         <span className="truncate text-base font-medium">{name}</span>
@@ -56,9 +56,9 @@ function Attachment({
           aria-label={removeLabel}
           // size-7 (28px): WCAG 2.2 требует цель от 24px, а p-1 вокруг
           // иконки 14px давал 22px — на тач-экране промах.
-          className="ml-auto grid size-7 shrink-0 place-items-center rounded-[var(--radius-item)] text-muted-foreground transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)] hover:bg-muted hover:text-foreground active:bg-[color-mix(in_oklab,var(--muted)_86%,var(--foreground))] active:text-foreground active:duration-[var(--motion-instant)] focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color) focus-visible:outline-none"
+          className="ml-auto grid size-7 shrink-0 place-items-center rounded-[var(--radius-item)] text-muted-foreground transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)] hover:bg-muted hover:text-foreground focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color) focus-visible:outline-none"
         >
-          <X className="size-3.5" aria-hidden />
+          <CloseIcon className="size-3.5" aria-hidden />
         </button>
       )}
     </div>

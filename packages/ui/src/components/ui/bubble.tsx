@@ -41,8 +41,8 @@ const bubbleContentVariants = cva("rounded-[var(--radius-card)] px-3.5 py-2 text
       muted: "bg-transparent text-muted-foreground",
     },
     align: {
-      start: "rounded-tl-sm",
-      end: "rounded-tr-sm",
+      start: "rounded-tl-[var(--radius-control)]",
+      end: "rounded-tr-[var(--radius-control)]",
     },
   },
   defaultVariants: { variant: "default", align: "start" },

@@ -13,7 +13,7 @@ import {
   getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table"
-import { ArrowUpDown, ChevronLeft, ChevronRight } from "lucide-react"
+import { SortVerticalIcon, AltArrowLeftIcon, AltArrowRightIcon } from "@solar-icons/react/linear"
 
 import { cn } from "../../lib/utils"
 import { Button } from "./button"
@@ -123,7 +123,7 @@ function DataTable<TData, TValue>({
                             "inline-flex h-8 items-center gap-1 rounded-[var(--radius-micro)]",
                             "outline-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
                             header.column.getCanSort() &&
-                              "cursor-pointer select-none hover:text-foreground active:opacity-70",
+                              "cursor-pointer select-none hover:text-foreground",
                           )}
                           onClick={header.column.getToggleSortingHandler()}
                           // Имя включает колонку: три одинаковых
@@ -136,7 +136,7 @@ function DataTable<TData, TValue>({
                         >
                           {flexRender(header.column.columnDef.header, header.getContext())}
                           {header.column.getCanSort() && (
-                            <ArrowUpDown
+                            <SortVerticalIcon
                               className={cn(
                                 "size-3.5",
                                 sorted ? "text-foreground" : "opacity-40",
@@ -187,7 +187,7 @@ function DataTable<TData, TValue>({
             disabled={!table.getCanPreviousPage()}
             aria-label="Предыдущая страница"
           >
-            <ChevronLeft className="size-4" />
+            <AltArrowLeftIcon className="size-4" />
           </Button>
           <Button
             variant="outline"
@@ -196,7 +196,7 @@ function DataTable<TData, TValue>({
             disabled={!table.getCanNextPage()}
             aria-label="Следующая страница"
           >
-            <ChevronRight className="size-4" />
+            <AltArrowRightIcon className="size-4" />
           </Button>
         </div>
       </div>

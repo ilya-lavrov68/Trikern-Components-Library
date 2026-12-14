@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react"
+import { AltArrowRightIcon } from "@solar-icons/react/linear"
 import { Badge, BrandMark, BrandSection, Button, Card, CardContent, CardHeader, CardTitle, Separator } from "@trikern/ui"
 
 import { NAV } from "../lib/nav"
@@ -9,7 +9,7 @@ const STATS = [
   { value: "70", label: "компонентов" },
   { value: "9", label: "блоков" },
   { value: "333", label: "экспорта" },
-  { value: "88", label: "тестов" },
+  { value: "94", label: "тестов" },
 ]
 
 const FEATURES = [
@@ -126,7 +126,7 @@ import { Button, Card, BrandMark } from "@trikern/ui";`}</code>
             >
               <div className="flex items-center justify-between">
                 <span className="font-semibold group-hover:text-primary">{n.title}</span>
-                <ChevronRight
+                <AltArrowRightIcon
                   aria-hidden
                   className="size-4 text-muted-foreground motion-safe:transition-transform group-hover:translate-x-0.5"
                 />

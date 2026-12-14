@@ -29,7 +29,7 @@ export default defineConfig({
         manualChunks(id) {
           if (!id.includes("node_modules")) return undefined
           if (/[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return "react"
-          if (id.includes("@radix-ui") || id.includes("sonner") || id.includes("lucide-react")) return "radix"
+          if (id.includes("@radix-ui") || id.includes("sonner") || id.includes("@solar-icons")) return "radix"
           // Тяжёлые библиотеки витрины: грузятся только на своих страницах.
           if (id.includes("recharts") || id.includes("d3-") || id.includes("victory")) return "charts"
           if (id.includes("@tanstack")) return "table"

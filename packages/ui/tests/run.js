@@ -440,33 +440,47 @@ test('каждый интерактивный компонент имеет hove
   assert(missing.length === 0, `нет hover: ${missing.join(', ')}`)
 })
 
-test('у интерактивных с hover есть :active — отклик на нажатие', () => {
-  // Hover без active читается как «неживое»: элемент подсвечивается под
-  // курсором, но на нажатие не отвечает. Владелец выбрал: состояние
-  // нажатия — 90 мс (--motion-instant) там, где раньше был только hover.
-  // Исключения: Button (active уже есть в базе и вариантах), а поля
-  // (Input/Textarea/Select) получают active из общей fieldStates в input.tsx.
-  const shared = ['textarea.tsx', 'select.tsx']
-  const fromFactory = shared
-  const factory = fs.readFileSync(path.join(UI, 'input.tsx'), 'utf8')
-  assert(/active:/.test(factory), 'в fieldStates (input.tsx) нет active:')
-  const missing = []
-  for (const f of fs.readdirSync(UI).filter((f) => f.endsWith('.tsx'))) {
-    const src = fs.readFileSync(path.join(UI, f), 'utf8')
-    if (fromFactory.includes(f)) continue
-    if (!/hover:/.test(src)) continue
-    if (!/active:/.test(src)) missing.push(f)
+test('состояния :active нет нигде — отклик держат hover и focus-visible', () => {
+  // Владелец выбрал: `:active` удаляется полностью. Нажатие не подсвечивает
+  // элемент отдельным цветом — состояния в библиотеке три: hover (курсор),
+  // focus-visible (клавиатура) и disabled/selected (состояние данных).
+  // Правило проверяется по исходникам, а не по договорённости: вернувшийся
+  // `active:`-класс или `:active` в CSS — сразу красный тест.
+  const roots = [
+    UI,
+    path.join(SRC, 'components', 'blocks'),
+    path.resolve(ROOT, '..', 'ui-demo', 'src'),
+  ]
+  const offenders = []
+  const scan = (dir) => {
+    if (!fs.existsSync(dir)) return
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name)
+      if (entry.isDirectory()) { scan(full); continue }
+      if (!/\.(tsx?|css)$/.test(entry.name)) continue
+      const text = fs.readFileSync(full, 'utf8')
+      const code = entry.name.endsWith('.css')
+        ? text.replace(/\/\*[\s\S]*?\*\//g, '')
+        : text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
+      const rel = path.relative(ROOT, full)
+      // Вариант Tailwind: `active:...`, `group-active:...`, `peer-active:...`,
+      // `data-[x]:active:...` — ищем сегмент active: на границе токена.
+      if (/(^|[\s"'`])active:/.test(code)) offenders.push(rel + ' (active:)')
+      if (/(^|[\s"'`])(group|peer)-active:/.test(code)) offenders.push(rel + ' (group-active:)')
+      // CSS: `:active` как псевдокласс (не путать с forced-colors: active и data-state=active)
+      if (/:active\b/.test(code)) offenders.push(rel + ' (:active)')
+    }
   }
-  assert(missing.length === 0, `hover без active: ${missing.join(', ')}`)
+  for (const r of roots) scan(r)
+  assert(offenders.length === 0, `остался :active: ${[...new Set(offenders)].slice(0, 6).join(', ')}`)
 
-  // Нажатие отвечает за 90 мс, а не за общие 140: у Button и Toggle это
-  // прямо записано, остальные берут --motion-instant в active-классах.
+  // Скроллбар тоже без :active — ползунок отвечает только на hover.
+  assert(!/:active\b/.test(styles), 'в styles.css вернулся :active')
+
+  // И hover никуда не делся: состояния-отклика без него не осталось бы.
   const button = fs.readFileSync(path.join(UI, 'button.tsx'), 'utf8')
-  assert(/active:duration-\[var\(--motion-instant\)\]/.test(button), 'кнопка не ускоряет нажатие до instant')
-  // И нажатие — цветом, а не сдвигом/масштабом: карточка и кнопка не «прыгают».
-  for (const bad of [/active:translate-/, /active:scale-/]) {
-    assert(!bad.test(button), `button: ${bad}`)
-  }
+  assert(/hover:/.test(button), 'у кнопки нет hover:')
+  assert(/focus-visible:ring-\(length:--focus-ring-width\)/.test(button), 'у кнопки нет focus-visible')
 })
 
 test('градиент бренда — конфиг владельца из генератора hazeglow', () => {
@@ -566,25 +580,273 @@ test('оверлеи отличаются от подложки кромкой',
   assert(missing.length === 0, `без кромки: ${missing.join(', ')}`)
 })
 
-test('границы задают цвет явно', () => {
+test('границы задают цвет явно — и у сторон тоже', () => {
   // В Tailwind v4 `border` — это только ширина, цвет наследуется от
   // currentColor, то есть почти чёрный текст. Получался тяжёлый контур
   // вокруг каждой панели — самая заметная «грязь» в интерфейсе.
+  //
+  // Раньше сторож видел только голый `border` и пропускал `border-t`,
+  // `border-b`, `border-l` без цвета — а это те же чёрные линии (шапка
+  // таблицы, разделитель в Command, шапка сайдбара). Теперь правило
+  // читает каждый токен класса: у ширины (`border`, `border-t`,
+  // `border-2`, `border-t-[1.5px]`) в том же литерале обязан быть цвет
+  // с той же вариантной приставкой (`border-border`, `hover:border-…`,
+  // `[&_tr]:border-border`). Нулевая ширина (`border-0`) цвета не просит.
+  // Сканируются не только компоненты: блоки и витрина — тоже лицо пакета.
+  const roots = [
+    UI,
+    path.join(SRC, 'components', 'blocks'),
+    path.resolve(ROOT, '..', 'ui-demo', 'src'),
+  ]
+  const splitVariant = (token) => {
+    let depth = 0
+    let last = -1
+    for (let i = 0; i < token.length; i++) {
+      const ch = token[i]
+      if (ch === '[' || ch === '(') depth += 1
+      else if (ch === ']' || ch === ')') depth -= 1
+      else if (ch === ':' && depth === 0) last = i
+    }
+    return last < 0 ? { variant: '', base: token } : { variant: token.slice(0, last), base: token.slice(last + 1) }
+  }
+  const kindOf = (base) => {
+    if (!/^border(-|$)/.test(base)) return null
+    if (/^border(-[tblrxyse])?$/.test(base)) return 'width'
+    if (/^border-(none|solid|dashed|dotted|double|hidden)$/.test(base)) return 'style'
+    const side = base.match(/^border-([tblrxyse])-(.*)$/)
+    const rest = side ? side[2] : base.slice('border-'.length)
+    if (rest === '0' || /^\[(?:length:)?0(?:px)?\]$/.test(rest)) return 'zero'
+    if (/^\d+(\.\d+)?$/.test(rest)) return 'width'
+    if (/^\[(?:length:)?[\d.]+px\]$/.test(rest)) return 'width'
+    return 'color'
+  }
   const offenders = []
-  for (const f of fs.readdirSync(path.join(UI))) {
-    if (!f.endsWith('.tsx')) continue
-    const src = fs.readFileSync(path.join(UI, f), 'utf8')
-    const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')
-    for (const m of code.matchAll(/"([^"\n]*)"/g)) {
-      const cls = m[1]
-      // есть `border` как класс, но нет ни одного border-<цвет>
-      if (/(^|\s)border(\s|$)/.test(cls) && !/border-(?!t-|b-|l-|r-|x-|y-|s-|e-|0\b|2\b|4\b|8\b|\[)/.test(cls)) {
-        // исключаем случаи, где цвет приходит из другого класса того же cn()
-        if (!/border-border/.test(cls)) offenders.push(f + ': ' + cls.slice(0, 50))
+  const scan = (dir) => {
+    if (!fs.existsSync(dir)) return
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name)
+      if (entry.isDirectory()) { scan(full); continue }
+      if (!/\.tsx$/.test(entry.name)) continue
+      const src = fs.readFileSync(full, 'utf8')
+      const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
+      const rel = path.relative(ROOT, full)
+      for (const m of code.matchAll(/(["'`])((?:\\.|(?!\1)[^\\])*)\1/g)) {
+        const cls = m[2]
+        if (!/border/.test(cls)) continue
+        const tokens = cls.split(/\s+/).filter(Boolean)
+        const colors = new Set()
+        const widths = []
+        for (const t of tokens) {
+          const { variant, base } = splitVariant(t)
+          const kind = kindOf(base)
+          if (kind === 'color') colors.add(variant)
+          else if (kind === 'width') widths.push({ t, variant })
+        }
+        if (colors.size === 0) colors.add('')
+        for (const { t, variant } of widths) {
+          if (!colors.has(variant) && !colors.has('')) {
+            offenders.push(rel + ' :: ' + t + ' в «' + cls.slice(0, 60) + '»')
+          }
+        }
       }
     }
   }
-  assert(offenders.length === 0, `граница без цвета: ${offenders.slice(0, 4).join(' | ')}`)
+  for (const r of roots) scan(r)
+  assert(offenders.length === 0, `граница без цвета: ${[...new Set(offenders)].slice(0, 4).join(' | ')}`)
+
+  // Страховка в базовом слое: голый `border` у потребителя тоже получает
+  // токен --border, а не currentColor. Компоненты всё равно пишут цвет явно.
+  assert(/border-color:\s*var\(--border\)/.test(styles), 'в @layer base нет цвета границ по умолчанию')
+})
+
+test('радиусы — только из шкалы, вложенные концентричны', () => {
+  // Шкала из styles.css: micro 4 / control 8 / item 12 / inner 16 / panel 20 /
+  // pill 9999. Всё остальное — дрейф: `rounded-lg` и `rounded-sm` в компонентах
+  // значили «радиус из дефолтной шкалы Tailwind», не из нашей, и на одной
+  // панели соседствовали 12 и 16 без объяснения.
+  for (const t of ['micro', 'control', 'item', 'inner', 'panel', 'pill']) {
+    assert(new RegExp(`--radius-${t}:`).test(styles), `нет --radius-${t}`)
+  }
+  // Концентричность: 20 − 4 = 16 и 20 − 8 = 12 — значения токенов обязаны
+  // совпадать с арифметикой, иначе правило «внешний − отступ» врёт.
+  const px = (name) => +(styles.match(new RegExp(`--radius-${name}:\\s*(\\d+)px`)) || [])[1]
+  assert(px('panel') - px('micro') === px('inner'), `panel − micro ≠ inner (${px('panel')}−${px('micro')}≠${px('inner')})`)
+  assert(px('panel') - px('control') === px('item'), `panel − control ≠ item (${px('panel')}−${px('control')}≠${px('item')})`)
+
+  // В классах — только токены шкалы (и inherit/полные стороны).
+  const roots = [UI, path.join(SRC, 'components', 'blocks'), path.resolve(ROOT, '..', 'ui-demo', 'src')]
+  // var(--radius-x[, fallback]) — плюс rounded-[inherit] для обёрток
+  const allowed = /^rounded(-[tblrse]{1,2})?-\[(var\(--radius-[a-z]+.*|inherit)\]$/
+  const offenders = []
+  const scan = (dir) => {
+    if (!fs.existsSync(dir)) return
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name)
+      if (entry.isDirectory()) { scan(full); continue }
+      if (!/\.tsx$/.test(entry.name)) continue
+      const code = fs.readFileSync(full, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
+      const rel = path.relative(ROOT, full)
+      for (const m of code.matchAll(/(["'`])((?:\\.|(?!\1)[^\\])*)\1/g)) {
+        for (const tok of m[2].split(/\s+/)) {
+          const base = tok.replace(/^[^:]*:/g, '')
+          if (!/^rounded(-|$)/.test(base)) continue
+          if (/^rounded-(full|none|inherit)$/.test(base)) continue
+          if (/^rounded-(t|b|l|r|tl|tr|br|bl)-\[inherit\]$/.test(base)) continue
+          if (allowed.test(base)) continue
+          offenders.push(`${rel}: ${tok}`)
+        }
+      }
+    }
+  }
+  for (const r of roots) scan(r)
+  assert(offenders.length === 0, `радиус вне шкалы: ${[...new Set(offenders)].slice(0, 5).join(', ')}`)
+
+  // tailwind-merge обязан знать inner, иначе он потеряет rounded-[var(--radius-inner)]
+  // при конфликте с другим rounded-* и класс молча исчезнет.
+  const utils = fs.readFileSync(path.join(SRC, 'lib', 'utils.ts'), 'utf8')
+  assert(/"inner"/.test(utils), 'tailwind-merge не знает радиус inner')
+
+  // Концентричность применена: панели меню (radius-panel p-1) держат пункты
+  // radius-inner, а Select (p-1 + viewport p-1) — radius-item.
+  const drop = fs.readFileSync(path.join(UI, 'dropdown-menu.tsx'), 'utf8')
+  assert(/rounded-\[var\(--radius-inner\)\] px-2 py-1/.test(drop), 'пункт DropdownMenu не концентричен панели')
+  const cmd = fs.readFileSync(path.join(UI, 'command.tsx'), 'utf8')
+  assert(/rounded-\[var\(--radius-inner\)\] px-2 py-1/.test(cmd), 'пункт Command не концентричен панели')
+  const menu = fs.readFileSync(path.join(UI, 'menubar.tsx'), 'utf8')
+  assert(/rounded-\[var\(--radius-inner\)\]/.test(menu), 'пункт Menubar не концентричен панели')
+  const sel = fs.readFileSync(path.join(UI, 'select.tsx'), 'utf8')
+  assert(/rounded-\[var\(--radius-item\)\] py-1 pr-8 pl-2/.test(sel), 'пункт Select не концентричен панели (p-1 + p-1 → 12)')
+  const nav = fs.readFileSync(path.join(UI, 'navigation-menu.tsx'), 'utf8')
+  assert(/flex flex-col gap-1 rounded-\[var\(--radius-item\)\] p-2/.test(nav), 'ссылка NavigationMenu не концентрична панели (p-2 → 12)')
+})
+
+test('иконки — только Solar linear: один стиль, один пакет, толщина токеном', () => {
+  // Владелец выбрал Solar Icons (linear) вместо lucide: у lucide 24px-сетка
+  // и скруглённые концы — «добрый» рисунок, у Solar 1.8px-штрих на той же
+  // сетке плотнее и строже. Вторая иконочная библиотека в пакете — это
+  // двойной вес и разнобой штрихов на одном экране, поэтому проверяем,
+  // что lucide не вернулся и стиль у всех импортов один.
+  const roots = [UI, path.join(SRC, 'components', 'blocks'), path.resolve(ROOT, '..', 'ui-demo', 'src')]
+  const offenders = []
+  const scan = (dir) => {
+    if (!fs.existsSync(dir)) return
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name)
+      if (entry.isDirectory()) { scan(full); continue }
+      if (!/\.tsx?$/.test(entry.name)) continue
+      const code = fs.readFileSync(full, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
+      const rel = path.relative(ROOT, full)
+      if (/from\s+["']lucide-react["']/.test(code)) offenders.push(rel + ': lucide-react')
+      for (const m of code.matchAll(/from\s+["'](@solar-icons\/react[^"']*)["']/g)) {
+        const sub = m[1]
+        // Разрешены только linear и тип Icon из lib/types.
+        if (sub !== '@solar-icons/react/linear' && sub !== '@solar-icons/react/lib/types') {
+          offenders.push(rel + ': ' + sub)
+        }
+      }
+      // Старые имена lucide в JSX не должны пережить замену.
+      if (/<(ChevronDown|ChevronRight|ChevronLeft|ChevronUp|MoreHorizontal|Loader2|Trash2|TriangleAlert|CircleAlert|CircleCheck|FileText|CalendarDays|ArrowUpDown|PanelLeft)\b/.test(code)) {
+        offenders.push(rel + ': имя lucide в JSX')
+      }
+    }
+  }
+  for (const r of roots) scan(r)
+  assert(offenders.length === 0, `иконки мимо Solar linear: ${[...new Set(offenders)].slice(0, 5).join(', ')}`)
+
+  // Толщина штриха — токен в обеих темах и CSS-правило, а не число в 41 файле.
+  assert(/--solar-stroke-width:\s*1\.8/.test(styles), 'нет --solar-stroke-width')
+  assert(/svg\.solar\s*\{[^}]*stroke-width:\s*var\(--solar-stroke-width/.test(styles), 'нет правила толщины штриха для svg.solar')
+
+  // Зависимости: Solar объявлен и в библиотеке, и в витрине; lucide ушёл.
+  const pkgUi = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
+  const pkgDemoPath = path.resolve(ROOT, '..', 'ui-demo', 'package.json')
+  assert(pkgUi.dependencies['@solar-icons/react'], '@trikern/ui: нет @solar-icons/react в зависимостях')
+  assert(!pkgUi.dependencies['lucide-react'], '@trikern/ui: lucide-react всё ещё в зависимостях')
+  if (fs.existsSync(pkgDemoPath)) {
+    const pkgDemo = JSON.parse(fs.readFileSync(pkgDemoPath, 'utf8'))
+    assert(pkgDemo.dependencies['@solar-icons/react'], '@trikern/ui-demo: нет @solar-icons/react')
+  }
+})
+
+test('пакет только ESM: один формат сборки, require-ветки нет', () => {
+  // @solar-icons/react и hazeglow объявляют в exports лишь import-условие,
+  // поэтому dist/cjs в Node не открывается (ERR_PACKAGE_PATH_NOT_EXPORTED).
+  // Собирать формат, который гарантированно не грузится, — значит держать
+  // мёртвую ветку и обещать потребителю то, чего нет. Владелец выбрал
+  // ESM-only: проверяем, что CJS не вернулся ни в конфиге, ни в exports.
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
+  assert(pkg.type === 'module', 'package.json: нет "type": "module"')
+  assert(/^(\.\/)?dist\/esm\/index\.js$/.test(pkg.main), `main ведёт не в ESM: ${pkg.main}`)
+  assert(!/cjs/.test(pkg.scripts.build), 'build всё ещё собирает cjs')
+  assert(!fs.existsSync(path.join(ROOT, 'tsconfig.cjs.json')), 'tsconfig.cjs.json вернулся')
+  const root = pkg.exports['.']
+  assert(root.default && root.types, 'exports["."] без default/types')
+  assert(!('require' in root) && !('import' in root), 'exports["."] снова разветвлён на import/require')
+  assert(/dist\/esm\/index\.js$/.test(root.default), `exports["."].default не в ESM: ${root.default}`)
+  const tok = pkg.exports['./tokens']
+  assert(!('require' in tok), 'exports["./tokens"] снова с require-веткой')
+  const fin = fs.readFileSync(path.resolve(ROOT, '..', '..', 'scripts', 'finalize-dist.js'), 'utf8')
+  assert(!/type": "commonjs/.test(fin), 'finalize-dist пишет dist/cjs/package.json')
+  // Зависимости, ради которых CJS и умер, на месте и всё ещё ESM-only.
+  for (const dep of ['@solar-icons/react', 'hazeglow']) {
+    assert(pkg.dependencies[dep], `нет зависимости ${dep}`)
+  }
+})
+
+test('Sidebar: сворачивание в иконки, Sheet на узком экране, подсказки и Cmd/Ctrl+B', () => {
+  // Свернуть панель в иконки без подсказок значит оставить пользователя
+  // с рядом безымянных значков. А на телефоне панель шириной 240px
+  // рядом с контентом не помещается — там нужен оверлей (Sheet), а не
+  // ужимание.
+  const sb = fs.readFileSync(path.join(UI, 'sidebar.tsx'), 'utf8')
+  const code = sb.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
+  assert(/matchMedia/.test(code), 'нет определения узкого экрана через matchMedia')
+  assert(/<Sheet\b/.test(code) && /<SheetContent\b/.test(code), 'на мобильном не Sheet')
+  assert(/data-mobile="true"/.test(code), 'мобильная панель не помечена data-mobile')
+  assert(/SheetTitle/.test(code), 'у мобильной панели нет SheetTitle')
+  assert(/<Tooltip\b/.test(code) && /<TooltipProvider\b/.test(code), 'подсказки свёрнутых пунктов не встроены')
+  assert(/tooltip\?:\s*string/.test(code), 'SidebarMenuButton не принимает tooltip')
+  assert(/PanelLeftCloseIcon/.test(code) && /PanelLeftOpenIcon/.test(code), 'триггер без иконок закрыть/открыть')
+  assert(/collapsible\??:\s*"icon"\s*\|\s*"offcanvas"/.test(code), 'нет режима collapsible')
+  assert(/offcanvas/.test(code), 'offcanvas не реализован')
+  assert(/metaKey \|\| event\.ctrlKey/.test(code), 'нет шортката Cmd/Ctrl+B')
+  assert(/isContentEditable/.test(code), 'шорткат перехватывает ввод в полях')
+  assert(/\[&>span:not\(\[data-slot\]\)\]:sr-only/.test(code), 'свёрнутая подпись не уходит в sr-only')
+  assert(/aria-expanded/.test(code), 'триггер не сообщает состояние')
+  // Витрина показывает всё, ради чего панель доработана: иконки и tooltip.
+  const demo = fs.readFileSync(path.resolve(ROOT, '..', 'ui-demo', 'src', 'pages', 'LayoutPage.tsx'), 'utf8')
+  assert(/tooltip="Обзор"/.test(demo), 'витрина не показывает tooltip свёрнутого пункта')
+})
+
+test('оверлей не рисует вторую поверхность: Command внутри Popover/Dialog — без стекла', () => {
+  // PopoverContent и DialogContent уже несут surface-glass, радиус и кромку.
+  // Командная палитра, положенная внутрь с собственным surface-glass,
+  // давала двойное размытие и двойную кромку — «панель в панели».
+  const cmd = fs.readFileSync(path.join(UI, 'command.tsx'), 'utf8')
+  assert(/surface\?:\s*"panel"\s*\|\s*"bare"/.test(cmd), 'у Command нет пропа surface')
+  assert(/surface === "panel" && .*surface-glass/.test(cmd), 'стекло не отключается у surface="bare"')
+  assert(/<Command surface="bare"/.test(cmd), 'CommandDialog кладёт Command со своей поверхностью')
+  const combo = fs.readFileSync(path.join(UI, 'combobox.tsx'), 'utf8')
+  assert(/<PopoverContent[^>]*p-0[^>]*>[\s\S]{0,200}<Command surface="bare"/.test(combo), 'Combobox: Command внутри Popover со своей поверхностью')
+  const dp = fs.readFileSync(path.join(UI, 'date-picker.tsx'), 'utf8')
+  const popovers = dp.match(/<PopoverContent className="[^"]*"/g) || []
+  assert(popovers.length >= 2 && popovers.every((m) => /overflow-hidden/.test(m) && /p-0/.test(m)), 'DatePicker: PopoverContent без overflow-hidden p-0')
+})
+
+test('Calendar говорит по-русски по умолчанию, а не «December / Su Mo»', () => {
+  // DatePicker форматирует дату локалью ru («12 дек. 2025»), а календарь
+  // под ним рисовал английские месяцы и неделю с воскресенья: одна панель,
+  // два языка. Локаль теперь по умолчанию русская в самом Calendar.
+  const cal = fs.readFileSync(path.join(UI, 'calendar.tsx'), 'utf8')
+  const code = cal.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
+  assert(/import \{ ru \} from "react-day-picker\/locale"/.test(cal), 'Calendar не импортирует локаль ru из react-day-picker')
+  assert(/locale = ru/.test(code), 'у Calendar нет локали по умолчанию')
+  assert(/<DayPicker[\s\S]{0,300}locale=\{locale\}/.test(code), 'DayPicker не получает locale')
+  assert(/export \{ Calendar, ru \}/.test(cal), 'ru больше не реэкспортируется')
+  // DatePicker берёт ru осознанно: два пакета — два ru, не путать.
+  const dp = fs.readFileSync(path.join(UI, 'date-picker.tsx'), 'utf8')
+  assert(/import \{ ru as dateFnsRu \} from "date-fns\/locale"/.test(dp), 'DatePicker: локаль date-fns не переименована')
+  assert(!/\{ locale: ru \}/.test(dp), 'DatePicker ссылается на необъявленный ru')
 })
 
 test('кнопка знает свои состояния, а не только вид', () => {
@@ -810,6 +1072,14 @@ test('DropdownMenu: пункт 28px, радиус панели, шорткат �
     assert(!code.includes('tracking-widest'), 'вернулась разрядка на шорткатах')
   }
   assert(/tabular-nums/.test(dm), 'шорткаты без табличных цифр')
+
+  // Шорткат — «код» клавиши, а не проза меню: моноширинный шрифт у всех
+  // четырёх меню одинаковый, иначе ⌘S в Menubar и в DropdownMenu набраны
+  // разными шрифтами. Раньше DropdownMenu был font-ui против трёх font-mono.
+  for (const file of ['dropdown-menu.tsx', 'context-menu.tsx', 'menubar.tsx']) {
+    const src = fs.readFileSync(path.join(UI, file), 'utf8')
+    assert(/font-mono[^"]*tabular-nums|tabular-nums[^"]*font-mono/.test(src), `${file}: шорткат не моноширинный`)
+  }
 
   // Меню кликабельно — курсор-поинтер, а не default
   assert(/cursor-pointer/.test(dm), 'пункт меню без курсора-поинтера')

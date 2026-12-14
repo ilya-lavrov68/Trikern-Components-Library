@@ -23,7 +23,7 @@ export const twMerge = extendTailwindMerge({
       // и не вытесняли друг друга, как должны.
       rounded: [
         {
-          rounded: ["micro", "control", "item", "panel", "pill"],
+          rounded: ["micro", "control", "item", "inner", "panel", "pill"],
         },
       ],
     },

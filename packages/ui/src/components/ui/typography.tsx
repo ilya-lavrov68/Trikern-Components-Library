@@ -37,7 +37,7 @@ const typographyVariants = cva("text-foreground", {
       small: "text-small",
       muted: "text-base text-muted-foreground",
       caption: "text-micro text-muted-foreground font-ui",
-      code: "font-mono text-base rounded bg-muted px-1.5 py-0.5",
+      code: "font-mono text-base rounded-[var(--radius-micro)] bg-muted px-1.5 py-0.5",
       blockquote: "border-l-4 border-primary pl-4 italic text-muted-foreground",
     },
   },

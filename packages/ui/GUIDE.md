@@ -151,18 +151,15 @@ import { Dialog } from "@trikern/ui";
 
 Иначе в App Router получите `Error: useState only works in Client Components`.
 
-### Если импорт падает в ESM-проекте
+### Если импорт падает в CommonJS-проекте
 
-`@trikern/ui` — dual package: `dist/esm` и `dist/cjs` с отдельными `.d.ts`.
-Проверьте, что в `package.json` у вас:
-
-```json
-{ "type": "module" }
-```
-
-…и что сборщик не форсирует CJS. Ошибка `ERR_REQUIRE_ESM` означает, что
-пакет грузится через `require` в ESM-контексте — обычно причина в настройке
-`moduleResolution` (нужен `bundler` или `node16`).
+`@trikern/ui` — пакет только ESM (`dist/esm` + `.d.ts`): его зависимости
+`@solar-icons/react` и `hazeglow` отдают лишь `import`-условие, поэтому
+CJS-сборки нет. Сборщики (Vite, Next.js, webpack 5) и Node ESM берут его без
+настройки. «Голый» `require('@trikern/ui')` в Node и Jest без ESM-трансформации
+не сработает — ошибка `ERR_PACKAGE_PATH_NOT_EXPORTED`. Решения: включить
+ESM (в `package.json` `"type": "module"` и `moduleResolution: "bundler"`
+или `"node16"`) или собирать проект бандлером.
 
 ---
 
@@ -247,6 +244,7 @@ export function ThemeToggle() {
 | `Cannot find module '@trikern/ui'` | Поставлен генератор, а не пакет | Шаг 1, тарболл |
 | `useState only works in Client Components` | Нет `"use client"` в вашей обёртке | Добавить директиву |
 | Белая вспышка при тёмной теме | Тема читается после гидрации | Инлайн-скрипт в `<head>` |
+| `ERR_PACKAGE_PATH_NOT_EXPORTED` | пакет зовут через `require` | `import` / бандлер, `moduleResolution: bundler` |
 | `ERR_REQUIRE_ESM` | CJS в ESM-контексте | `moduleResolution: bundler` |
 | Цвета есть, радиусы нет | `@import tailwindcss` после пакета | Переставить порядок |
 | `#1957FB` заменился на оттенок | Переопределён `--primary` шагом шкалы | Задать `--primary` точно |

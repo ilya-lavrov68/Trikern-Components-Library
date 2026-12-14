@@ -32,7 +32,8 @@ license: MIT
 6. **Композиция — через `asChild`** у Radix-триггеров (`DialogTrigger`,
    `SheetTrigger`, `TooltipTrigger`, `DropdownMenuTrigger`, `PopoverTrigger`),
    а не вложением.
-7. **Иконки — `lucide-react`** (уже в зависимостях пакета). Не тяни другую
+7. **Иконки — `@solar-icons/react`**, стиль `linear`, импорт из подпути
+   `@solar-icons/react/linear` (уже в зависимостях пакета). Не тяни другую
    иконочную библиотеку.
 
 ## 1. Установка
@@ -246,6 +247,33 @@ cn, tokens
 ```
 - side: `right` `left` `top` `bottom`; size: `compact` `default` `wide` `fullscreen`
 
+### Sidebar — навигация приложения
+```tsx
+<SidebarProvider>
+  <Sidebar>                      {/* collapsible="icon" | "offcanvas", side="left" | "right" */}
+    <SidebarHeader><SidebarTrigger /></SidebarHeader>
+    <SidebarContent>
+      <SidebarGroup>
+        <SidebarGroupLabel>Работа</SidebarGroupLabel>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton isActive tooltip="Обзор">
+              <WidgetIcon /><span>Обзор</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarGroup>
+    </SidebarContent>
+  </Sidebar>
+  <SidebarInset><PageContent /></SidebarInset>
+</SidebarProvider>
+```
+- Ширина 240px, свёрнутая — 56px; `collapsible="offcanvas"` уезжает целиком. На экране < 768px панель сама становится Sheet.
+- Cmd/Ctrl+B переключает панель (в полях ввода клавишу не перехватывает).
+- В свёрнутом виде подпись прячется визуально, но остаётся для скринридера: оборачивай её в `<span>`. `tooltip` показывает подсказку у иконки (TooltipProvider уже внутри).
+- `asChild` — чтобы пунктом была ссылка `<a href>`; `useSidebar()` — если состояние нужно своему контролу.
+- `SidebarMenuBadge` — счётчик справа; в свёрнутом виде тоже скрыт визуально.
+
 ### Table + состояния
 ```tsx
 <Table>
@@ -327,7 +355,7 @@ size={40} withWordmark />` — логотип-сквиркл, векторный
 | `--accent-active` | `#487AFF` |
 | `--background` | светлая `oklch(0.973 0.003 264)`, тёмная `oklch(0 0 0)` |
 | `--success` `--warning` `--destructive` `--info` | светлая `oklch(0.44 0.132 152)` `oklch(0.465 0.118 72)` `oklch(0.46 0.194 25.5)` `oklch(0.47 0.148 264)`, тёмная — свои (0.74–0.80) |
-| радиусы | micro 4, control 8, item 12, panel 20, pill 9999 |
+| радиусы | micro 4, control 8, item 12, inner 16, panel 20, pill 9999; вложенные концентричны (внутренний = внешний − отступ) |
 
 Для JS (графики, canvas) — `import { tokens } from "@trikern/ui/tokens"`:
 `tokens.color.primary`, `tokens.color.scales.primary[600]`, `tokens.shape.radius`,
@@ -348,8 +376,8 @@ size={40} withWordmark />` — логотип-сквиркл, векторный
 |---|---|---|
 | Компоненты без стилей | CSS не подключён | `import "@trikern/ui/styles.css"` |
 | Стили есть, но у вариантов Button пусто | `@source` удалён / Tailwind их не видит | верни `@source` директивы в styles.css |
-| `ERR_MODULE_NOT_FOUND` | установлен только ESM-сбор | пересобери пакет (должны быть esm + cjs) |
-| `not exported` у require | нет CJS-сборки | пересобери пакет |
+| `ERR_MODULE_NOT_FOUND` | пакет не собран или поставлен корневой пакет монорепо | пересобери / ставь тарболлом §1 |
+| `ERR_PACKAGE_PATH_NOT_EXPORTED` | `require('@trikern/ui')` в CJS-проекте | пакет только ESM: `import` или бандлер, `moduleResolution: bundler` |
 | `npm error 404` на `@trikern/ui` | пакета нет в npm | ставь тарболлом |
 | Компонент `undefined` в рантайме | выдуманный экспорт | сверься с §4 |
 | В Next.js «`use client` directive» ошибка | версия пакета без директив | обнови тарболл |

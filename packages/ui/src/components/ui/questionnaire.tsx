@@ -76,8 +76,7 @@ function Questionnaire({ steps, onComplete, className, finishLabel = "Готов
               className={cn(
                 "rounded-[var(--radius-item)] border border-border px-3 py-2 text-left text-base transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
                 "focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color) focus-visible:outline-none",
-                selected ? "border-primary bg-primary/5 font-medium active:bg-primary/10" : "hover:bg-muted/60 active:bg-muted/80",
-                "active:duration-[var(--motion-instant)]",
+                selected ? "border-primary bg-primary/5 font-medium" : "hover:bg-muted/60",
               )}
             >
               {option}

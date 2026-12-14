@@ -57,7 +57,7 @@ input-otp — https://input-otp.rodz.dev
 Copyright (c) 2024 guilherme
 Licensed under the MIT License
 ────────────────────────────────────────────────────────────────────
-class-variance-authority, clsx, tailwind-merge, lucide-react,
+class-variance-authority, clsx, tailwind-merge, @solar-icons/react,
 sonner — MIT License
 ────────────────────────────────────────────────────────────────────
 

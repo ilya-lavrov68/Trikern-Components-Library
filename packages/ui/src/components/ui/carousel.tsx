@@ -2,8 +2,7 @@
 
 import * as React from "react"
 import useEmblaCarousel, { type UseEmblaCarouselType } from "embla-carousel-react"
-// avoid-ai-design-ignore: I3 — ArrowLeft/ArrowRight — стрелки навигации карусели
-import { ArrowLeft, ArrowRight } from "lucide-react"
+import { ArrowLeftIcon, ArrowRightIcon } from "@solar-icons/react/linear"
 
 import { cn } from "../../lib/utils"
 import { Button } from "./button"
@@ -81,10 +80,10 @@ function Carousel({
 
   const handleKeyDown = React.useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
-      if (event.key === "ArrowLeft") {
+      if (event.key === "ArrowLeftIcon") {
         event.preventDefault()
         scrollPrev()
-      } else if (event.key === "ArrowRight") {
+      } else if (event.key === "ArrowRightIcon") {
         event.preventDefault()
         scrollNext()
       }
@@ -176,7 +175,7 @@ function CarouselPrevious({ className, variant = "outline", size = "icon", ...pr
       aria-label="Предыдущий слайд"
       {...props}
     >
-      <ArrowLeft className="size-4" />
+      <ArrowLeftIcon className="size-4" />
     </Button>
   )
 }
@@ -197,7 +196,7 @@ function CarouselNext({ className, variant = "outline", size = "icon", ...props 
       aria-label="Следующий слайд"
       {...props}
     >
-      <ArrowRight className="size-4" />
+      <ArrowRightIcon className="size-4" />
     </Button>
   )
 }

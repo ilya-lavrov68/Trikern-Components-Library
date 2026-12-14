@@ -2,8 +2,7 @@
 
 import * as React from "react"
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu"
-// avoid-ai-design-ignore: I3 — Check/Circle/ChevronRight/Minus — отметки и подменю
-import { Check, ChevronRight, Circle, Minus } from "lucide-react"
+import { CheckIcon, AltArrowRightIcon, CircleIcon, MinusIcon } from "@solar-icons/react/linear"
 
 import { cn } from "../../lib/utils"
 
@@ -43,13 +42,11 @@ const itemBase = [
   // (в shadcn это 16px/20px, откуда и брался py-1.5). Пункт меню — компактный
   // контрол: он должен вставать в один ряд с кнопками размера sm, а не
   // возвышаться над ними на 4px.
-  "relative flex cursor-pointer items-center gap-2 rounded-[var(--radius-control)] px-2 py-1",
+  "relative flex cursor-pointer items-center gap-2 rounded-[var(--radius-inner)] px-2 py-1",
   "text-base leading-5 outline-none select-none",
   "transition-colors duration-[var(--motion-instant)] ease-[var(--ease-brand)]",
   "focus:bg-accent focus:text-accent-foreground",
   "data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground",
-  "active:bg-[color-mix(in_oklab,var(--accent)_86%,var(--foreground))] active:text-accent-foreground",
-  "data-[highlighted]:active:bg-[color-mix(in_oklab,var(--accent)_86%,var(--foreground))] data-[highlighted]:active:text-accent-foreground",
   "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 ]
@@ -103,7 +100,7 @@ function DropdownMenuItem({
       className={cn(
         itemBase,
         inset && "pl-8",
-        variant === "destructive" && "text-destructive focus:bg-destructive/15 focus:text-destructive active:bg-[color-mix(in_oklab,var(--destructive)_18%,transparent)] active:text-destructive data-[highlighted]:active:bg-destructive/20",
+        variant === "destructive" && "text-destructive focus:bg-destructive/15 focus:text-destructive",
         className,
       )}
       {...props}
@@ -126,7 +123,7 @@ function DropdownMenuCheckboxItem({
     >
       <span className="absolute left-2 flex size-3.5 items-center justify-center">
         <DropdownMenuPrimitive.ItemIndicator>
-          {checked === "indeterminate" ? <Minus className="size-3.5" /> : <Check className="size-3.5" />}
+          {checked === "indeterminate" ? <MinusIcon className="size-3.5" /> : <CheckIcon className="size-3.5" />}
         </DropdownMenuPrimitive.ItemIndicator>
       </span>
       {children}
@@ -147,7 +144,7 @@ function DropdownMenuRadioItem({
     >
       <span className="absolute left-2 flex size-3.5 items-center justify-center">
         <DropdownMenuPrimitive.ItemIndicator>
-          <Circle className="size-2 fill-current stroke-none" />
+          <CircleIcon className="size-2 fill-current stroke-none" strokeWidth={0} />
         </DropdownMenuPrimitive.ItemIndicator>
       </span>
       {children}
@@ -186,8 +183,9 @@ function DropdownMenuShortcut({ className, ...props }: React.ComponentProps<"spa
       data-slot="dropdown-menu-shortcut"
       // Без tracking-widest: разрядка на «⌘O» набирает лишние 1.2px на пару
       // символов и читается как разъехавшийся текст. Цифры — табличные,
-      // чтобы ⌘1 и ⌘8 стояли друг под другом.
-      className={cn("ml-auto font-ui text-micro tabular-nums text-muted-foreground", className)}
+      // чтобы ⌘1 и ⌘8 стояли друг под другом. Шрифт моно, как у Kbd и
+      // MenubarShortcut: шорткат — это «код» клавиши, а не проза меню.
+      className={cn("ml-auto font-mono text-micro tabular-nums text-muted-foreground", className)}
       {...props}
     />
   )
@@ -206,7 +204,7 @@ function DropdownMenuSubTrigger({
       {...props}
     >
       {children}
-      <ChevronRight className="ml-auto size-4" />
+      <AltArrowRightIcon className="ml-auto size-4" />
     </DropdownMenuPrimitive.SubTrigger>
   )
 }

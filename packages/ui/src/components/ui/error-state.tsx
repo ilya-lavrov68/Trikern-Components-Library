@@ -1,5 +1,5 @@
 import * as React from "react"
-import { CircleAlert } from "lucide-react"
+import { DangerCircleIcon } from "@solar-icons/react/linear"
 
 import { cn } from "../../lib/utils"
 
@@ -46,7 +46,7 @@ function ErrorState({ className, title, description, action, detail, ...props }:
     >
       <div data-slot="error-state-header" className="flex max-w-sm flex-col items-center gap-2">
         <h3 data-slot="error-state-title" className="flex items-center gap-2 text-base font-semibold">
-          <CircleAlert aria-hidden className="size-4 shrink-0 text-destructive" />
+          <DangerCircleIcon aria-hidden className="size-4 shrink-0 text-destructive" />
           {title}
         </h3>
         <p data-slot="error-state-description" className="text-base text-muted-foreground">

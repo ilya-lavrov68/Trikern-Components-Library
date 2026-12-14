@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Archive, Loader2, Trash2 } from "lucide-react"
+import { ArchiveIcon, LoaderIcon, TrashBinMinimalisticIcon } from "@solar-icons/react/linear"
 
 import {
   Alert,
@@ -72,14 +72,14 @@ export default function OverlaysPage() {
       <Demo
         title="Dialog — иконка в заголовке"
         note="tone повторяет смысл действия, а не украшает"
-        code={`<DialogHeader icon={<Trash2 />} tone="destructive">\n  <DialogTitle>Удалить проект?</DialogTitle>\n</DialogHeader>`}
+        code={`<DialogHeader icon={<TrashBinMinimalisticIcon />} tone="destructive">\n  <DialogTitle>Удалить проект?</DialogTitle>\n</DialogHeader>`}
       >
         <Dialog>
           <DialogTrigger asChild>
             <Button variant="outline">Удалить проект</Button>
           </DialogTrigger>
           <DialogContent size="sm">
-            <DialogHeader icon={<Trash2 />} tone="destructive">
+            <DialogHeader icon={<TrashBinMinimalisticIcon />} tone="destructive">
               <DialogTitle>Удалить проект?</DialogTitle>
               <DialogDescription>
                 Действие необратимо. Файлы останутся в архиве 30 дней, потом удалятся.
@@ -314,7 +314,7 @@ export default function OverlaysPage() {
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button variant="ghost" size="icon" aria-label="Архив">
-                    <Archive />
+                    <ArchiveIcon />
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent side="right" arrow>
@@ -394,7 +394,7 @@ function BusyDialogDemo() {
         <Button variant="outline">Сохранить изменения</Button>
       </DialogTrigger>
       <DialogContent size="sm" busy={saving}>
-        <DialogHeader icon={saving ? <Loader2 className="animate-spin" /> : <Archive />} tone="info">
+        <DialogHeader icon={saving ? <LoaderIcon className="animate-spin" /> : <ArchiveIcon />} tone="info">
           <DialogTitle>{saving ? "Публикуем…" : "Опубликовать версию?"}</DialogTitle>
           <DialogDescription>
             Пока идёт запрос, окно не закроется ни по Esc, ни кликом мимо: закрытие посреди
@@ -432,7 +432,7 @@ function LongBodyDialogDemo() {
         <Button variant="outline">Настройки проекта</Button>
       </DialogTrigger>
       <DialogContent size="md">
-        <DialogHeader icon={<Archive />}>
+        <DialogHeader icon={<ArchiveIcon />}>
           <DialogTitle>Настройки проекта</DialogTitle>
           <DialogDescription>Описание и заметки для команды.</DialogDescription>
         </DialogHeader>

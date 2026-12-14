@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Loader2 } from "lucide-react"
+import { LoaderIcon } from "@solar-icons/react/linear"
 
 import { cn } from "../../lib/utils"
 
@@ -32,7 +32,7 @@ function Spinner({
       className={cn("inline-flex items-center gap-2 text-muted-foreground", className)}
       {...props}
     >
-      <Loader2 className={cn(dims, "motion-safe:animate-spin")} aria-hidden />
+      <LoaderIcon className={cn(dims, "motion-safe:animate-spin")} aria-hidden />
       {label && <span className="text-base">{label}</span>}
     </span>
   )

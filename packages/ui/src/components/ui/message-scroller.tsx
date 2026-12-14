@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { ArrowDown } from "lucide-react"
+import { ArrowDownIcon } from "@solar-icons/react/linear"
 
 import { cn } from "../../lib/utils"
 
@@ -64,9 +64,9 @@ function MessageScroller({ className, children, autoScroll = true, bottomLabel =
         <button
           type="button"
           onClick={() => scrollToBottom()}
-          className="absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full border border-border bg-background px-3 py-1 text-micro transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)] hover:bg-muted active:bg-[color-mix(in_oklab,var(--muted)_86%,var(--foreground))] active:duration-[var(--motion-instant)] focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color) focus-visible:outline-none"
+          className="absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full border border-border bg-background px-3 py-1 text-micro transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)] hover:bg-muted focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color) focus-visible:outline-none"
         >
-          <ArrowDown className="size-3" aria-hidden />
+          <ArrowDownIcon className="size-3" aria-hidden />
           {bottomLabel}
         </button>
       )}

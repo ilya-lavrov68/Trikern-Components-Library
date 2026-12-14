@@ -2,8 +2,7 @@
 
 import * as React from "react"
 import * as CheckboxPrimitive from "@radix-ui/react-checkbox"
-// avoid-ai-design-ignore: I3 — Check/Minus — галочка и «частично» чекбокса
-import { Check, Minus } from "lucide-react"
+import { CheckIcon, MinusIcon } from "@solar-icons/react/linear"
 
 import { cn } from "../../lib/utils"
 
@@ -29,8 +28,6 @@ function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxP
         // Рамка темнеет под курсором: до клика видно, что с элементом
         // можно взаимодействовать.
         "hover:border-[color-mix(in_oklab,var(--input)_55%,var(--foreground))]",
-        "active:border-[color-mix(in_oklab,var(--input)_40%,var(--foreground))]",
-        "active:duration-[var(--motion-instant)]",
         // transition объявляется один раз: два списка свойств конкурируют,
         // и второй молча отменяет первый.
         "transition-[color,background-color,border-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
@@ -52,7 +49,7 @@ function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxP
           "motion-reduce:animate-none",
         )}
       >
-        {props.checked === "indeterminate" ? <Minus className="size-3.5" /> : <Check className="size-3.5" />}
+        {props.checked === "indeterminate" ? <MinusIcon className="size-3.5" /> : <CheckIcon className="size-3.5" />}
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>
   )

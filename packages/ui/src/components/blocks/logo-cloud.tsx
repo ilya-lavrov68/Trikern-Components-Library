@@ -97,7 +97,7 @@ const LogoCloud = React.forwardRef<HTMLDivElement, LogoCloudProps>(function Logo
                   className={cn(
                     "rounded-[var(--radius-control)] px-2 text-muted-foreground",
                     "transition-[opacity,color] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
-                    "opacity-60 hover:opacity-100 hover:text-foreground active:text-foreground active:opacity-80",
+                    "opacity-60 hover:opacity-100 hover:text-foreground",
                     "outline-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
                   )}
                 >

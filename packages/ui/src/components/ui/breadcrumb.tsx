@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
-import { ChevronRight, MoreHorizontal } from "lucide-react"
+import { AltArrowRightIcon, MenuDotsIcon } from "@solar-icons/react/linear"
 
 import { cn } from "../../lib/utils"
 
@@ -48,7 +48,7 @@ function BreadcrumbLink({ className, asChild, ...props }: React.ComponentProps<"
   return (
     <Comp
       data-slot="breadcrumb-link"
-      className={cn("transition-[color,opacity] duration-[var(--motion-fast)] ease-[var(--ease-brand)] hover:text-foreground active:text-foreground active:opacity-80 active:duration-[var(--motion-instant)]", className)}
+      className={cn("transition-[color,opacity] duration-[var(--motion-fast)] ease-[var(--ease-brand)] hover:text-foreground", className)}
       {...props}
     />
   )
@@ -70,7 +70,7 @@ function BreadcrumbPage({ className, ...props }: React.ComponentProps<"span">) {
 function BreadcrumbSeparator({ children, className, ...props }: React.ComponentProps<"li">) {
   return (
     <li data-slot="breadcrumb-separator" role="presentation" aria-hidden="true" className={cn("[&>svg]:size-3.5", className)} {...props}>
-      {children ?? <ChevronRight />}
+      {children ?? <AltArrowRightIcon />}
     </li>
   )
 }
@@ -84,7 +84,7 @@ function BreadcrumbEllipsis({ className, ...props }: React.ComponentProps<"span"
       className={cn("flex size-9 items-center justify-center", className)}
       {...props}
     >
-      <MoreHorizontal className="size-4" />
+      <MenuDotsIcon className="size-4" />
       <span className="sr-only">Ещё</span>
     </span>
   )

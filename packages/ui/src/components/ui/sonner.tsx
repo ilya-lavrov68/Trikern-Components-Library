@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { Toaster as SonnerToaster, toast } from "sonner"
-import { CircleCheck, CircleAlert, Info, TriangleAlert, Loader2 } from "lucide-react"
+import { CheckCircleIcon, DangerCircleIcon, InfoCircleIcon, DangerTriangleIcon, LoaderIcon } from "@solar-icons/react/linear"
 
 import { cn } from "../../lib/utils"
 
@@ -66,11 +66,11 @@ function Toaster({ className, toastOptions, theme, ...props }: ToasterProps) {
       className={cn("toaster group", className)}
       // Иконки в цветах статуса — как в Alert/Badge, чтобы язык был один
       icons={{
-        success: <CircleCheck className="size-4 text-success" />,
-        error: <CircleAlert className="size-4 text-destructive" />,
-        warning: <TriangleAlert className="size-4 text-warning" />,
-        info: <Info className="size-4 text-info" />,
-        loading: <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />,
+        success: <CheckCircleIcon className="size-4 text-success" />,
+        error: <DangerCircleIcon className="size-4 text-destructive" />,
+        warning: <DangerTriangleIcon className="size-4 text-warning" />,
+        info: <InfoCircleIcon className="size-4 text-info" />,
+        loading: <LoaderIcon className="size-4 animate-spin motion-reduce:animate-none" />,
       }}
       toastOptions={{
         // Стекло — единственная поверхность библиотеки с размытием.

@@ -29,7 +29,6 @@ const fieldStates = [
   "hover:border-[color-mix(in_oklab,var(--input)_78%,var(--foreground))]",
   // Нажатие на поле (в том числе триггер Select) чуть темнит рамку — тот же
   // отклик 90 мс, что у кнопки: поле отвечает на палец ещё до фокуса.
-  "active:border-[color-mix(in_oklab,var(--input)_66%,var(--foreground))] active:duration-[var(--motion-instant)]",
   "focus-visible:border-ring focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
   "aria-invalid:focus-visible:ring-destructive/25",
 ] as const
@@ -53,7 +52,7 @@ const inputVariants = cva(
       variant: {
         outline: "",
         filled:
-          "border-transparent bg-muted hover:bg-[color-mix(in_oklab,var(--muted)_92%,var(--foreground))] active:bg-[color-mix(in_oklab,var(--muted)_86%,var(--foreground))] focus-visible:bg-card focus-visible:border-ring",
+          "border-transparent bg-muted hover:bg-[color-mix(in_oklab,var(--muted)_92%,var(--foreground))] focus-visible:bg-card focus-visible:border-ring",
         // underline — единственный вариант без рамки, значит и без кольца:
         // ring рисует прямоугольник вокруг всего поля, и рядом с линией
         // снизу это два разных языка («рамка» и «подчёркивание»). Фокус

@@ -1,5 +1,5 @@
 import * as React from "react"
-import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react"
+import { AltArrowLeftIcon, AltArrowRightIcon, MenuDotsIcon } from "@solar-icons/react/linear"
 
 import { cn } from "../../lib/utils"
 import { Button, buttonVariants } from "./button"
@@ -69,7 +69,7 @@ function PaginationLink({ className, isActive, size = "md", ...props }: Paginati
 function PaginationPrevious({ className, ...props }: React.ComponentProps<typeof PaginationLink>) {
   return (
     <PaginationLink aria-label="Предыдущая страница" className={cn("gap-1 px-2.5 sm:pl-2.5", className)} {...props}>
-      <ChevronLeft className="size-4" />
+      <AltArrowLeftIcon className="size-4" />
       <span className="hidden sm:block">Назад</span>
     </PaginationLink>
   )
@@ -79,7 +79,7 @@ function PaginationNext({ className, ...props }: React.ComponentProps<typeof Pag
   return (
     <PaginationLink aria-label="Следующая страница" className={cn("gap-1 px-2.5 sm:pr-2.5", className)} {...props}>
       <span className="hidden sm:block">Вперёд</span>
-      <ChevronRight className="size-4" />
+      <AltArrowRightIcon className="size-4" />
     </PaginationLink>
   )
 }
@@ -92,7 +92,7 @@ function PaginationEllipsis({ className, ...props }: React.ComponentProps<"span"
       className={cn("flex size-9 items-center justify-center", className)}
       {...props}
     >
-      <MoreHorizontal className="size-4" />
+      <MenuDotsIcon className="size-4" />
       <span className="sr-only">Ещё страницы</span>
     </span>
   )

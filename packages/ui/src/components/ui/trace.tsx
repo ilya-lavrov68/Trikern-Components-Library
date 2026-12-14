@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { ChevronRight } from "lucide-react"
+import { AltArrowRightIcon } from "@solar-icons/react/linear"
 
 import { cn } from "../../lib/utils"
 
@@ -56,7 +56,7 @@ function TraceHeader({ className, children, ...props }: React.ComponentProps<"bu
       )}
       {...props}
     >
-      <ChevronRight
+      <AltArrowRightIcon
         className={cn(
           "size-3.5 shrink-0 transition-transform duration-[var(--motion-base)] ease-[var(--ease-brand)]",
           "motion-reduce:transition-none",
@@ -94,7 +94,7 @@ function TraceStep({
   const style = stepStyles[status]
 
   return (
-    <div data-slot="trace-step" className={cn("flex items-start gap-2.5 border-t px-3 py-2 text-base", className)} {...props}>
+    <div data-slot="trace-step" className={cn("flex items-start gap-2.5 border-t border-border px-3 py-2 text-base", className)} {...props}>
       <span className={cn("mt-1.5 size-1.5 shrink-0 rounded-full", style.dot)} aria-hidden />
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className="flex items-center gap-2">
