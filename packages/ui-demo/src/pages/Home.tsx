@@ -66,7 +66,7 @@ export default function Home() {
         {STATS.map((s) => (
           <div key={s.label} className="rounded-[var(--radius-item)] border border-border bg-card p-5 text-center">
             <div className="font-heading text-3xl font-extrabold tracking-tight text-primary">{s.value}</div>
-            <div className="mt-1 text-xs text-muted-foreground">{s.label}</div>
+            <div className="mt-1 text-micro text-muted-foreground">{s.label}</div>
           </div>
         ))}
       </div>
@@ -75,7 +75,7 @@ export default function Home() {
         <h2 className="mb-4 font-heading text-xl font-semibold">Установка</h2>
         <Card>
           <CardContent className="pt-6">
-            <pre className="overflow-x-auto text-sm">
+            <pre className="overflow-x-auto text-base">
               <code>{`# пакета в npm пока нет — ставится тарболлом
 npm i ./packages/ui/trikern-ui-0.1.0.tgz
 
@@ -97,7 +97,7 @@ import { Button, Card, BrandMark } from "@trikern/ui";`}</code>
               <CardTitle className="text-lg">{f.title}</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm leading-relaxed text-muted-foreground">{f.body}</p>
+              <p className="text-base leading-relaxed text-muted-foreground">{f.body}</p>
             </CardContent>
           </Card>
         ))}
@@ -118,7 +118,7 @@ import { Button, Card, BrandMark } from "@trikern/ui";`}</code>
                 <span className="font-semibold group-hover:text-primary">{n.title}</span>
                 <span className="text-muted-foreground motion-safe:transition-transform group-hover:translate-x-0.5">→</span>
               </div>
-              <div className="mt-1 text-xs text-muted-foreground">{n.description}</div>
+              <div className="mt-1 text-micro text-muted-foreground">{n.description}</div>
               <div className="mt-2 font-mono text-[11px] text-muted-foreground/70">{n.components.join(" · ")}</div>
             </button>
           ))}

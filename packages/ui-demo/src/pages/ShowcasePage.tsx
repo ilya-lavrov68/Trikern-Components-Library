@@ -97,7 +97,7 @@ export default function ShowcasePage() {
               Пользователи
             </Button>
             <Separator orientation="vertical" className="h-5" />
-            <span className="text-xs text-muted-foreground">
+            <span className="text-micro text-muted-foreground">
               Наведите на график — подписи берутся из config, а не хардкодятся
             </span>
           </div>
@@ -148,7 +148,7 @@ export default function ShowcasePage() {
                       слайд {i + 1}
                     </Badge>
                     <p className="font-heading text-lg font-bold">{s.title}</p>
-                    <p className="mt-1 text-sm text-muted-foreground">{s.body}</p>
+                    <p className="mt-1 text-base text-muted-foreground">{s.body}</p>
                   </div>
                 </div>
               </CarouselItem>
@@ -232,7 +232,7 @@ export default function ShowcasePage() {
       <div className="grid gap-6 md:grid-cols-2">
         <Demo title="ContextMenu" note="правый клик" code={`<ContextMenuTrigger>Правый клик</ContextMenuTrigger>`}>
           <ContextMenu>
-            <ContextMenuTrigger className="grid h-32 place-items-center rounded-[var(--radius-item)] border border-dashed text-sm text-muted-foreground">
+            <ContextMenuTrigger className="grid h-32 place-items-center rounded-[var(--radius-item)] border border-dashed text-base text-muted-foreground">
               Правый клик по этой области
             </ContextMenuTrigger>
             <ContextMenuContent>
@@ -251,7 +251,7 @@ export default function ShowcasePage() {
 
         <Demo title="AlertDialog" note="необратимое действие" code={`<AlertDialogAction>Удалить</AlertDialogAction>`}>
           <div className="grid gap-3">
-            <p className="text-sm text-muted-foreground">
+            <p className="text-base text-muted-foreground">
               Не закрывается кликом мимо и по Esc, фокус стартует на «Отмена» — удаление не подтвердится случайно.
             </p>
             <AlertDialog>

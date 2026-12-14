@@ -12,6 +12,7 @@
  * DOM и долгий прогрев), а инварианты исходников. Для инвариантов
  * хватает чтения файлов — тест идёт меньше секунды.
  */
+import { execSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -317,10 +318,14 @@ test('типографика идёт по шкале, а не произвол�
   for (const f of files) {
     if (!f.endsWith('.tsx')) continue
     const src = fs.readFileSync(path.join(UI, f), 'utf8')
-    // произвольный кегль вне шкалы
-    for (const m of src.matchAll(/text-\[([\d.]+)rem\]/g)) {
-      const sizes = { '0.6875': 'nano', '0.75': 'micro', '0.8125': 'small', '0.875': 'base', '0.9375': 'base', '1': 'lead' }
-      if (!sizes[m[1]]) offenders.push(`${f}: text-[${m[1]}rem]`)
+    // произвольный кегль вне шкалы. Ловим и rem, и px: раньше проверка
+    // смотрела только rem, и text-[10px] в аватаре с палитрой проскочил —
+    // 10px нет ни в одном шаге шкалы (нижайший nano — 11px).
+    for (const m of src.matchAll(/text-\[([\d.]+)(rem|px)\]/g)) {
+      const rem = { '0.6875': 'nano', '0.75': 'micro', '0.8125': 'small', '0.875': 'base', '0.9375': 'base', '1': 'lead' }
+      const px = { '11': 'nano', '12': 'micro', '13': 'small', '14': 'base', '15': 'base', '16': 'lead' }
+      const ok = m[2] === 'rem' ? rem[m[1]] : px[m[1]]
+      if (!ok) offenders.push(`${f}: text-[${m[1]}${m[2]}]`)
     }
     if (/\btext-sm\b/.test(src)) offenders.push(`${f}: text-sm`)
     if (/\btext-xs\b/.test(src)) offenders.push(`${f}: text-xs`)
@@ -1152,6 +1157,146 @@ test('блоки доступны с клавиатуры: фокус виден
   for (const file of interactive) {
     const code = codeOf(fs.readFileSync(path.join(BLOCKS, file), 'utf8'))
     assert(/focus-visible:ring-\[3px\] focus-visible:ring-ring\/45/.test(code), `${file}: нет фокус-кольца`)
+  }
+})
+
+console.log('\nДокументация')
+
+test('числа в документации совпадают с исходником', () => {
+  // Доки успели разойтись: README и GUIDE говорили «70 компонентов»,
+  // SKILL.md — «31». Откуда 70: `input` экспортировался из index.ts
+  // дважды, и счётчик по строкам попадал в ровное число. Теперь цифры
+  // считаются из файлов, а не на память.
+  const ui = fs.readdirSync(UI).filter((f) => f.endsWith('.tsx'))
+  const blocks = fs.readdirSync(BLOCKS).filter((f) => f.endsWith('.tsx') && f !== 'index.ts')
+  const readme = fs.readFileSync(path.resolve(ROOT, 'README.md'), 'utf8')
+  const skill = fs.readFileSync(path.resolve(ROOT, 'SKILL.md'), 'utf8')
+  const guide = fs.readFileSync(path.resolve(ROOT, 'GUIDE.md'), 'utf8')
+
+  assert(readme.includes(`${ui.length} компонентов`), `README: не ${ui.length} компонентов`)
+  assert(readme.includes(`${blocks.length} блоков`), `README: не ${blocks.length} блоков`)
+  assert(skill.includes(`${ui.length} компонентов`), `SKILL.md: не ${ui.length} компонентов`)
+  assert(guide.includes(`${ui.length} компонентов`), `GUIDE.md: не ${ui.length} компонентов`)
+})
+
+test('index.ts экспортирует каждый модуль один раз', () => {
+  // Дубль экспорта не видно глазами и он не ломает сборку — но именно
+  // из-за него родилось «70 компонентов» при 69 файлах.
+  const index = fs.readFileSync(path.join(SRC, 'index.ts'), 'utf8')
+  const modules = [...index.matchAll(/^export \* from "\.\/components\/ui\/([^"]+)"/gm)].map((m) => m[1])
+  const seen = new Set()
+  const dup = []
+  for (const m of modules) {
+    if (seen.has(m)) dup.push(m)
+    seen.add(m)
+  }
+  assert(dup.length === 0, `повторный экспорт: ${[...new Set(dup)].join(', ')}`)
+
+  // И каждый файл в ui/ должен быть экспортирован, иначе компонент есть,
+  // но достать его из пакета нельзя.
+  const files = fs.readdirSync(UI).filter((f) => f.endsWith('.tsx')).map((f) => f.replace('.tsx', ''))
+  const missing = files.filter((f) => !seen.has(f))
+  assert(missing.length === 0, `не экспортированы: ${missing.join(', ')}`)
+})
+
+test('кнопки не меньше 24px — цель попадается пальцем', () => {
+  // WCAG 2.2 (2.5.8 Target Size) требует цель от 24px. Проверяем иконные
+  // кнопки: обёртка p-1 вокруг иконки 14px даёт 22px, и это легко не
+  // заметить глазами — на десктопе мышью попадёшь, на тач-экране нет.
+  //
+  // size-* и h-* с числом меньше 6 (24px) в интерактивном контексте —
+  // дефект. Иконки внутри (size-3.5, size-4) под правило не попадают:
+  // они не цель, а содержимое.
+  const interactive = [
+    'attachment.tsx', 'data-table.tsx', 'pagination.tsx',
+    'command.tsx', 'toast.tsx', 'sidebar.tsx',
+  ]
+  const offenders = []
+  for (const f of interactive) {
+    const src = fs.readFileSync(path.join(UI, f), 'utf8')
+    const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')
+    // Кнопка — от <button до конца тега. Смотрим только её атрибуты класса.
+    for (const m of code.matchAll(/<button[\s\S]{0,600}?>/g)) {
+      const tag = m[0]
+      const sizing = tag.match(/\b(?:size|h|w|min-h|min-w)-(\d+(?:\.\d+)?)\b/g) || []
+      for (const cls of sizing) {
+        const n = parseFloat(cls.match(/(\d+(?:\.\d+)?)$/)[1])
+        // 7 = 28px, 8 = 32px. 6 = 24px — граница, допускается.
+        if (n < 6) offenders.push(`${f}: ${cls}`)
+      }
+      // size-3.5 и т.п. — иконка внутри кнопки, не сама кнопка.
+      //
+      // Отдельный случай: размер может складываться из padding и иконки —
+      // p-1 + иконка 14px = 22px, меньше порога, хотя ни один класс сам
+      // по себе этого не показывает. Считаем габарит.
+      const pad = tag.match(/\bp-(\d+(?:\.\d+)?)\b/)
+      const icon = tag.match(/<[A-Z][A-Za-z]*(?:Icon|)[^>]*\bsize-(\d+(?:\.\d+)?)\b/) ||
+                   (src.match(/<[A-Z][A-Za-z]*\s+className="size-(\d+(?:\.\d+)?)"/) || null)
+      if (pad && !/\bsize-\d/.test(tag) && !/\bh-\d/.test(tag)) {
+        // p-1 = 4px с каждой стороны; иконка по умолчанию 14–16px
+        const iconPx = 14
+        const total = iconPx + parseFloat(pad[1]) * 8
+        if (total < 24) offenders.push(`${f}: p-${pad[1]} + иконка = ${total}px`)
+      }
+    }
+  }
+  assert(offenders.length === 0, `цель меньше 24px: ${[...new Set(offenders)].slice(0, 6).join(', ')}`)
+})
+
+test('сортировка в таблице: состояние для скринридера, а не только иконка', () => {
+  // Три кнопки с одинаковым aria-label="Сортировать" скринридер не
+  // различит, а направление сортировки было видно только по иконке.
+  const src = fs.readFileSync(path.join(UI, 'data-table.tsx'), 'utf8')
+  assert(/aria-sort=/.test(src), 'нет aria-sort — состояние сортировки не озвучивается')
+  assert(/Сортировать: /.test(src), 'имя кнопки не содержит колонку')
+  assert(/h-8/.test(src), 'кнопка сортировки ниже 24px')
+})
+
+test('витрина тоже живёт по шкале, а не на text-xs/text-sm', () => {
+  // Правило действовало только на components/ui, а витрина держала 59
+  // дефолтных Tailwind-кеглей: text-xs и text-sm без своего
+  // интерлиньяжа и трекинга. Рядом со шкалой они и выглядели по-своему.
+  const demo = path.resolve(ROOT, '..', 'ui-demo', 'src')
+  const offenders = []
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, entry.name)
+      if (entry.isDirectory()) walk(p)
+      else if (/\.tsx?$/.test(entry.name)) {
+        const code = fs.readFileSync(p, 'utf8')
+          .replace(/\/\*[\s\S]*?\*\//g, '')
+          .replace(/\/\/.*$/gm, '')
+        if (/\btext-xs\b/.test(code)) offenders.push(`${entry.name}: text-xs`)
+        if (/\btext-sm\b/.test(code)) offenders.push(`${entry.name}: text-sm`)
+      }
+    }
+  }
+  if (fs.existsSync(demo)) walk(demo)
+  assert(offenders.length === 0, `кегли вне шкалы: ${[...new Set(offenders)].slice(0, 6).join(', ')}`)
+})
+
+test('собранный dist не лежит в git', () => {
+  // dist коммитился в каждом коммите — 346 файлов и 1.8 МБ. Это не просто
+  // лишний вес: витрина читает dist через workspace-ссылку, и правки в
+  // src в ней не видны, пока не пересоберёшь. Собранная копия в ветке
+  // давала ровно ту же иллюзию — «вроде поменял, а выглядит по-старому».
+  const gitignore = fs.readFileSync(path.resolve(ROOT, '..', '..', '.gitignore'), 'utf8')
+  assert(/\/packages\/ui\/dist/.test(gitignore), 'dist не в .gitignore')
+
+  // Настоящая проверка — индекс git. Читаем файл не через child_process
+  // (тесты должны работать без git), а через .git/index не выйдет:
+  // формат двоичный. Поэтому спрашиваем сам git, если он есть.
+  const root = path.resolve(ROOT, '..', '..')
+  if (!fs.existsSync(path.join(root, '.git'))) return
+  let out
+  try {
+    out = execSync('git ls-files packages/ui/dist', { cwd: root, encoding: 'utf8' })
+  } catch {
+    return // git недоступен — проверки .gitignore достаточно
+  }
+  {
+    const tracked = out.trim().split('\n').filter(Boolean)
+    assert(tracked.length === 0, `dist в git: ${tracked.length} файлов, например ${tracked[0]}`)
   }
 })
 

@@ -70,7 +70,7 @@ export const NAV: NavItem[] = [
     id: "advanced",
     title: "Продвинутое",
     description: "Поиск, таблицы, даты, код",
-    components: ["Command", "Combobox", "DataTable", "Calendar", "DatePicker", "DateRangePicker", "InputOTP", "Slider", "NativeSelect", "Toggle", "ToggleGroup", "Tabs"],
+    components: ["Command", "Combobox", "DataTable", "Calendar", "DatePicker", "DateRangePicker", "InputOTP", "Slider", "Toggle", "ToggleGroup", "Tabs"],
   },
   {
     id: "ai",

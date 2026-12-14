@@ -6,7 +6,7 @@
 
 **Дизайн-система на React + Tailwind. Написана руками, под один бренд.**
 
-[![Компоненты](https://img.shields.io/badge/компонентов-70-1957FB?style=flat-square)](packages/ui)
+[![Компоненты](https://img.shields.io/badge/компонентов-69-1957FB?style=flat-square)](packages/ui)
 [![Тесты](https://img.shields.io/badge/тесты-22%2F22-4ADE80?style=flat-square)](packages/ui/tests/run.js)
 [![Лицензия](https://img.shields.io/badge/лицензия-MIT-8EADFF?style=flat-square)](LICENSE)
 
@@ -58,7 +58,7 @@ Browser и Revolut. Отсюда три правила, которые держ�
 
 | Пакет | Что это |
 |---|---|
-| <img src="site/assets/favicon.svg" width="20" align="top" /> **[`@trikern/ui`](packages/ui)** | Библиотека: 70 компонентов, токены, логотип, градиентный фон. Обычный исходник |
+| <img src="site/assets/favicon.svg" width="20" align="top" /> **[`@trikern/ui`](packages/ui)** | Библиотека: 69 компонентов и 9 блоков, токены, логотип, градиентный фон. Обычный исходник |
 | [`@trikern/ui-demo`](packages/ui-demo) | Витрина → GitHub Pages |
 
 ```
@@ -205,13 +205,21 @@ Easing — `--ease-brand: cubic-bezier(0.22, 1, 0.36, 1)` для входа и
 ```bash
 npm run build        # packages/ui: tsc (esm + cjs) + dist/styles.css
 npm test             # токены, контраст, движение, чистота исходников
-npm run demo         # витрина на :5173
+npm run demo         # витрина на :5173 — требует npm run build до запуска
 npm run typecheck    # ui + ui-demo
 npm run demo:build   # сборка витрины в packages/ui-demo/dist
 ```
 
-`dist` пакета коммитится: витрина и потребители проверяют ровно то, что лежит
-в ветке. После правок в `src` — `npm run build`.
+**`dist` пакета не коммитится** — это артефакт сборки, он в `.gitignore`.
+
+Витрина импортирует `@trikern/ui` через workspace-ссылку, а она резолвится
+в `main`/`module` пакета, то есть в `dist`. Значит правки в `src` витрина
+увидит только после `npm run build`. Раньше `dist` лежал в git — и это
+скрывало ту же проблему иначе: в репозитории была собранная копия, которая
+отставала от исходника, а витрина показывала её.
+
+Если компонент в витрине выглядит не так, как в исходнике — первым делом
+`npm run build`.
 
 ### Тесты
 
@@ -239,7 +247,7 @@ npm run demo:build   # сборка витрины в packages/ui-demo/dist
 ```
 packages/
 ├─ ui/                        @trikern/ui — библиотека
-│  ├─ src/components/ui/      70 компонентов, исходник правится руками
+│  ├─ src/components/ui/      69 компонентов, исходник правится руками
 │  ├─ src/styles.css          токены: цвет, радиусы, движение, прокрутка
 │  ├─ brand/trikern.json      справка по бренду (не конфиг генератора)
 │  ├─ tests/run.js            тесты инвариантов

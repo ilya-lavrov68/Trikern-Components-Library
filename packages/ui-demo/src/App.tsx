@@ -136,7 +136,7 @@ export default function App() {
                 key={item.id}
                 href={`#/${item.id}`}
                 className={cn(
-                  "rounded-[var(--radius-control)] px-3 py-2 text-sm transition-colors",
+                  "rounded-[var(--radius-control)] px-3 py-2 text-base transition-colors",
                   pageId === item.id
                     ? "bg-accent text-accent-foreground font-medium"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground",
@@ -167,14 +167,14 @@ export default function App() {
             <Page />
           </div>
 
-          <footer className="mt-14 flex flex-wrap items-center gap-3 border-t border-border pt-6 text-sm text-muted-foreground">
+          <footer className="mt-14 flex flex-wrap items-center gap-3 border-t border-border pt-6 text-base text-muted-foreground">
             <BrandMark size={20} variant="white" />
             <span>© {new Date().getFullYear()} Trikern</span>
             <span className="text-muted-foreground/60">·</span>
             <a className="hover:text-foreground" href="https://github.com/ilya-lavrov68/Trikern-Components-Library">
               Репозиторий
             </a>
-            <span className="ml-auto font-mono text-xs">@trikern/ui v0.1.0</span>
+            <span className="ml-auto font-mono text-micro">@trikern/ui v0.1.0</span>
           </footer>
         </main>
       </div>

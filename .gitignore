@@ -14,5 +14,9 @@ node_modules/
 /brand/logo.json
 /packages/brandbook/brand/logo.json
 
-# Сборки витрины
+# Сборки. dist — артефакт: он собран из src и отстаёт от него после каждой
+# правки. Коммитить его значит держать вторую копию исходника, которая
+# расходится с первой: в dist лежал старый стекл без блика, пока в src уже
+# был новый. Собирается через npm run build, публикуется через prepublishOnly.
 /packages/ui-demo/dist
+/packages/ui/dist

@@ -56,7 +56,7 @@ function Swatch({ token, fgToken, label }: { token: string; fgToken?: string; la
       </div>
       <div className="space-y-0.5 bg-card p-2">
         <p className="text-micro font-medium">{label ?? token}</p>
-        <p className="font-mono text-[10px] text-muted-foreground">{value || "—"}</p>
+        <p className="font-mono text-nano text-muted-foreground">{value || "—"}</p>
       </div>
     </div>
   )

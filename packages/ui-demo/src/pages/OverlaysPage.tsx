@@ -282,7 +282,7 @@ export default function OverlaysPage() {
             </PopoverTrigger>
             <PopoverContent align="start">
               <div className="grid gap-3">
-                <div className="text-sm font-medium">Заметка к релизу</div>
+                <div className="text-base font-medium">Заметка к релизу</div>
                 <Textarea rows={3} placeholder="Что изменилось…" />
                 <Button size="sm" onClick={() => toast.success("Заметка сохранена")}>
                   Сохранить
@@ -358,7 +358,7 @@ export default function OverlaysPage() {
                 <Input type="email" placeholder="name@company.com" />
               </Field>
               <div className="grid gap-1.5">
-                <span className="text-sm font-medium">Роль</span>
+                <span className="text-base font-medium">Роль</span>
                 <Select defaultValue="viewer">
                   <SelectTrigger>
                     <SelectValue />

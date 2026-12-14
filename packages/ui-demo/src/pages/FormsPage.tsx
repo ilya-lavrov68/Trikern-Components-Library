@@ -168,7 +168,7 @@ export default function FormsPage() {
               <RadioGroupItem value={value} id={`d-${value}`} className="mt-1" />
               <div>
                 <Label htmlFor={`d-${value}`}>{title}</Label>
-                <p className="text-xs text-muted-foreground">{hint}</p>
+                <p className="text-micro text-muted-foreground">{hint}</p>
               </div>
             </div>
           ))}

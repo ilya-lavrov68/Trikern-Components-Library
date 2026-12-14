@@ -154,7 +154,7 @@ export default function AIPage() {
               <Attachment key={f.name} name={f.name} size={f.size} onRemove={() => {}} />
             ))}
           </AttachmentGroup>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-micro text-muted-foreground">
             Кнопка удаления обязательна: ошибочно приложенный файл убирают без перезагрузки формы.
           </p>
         </div>
@@ -234,7 +234,7 @@ export default function AIPage() {
             finishLabel="Собрать брендбук"
           />
           {answers && (
-            <pre className="mt-4 overflow-x-auto rounded-[var(--radius-item)] border bg-muted/50 p-3 text-xs">
+            <pre className="mt-4 overflow-x-auto rounded-[var(--radius-item)] border bg-muted/50 p-3 text-micro">
               <code>{JSON.stringify(answers, null, 2)}</code>
             </pre>
           )}
@@ -256,7 +256,7 @@ export default function AIPage() {
           <CardTitle>Когда что брать</CardTitle>
           <CardDescription>Границы между похожими компонентами</CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-2 text-sm text-muted-foreground">
+        <CardContent className="grid gap-2 text-base text-muted-foreground">
           <p>
             <BubbleContent variant="muted" className="inline p-0">
               Bubble

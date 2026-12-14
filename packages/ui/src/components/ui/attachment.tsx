@@ -54,9 +54,11 @@ function Attachment({
           type="button"
           onClick={onRemove}
           aria-label={removeLabel}
-          className="ml-auto rounded-[var(--radius-item)] p-1 text-muted-foreground transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)] hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/45 focus-visible:outline-none"
+          // size-7 (28px): WCAG 2.2 требует цель от 24px, а p-1 вокруг
+          // иконки 14px давал 22px — на тач-экране промах.
+          className="ml-auto grid size-7 shrink-0 place-items-center rounded-[var(--radius-item)] text-muted-foreground transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)] hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/45 focus-visible:outline-none"
         >
-          <X className="size-3.5" />
+          <X className="size-3.5" aria-hidden />
         </button>
       )}
     </div>

@@ -51,7 +51,7 @@ function TokenCard({ name, label }: { name: string; label: string }) {
     <div className="overflow-hidden rounded-[var(--radius-control)] border border-border">
       <div ref={ref} className="h-20" style={{ background: `var(${name})` }} />
       <div className="grid gap-0.5 bg-card p-2">
-        <span className="text-xs font-medium">{label}</span>
+        <span className="text-micro font-medium">{label}</span>
         <code className="text-[11px] text-muted-foreground">{name}</code>
         <code className="text-[11px] text-muted-foreground">{value}</code>
       </div>
@@ -89,7 +89,7 @@ export default function TokensPage() {
               </div>
             ))}
           </div>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-micro text-muted-foreground">
             primary = {tokens.color.primary} · scale[600] = {scale[600]} · шкала построена вокруг бренда
           </p>
         </div>
@@ -104,7 +104,7 @@ export default function TokensPage() {
                 style={{ borderRadius: value }}
               />
               <div className="text-center">
-                <div className="font-mono text-xs font-medium">{name}</div>
+                <div className="font-mono text-micro font-medium">{name}</div>
                 <div className="text-[11px] text-muted-foreground">{value}</div>
                 <div className="text-[11px] text-muted-foreground/70">{role}</div>
               </div>
@@ -120,7 +120,7 @@ export default function TokensPage() {
       </Demo>
 
       <Demo title="Как это подключить" note="порядок важен" code="globals.css">
-        <pre className="overflow-x-auto text-xs leading-relaxed">
+        <pre className="overflow-x-auto text-micro leading-relaxed">
           <code>{`@import "tailwindcss";        /* всегда первым */
 @import "tw-animate-css";     /* анимации оверлеев */
 @import "@trikern/ui/styles.css";
@@ -158,7 +158,7 @@ export default function TokensPage() {
       </Demo>
 
       <Demo title="Токены из JS" note="для графиков, canvas, инлайна" code={`import { tokens } from "@trikern/ui/tokens"`}>
-        <pre className="overflow-x-auto text-xs leading-relaxed">
+        <pre className="overflow-x-auto text-micro leading-relaxed">
           <code>{`tokens.color.primary          // "${tokens.color.primary}"
 tokens.color.scales.primary[600]
 tokens.shape.radius           // "${tokens.shape.radius}"
