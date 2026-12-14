@@ -106,7 +106,7 @@ export const NAV: NavItem[] = [
     id: "feedback",
     title: "Отклик",
     description: "Уведомления и статусы",
-    components: ["Alert", "Toaster"],
+    components: ["Alert", "ErrorState", "Toaster"],
   },
   {
     id: "tokens",

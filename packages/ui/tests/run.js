@@ -218,6 +218,52 @@ test('тёмная тема: текст и сигнальные цвета ≥ 4
   }
 })
 
+test('текст × поверхность ≥ 4.5 в обеих темах', () => {
+  // Раньше проверялся только текст на --background. Но muted-foreground
+  // живёт на muted/secondary, а secondary-foreground — на secondary:
+  // именно там 0.639 в тёмной теме давало 4.29 на muted (ниже AA).
+  // Проверяем матрицу: каждый «текстовый» токен на каждой поверхности.
+  const surfaces = ['background', 'card', 'popover', 'muted', 'secondary']
+  const texts = ['foreground', 'card-foreground', 'popover-foreground', 'muted-foreground', 'secondary-foreground']
+  for (const [theme, sel] of [['светлая', ':root {'], ['тёмная', '[data-theme="dark"] {']]) {
+    const t = tokensIn(sel)
+    for (const tx of texts) {
+      assert(t[tx], `${theme}: нет --${tx}`)
+      for (const sf of surfaces) {
+        assert(t[sf], `${theme}: нет --${sf}`)
+        const ratio = contrast(t[tx], t[sf])
+        assert(ratio >= 4.5, `${theme}: ${tx}/${sf} = ${ratio.toFixed(2)} (< AA)`)
+      }
+    }
+  }
+})
+
+test('статусы: текст на тонированной подложке и чернила на заливке ≥ 4.5', () => {
+  // Статусный цвет в компонентах встречается в двух ролях:
+  //   1. текст на 15–20%-тонированной подложке (Badge, Alert, Avatar,
+  //      Table, Dialog) — bg-<status>/15 + text-<status>;
+  //   2. чернила *-foreground на залитом цвете (Button destructive,
+  //      ColorPalette).
+  // Первая роль раньше не проверялась: в светлой теме 0.55 давало 3.77–4.35.
+  // В тёмной *-foreground был белым на ярком статусе — 1.96–2.55:1.
+  const surfaces = ['background', 'card', 'muted']
+  const over = (fg, bg, a) => fg.map((v, i) => v * a + bg[i] * (1 - a))
+  for (const [theme, sel] of [['светлая', ':root {'], ['тёмная', '[data-theme="dark"] {']]) {
+    const t = tokensIn(sel)
+    for (const name of ['destructive', 'success', 'warning', 'info']) {
+      for (const sf of surfaces) {
+        for (const a of [0.15, 0.2]) {
+          const tinted = over(t[name], t[sf], a)
+          const ratio = contrast(t[name], tinted)
+          assert(ratio >= 4.5, `${theme}: ${name} на ${Math.round(a * 100)}% от ${sf} = ${ratio.toFixed(2)} (< AA)`)
+        }
+      }
+      const fgRatio = contrast(t[`${name}-foreground`], t[name])
+      assert(fgRatio >= 4.5, `${theme}: ${name}-foreground/${name} = ${fgRatio.toFixed(2)} (< AA)`)
+    }
+  }
+})
+
 test('каждый токен из компонентов определён в обеих темах', () => {
   // Это ловит самый неприятный класс багов: компонент ссылается на
   // var(--surface-container), токен есть только в :root, и на тёмной
@@ -371,8 +417,9 @@ test('кнопка показывает фокус-кольцо', () => {
   // ring-* пропадёт (или его затрёт shadow-*), интерфейс станет
   // непригодным для тех, кто ходит табом. Проверяем оба класса.
   const button = fs.readFileSync(path.join(UI, 'button.tsx'), 'utf8')
-  assert(/focus-visible:ring-\[3px\]/.test(button), 'нет ширины кольца')
-  assert(/focus-visible:ring-ring\/45/.test(button), 'нет цвета кольца')
+  // Кольцо — токенами: --focus-ring-width и --focus-ring-color (см. styles.css).
+  assert(/focus-visible:ring-\(length:--focus-ring-width\)/.test(button), 'нет ширины кольца')
+  assert(/focus-visible:ring-\(--focus-ring-color\)/.test(button), 'нет цвета кольца')
   assert(/outline-none/.test(button), 'не сброшен системный outline')
 })
 
@@ -391,6 +438,35 @@ test('каждый интерактивный компонент имеет hove
     if (!/hover:/.test(src) && !shared) missing.push(f)
   }
   assert(missing.length === 0, `нет hover: ${missing.join(', ')}`)
+})
+
+test('у интерактивных с hover есть :active — отклик на нажатие', () => {
+  // Hover без active читается как «неживое»: элемент подсвечивается под
+  // курсором, но на нажатие не отвечает. Владелец выбрал: состояние
+  // нажатия — 90 мс (--motion-instant) там, где раньше был только hover.
+  // Исключения: Button (active уже есть в базе и вариантах), а поля
+  // (Input/Textarea/Select) получают active из общей fieldStates в input.tsx.
+  const shared = ['textarea.tsx', 'select.tsx']
+  const fromFactory = shared
+  const factory = fs.readFileSync(path.join(UI, 'input.tsx'), 'utf8')
+  assert(/active:/.test(factory), 'в fieldStates (input.tsx) нет active:')
+  const missing = []
+  for (const f of fs.readdirSync(UI).filter((f) => f.endsWith('.tsx'))) {
+    const src = fs.readFileSync(path.join(UI, f), 'utf8')
+    if (fromFactory.includes(f)) continue
+    if (!/hover:/.test(src)) continue
+    if (!/active:/.test(src)) missing.push(f)
+  }
+  assert(missing.length === 0, `hover без active: ${missing.join(', ')}`)
+
+  // Нажатие отвечает за 90 мс, а не за общие 140: у Button и Toggle это
+  // прямо записано, остальные берут --motion-instant в active-классах.
+  const button = fs.readFileSync(path.join(UI, 'button.tsx'), 'utf8')
+  assert(/active:duration-\[var\(--motion-instant\)\]/.test(button), 'кнопка не ускоряет нажатие до instant')
+  // И нажатие — цветом, а не сдвигом/масштабом: карточка и кнопка не «прыгают».
+  for (const bad of [/active:translate-/, /active:scale-/]) {
+    assert(!bad.test(button), `button: ${bad}`)
+  }
 })
 
 test('градиент бренда — конфиг владельца из генератора hazeglow', () => {
@@ -876,16 +952,23 @@ test('transition-all не используется — только конкре
   assert(bad.length === 0, `transition-all в: ${bad.join(', ')}`)
 })
 
-test('фокус-кольцо одинаковой прозрачности во всём пакете', () => {
-  // Кольцо фокуса — системный сигнал: у него одна прозрачность (45%).
-  // Исключение — декоративное hover-кольцо слайдера (ring/15): это не фокус.
+test('фокус-кольцо задано токенами, а не литералами', () => {
+  // Кольцо фокуса — системный сигнал: ширина и цвет живут в токенах
+  // --focus-ring-width / --focus-ring-color, а не в паре классов
+  // ring-[3px] ring-ring/45, повторённой в 31 месте. Литерал в компоненте —
+  // значит кто-то снова захардкодил кольцо мимо токенов.
   const bad = []
   for (const { file, text } of readUi()) {
-    for (const m of text.matchAll(/ring-ring\/(\d+)/g)) {
-      if (!['45', '15'].includes(m[1])) bad.push(`${file}: ring-ring/${m[1]}`)
-    }
+    if (/focus-(visible|within):ring-\[3px\]/.test(text)) bad.push(`${file}: ring-[3px]`)
+    if (/focus-(visible|within):ring-ring\/\d+/.test(text)) bad.push(`${file}: ring-ring/N`)
+    if (/ring-ring\/(?!15\b)\d+/.test(text)) bad.push(`${file}: ring-ring/N`)
   }
-  assert(bad.length === 0, `разнобой в кольце фокуса: ${bad.slice(0, 5).join(', ')}`)
+  assert(bad.length === 0, `кольцо фокуса мимо токенов: ${bad.slice(0, 5).join(', ')}`)
+  // Сами токены объявлены и пересчитаны в тёмной теме
+  assert(/--focus-ring-width:\s*3px/.test(styles), 'нет --focus-ring-width')
+  assert(/--focus-ring-color:\s*var\(--ring\)/.test(styles), 'нет --focus-ring-color')
+  const dark = styles.slice(styles.indexOf('.dark,'), styles.indexOf('@theme', styles.indexOf('.dark,')))
+  assert(/--focus-ring-color/.test(dark), 'кольцо не пересчитано в тёмной теме')
 })
 
 test('анимации уважают prefers-reduced-motion', () => {
@@ -1219,7 +1302,7 @@ test('блоки доступны с клавиатуры: фокус виден
   const interactive = ['navbar.tsx', 'product-card.tsx', 'logo-cloud.tsx', 'footer.tsx']
   for (const file of interactive) {
     const code = codeOf(fs.readFileSync(path.join(BLOCKS, file), 'utf8'))
-    assert(/focus-visible:ring-\[3px\] focus-visible:ring-ring\/45/.test(code), `${file}: нет фокус-кольца`)
+    assert(/focus-visible:ring-\(length:--focus-ring-width\) focus-visible:ring-\(--focus-ring-color\)/.test(code), `${file}: нет фокус-кольца`)
   }
 })
 
@@ -1319,10 +1402,17 @@ test('числа в документации совпадают с исходн�
   const skill = fs.readFileSync(path.resolve(ROOT, 'SKILL.md'), 'utf8')
   const guide = fs.readFileSync(path.resolve(ROOT, 'GUIDE.md'), 'utf8')
 
-  assert(readme.includes(`${ui.length} компонентов`), `README: не ${ui.length} компонентов`)
+  // Русское склонение: 70 компонентов, но 71 компонент. Без этого
+  // тест требовал бы неграмотное «71 компонентов».
+  const plural = (n) => {
+    if (n % 10 === 1 && n % 100 !== 11) return `${n} компонент`
+    if ([2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100)) return `${n} компонента`
+    return `${n} компонентов`
+  }
+  assert(readme.includes(plural(ui.length)), `README: не «${plural(ui.length)}»`)
   assert(readme.includes(`${blocks.length} блоков`), `README: не ${blocks.length} блоков`)
-  assert(skill.includes(`${ui.length} компонентов`), `SKILL.md: не ${ui.length} компонентов`)
-  assert(guide.includes(`${ui.length} компонентов`), `GUIDE.md: не ${ui.length} компонентов`)
+  assert(skill.includes(plural(ui.length)), `SKILL.md: не «${plural(ui.length)}»`)
+  assert(guide.includes(plural(ui.length)), `GUIDE.md: не «${plural(ui.length)}»`)
 
   // Мета-описание витрины — тоже документация: оно уезжает в поиск и в
   // превью ссылок. Там ещё стояло «31 компонент».
@@ -1528,6 +1618,66 @@ test('документация не врёт про палитру', () => {
   const dark = styles.slice(styles.indexOf('.dark,'))
   assert(/--background: oklch\(0 0 0\)/.test(dark), 'фон тёмной темы не чистый чёрный')
   assert(/--card: oklch\(0\.204 0 0\)/.test(dark), 'карточка тёмной темы с оттенком')
+})
+
+test('страницы витрины единообразны: PageHeader, один h1, один контейнер', () => {
+  // Витрина — тоже продукт: сгенерированная страница узнаётся по разнобою
+  // шапок. Правило простое:
+  //   1. у всех страниц, кроме Home, шапка — <PageHeader …> (он рендерит
+  //      единственный h1 и задаёт ритм «заголовок — пояснение»);
+  //   2. ни одна страница не пишет свой <h1> — иначе на экране два главных
+  //      заголовка, и скринридер не знает, о чём страница;
+  //   3. корневой контейнер — один .grid.gap-8: вертикальный ритм задаёт
+  //      одна строка, а не 20 разных gap-* по страницам.
+  const demo = path.resolve(ROOT, '..', 'ui-demo', 'src', 'pages')
+  const files = fs.readdirSync(demo).filter((f) => f.endsWith('.tsx'))
+  assert(files.length >= 14, `страниц витрины всего ${files.length} — проверка ослепла`)
+  const offenders = []
+  for (const name of files) {
+    const src = fs.readFileSync(path.join(demo, name), 'utf8')
+    const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
+    if (name === 'Home.tsx') {
+      // У Home своя композиция, но h1 — ровно один.
+      const h1 = (code.match(/<h1\b/g) || []).length
+      if (h1 !== 1) offenders.push(`Home.tsx: h1 встречается ${h1} раз`)
+      continue
+    }
+    if (!code.includes('<PageHeader')) offenders.push(`${name}: нет <PageHeader`)
+    if (/<h1\b/.test(code)) offenders.push(`${name}: свой <h1> при PageHeader`)
+    if (!/className="grid gap-8"/.test(code)) offenders.push(`${name}: корневой контейнер не grid gap-8`)
+  }
+  assert(offenders.length === 0, offenders.slice(0, 8).join('; '))
+})
+
+test('в className нет литералов вида {WORD}: подстановка, пережившая шаблон', () => {
+  // Склейка строк через f-string/python однажды оставила в product-card.tsx
+  // литерал "{INST}" вместо утилиты: className валиден для TS, но браузер
+  // молча выбрасывает неизвестный класс. Ловим сам шаблон: фигурные скобки
+  // с идентификатором внутри строкового className — это всегда промах
+  // шаблонизатора, а не Tailwind (у Tailwind скобки идут в [..] и (..)).
+  const dirs = [
+    path.join(SRC, 'components', 'ui'),
+    path.join(SRC, 'components', 'blocks'),
+    path.join(ROOT, '..', 'ui-demo', 'src'),
+  ]
+  const offenders = []
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name)
+      if (entry.isDirectory()) walk(full)
+      else if (/\.tsx?$/.test(entry.name)) {
+        const src = fs.readFileSync(full, 'utf8')
+        for (const m of src.matchAll(/className=(?:"([^"]*)"|\{`([^`]*)`\})/g)) {
+          const body = m[1] ?? m[2] ?? ''
+          if (/\{[A-Za-z_][A-Za-z0-9_]*\}/.test(body)) {
+            offenders.push(`${path.relative(ROOT, full)}: ${m[0].slice(0, 60)}`)
+          }
+        }
+      }
+    }
+  }
+  dirs.forEach(walk)
+  assert(offenders.length === 0, offenders.slice(0, 5).join(' | '))
 })
 
 // ── Итог ────────────────────────────────────────────────────────────────────

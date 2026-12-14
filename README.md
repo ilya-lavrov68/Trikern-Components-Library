@@ -6,14 +6,15 @@
 
 **Дизайн-система на React + Tailwind. Написана руками, под один бренд.**
 
-[![Компоненты](https://img.shields.io/badge/компонентов-70-1957FB?style=flat-square)](packages/ui)
+[![Компоненты](https://img.shields.io/badge/компонентов-71-1957FB?style=flat-square)](packages/ui)
 [![Блоки](https://img.shields.io/badge/блоков-9-1957FB?style=flat-square)](packages/ui/src/components/blocks)
-[![Тесты](https://img.shields.io/badge/тесты-80%2F80-4ADE80?style=flat-square)](packages/ui/tests/run.js)
+[![Тесты](https://img.shields.io/badge/тесты-85%2F85-4ADE80?style=flat-square)](packages/ui/tests/run.js)
 [![Лицензия](https://img.shields.io/badge/лицензия-MIT-8EADFF?style=flat-square)](LICENSE)
 
 [**Витрина компонентов**](https://ilya-lavrov68.github.io/Trikern-Components-Library/),
 [Пакет](packages/ui),
-[Для агентов](AGENTS.md)
+[Для агентов](AGENTS.md),
+[DESIGN.md](DESIGN.md)
 
 </div>
 
@@ -121,7 +122,7 @@ Radix, скроллбары брендовые тонкие.
 
 | Пакет | Что это |
 |---|---|
-| <img src="site/assets/favicon.svg" width="20" align="top" /> **[`@trikern/ui`](packages/ui)** | Библиотека: 70 компонентов и 9 блоков, токены, логотип, градиентный фон |
+| <img src="site/assets/favicon.svg" width="20" align="top" /> **[`@trikern/ui`](packages/ui)** | Библиотека: 71 компонент и 9 блоков, токены, логотип, градиентный фон |
 | [`@trikern/ui-demo`](packages/ui-demo) | Витрина → GitHub Pages |
 
 ```
@@ -254,7 +255,8 @@ CSS-переменные. Тёмная тема включается класс�
 
 ```bash
 npm run build        # packages/ui: tsc (esm + cjs) + dist/styles.css
-npm test             # 80 инвариантов исходников
+npm test             # 85 инвариантов исходников
+npm run scan         # сканер признаков ИИ (avoid-ai-design, вендорен)
 npm run demo         # витрина на :5173 — требует npm run build до запуска
 npm run typecheck    # ui + ui-demo
 npm run demo:build   # сборка витрины в packages/ui-demo/dist
@@ -297,13 +299,14 @@ npm run demo:build   # сборка витрины в packages/ui-demo/dist
 ```
 packages/
 ├─ ui/                          @trikern/ui — библиотека
-│  ├─ src/components/ui/        70 компонентов, исходник правится руками
+│  ├─ src/components/ui/        71 компонент, исходник правится руками
 │  ├─ src/components/blocks/    9 блоков страниц
 │  ├─ src/styles.css            токены: цвет, радиусы, движение, прокрутка
 │  ├─ brand/trikern.json        справка по бренду (не конфиг генератора)
-│  ├─ tests/run.js              80 тестов инвариантов
+│  ├─ tests/run.js              85 тестов инвариантов
 │  └─ dist/                     сборка, НЕ коммитится (npm run build)
 ├─ ui-demo/                     витрина → GitHub Pages
+DESIGN.md                       контракт токенов для агентов (lint: @google/design.md)
 scripts/
 ├─ import-logo.js               SVG дизайнера → logo-data.ts
 └─ finalize-dist.js             пост-обработка dist (стили, ESM-расширения)

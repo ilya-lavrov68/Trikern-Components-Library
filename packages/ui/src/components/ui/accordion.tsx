@@ -42,8 +42,8 @@ function AccordionTrigger({
         data-slot="accordion-trigger"
         className={cn(
           "group flex flex-1 items-center justify-between gap-3 py-4 text-left text-base font-bold outline-none",
-          "hover:text-primary transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
-          "focus-visible:ring-[3px] focus-visible:ring-ring/45 focus-visible:rounded-[var(--radius-badge,var(--radius-micro))]",
+          "hover:text-primary active:text-[color-mix(in_oklab,var(--primary)_80%,var(--foreground))] transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)] active:duration-[var(--motion-instant)]",
+          "focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color) focus-visible:rounded-[var(--radius-badge,var(--radius-micro))]",
           "disabled:pointer-events-none disabled:opacity-50",
           "",
           className,

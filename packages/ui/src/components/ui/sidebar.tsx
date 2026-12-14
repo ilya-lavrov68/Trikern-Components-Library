@@ -153,8 +153,8 @@ function SidebarMenuButton({
       data-active={isActive}
       className={cn(
         "flex h-8 w-full items-center gap-2 overflow-hidden rounded-[var(--radius-item)] px-2 text-base transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
-        "hover:bg-accent hover:text-accent-foreground",
-        "focus-visible:ring-[3px] focus-visible:ring-ring/45 focus-visible:outline-none",
+        "hover:bg-accent hover:text-accent-foreground active:bg-[color-mix(in_oklab,var(--accent)_86%,var(--foreground))] active:text-accent-foreground active:duration-[var(--motion-instant)]",
+        "focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color) focus-visible:outline-none",
         "data-[active=true]:bg-primary/10 data-[active=true]:font-medium data-[active=true]:text-primary",
         "disabled:pointer-events-none disabled:opacity-50",
         "[&_svg]:size-4 [&_svg]:shrink-0",

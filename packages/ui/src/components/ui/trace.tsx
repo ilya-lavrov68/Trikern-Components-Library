@@ -51,7 +51,7 @@ function TraceHeader({ className, children, ...props }: React.ComponentProps<"bu
       aria-expanded={ctx?.open}
       className={cn(
         "flex w-full items-center gap-2 px-3 py-2 text-left text-base font-medium",
-        "focus-visible:ring-[3px] focus-visible:ring-ring/45 focus-visible:outline-none",
+        "focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color) focus-visible:outline-none",
         className,
       )}
       {...props}

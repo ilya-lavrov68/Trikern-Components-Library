@@ -8,8 +8,8 @@ import { navigate } from "../lib/ui"
 const STATS = [
   { value: "70", label: "компонентов" },
   { value: "9", label: "блоков" },
-  { value: "332", label: "экспорта" },
-  { value: "80", label: "тестов" },
+  { value: "333", label: "экспорта" },
+  { value: "85", label: "тестов" },
 ]
 
 const FEATURES = [

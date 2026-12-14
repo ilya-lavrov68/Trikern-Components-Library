@@ -253,7 +253,7 @@ export function ThemeToggle() {
 
 ## 7. Куда дальше
 
-- **Витрина** — все 70 компонентов и 9 блоков живьём, с тёмной темой:
+- **Витрина** — все 71 компонент и 9 блоков живьём, с тёмной темой:
   [ilya-lavrov68.github.io/Trikern-Components-Library](https://ilya-lavrov68.github.io/Trikern-Components-Library/)
 - **Справочник** — [README пакета](README.md): таблица всех экспортов
 - **Бренд** — [brand/trikern.json](brand/trikern.json): решения по цвету,

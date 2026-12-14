@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+// avoid-ai-design-ignore: I3 — Check/Copy — состояния кнопки копирования
 import { Check, Copy } from "lucide-react"
 
 import { cn } from "../../lib/utils"
@@ -55,7 +56,7 @@ function CodeBlock({ code, language, filename, children, className, ...props }: 
         type="button"
         onClick={copy}
         aria-label={copied ? "Скопировано" : "Скопировать код"}
-        className="absolute top-1.5 right-1.5 rounded-[var(--radius-item)] p-1.5 text-muted-foreground transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)] hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/45 focus-visible:outline-none"
+        className="absolute top-1.5 right-1.5 rounded-[var(--radius-item)] p-1.5 text-muted-foreground transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)] hover:bg-muted hover:text-foreground active:bg-[color-mix(in_oklab,var(--muted)_86%,var(--foreground))] active:text-foreground active:duration-[var(--motion-instant)] focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color) focus-visible:outline-none"
       >
         {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
       </button>

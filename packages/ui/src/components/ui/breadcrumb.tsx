@@ -48,7 +48,7 @@ function BreadcrumbLink({ className, asChild, ...props }: React.ComponentProps<"
   return (
     <Comp
       data-slot="breadcrumb-link"
-      className={cn("transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)] hover:text-foreground", className)}
+      className={cn("transition-[color,opacity] duration-[var(--motion-fast)] ease-[var(--ease-brand)] hover:text-foreground active:text-foreground active:opacity-80 active:duration-[var(--motion-instant)]", className)}
       {...props}
     />
   )

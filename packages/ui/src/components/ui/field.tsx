@@ -109,7 +109,7 @@ function Field({
           className={cn(
             "flex items-center gap-2 rounded-[var(--radius-input)] border border-input bg-card px-3",
             "transition-[border-color,outline-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
-            "focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/45",
+            "focus-within:border-ring focus-within:ring-(length:--focus-ring-width) focus-within:ring-(--focus-ring-color)",
             error && "border-destructive",
             "group/decorated",
           )}

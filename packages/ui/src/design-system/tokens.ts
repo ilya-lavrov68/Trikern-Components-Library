@@ -1,6 +1,10 @@
 /**
  * Design tokens для JS/TS-доступа (документация, графики, canvas).
- * Источник правды для CSS — styles/globals.css. Файл сгенерирован brandbook.
+ *
+ * Источник правды — packages/ui/src/styles.css (токены CSS); этот файл —
+ * его JS-проекция для мест, где CSS-переменную не прочесть (canvas, графики).
+ * Шкалы primary/secondary/accent — из brand/trikern.json.
+ * avoid-ai-design-ignore: SD4w
  */
 export const tokens = {
   brand: {

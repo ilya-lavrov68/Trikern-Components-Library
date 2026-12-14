@@ -74,10 +74,10 @@ const Footer = React.forwardRef<HTMLElement, FooterProps>(function Footer(
                           href={link.href}
                           className={cn(
                             "text-base text-muted-foreground",
-                            "transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
-                            "hover:text-foreground",
+                            "transition-[color,opacity] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
+                            "hover:text-foreground active:text-foreground active:opacity-80 active:duration-[var(--motion-instant)]",
                             "rounded-[var(--radius-micro)] outline-none",
-                            "focus-visible:ring-[3px] focus-visible:ring-ring/45",
+                            "focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
                           )}
                         >
                           {link.label}

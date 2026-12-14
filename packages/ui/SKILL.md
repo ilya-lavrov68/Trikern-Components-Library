@@ -1,6 +1,6 @@
 ---
 name: trikern-ui-components
-description: Использование пакета @trikern/ui — готовой дизайн-системы Trikern (70 компонентов и 9 блоков страниц на React + Tailwind v4, токены, логотип, WebGL2-шейдер). Инструкции по установке локально, подключению CSS, правилам импорта и типовым ошибкам. Использовать, когда нужно собрать интерфейс на компонентах Trikern, добавить экран/форму/таблицу в приложение Trikern, или когда у пользователя ошибка «стили не применились» / «not exported» / компонент упал в Next.js.
+description: Использование пакета @trikern/ui — готовой дизайн-системы Trikern (71 компонент и 9 блоков страниц на React + Tailwind v4, токены, логотип, WebGL2-шейдер). Инструкции по установке локально, подключению CSS, правилам импорта и типовым ошибкам. Использовать, когда нужно собрать интерфейс на компонентах Trikern, добавить экран/форму/таблицу в приложение Trikern, или когда у пользователя ошибка «стили не применились» / «not exported» / компонент упал в Next.js.
 license: MIT
 ---
 
@@ -104,7 +104,17 @@ import { Button, Card, CardHeader, CardTitle, CardContent } from "@trikern/ui";
 
 ## 4. Что есть
 
-**332 экспорта.** Полный список — ниже, он же на диске в
+Машинный контракт токенов — в [`DESIGN.md`](../DESIGN.md) в корне репозитория
+(YAML: цвета двух тем, типографика, радиусы, отступы, движение, компоненты);
+проверяется `npx @google/design.md lint DESIGN.md`.
+
+Перед сдачей вёрстки — `npm run scan`: вендоренный сканер признаков ИИ
+(`scripts/avoid-ai-design/detect.mjs`, MIT). Осознанный случай помечай в
+коде `avoid-ai-design-ignore: <ID>` (или `-ignore-file` для файла), а не
+отключай правило. Прозу и витрину он не читает — заголовки и CTA проверяй
+глазами по `ANTI-SLOP.md`.
+
+**333 экспорта.** Полный список — ниже, он же на диске в
 `packages/ui/src/index.ts`.
 
 ```ts
@@ -133,7 +143,7 @@ Select (+Trigger, Content, Item, Label, Group, Value, Separator),
 Checkbox, Switch, RadioGroup, RadioGroupItem, Textarea, Accordion (+Item,
   Trigger, Content), Tabs (+List, Trigger, Content)
 // Отклик
-Alert, AlertTitle, AlertDescription
+Alert, AlertTitle, AlertDescription, ErrorState
 // Утилиты и варианты
 cn, tokens, buttonVariants, badgeVariants, cardVariants, inputVariants,
 sheetVariants, typographyVariants, alertVariants, toastVariants,

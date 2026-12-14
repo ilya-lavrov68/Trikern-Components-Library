@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Star } from "lucide-react"
+import { Plus } from "lucide-react"
 
 import { Badge, Button, cn } from "@trikern/ui"
 
@@ -62,7 +62,7 @@ export default function ButtonsPage() {
           {SIZES.map((s) => (
             <div key={s} className="grid justify-items-center gap-2.5">
               <Button size={s} aria-label={s === "icon" ? "Иконка" : undefined}>
-                {s === "icon" ? <Star aria-hidden /> : `size ${s}`}
+                {s === "icon" ? <Plus aria-hidden /> : `size ${s}`}
               </Button>
               <span className="font-mono text-nano text-muted-foreground">{s}</span>
             </div>

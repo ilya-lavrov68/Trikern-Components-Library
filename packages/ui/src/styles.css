@@ -2,6 +2,12 @@
    Подключение: import "@trikern/ui/styles.css"
    Требует Tailwind v4 у потребителя (поставьте @import "tailwindcss" в свой CSS до этого файла). */
 
+/* avoid-ai-design-ignore-file: K3
+   Стекло — не дефолт «на всякий случай», а материал парящих слоёв, выбранный
+   владельцем: тост, поповеры, шапка навбар (surface-glass* ниже). Правило K3
+   само разрешает blur там, где слоение настоящее. Файл — единственный дом
+   стекла, поэтому игнор на уровне файла, а не строки. */
+
 /* Tailwind сканирует исходники компонентов — путь от этого файла.
    Здесь раньше стоял ./esm, каталога нет, и классы не генерировались. */
 @source "./components/**/*.tsx";
@@ -136,20 +142,30 @@
   --accent: oklch(0.951 0.021 264);
   --accent-foreground: oklch(0.44 0.196 264);
   --accent-active: #487AFF;
-  /* Статусы. Яркость выровнена по одному уровню (L≈0.55), хрома ниже
-     акцента — чтобы не спорили с героем. Красный и оранжевый взяты
-     тёплыми намеренно: сигнал должен выбиваться, но не кричать. */
-  --destructive: oklch(0.55 0.194 25.5);
+  /* Статусы. Светлота 0.44–0.47: статусный цвет используется и как текст
+     на 15–20%-подложке (Badge, Alert, Avatar, Table), а там 0.55 давало
+     3.7–4.3:1 — ниже AA. На этой светлоте текст на тонированной подложке
+     ≥ 4.5:1 на всех поверхностях, а белый на залитом статусе — ≥ 6:1.
+     Хрома ниже акцента, тёплые тонá — сигнал выбивается, но не кричит. */
+  --destructive: oklch(0.46 0.194 25.5);
   --destructive-foreground: oklch(0.985 0 0);
-  --success: oklch(0.53 0.132 152);
+  --success: oklch(0.44 0.132 152);
   --success-foreground: oklch(0.985 0 0);
-  --warning: oklch(0.55 0.118 72);
+  --warning: oklch(0.465 0.118 72);
   --warning-foreground: oklch(0.985 0 0);
-  --info: oklch(0.53 0.148 264);
+  --info: oklch(0.47 0.148 264);
   --info-foreground: oklch(0.985 0 0);
   --border: oklch(0.905 0.006 264);
   --input: oklch(0.905 0.006 264);
   --ring: oklch(0.55 0.196 264);
+  /* Фокус-кольцо: ширина и цвет — токенами, а не парой классов
+     `ring-[3px] ring-ring/45` в каждом компоненте. Пара повторялась
+     в 31 месте и могла разъехаться при правке одного из них. */
+  --focus-ring-width: 3px;
+  --focus-ring-color: var(--ring);
+  @supports (color: color-mix(in lab, red, red)) {
+    --focus-ring-color: color-mix(in oklab, var(--ring) 45%, transparent);
+  }
 
   /* ── Серия для графиков ────────────────────────────────────────────────
      Пять шагов одной холодной семьи: отличие по светлоте и хроме, а не по
@@ -254,28 +270,38 @@
   --secondary-foreground: oklch(0.929 0.001 264);
   --muted: oklch(0.282 0 0);
   /* Вторичный текст X — #71767B, но это 4.6:1, вплотную к полу.
-     Держим AA с запасом: 0.639 ≈ 6:1 на чёрном. */
-  --muted-foreground: oklch(0.639 0.003 264);
+     Держим AA с запасом на всех поверхностях, включая --muted:
+     0.66 даёт 4.66:1 на muted и 6.75:1 на чёрном. */
+  --muted-foreground: oklch(0.66 0.003 264);
   /* Подсветка — не синий оттенок, а чуть более светлый чёрный.
      Раньше меню на наведении становилось сине-серым; на палитре X
      подсветка читается как другой уровень той же поверхности. */
   --accent: oklch(0.257 0 0);
   --accent-foreground: oklch(0.929 0.001 264);
-  /* На тёмном статусы светлее: L≈0.72, иначе теряются на чёрном */
-  --destructive: oklch(0.72 0.166 25.5);
-  --destructive-foreground: oklch(0.985 0 0);
-  --success: oklch(0.72 0.140 152);
-  --success-foreground: oklch(0.985 0 0);
-  --warning: oklch(0.78 0.130 72);
-  --warning-foreground: oklch(0.985 0 0);
-  --info: oklch(0.72 0.130 264);
-  --info-foreground: oklch(0.985 0 0);
+  /* На тёмном статусы светлее, иначе теряются на чёрном. Светлота 0.74–0.80:
+     это начало шкалы, где текст статуса на 15–20%-тонированной подложке
+     (включая --muted) держит 4.5:1. Чернила на залитом статусе —
+     тёмные (0.16), а не белые: белый на ярком тоне давал 2.0–2.6:1. */
+  --destructive: oklch(0.805 0.166 25.5);
+  --destructive-foreground: oklch(0.16 0 0);
+  --success: oklch(0.74 0.140 152);
+  --success-foreground: oklch(0.16 0 0);
+  --warning: oklch(0.765 0.130 72);
+  --warning-foreground: oklch(0.16 0 0);
+  --info: oklch(0.765 0.130 264);
+  --info-foreground: oklch(0.16 0 0);
   /* Границы X: #2F3336 на #000 — видимая волосяная линия. Через
      полупрозрачность не работает: на чёрном 9% белого даёт #171717,
      почти невидимый. Здесь нужен явный цвет. */
   --border: oklch(0.282 0.002 264);
   --input: oklch(0.282 0.002 264);
   --ring: #487AFF;
+  /* Кольцо пересчитывается от тёмного --ring: объявленное только на :root,
+     оно осталось бы светлым внутри [data-theme="dark"]. */
+  --focus-ring-color: var(--ring);
+  @supports (color: color-mix(in lab, red, red)) {
+    --focus-ring-color: color-mix(in oklab, var(--ring) 45%, transparent);
+  }
   /* Серия графиков: один тон, разная светлота — как и в светлой теме.
      Цвет в тёмной теме остаётся только у данных, ничего больше. */
   --chart-1: oklch(0.62 0.20 264);
@@ -450,14 +476,15 @@
        base    — появление поверхностей, раскрытие (200 мс)
        slow    — только то, что не блокирует (280 мс); ничего дольше
      Кривые: out — интерфейс отвечает и тормозит в конце; in-out — для
-     раскрытия; spring-подобная — для выделения. */
+     раскрытия; emphasis — то же out, но для вспышек выделения. Overshoot
+     (перелёт за 1.0) убран: пружина читается как дешёвый эффект. */
   --motion-instant: 90ms;
   --motion-fast: 140ms;
   --motion-base: 200ms;
   --motion-slow: 280ms;
   --ease-brand: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-brand-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --ease-brand-emphasis: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-brand-emphasis: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Движение: неопределённый прогресс и «дыхание» бренд-элементов */
   --animate-progress-indeterminate: progress-indeterminate 1.1s var(--ease-brand-in-out) infinite;
@@ -720,5 +747,91 @@
   .surface-glass-bar {
     background-color: var(--surface-container);
     box-shadow: none;
+  }
+}
+
+/* ── Высокий контраст (Windows HC, Firefox) ────────────────────────────────
+   В forced-colors система сама выбирает цвета; всё, что держалось на
+   оттенках и тенях, исчезает: кольцо фокуса — это box-shadow, стекло —
+   полупрозрачность, статусы — 15%-подложка. Правила ниже возвращают
+   сигналы системными цветами (Canvas/CanvasText/Highlight/HighlightText).
+   Блок вне @layer: он обязан перебивать утилиты. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  /* Стекло без blur: непрозрачная поверхность с видимой кромкой */
+  .surface-glass,
+  .surface-glass-soft,
+  .surface-glass-bar {
+    background-color: Canvas;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  /* Статусы и бейджи: рамка вместо тона */
+  [data-slot="alert"],
+  [data-slot="badge"],
+  [data-slot="error-state"] {
+    border: 1px solid CanvasText;
+  }
+
+  /* Заливки, которые несут состояние */
+  [data-slot="checkbox"][data-state="checked"],
+  [data-slot="checkbox"][data-state="indeterminate"],
+  [data-slot="switch"][data-state="checked"],
+  [data-slot="slider-range"],
+  [data-slot="progress-indicator"] {
+    background-color: Highlight;
+    border-color: Highlight;
+  }
+  [data-slot="checkbox-indicator"] {
+    color: HighlightText;
+  }
+
+  /* Подсветка пунктов меню и выбранных строк — фон вырезан, поэтому рамка */
+  [role="menuitem"]:focus,
+  [role="menuitemradio"]:focus,
+  [role="menuitemcheckbox"]:focus,
+  [role="option"]:focus,
+  [role="option"][data-highlighted],
+  [role="tab"][data-state="active"],
+  [data-slot="table-row"][data-state="selected"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  /* Таблицы и графики: сетка и данные системными цветами */
+  [data-slot="chart"] svg {
+    forced-color-adjust: none;
+  }
+}
+
+/* ── Печать ────────────────────────────────────────────────────────────────
+   На бумаге стекло превращается в серый прямоугольник, шейдер — в чёрный
+   кадр, а анимации застревают в первом кадре. Всё это снимаем. */
+@media print {
+  .surface-glass,
+  .surface-glass-soft,
+  .surface-glass-bar {
+    background: white;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  [data-slot="brand-shader"] {
+    display: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

@@ -141,7 +141,7 @@ export default function App() {
                   "rounded-[var(--radius-control)] px-3 py-2 text-base transition-colors",
                   pageId === item.id
                     ? "bg-accent text-accent-foreground font-medium"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground active:bg-[color-mix(in_oklab,var(--muted)_86%,var(--foreground))] active:text-foreground",
                 )}
               >
                 <span className="block">{item.title}</span>
@@ -172,7 +172,7 @@ export default function App() {
           <footer className="mt-14 flex flex-wrap items-center gap-3 border-t border-border pt-6 text-base text-muted-foreground">
             <BrandMark size={20} variant="white" />
             <span>© {new Date().getFullYear()} Trikern</span>
-            <a className="hover:text-foreground" href="https://github.com/ilya-lavrov68/Trikern-Components-Library">
+            <a className="hover:text-foreground active:text-foreground active:opacity-80" href="https://github.com/ilya-lavrov68/Trikern-Components-Library">
               Репозиторий
             </a>
             <span className="ml-auto font-mono text-micro">@trikern/ui v0.1.0</span>

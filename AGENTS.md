@@ -6,6 +6,7 @@
 | Задача | Читать |
 |---|---|
 | Собрать интерфейс на готовых компонентах Trikern | [`packages/ui/SKILL.md`](packages/ui/SKILL.md) |
+| Взять токены и правила дизайн-системы машинно (для агента) | [`DESIGN.md`](DESIGN.md) — YAML-токены и прозаические причины |
 | Понять устройство библиотеки и сборку | [`packages/ui/README.md`](packages/ui/README.md) |
 | Поменять саму библиотеку (компоненты, токены, градиент) | правится напрямую: `packages/ui/src` — обычный исходник |
 | Посмотреть, как выглядит дизайн-система | `npm run demo` → `:5173` |
@@ -56,6 +57,8 @@ npm test            # инварианты: токены, контраст, дв
 npm run build       # packages/ui: tsc → dist + styles.css
 npm run typecheck   # ui + ui-demo
 npm run demo:build  # если трогал витрину
+npm run scan        # сканер признаков ИИ (avoid-ai-design, 0 findings, exit 2 на P0/P1)
+npm run design:lint # DESIGN.md: токены, ссылки, контраст WCAG (@google/design.md)
 ```
 
 Менял только демо или документацию — достаточно `typecheck`.
@@ -65,9 +68,11 @@ npm run demo:build  # если трогал витрину
 ## Структура
 
 ```
+DESIGN.md                 контракт токенов для агентов (@google/design.md)
+scripts/avoid-ai-design/  сканер признаков ИИ (detect.mjs + каталог, MIT)
 packages/ui/              @trikern/ui — библиотека
   src/                    исходник: правится руками
-    components/ui/        70 компонентов
+    components/ui/        71 компонент
     styles.css            токены: цвет, радиусы, движение, прокрутка
   brand/trikern.json      справка по бренду (не конфиг генератора)
   tests/run.js            тесты инвариантов

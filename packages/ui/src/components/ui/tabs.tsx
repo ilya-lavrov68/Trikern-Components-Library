@@ -34,8 +34,9 @@ function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPr
       className={cn(
         "inline-flex h-8 items-center justify-center gap-1.5 rounded-[var(--radius-pill,9999px)] px-3.5",
         "text-base font-bold whitespace-nowrap text-muted-foreground outline-none select-none",
-        "hover:text-foreground",
-        "focus-visible:ring-[3px] focus-visible:ring-ring/45",
+        "hover:text-foreground active:bg-[color-mix(in_oklab,var(--accent)_86%,var(--foreground))] active:text-foreground",
+        "active:duration-[var(--motion-instant)]",
+        "focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
         "disabled:pointer-events-none disabled:opacity-50",
         "data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -52,7 +53,7 @@ function TabsContent({ className, ...props }: React.ComponentProps<typeof TabsPr
     <TabsPrimitive.Content
       data-slot="tabs-content"
       className={cn(
-        "mt-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/45",
+        "mt-4 outline-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
         // Контент проявляется, а не подменяется мгновенно
         "data-[state=active]:animate-in data-[state=active]:fade-in-0 data-[state=active]:duration-[var(--motion-base)]",
         "motion-reduce:animate-none",

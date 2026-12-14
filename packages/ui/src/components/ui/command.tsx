@@ -122,6 +122,7 @@ function CommandItem({ className, ...props }: React.ComponentProps<typeof Comman
         // обязана быть мгновенной, иначе непонятно, что выбрано сейчас.
         "transition-colors duration-[var(--motion-instant)] ease-[var(--ease-brand)]",
         "data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground",
+        "active:bg-[color-mix(in_oklab,var(--accent)_86%,var(--foreground))] active:text-accent-foreground data-[selected=true]:active:bg-[color-mix(in_oklab,var(--accent)_86%,var(--foreground))]",
         "data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50",
         "[&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0",
         className,

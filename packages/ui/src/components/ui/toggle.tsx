@@ -30,8 +30,9 @@ const toggleVariants = cva(
     "outline-none select-none",
     "transition-[color,background-color,border-color,] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
     "active:duration-[var(--motion-instant)]",
-    "hover:bg-muted hover:text-muted-foreground",
-    "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45",
+    "hover:bg-muted hover:text-muted-foreground active:bg-[color-mix(in_oklab,var(--muted)_86%,var(--foreground))] active:text-foreground",
+    "data-[state=on]:active:bg-[color-mix(in_oklab,var(--accent)_86%,var(--foreground))] data-[state=on]:active:text-accent-foreground",
+    "focus-visible:border-ring focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
     "disabled:pointer-events-none disabled:opacity-50",
     "data-[state=on]:bg-accent data-[state=on]:text-accent-foreground",
     "[&_svg:not([class*='size-'])]:size-4",
@@ -40,7 +41,7 @@ const toggleVariants = cva(
     variants: {
       variant: {
         default: "bg-transparent",
-        outline: "border border-input bg-transparent hover:bg-accent hover:text-accent-foreground",
+        outline: "border border-input bg-transparent hover:bg-accent hover:text-accent-foreground active:bg-[color-mix(in_oklab,var(--accent)_86%,var(--foreground))] active:text-accent-foreground",
       },
       size: {
         sm: "h-8 min-w-8 px-2",

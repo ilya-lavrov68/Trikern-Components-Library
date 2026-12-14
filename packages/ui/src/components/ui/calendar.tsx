@@ -86,7 +86,7 @@ function Calendar({
               // это кнопка, отдельной шкалы для сетки не заводим.
               buttonVariants({ variant: "ghost" }),
               "size-9 p-0 font-normal",
-              modifiers.selected && "bg-primary text-primary-foreground hover:bg-primary",
+              modifiers.selected && "bg-primary text-primary-foreground hover:bg-primary active:bg-[color-mix(in_oklab,var(--primary)_88%,black)]",
               modifiers.today && !modifiers.selected && "bg-accent",
               dayClassName,
             )}
