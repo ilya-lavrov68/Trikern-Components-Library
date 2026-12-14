@@ -48,7 +48,7 @@ export default function BrandPage() {
             {[24, 32, 48, 64, 96].map((size) => (
               <div key={size} className="flex flex-col items-center gap-1">
                 <BrandMark size={size} />
-                <span className="text-[11px] text-muted-foreground">{size}px</span>
+                <span className="text-nano text-muted-foreground">{size}px</span>
               </div>
             ))}
 
@@ -67,7 +67,7 @@ export default function BrandPage() {
             <div className="relative z-10 flex h-full flex-col items-center justify-center gap-3 text-white">
               {/* drop-shadow здесь — не глубина, а контраст: белый текст на
                 насыщенном градиенте без него местами проваливается. */}
-            <span className="font-heading text-2xl font-bold [text-shadow:0_1px_2px_oklch(0.221_0.013_264/0.35)]">Градиент бренда</span>
+            <span className="font-heading text-h2 font-bold">Градиент бренда</span>
               <span className="text-base text-white/70">hazeglow, grain, drift</span>
             </div>
           </div>
@@ -89,7 +89,7 @@ export default function BrandPage() {
         <BrandSection className="rounded-[var(--radius-item)]" intro={false}>
           <div className="grid gap-3">
             <BrandMark size={48} />
-            <h3 className="font-heading text-2xl font-bold text-white">Секция с градиентом на фоне</h3>
+            <h3 className="font-heading text-h2 font-bold text-white">Секция с градиентом на фоне</h3>
             <p className="max-w-md text-base text-white/70">
               Контент сидит на стеклянной плашке с backdrop-blur. Проп <code className="font-mono">bare</code> убирает
               плашку — остаётся только фон.

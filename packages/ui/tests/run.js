@@ -329,6 +329,12 @@ test('типографика идёт по шкале, а не произвол�
     }
     if (/\btext-sm\b/.test(src)) offenders.push(`${f}: text-sm`)
     if (/\btext-xs\b/.test(src)) offenders.push(`${f}: text-xs`)
+    // Крупные дефолты Tailwind (text-lg…text-6xl) — тот же дрейф: у них
+    // нет нашего трекинга, и Typography на них расходилась со шкалой.
+    const codeOnly = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '')
+    for (const m of codeOnly.matchAll(/\btext-(lg|xl|[2-6]xl)\b/g)) {
+      offenders.push(`${f}: ${m[0]}`)
+    }
   }
   assert(offenders.length === 0, `кегли вне шкалы: ${offenders.slice(0, 5).join(', ')}`)
 })
@@ -1201,6 +1207,55 @@ test('нет нейрослопных подписей: капса-надзаг�
   assert(offenders.length === 0, `вернулся признак: ${[...new Set(offenders)].slice(0, 8).join(', ')}`)
 })
 
+test('нет признаков генерации: сырых цветов, эмодзи-иконок, движения без guard', () => {
+  // По каталогу «признаков ИИ» (avoid-ai-design, 90 телов с ранжированием):
+  //  - K2/C4: сырая палитра Tailwind вместо токенов бренда — «emerald-500»
+  //    читается как чужая библиотека рядом с #1957FB;
+  //  - I2: эмодзи или глиф-символ вместо иконки — самый быстрый способ
+  //    выдать генерацию (☀ ☾ ✉ ☰ ★ ▦ ▲);
+  //  - M6: анимация без prefers-reduced-motion — провал «качества пола».
+  const bad = []
+  const uiFiles = fs.readdirSync(UI).filter((f) => f.endsWith('.tsx'))
+  const palette = /\b(?:bg|text|border|ring|fill|stroke)-(?:emerald|amber|red|green|blue|slate|zinc|gray|stone|neutral|violet|indigo|purple|orange|yellow|sky|cyan|teal|lime|rose|pink|fuchsia)-\d{2,3}\b/
+  for (const f of uiFiles) {
+    const src = fs.readFileSync(path.join(UI, f), 'utf8')
+    const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '')
+    if (palette.test(code)) bad.push(`${f}: цвет не из токенов`)
+    if (/animate-/.test(code) && !/motion-safe|motion-reduce/.test(code)) bad.push(`${f}: animate без guard`)
+    // Глиф-иконки (эмодзи и пиктограммы), но не клавиатурные ⌘ ↵
+    const glyphs = code.match(/[\u2600-\u27bf\u25a0-\u25ff\u2190-\u21ff]/g)
+    if (glyphs) bad.push(`${f}: глиф-иконка ${[...new Set(glyphs)].join(' ')}`)
+  }
+  const demo = path.resolve(ROOT, '..', 'ui-demo', 'src')
+  if (fs.existsSync(demo)) {
+    const walk = (dir) => {
+      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, e.name)
+        if (e.isDirectory()) walk(full)
+        else if (/\.tsx$/.test(e.name)) {
+          const code = fs.readFileSync(full, 'utf8')
+          const glyphs = code.match(/[\u2600-\u27bf\u25a0-\u25ff]/g)
+          if (glyphs) bad.push(`${path.relative(demo, full)}: глиф-иконка ${[...new Set(glyphs)].join(' ')}`)
+          if (palette.test(code)) bad.push(`${path.relative(demo, full)}: цвет не из токенов`)
+        }
+      }
+    }
+    walk(demo)
+  }
+  assert(bad.length === 0, bad.slice(0, 6).join(', '))
+})
+
+test('базовый слой: схема темы, выделение и переносы заданы', () => {
+  // color-scheme — чтобы нативные части (скроллбары Safari, поля, фокус)
+  // знали про тёмную тему; ::selection — акцентом, а не системным синим;
+  // text-wrap: balance/pretty — без одинокой буквы в конце строки.
+  assert(/color-scheme:\s*light/.test(styles), 'нет color-scheme: light')
+  assert(/color-scheme:\s*dark/.test(styles), 'нет color-scheme: dark')
+  assert(/::selection/.test(styles), 'нет ::selection')
+  assert(/text-wrap:\s*balance/.test(styles), 'нет text-wrap: balance')
+  assert(/text-wrap:\s*pretty/.test(styles), 'нет text-wrap: pretty')
+})
+
 console.log('\nДокументация')
 
 test('числа в документации совпадают с исходником', () => {
@@ -1319,8 +1374,12 @@ test('витрина тоже живёт по шкале, а не на text-xs/t
         const code = fs.readFileSync(p, 'utf8')
           .replace(/\/\*[\s\S]*?\*\//g, '')
           .replace(/\/\/.*$/gm, '')
-        if (/\btext-xs\b/.test(code)) offenders.push(`${entry.name}: text-xs`)
-        if (/\btext-sm\b/.test(code)) offenders.push(`${entry.name}: text-sm`)
+        // Не только xs/sm: text-lg…text-6xl — тоже дефолты Tailwind со
+        // своим трекингом. После того как Typography перевели на шкалу
+        // --text-*, весь разнобой вида text-5xl в витрине стал виден.
+        for (const m of code.matchAll(/\btext-(xs|sm|lg|xl|[2-6]xl)\b/g)) {
+          offenders.push(`${entry.name}: ${m[0]}`)
+        }
       }
     }
   }

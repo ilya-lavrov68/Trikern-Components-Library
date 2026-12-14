@@ -96,7 +96,7 @@ import { Button, Card, CardHeader, CardTitle, BrandShader } from "@trikern/ui";
 | Разное | `Tabs`, `Alert` |
 | Утилиты | `cn`, токены в `@trikern/ui/tokens` |
 
-**126 экспортов** в сумме.
+**332 экспорта** в сумме.
 
 ## Брендовые токены
 

@@ -104,7 +104,7 @@ import { Button, Card, CardHeader, CardTitle, CardContent } from "@trikern/ui";
 
 ## 4. Что есть
 
-**126 экспортов.** Полный список — ниже, он же на диске в
+**332 экспорта.** Полный список — ниже, он же на диске в
 `packages/ui/src/index.ts`.
 
 ```ts

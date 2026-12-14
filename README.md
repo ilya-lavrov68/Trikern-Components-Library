@@ -8,7 +8,7 @@
 
 [![Компоненты](https://img.shields.io/badge/компонентов-70-1957FB?style=flat-square)](packages/ui)
 [![Блоки](https://img.shields.io/badge/блоков-9-1957FB?style=flat-square)](packages/ui/src/components/blocks)
-[![Тесты](https://img.shields.io/badge/тесты-75%2F75-4ADE80?style=flat-square)](packages/ui/tests/run.js)
+[![Тесты](https://img.shields.io/badge/тесты-79%2F79-4ADE80?style=flat-square)](packages/ui/tests/run.js)
 [![Лицензия](https://img.shields.io/badge/лицензия-MIT-8EADFF?style=flat-square)](LICENSE)
 
 [**Витрина компонентов**](https://ilya-lavrov68.github.io/Trikern-Components-Library/),

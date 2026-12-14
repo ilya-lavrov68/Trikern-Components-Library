@@ -19,7 +19,7 @@ export default function FeedbackPage() {
           </Alert>
           <Alert variant="success">
             <AlertTitle>Готово</AlertTitle>
-            <AlertDescription>Пакет установлен: 126 экспортов в ESM и CJS.</AlertDescription>
+            <AlertDescription>Пакет установлен: 332 экспорта в ESM и CJS.</AlertDescription>
           </Alert>
           <Alert variant="warning">
             <AlertTitle>Внимание</AlertTitle>

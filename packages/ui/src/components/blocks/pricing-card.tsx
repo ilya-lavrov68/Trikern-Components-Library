@@ -121,11 +121,15 @@ const PricingCard = React.forwardRef<HTMLDivElement, PricingCardProps>(function 
                 >
                   {/* Признак включённости — не только цвет: цвет теряется
                       при дальтонизме и на печати, форма — нет. */}
+                  {/* Символ, а не цветная плашка: цвет теряется при
+                      дальтонизме и на печати, форма — нет. Но кружок
+                      вокруг галочки — декор, который ничего не сообщает;
+                      знак сам по себе читается, поэтому оставлен только он. */}
                   <span
                     aria-hidden
                     className={cn(
-                      "mt-0.5 grid size-4 shrink-0 place-items-center rounded-full text-nano font-bold",
-                      included ? "bg-primary/12 text-primary" : "bg-muted text-muted-foreground",
+                      "mt-0.5 w-4 shrink-0 text-nano font-bold",
+                      included ? "text-primary" : "text-muted-foreground",
                     )}
                   >
                     {included ? "✓" : "−"}

@@ -52,8 +52,8 @@ function TokenCard({ name, label }: { name: string; label: string }) {
       <div ref={ref} className="h-20" style={{ background: `var(${name})` }} />
       <div className="grid gap-0.5 bg-card p-2">
         <span className="text-micro font-medium">{label}</span>
-        <code className="text-[11px] text-muted-foreground">{name}</code>
-        <code className="text-[11px] text-muted-foreground">{value}</code>
+        <code className="text-nano text-muted-foreground">{name}</code>
+        <code className="text-nano text-muted-foreground">{value}</code>
       </div>
     </div>
   )
@@ -105,8 +105,8 @@ export default function TokensPage() {
               />
               <div className="text-center">
                 <div className="font-mono text-micro font-medium">{name}</div>
-                <div className="text-[11px] text-muted-foreground">{value}</div>
-                <div className="text-[11px] text-muted-foreground/70">{role}</div>
+                <div className="text-nano text-muted-foreground">{value}</div>
+                <div className="text-nano text-muted-foreground/70">{role}</div>
               </div>
             </div>
           ))}

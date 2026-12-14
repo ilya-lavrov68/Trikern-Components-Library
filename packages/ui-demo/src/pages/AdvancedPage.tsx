@@ -1,4 +1,5 @@
 import * as React from "react"
+import { LayoutGrid, List } from "lucide-react"
 import {
   Combobox,
   Command,
@@ -236,10 +237,10 @@ export default function AdvancedPage() {
             <Separator />
             <ToggleGroup type="single" value={view} onValueChange={(v) => v && setView(v)}>
               <ToggleGroupItem value="grid" aria-label="Сетка">
-                ▦
+                <LayoutGrid aria-hidden />
               </ToggleGroupItem>
               <ToggleGroupItem value="list" aria-label="Список">
-                ☰
+                <List aria-hidden />
               </ToggleGroupItem>
             </ToggleGroup>
             <span className="font-mono text-micro text-muted-foreground">view: {view}</span>

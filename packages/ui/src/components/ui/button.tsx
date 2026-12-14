@@ -200,7 +200,7 @@ function Button({
           {loading ? (
             <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden />
           ) : showSuccess ? (
-            <Check className="animate-in zoom-in-50 duration-[var(--motion-fast)]" aria-hidden />
+            <Check className="animate-in zoom-in-50 duration-[var(--motion-fast)] motion-reduce:animate-none" aria-hidden />
           ) : (
             leftIcon
           )}

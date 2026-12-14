@@ -67,7 +67,7 @@ export default function TypographyPage() {
               <code className="min-w-[7.5rem] font-mono text-nano text-muted-foreground">
                 {r.role}
               </code>
-              <span className={`${r.cls} text-2xl`}>{r.family}</span>
+              <span className={`${r.cls} text-h2`}>{r.family}</span>
               <span className="text-base text-muted-foreground">{r.note}</span>
             </div>
           ))}

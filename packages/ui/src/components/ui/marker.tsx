@@ -20,8 +20,8 @@ const markerVariants = cva("inline-flex items-center gap-1.5 text-micro font-med
   variants: {
     variant: {
       default: "text-muted-foreground",
-      success: "text-emerald-600 dark:text-emerald-400",
-      warning: "text-amber-600 dark:text-amber-400",
+      success: "text-success",
+      warning: "text-warning",
       danger: "text-destructive",
       info: "text-primary",
     },
@@ -33,8 +33,8 @@ const dotVariants = cva("size-1.5 rounded-full", {
   variants: {
     variant: {
       default: "bg-muted-foreground",
-      success: "bg-emerald-500",
-      warning: "bg-amber-500",
+      success: "bg-success",
+      warning: "bg-warning",
       danger: "bg-destructive",
       info: "bg-primary",
     },

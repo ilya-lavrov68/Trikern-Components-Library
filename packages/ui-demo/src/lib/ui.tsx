@@ -33,7 +33,7 @@ export function PageHeader({
   return (
     <header className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
       <div>
-        <h1 className="font-heading text-3xl font-extrabold tracking-tight md:text-4xl">{title}</h1>
+        <h1 className="font-heading text-h1 font-extrabold tracking-tight md:text-display">{title}</h1>
         <p className="mt-1 text-base text-muted-foreground">{hint}</p>
       </div>
       {right}
