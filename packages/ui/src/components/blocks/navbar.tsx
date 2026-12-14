@@ -1,13 +1,24 @@
 import * as React from "react"
+import { Menu } from "lucide-react"
 
 import { cn } from "../../lib/utils"
+import { Button } from "../ui/button"
+import { Separator } from "../ui/separator"
+import {
+  Sheet,
+  SheetBody,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "../ui/sheet"
 
 /**
  * Navbar — шапка страницы.
  *
  * Материал — тот же, что у шапки X: стекло, а не «фон с прозрачностью».
- * Кромка снизу — 2px приглушённого серого, потому что тонкая линия на
- * размытом фоне читается как рамка, а не как край стекла.
+ * Кромка — 1px приглушённого серого: невидимость края задаётся цветом, а
+ * не толщиной линии. Утолщение кромки читается как рамка.
  *
  * ── Почему sticky, а не fixed ────────────────────────────────────────────
  *
@@ -17,20 +28,33 @@ import { cn } from "../../lib/utils"
  *
  * ── Что можно менять, не ломая соседей ───────────────────────────────────
  *
- * left / right / center — слоты, а не наборы пропсов под логотип и ссылки.
+ * left / center / right — слоты, а не наборы пропсов под логотип и ссылки.
  * Блок не знает, что такое «логотип»: он держит три зоны и раскладывает их.
  * Меняешь пункты меню — не трогаешь разметку; убираешь центр — правая зона
  * прижимается к краю.
+ *
+ * ── Мобильное меню ───────────────────────────────────────────────────────
+ *
+ * Это Sheet, а не раскрывающийся div: панель выезжает поверх страницы,
+ * ловит фокус, закрывается по Escape и возвращает фокус на кнопку. Раньше
+ * меню было <div> внутри шапки — оно толкало контент вниз и не удерживало
+ * фокус, то есть вело себя не как оверлей, которым является.
  */
-interface NavbarProps extends React.HTMLAttributes<HTMLElement> {
+interface NavbarItem {
+  label: string
+  href: string
+  current?: boolean
+}
+
+interface NavbarProps extends React.ComponentProps<"header"> {
   /** Слева: логотип и название. */
   left?: React.ReactNode
   /** По центру: навигация. На узком экране скрывается — для неё есть sheet. */
   center?: React.ReactNode
   /** Справа: действия, вход, тема. */
   right?: React.ReactNode
-  /** Пункты для мобильного меню: рендерятся в раскрывающейся панели. */
-  items?: Array<{ label: string; href: string; current?: boolean }>
+  /** Пункты для мобильного меню. */
+  items?: NavbarItem[]
   /** Прилипает к верху. Выключить — если шапка нужна только в потоке. */
   sticky?: boolean
   /**
@@ -38,14 +62,25 @@ interface NavbarProps extends React.HTMLAttributes<HTMLElement> {
    * на градиенте размытие не читается, а кромка спорит с композицией.
    */
   transparent?: boolean
+  /** Заголовок мобильной панели. По умолчанию — скрыт от глаз, но не от скринридера. */
+  menuLabel?: string
 }
 
 const Navbar = React.forwardRef<HTMLElement, NavbarProps>(function Navbar(
-  { className, left, center, right, items, sticky = true, transparent = false, ...props },
+  {
+    className,
+    left,
+    center,
+    right,
+    items,
+    sticky = true,
+    transparent = false,
+    menuLabel = "Меню",
+    ...props
+  },
   ref,
 ) {
-  const [open, setOpen] = React.useState(false)
-  const panelId = React.useId()
+  const hasMenu = Boolean(items && items.length > 0)
 
   return (
     <header
@@ -76,72 +111,45 @@ const Navbar = React.forwardRef<HTMLElement, NavbarProps>(function Navbar(
 
         <div data-slot="navbar-right" className="ml-auto flex items-center gap-2">
           {right}
-          {items && items.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setOpen((v) => !v)}
-              aria-expanded={open}
-              aria-controls={panelId}
-              aria-label={open ? "Закрыть меню" : "Открыть меню"}
-              className={cn(
-                "grid size-9 cursor-pointer place-items-center rounded-[var(--radius-control)]",
-                "border border-border text-foreground md:hidden",
-                "transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
-                "hover:bg-[color-mix(in_oklab,var(--muted)_70%,transparent)]",
-                "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/45",
-              )}
-            >
-              {/* Две полоски вместо иконки: 12px ширины, поворот на 45°
-                  превращает их в крестик без подмены SVG. */}
-              <span aria-hidden className="relative block h-3 w-3.5">
-                <span
-                  className={cn(
-                    "absolute left-0 block h-0.5 w-full rounded-full bg-current",
-                    "transition-transform duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
-                    open ? "top-1.5 rotate-45" : "top-0.5",
-                  )}
-                />
-                <span
-                  className={cn(
-                    "absolute left-0 block h-0.5 w-full rounded-full bg-current",
-                    "transition-transform duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
-                    open ? "top-1.5 -rotate-45" : "top-2.5",
-                  )}
-                />
-              </span>
-            </button>
+          {hasMenu && (
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon" className="size-9 md:hidden" aria-label="Открыть меню">
+                  <Menu />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" size="compact">
+                <SheetHeader>
+                  <SheetTitle>{menuLabel}</SheetTitle>
+                </SheetHeader>
+                <SheetBody>
+                  <nav aria-label="Мобильная навигация" className="flex flex-col">
+                    {items!.map((item, index) => (
+                      <React.Fragment key={item.href}>
+                        {index > 0 && <Separator />}
+                        <a
+                          href={item.href}
+                          aria-current={item.current ? "page" : undefined}
+                          className={cn(
+                            "flex h-11 items-center rounded-[var(--radius-control)] px-3",
+                            "font-ui text-base font-medium",
+                            "transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
+                            "hover:bg-muted",
+                            "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/45",
+                            item.current ? "text-foreground" : "text-muted-foreground",
+                          )}
+                        >
+                          {item.label}
+                        </a>
+                      </React.Fragment>
+                    ))}
+                  </nav>
+                </SheetBody>
+              </SheetContent>
+            </Sheet>
           )}
         </div>
       </div>
-
-      {items && items.length > 0 && (
-        <div
-          id={panelId}
-          data-slot="navbar-panel"
-          hidden={!open}
-          className="border-t border-border px-5 pb-4 pt-2 md:hidden"
-        >
-          <nav aria-label="Мобильная навигация" className="flex flex-col">
-            {items.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                aria-current={item.current ? "page" : undefined}
-                className={cn(
-                  "flex h-11 items-center rounded-[var(--radius-control)] px-3",
-                  "font-ui text-base font-medium",
-                  "transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
-                  "hover:bg-[color-mix(in_oklab,var(--muted)_70%,transparent)]",
-                  "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/45",
-                  item.current ? "text-foreground" : "text-muted-foreground",
-                )}
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
-        </div>
-      )}
     </header>
   )
 })
@@ -169,7 +177,7 @@ function NavLink({ className, current, ...props }: NavLinkProps) {
         "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/45",
         current
           ? "text-foreground after:absolute after:inset-x-3 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-primary"
-          : "text-muted-foreground hover:text-foreground hover:bg-[color-mix(in_oklab,var(--muted)_60%,transparent)]",
+          : "text-muted-foreground hover:bg-muted hover:text-foreground",
         className,
       )}
       {...props}
@@ -178,4 +186,4 @@ function NavLink({ className, current, ...props }: NavLinkProps) {
 }
 
 export { Navbar, NavLink }
-export type { NavbarProps, NavLinkProps }
+export type { NavbarProps, NavbarItem, NavLinkProps }

@@ -1,6 +1,7 @@
 import * as React from "react"
 
 import { cn } from "../../lib/utils"
+import { Badge } from "../ui/badge"
 
 /**
  * Hero — первый экран.
@@ -11,11 +12,13 @@ import { cn } from "../../lib/utils"
  * второй по важности, а не «на всякий случай»: две равные кнопки делят
  * внимание пополам, и hero перестаёт вести куда-либо.
  *
- * ── Почему содержимое пропсами ───────────────────────────────────────────
+ * ── Слоты, а не пропсы под каждый элемент ────────────────────────────────
  *
- * Блок копируют под свою страницу. Пропсы оставляют менять данные
- * (заголовок, кнопки, картинку), не трогая разметку: если поправить
- * отступы в одном месте, это не разойдётся с десятью копиями.
+ * title / description / actions / media — готовые узлы. Блок не решает, что
+ * такое кнопка: он держит ритм и раскладку, а вызывающий кладёт в слоты
+ * Button и Badge из этой же библиотеки. Так hero подчиняется тем же
+ * правилам кромки и радиуса, что и остальная страница, и не отращивает
+ * собственную мини-систему из span'ов.
  *
  * ── media ────────────────────────────────────────────────────────────────
  *
@@ -42,26 +45,18 @@ const Hero = React.forwardRef<HTMLElement, HeroProps>(function Hero(
   { className, eyebrow, title, description, actions, media, note, layout = "centered", children, ...props },
   ref,
 ) {
+  const centered = layout === "centered"
+
   const copy = (
     <div
       data-slot="hero-copy"
-      className={cn(
-        "flex flex-col gap-5",
-        layout === "centered" ? "items-center text-center" : "items-start",
-      )}
+      className={cn("flex flex-col gap-5", centered ? "items-center text-center" : "items-start")}
     >
       {eyebrow && (
-        <span
-          data-slot="hero-eyebrow"
-          className={cn(
-            "inline-flex items-center gap-2 rounded-[var(--radius-pill)]",
-            "border border-border bg-card px-3 py-1",
-            "font-ui text-micro font-medium text-muted-foreground",
-          )}
-        >
+        <Badge data-slot="hero-eyebrow" variant="outline" className="gap-2 bg-card py-1">
           <span aria-hidden className="size-1.5 rounded-full bg-primary" />
           {eyebrow}
-        </span>
+        </Badge>
       )}
 
       <h1
@@ -69,7 +64,7 @@ const Hero = React.forwardRef<HTMLElement, HeroProps>(function Hero(
         className={cn(
           "font-heading text-h1 font-extrabold tracking-tight text-balance text-foreground",
           "md:text-display",
-          layout === "centered" && "max-w-3xl",
+          centered && "max-w-3xl",
         )}
       >
         {title}
@@ -78,17 +73,14 @@ const Hero = React.forwardRef<HTMLElement, HeroProps>(function Hero(
       {description && (
         <p
           data-slot="hero-description"
-          className={cn("text-lead text-muted-foreground text-pretty", layout === "centered" && "max-w-2xl")}
+          className={cn("text-lead text-muted-foreground text-pretty", centered && "max-w-2xl")}
         >
           {description}
         </p>
       )}
 
       {actions && (
-        <div
-          data-slot="hero-actions"
-          className="mt-1 flex flex-wrap items-center justify-center gap-3"
-        >
+        <div data-slot="hero-actions" className="mt-1 flex flex-wrap items-center justify-center gap-3">
           {actions}
         </div>
       )}
@@ -98,6 +90,18 @@ const Hero = React.forwardRef<HTMLElement, HeroProps>(function Hero(
           {note}
         </p>
       )}
+    </div>
+  )
+
+  const mediaSlot = media && (
+    <div
+      data-slot="hero-media"
+      className={cn(
+        "overflow-hidden rounded-[var(--radius-panel)] border border-border bg-card",
+        centered && "w-full",
+      )}
+    >
+      {media}
     </div>
   )
 
@@ -113,28 +117,12 @@ const Hero = React.forwardRef<HTMLElement, HeroProps>(function Hero(
         {layout === "split" ? (
           <div className="grid items-center gap-12 md:grid-cols-2 md:gap-16">
             {copy}
-            {media && (
-              <div
-                data-slot="hero-media"
-                className={cn(
-                  "overflow-hidden rounded-[var(--radius-panel)] border border-border bg-card",
-                )}
-              >
-                {media}
-              </div>
-            )}
+            {mediaSlot}
           </div>
         ) : (
           <div className="flex flex-col items-center gap-12">
             {copy}
-            {media && (
-              <div
-                data-slot="hero-media"
-                className="w-full overflow-hidden rounded-[var(--radius-panel)] border border-border bg-card"
-              >
-                {media}
-              </div>
-            )}
+            {mediaSlot}
           </div>
         )}
         {children}

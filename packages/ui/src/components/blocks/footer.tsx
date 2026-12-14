@@ -1,6 +1,7 @@
 import * as React from "react"
 
 import { cn } from "../../lib/utils"
+import { Separator } from "../ui/separator"
 
 /**
  * Footer — подвал страницы.
@@ -93,15 +94,18 @@ const Footer = React.forwardRef<HTMLElement, FooterProps>(function Footer(
         {children}
 
         {bottom && (
-          <div
-            data-slot="footer-bottom"
-            className={cn(
-              "mt-10 flex flex-col gap-3 pt-6 sm:flex-row sm:items-center sm:justify-between",
-              divider && "border-t border-border",
-            )}
-          >
-            {bottom}
-          </div>
+          <>
+            {/* Линия низа — Separator, а не border-t: она и есть граница
+                между навигацией и реквизитами, и семантически это
+                разделитель, а не кромка блока. */}
+            <Separator className={cn("mt-10", !divider && "opacity-60")} />
+            <div
+              data-slot="footer-bottom"
+              className="flex flex-col gap-3 pt-6 sm:flex-row sm:items-center sm:justify-between"
+            >
+              {bottom}
+            </div>
+          </>
         )}
       </div>
     </footer>

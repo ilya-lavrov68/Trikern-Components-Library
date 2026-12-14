@@ -1,6 +1,7 @@
 import * as React from "react"
 
 import { cn } from "../../lib/utils"
+import { SectionHeading } from "./section-heading"
 
 /**
  * Section — каркас страницы. Первый блок библиотеки и единственный,
@@ -95,60 +96,25 @@ const Section = React.forwardRef<HTMLElement, SectionProps>(function Section(
 ) {
   const centered = align === "center" && layout === "stack"
 
+  // Шапку рисует SectionHeading, а не копия его разметки: раньше здесь
+  // был свой <h2> со своими классами, и Section с SectionHeading в одном
+  // проекте давали два разных кегля при одинаковом смысле.
   const header = (
-    <header
+    <SectionHeading
       data-slot="section-header"
+      eyebrow={eyebrow}
+      title={title}
+      description={description}
+      actions={actions}
+      align={centered ? "center" : "start"}
       className={cn(
-        "flex gap-x-8 gap-y-4",
+        layout === "aside" && "lg:w-80 lg:shrink-0",
         // aside: шапка — левая колонка на широком экране, строка сверху
         // на узком. Так читается длинная секция, где описание объясняет
         // то, что справа, а не предваряет его.
-        layout === "aside"
-          ? "flex-col lg:w-80 lg:shrink-0"
-          : centered
-            ? "flex-col items-center text-center"
-            : "flex-col sm:flex-row sm:items-end sm:justify-between",
+        layout === "stack" && !centered && "flex-col gap-x-8 sm:flex-row sm:items-end",
       )}
-    >
-      <div className={cn("flex flex-col gap-2", layout === "stack" && "min-w-0")}>
-        {eyebrow && (
-          <span
-            data-slot="section-eyebrow"
-            className="font-ui text-micro font-medium tracking-wider text-muted-foreground uppercase"
-          >
-            {eyebrow}
-          </span>
-        )}
-        {title && (
-          <h2
-            data-slot="section-title"
-            className="font-heading text-h2 font-extrabold tracking-tight text-balance text-foreground"
-          >
-            {title}
-          </h2>
-        )}
-        {description && (
-          <p
-            data-slot="section-description"
-            className={cn("text-lead text-muted-foreground", layout === "stack" && "max-w-2xl")}
-          >
-            {description}
-          </p>
-        )}
-      </div>
-
-      {actions && (
-        <div
-          data-slot="section-actions"
-          className={cn(
-            "flex flex-wrap items-center gap-3",
-            layout === "stack" && !centered && "sm:shrink-0",
-          )}
-        >
-          {actions}
-        </div>
-      )}
-    </header>
+    />
   )
 
   const hasHeader = Boolean(eyebrow || title || description || actions)

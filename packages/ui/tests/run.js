@@ -1092,9 +1092,14 @@ test('Navbar — стекло и sticky, а не fixed', () => {
   assert(/surface-glass-bar/.test(code), 'шапка не на стекле')
   assert(/sticky/.test(code), 'шапка не sticky')
   assert(!/\bfixed\b/.test(code), 'sticky, а не fixed: fixed вынимает из потока')
-  // Мобильное меню — кнопка с состоянием, а не div по клику.
-  assert(/aria-expanded=/.test(code), 'у кнопки меню нет aria-expanded')
-  assert(/aria-controls=/.test(code), 'у кнопки меню нет aria-controls')
+  // Мобильное меню — оверлей, а не div, который толкает контент.
+  // aria-expanded/aria-controls ставит сам Radix на триггер Sheet:
+  // в исходнике этих атрибутов нет, и требовать их текстом — значит
+  // заставлять писать их руками поверх Dialog, то есть дублировать
+  // поведение примитива. Проверяем, что меню действительно Sheet.
+  assert(/<Sheet\b/.test(code), 'мобильное меню не на Sheet')
+  assert(/SheetTrigger/.test(code) && /SheetContent/.test(code), 'нет триггера/содержимого Sheet')
+  assert(/SheetTitle/.test(code), 'у панели нет SheetTitle: скринридер не назовёт диалог')
   assert(/aria-current=/.test(code), 'текущий пункт не помечен aria-current')
 })
 
@@ -1112,7 +1117,9 @@ test('PricingCard: одинаковая высота и признак, а не 
 test('ProductCard: картинка держит сетку, вся карточка — одна цель', () => {
   const src = fs.readFileSync(path.join(BLOCKS, 'product-card.tsx'), 'utf8')
   const code = codeOf(src)
-  assert(/aspect-\[4\/3\]/.test(code), 'нет фиксированного соотношения сторон')
+  // Соотношение сторон задаёт AspectRatio (ratio={4/3}); допускаем и
+  // класс, если блок когда-нибудь вернётся к чистому CSS.
+  assert(/ratio=\{4 \/ 3\}|aspect-\[4\/3\]/.test(code), 'нет фиксированного соотношения сторон')
   assert(/object-cover/.test(code), 'картинка не обрезается по центру')
   // Карточка-ссылка должна иметь осмысленное имя: иначе скринридер читает URL.
   assert(/aria-label=/.test(code), 'у ссылки-карточки нет доступного имени')

@@ -70,7 +70,6 @@ const LogoCloud = React.forwardRef<HTMLDivElement, LogoCloudProps>(function Logo
           const content = (
             <span className="flex h-10 items-center justify-center">
               {item.src ? (
-                // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={item.src}
                   alt={item.name}
@@ -90,11 +89,13 @@ const LogoCloud = React.forwardRef<HTMLDivElement, LogoCloudProps>(function Logo
           return (
             <li key={item.name} className="flex justify-center">
               {item.href ? (
+                // Ссылка — сама плашка: цель нажатия 40px по высоте, а не
+                // строка текста, в которую трудно попасть пальцем.
                 <a
                   href={item.href}
                   aria-label={item.name}
                   className={cn(
-                    "rounded-[var(--radius-control)] text-muted-foreground",
+                    "rounded-[var(--radius-control)] px-2 text-muted-foreground",
                     "transition-[opacity,color] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
                     "opacity-60 hover:opacity-100 hover:text-foreground",
                     "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/45",
