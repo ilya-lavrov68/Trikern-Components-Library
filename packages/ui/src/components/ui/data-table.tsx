@@ -121,9 +121,9 @@ function DataTable<TData, TValue>({
                             // Раньше кнопка была 18px: в неё трудно попасть,
                             // а на тач-экране невозможно.
                             "inline-flex h-8 items-center gap-1 rounded-[var(--radius-micro)]",
-                            "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/45",
+                            "outline-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
                             header.column.getCanSort() &&
-                              "cursor-pointer select-none hover:text-foreground",
+                              "cursor-pointer select-none hover:text-foreground active:opacity-70",
                           )}
                           onClick={header.column.getToggleSortingHandler()}
                           // Имя включает колонку: три одинаковых

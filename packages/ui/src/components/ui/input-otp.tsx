@@ -58,7 +58,7 @@ function InputOTPSlot({
         // transition-all здесь не нужен: меняются только рамка и тень
         "relative flex size-9 items-center justify-center border-y border-r border-input text-base first:rounded-l-[var(--radius-input)] first:border-l last:rounded-r-[var(--radius-input)]",
         "transition-[color,border-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
-        "data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-[3px] data-[active=true]:ring-ring/45",
+        "data-[active=true]:z-10 data-[active=true]:border-ring data-[active=true]:ring-(length:--focus-ring-width) data-[active=true]:ring-(--focus-ring-color)",
         "aria-invalid:border-destructive aria-invalid:ring-destructive/20",
         className,
       )}
@@ -67,7 +67,7 @@ function InputOTPSlot({
       {char}
       {hasFakeCaret && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div className="h-4 w-px animate-caret-blink bg-foreground duration-[1.1s]" />
+          <div className="h-4 w-px animate-caret-blink bg-foreground duration-[1.1s] motion-reduce:animate-none" />
         </div>
       )}
     </div>

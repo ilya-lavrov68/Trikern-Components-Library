@@ -1,7 +1,9 @@
 import * as React from "react"
+import { ChevronDown } from "lucide-react"
 import {
   AspectRatio,
   Button,
+  cn,
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
@@ -135,7 +137,7 @@ export default function LayoutPage() {
             {PEOPLE.map((p) => (
               <Item key={p.name} variant="outline">
                 <ItemMedia variant="icon">
-                  <span className="text-[11px] font-semibold">{p.badge}</span>
+                  <span className="text-nano font-semibold">{p.badge}</span>
                 </ItemMedia>
                 <ItemContent>
                   <ItemTitle>{p.name}</ItemTitle>
@@ -158,7 +160,7 @@ export default function LayoutPage() {
                   {i > 0 && <ItemSeparator />}
                   <Item align="start" variant="default">
                     <ItemMedia variant="icon">
-                      <span className="text-[11px] font-semibold">{p.badge}</span>
+                      <span className="text-nano font-semibold">{p.badge}</span>
                     </ItemMedia>
                     <ItemContent>
                       <ItemTitle>{p.name}</ItemTitle>
@@ -222,7 +224,13 @@ export default function LayoutPage() {
           <CollapsibleTrigger asChild>
             <Button variant="outline" className="justify-between">
               Технические детали
-              <span className="text-micro text-muted-foreground">{open ? "▲" : "▼"}</span>
+              <ChevronDown
+                aria-hidden
+                className={cn(
+                  "size-4 text-muted-foreground motion-safe:transition-transform",
+                  open && "rotate-180",
+                )}
+              />
             </Button>
           </CollapsibleTrigger>
           <CollapsibleContent>

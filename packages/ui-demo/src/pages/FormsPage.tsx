@@ -89,14 +89,14 @@ export default function FormsPage() {
             ["underline", "подчёркивание"],
           ] as const).map(([v, hint]) => (
             <div key={v} className="grid gap-2">
-              <label htmlFor={`input-${v}`} className="font-mono text-nano uppercase tracking-wider text-muted-foreground">
+              <label htmlFor={`input-${v}`} className="font-mono text-nano text-muted-foreground">
                 {v} — {hint}
               </label>
               <Input id={`input-${v}`} variant={v} placeholder={`variant="${v}"`} />
             </div>
           ))}
           <div className="grid gap-2">
-            <label htmlFor="input-disabled" className="font-mono text-nano uppercase tracking-wider text-muted-foreground">
+            <label htmlFor="input-disabled" className="font-mono text-nano text-muted-foreground">
               disabled
             </label>
             <Input id="input-disabled" disabled placeholder="Поле недоступно" />

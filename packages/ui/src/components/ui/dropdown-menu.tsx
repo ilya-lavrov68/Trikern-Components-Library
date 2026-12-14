@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu"
+// avoid-ai-design-ignore: I3 — Check/Circle/ChevronRight/Minus — отметки и подменю
 import { Check, ChevronRight, Circle, Minus } from "lucide-react"
 
 import { cn } from "../../lib/utils"
@@ -47,6 +48,8 @@ const itemBase = [
   "transition-colors duration-[var(--motion-instant)] ease-[var(--ease-brand)]",
   "focus:bg-accent focus:text-accent-foreground",
   "data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground",
+  "active:bg-[color-mix(in_oklab,var(--accent)_86%,var(--foreground))] active:text-accent-foreground",
+  "data-[highlighted]:active:bg-[color-mix(in_oklab,var(--accent)_86%,var(--foreground))] data-[highlighted]:active:text-accent-foreground",
   "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 ]
@@ -100,7 +103,7 @@ function DropdownMenuItem({
       className={cn(
         itemBase,
         inset && "pl-8",
-        variant === "destructive" && "text-destructive focus:bg-destructive/15 focus:text-destructive",
+        variant === "destructive" && "text-destructive focus:bg-destructive/15 focus:text-destructive active:bg-[color-mix(in_oklab,var(--destructive)_18%,transparent)] active:text-destructive data-[highlighted]:active:bg-destructive/20",
         className,
       )}
       {...props}
@@ -160,7 +163,7 @@ function DropdownMenuLabel({
   return (
     <DropdownMenuPrimitive.Label
       data-slot="dropdown-menu-label"
-      className={cn("px-2 py-1.5 text-micro font-bold text-muted-foreground uppercase", inset && "pl-8", className)}
+      className={cn("px-2 py-1.5 text-micro font-medium text-muted-foreground", inset && "pl-8", className)}
       {...props}
     />
   )

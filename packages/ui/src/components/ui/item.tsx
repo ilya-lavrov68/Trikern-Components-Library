@@ -35,9 +35,9 @@ const itemVariants = cva(
   {
     variants: {
       variant: {
-        default: "hover:bg-muted/60",
-        outline: "border border-border hover:bg-muted/40",
-        muted: "bg-muted/50 hover:bg-muted/70",
+        default: "hover:bg-muted/60 active:bg-muted/80",
+        outline: "border border-border hover:bg-muted/40 active:bg-muted/60",
+        muted: "bg-muted/50 hover:bg-muted/70 active:bg-muted/90",
       },
       size: {
         sm: "px-2.5 py-2",

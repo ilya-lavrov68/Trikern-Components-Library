@@ -14,7 +14,7 @@ import { cn } from "../../lib/utils"
  * 1. Исходники дизайнера (`npm run logo:import`). SVG встраивается КАК ЕСТЬ,
  *    без перерисовки: геометрия, градиенты и обводки не меняются. Имя файла
  *    даёт имя варианта:
- *      WavidenceOriginal.svg → "original"
+ *      WavidenceOriginal.svg → "original"   avoid-ai-design-ignore: CP3
  *      Wavidence Black.svg   → "black"
  *      Wavidence White.svg   → "white"
  *

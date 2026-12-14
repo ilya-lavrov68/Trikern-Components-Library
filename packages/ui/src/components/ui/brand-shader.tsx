@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Hazeglow, parseConfig, type GradientConfig } from "hazeglow"
+import { Hazeglow, decodeConfig, parseConfig, type GradientConfig } from "hazeglow"
 
 import { cn } from "../../lib/utils"
 
@@ -9,18 +9,24 @@ import { cn } from "../../lib/utils"
  * BrandShader — градиентный фон бренда.
  *
  * **За шейдеры отвечает hazeglow, не мы.** Свой GLSL не пишем и не
- * поддерживаем: пакет `hazeglow` рисует на WebGL2, умеет grain, мягкое
- * движение и меш-градиенты, смешивает цвета в Oklab и стоит ~13 КБ.
- * Здесь — только обёртка: она переводит токены бренда в конфиг и держит
- * стабильный API (`intro`, `emphasize`), чтобы страницы не зависели от
- * деталей библиотеки.
+ * поддерживаем: пакет `hazeglow` рисует на WebGL2 по JSON-конфигу —
+ * форма, палитра, зерно и медленное движение, смешивание в Oklab, ~13 КБ.
+ * Здесь — только обёртка: она держит стабильный API (`intro`, `emphasize`),
+ * чтобы страницы не зависели от деталей библиотеки.
  *
- * Палитра берётся из CSS-переменных (hazeglow принимает `oklch()` и
- * `var(--token)`), поэтому фон автоматически следует за темой и не
- * содержит ни одного зашитого цвета.
+ * **Конфиг задаёт владелец в [генераторе hazeglow](https://hazeglow.dev/generator).**
+ * В коде он лежит как есть — share-строкой из ссылки `#c=…`, и
+ * разворачивается `decodeConfig` из самого пакета. Поля руками не пишутся
+ * (hazeglow: «pick a config, don't write one field by field»): нужен другой
+ * градиент — собрать в генераторе и заменить строку. Так же его можно
+ * открыть в генераторе обратно: `encodeConfig(конфиг)` возвращает ту же строку.
  *
- * Если WebGL2 недоступен — рисуем тот же градиент обычным CSS. Контент
- * никогда не оказывается на пустом фоне.
+ * Размер канваса, DPR, пауза вне экрана и `prefers-reduced-motion` — забота
+ * hazeglow (ResizeObserver + DPR ≤ 2 внутри пакета); обёртка в это не лезет.
+ *
+ * Если WebGL2 недоступен — рисуем приближение обычным CSS из токенов
+ * `--shader-*`. Токены совпадают с палитрой конфига, это проверяет тест.
+ * Контент никогда не оказывается на пустом фоне.
  */
 
 export interface BrandShaderHandle {
@@ -31,7 +37,7 @@ export interface BrandShaderHandle {
 }
 
 interface BrandShaderProps extends React.HTMLAttributes<HTMLDivElement> {
-  /** Интенсивность зерна 0..1. */
+  /** Интенсивность зерна 0..1 (по умолчанию — как в конфиге генератора). */
   grain?: number
   /** Скорость движения 0..2 (0 — статичная картинка). */
   speed?: number
@@ -43,40 +49,22 @@ interface BrandShaderProps extends React.HTMLAttributes<HTMLDivElement> {
   paused?: boolean
 }
 
-/** Базовый конфиг: мягкий меш в цветах бренда, без «каши». */
-const BRAND_CONFIG: GradientConfig = {
-  version: 1,
-  seed: 7,
-  shape: "mesh",
-  center: [0.5, 0.42],
-  size: [1, 1],
-  roundness: 0.7,
-  softness: 0.72,
-  rotation: 0,
-  rampDirection: 0.6,
-  angle: 118,
-  warp: 0.22,
-  warpScale: 1.1,
-  // Палитра — токены темы. Порядок задаёт направление: глубина → бренд →
-  // блик. Никаких случайных цветов: всё в одной холодной семье.
-  palette: ["var(--shader-deep)", "var(--primary)", "var(--shader-mid)", "var(--shader-highlight)"],
-  background: "var(--shader-deep)",
-  mesh: [],
-  grain: 0.42,
-  motion: "drift",
-  speed: 0.55,
-  loop: 0,
-  hover: 0,
-  hoverMode: "pull",
-  effect: "none",
-  effectSize: 8,
-  effectAmount: 0.5,
-}
+/**
+ * Share-строка из https://hazeglow.dev/generator#c=… — конфиг владельца:
+ * форма blob, палитра из шести цветов (от глубокого синего до розового),
+ * чёрный фон, зерно 0.312, drift, скорость 1. Это исходные данные, а не
+ * код: не править руками — только заменить строкой из генератора.
+ */
+const HAZEGLOW_SHARE =
+  "eyJ2ZXJzaW9uIjoxLCJzZWVkIjoxMDUwNzgxMDcwLCJzaGFwZSI6ImJsb2IiLCJjZW50ZXIiOlswLjQ5LDAuNTY1XSwic2l6ZSI6WzAuOTU1LDAuOTI4XSwicm91bmRuZXNzIjowLjM3OCwic29mdG5lc3MiOjAuNTU1LCJyb3RhdGlvbiI6MCwicmFtcERpcmVjdGlvbiI6MC45NzMsImFuZ2xlIjoyNzIsIndhcnAiOjAuMDI1LCJ3YXJwU2NhbGUiOjEuNTg4LCJwYWxldHRlIjpbIiMwNTBlN2EiLCIjMTIzMmUwIiwiIzJhNTJmMCIsIiM4ZjljZjQiLCIjNDc1NGZmIiwiI2U1OWNmNCJdLCJiYWNrZ3JvdW5kIjoiIzAwMDAwMCIsIm1lc2giOltdLCJncmFpbiI6MC4zMTIsIm1vdGlvbiI6ImRyaWZ0Iiwic3BlZWQiOjEsImxvb3AiOjAsImhvdmVyIjowLCJob3Zlck1vZGUiOiJwdXNoIiwiZWZmZWN0Ijoibm9uZSIsImVmZmVjdFNpemUiOjI0LCJlZmZlY3RBbW91bnQiOjAuNX0"
+
+/** Базовый конфиг: то, что развернулось из share-строки (parseConfig не бросает). */
+const BRAND_CONFIG: GradientConfig = parseConfig(decodeConfig(HAZEGLOW_SHARE))
 
 const BrandShader = React.forwardRef<BrandShaderHandle, BrandShaderProps>(function BrandShader(
   {
-    grain = 0.42,
-    speed = 0.55,
+    grain = BRAND_CONFIG.grain,
+    speed = BRAND_CONFIG.speed,
     background = false,
     introOnMount = true,
     paused = false,
@@ -89,48 +77,6 @@ const BrandShader = React.forwardRef<BrandShaderHandle, BrandShaderProps>(functi
   // Сколько раз конфиг пересоздавали — по нему перезапускаем canvas
   const [runId, setRunId] = React.useState(0)
   const [unsupported, setUnsupported] = React.useState(false)
-  const hostRef = React.useRef<HTMLDivElement>(null)
-
-  /**
-   * hazeglow читает размер из атрибутов `<canvas>`, а не из CSS, и сам их
-   * не обновляет. В результате канвас остаётся 300×150 — дефолт браузера —
-   * и растягивается стилями на всю секцию: градиент мутный, зерно крупное.
-   * Выставляем буфер по реальному размеру контейнера с учётом DPR и следим
-   * за ресайзом.
-   */
-  React.useEffect(() => {
-    const host = hostRef.current
-    if (!host || unsupported || paused) return
-
-    const fit = () => {
-      const canvas = host.querySelector("canvas")
-      if (!canvas) return
-      const rect = host.getBoundingClientRect()
-      if (rect.width < 1 || rect.height < 1) return
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      const w = Math.round(rect.width * dpr)
-      const h = Math.round(rect.height * dpr)
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w
-        canvas.height = h
-        // hazeglow слушает resize канваса — после смены буфера перерисовываем
-        canvas.dispatchEvent(new Event("resize"))
-      }
-    }
-
-    // Канвас может появиться позже (инициализация WebGL) или быть
-    // пересозданным — следим за поддеревом, а не за одним моментом.
-    fit()
-    const mo = new MutationObserver(fit)
-    mo.observe(host, { childList: true, subtree: true })
-    const ro = new ResizeObserver(fit)
-    ro.observe(host)
-    // Двойной кадр: hazeglow успевает создать контекст и выставить свои
-    // дефолтные 300×150 уже после первого тика.
-    const raf = requestAnimationFrame(() => requestAnimationFrame(fit))
-
-    return () => { mo.disconnect(); ro.disconnect(); cancelAnimationFrame(raf) }
-  }, [unsupported, paused, runId])
 
   const config = React.useMemo(
     () =>
@@ -156,20 +102,8 @@ const BrandShader = React.forwardRef<BrandShaderHandle, BrandShaderProps>(functi
   const [hasMounted, setHasMounted] = React.useState(!introOnMount)
   React.useEffect(() => setHasMounted(true), [])
 
-  const fallback = (
-    <div
-      className="absolute inset-0"
-      style={{
-        background:
-          "radial-gradient(120% 120% at 18% 4%, var(--shader-highlight) 0%, var(--shader-mid) 42%, var(--primary) 70%, var(--shader-deep) 100%)",
-      }}
-      aria-hidden
-    />
-  )
-
   return (
     <div
-      ref={hostRef}
       data-slot="brand-shader"
       data-background={background || undefined}
       className={cn(
@@ -181,7 +115,20 @@ const BrandShader = React.forwardRef<BrandShaderHandle, BrandShaderProps>(functi
       aria-hidden="true"
       {...props}
     >
-      {unsupported || paused ? fallback : null}
+      {unsupported || paused ? (
+        // Приближение градиента генератора: рампа почти линейная
+        // (rampDirection 0.973) вдоль угла 272°, от чёрного фона через
+        // палитру конфига к розовому блику. Форму blob и зерно CSS не
+        // повторяет — это только подстраховка без WebGL2.
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(to top, var(--shader-bg) 0%, var(--shader-1) 10%, var(--shader-2) 26%, var(--shader-3) 46%, var(--shader-4) 64%, var(--shader-5) 82%, var(--shader-6) 100%)",
+          }}
+          aria-hidden
+        />
+      ) : null}
       {!paused && hasMounted ? (
         <Hazeglow
           key={runId}

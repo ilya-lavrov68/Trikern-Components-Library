@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import * as CheckboxPrimitive from "@radix-ui/react-checkbox"
+// avoid-ai-design-ignore: I3 — Check/Minus — галочка и «частично» чекбокса
 import { Check, Minus } from "lucide-react"
 
 import { cn } from "../../lib/utils"
@@ -28,10 +29,12 @@ function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxP
         // Рамка темнеет под курсором: до клика видно, что с элементом
         // можно взаимодействовать.
         "hover:border-[color-mix(in_oklab,var(--input)_55%,var(--foreground))]",
+        "active:border-[color-mix(in_oklab,var(--input)_40%,var(--foreground))]",
+        "active:duration-[var(--motion-instant)]",
         // transition объявляется один раз: два списка свойств конкурируют,
         // и второй молча отменяет первый.
         "transition-[color,background-color,border-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
-        "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45",
+        "focus-visible:border-ring focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
         "disabled:cursor-not-allowed disabled:opacity-50",
         "aria-invalid:border-destructive aria-invalid:ring-destructive/25",
         "data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground",

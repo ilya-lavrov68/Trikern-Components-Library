@@ -43,6 +43,11 @@ jobs:
       - name: Tests (ui)
         run: npm test
 
+      # Сканер признаков ИИ из каталога avoid-ai-design (вендорен, MIT).
+      # Осознанные случаи помечены avoid-ai-design-ignore(-file) в коде.
+      - name: Scan for AI-design tells
+        run: npm run scan
+
       # dist пакета больше не коммитится: это артефакт сборки, он в
       # .gitignore. А витрина резолвит @trikern/ui через main/module/types —
       # то есть в dist. Без этой сборки падает и typecheck, и сборка витрины

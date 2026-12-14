@@ -70,7 +70,7 @@ function Toaster({ className, toastOptions, theme, ...props }: ToasterProps) {
         error: <CircleAlert className="size-4 text-destructive" />,
         warning: <TriangleAlert className="size-4 text-warning" />,
         info: <Info className="size-4 text-info" />,
-        loading: <Loader2 className="size-4 animate-spin" />,
+        loading: <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />,
       }}
       toastOptions={{
         // Стекло — единственная поверхность библиотеки с размытием.

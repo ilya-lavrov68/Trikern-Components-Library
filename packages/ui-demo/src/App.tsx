@@ -17,6 +17,8 @@ import AdvancedPage from "./pages/AdvancedPage"
 import AIPage from "./pages/AIPage"
 import ShowcasePage from "./pages/ShowcasePage"
 import BlocksPage from "./pages/BlocksPage"
+import { Moon, Sun } from "lucide-react"
+
 import { NAV, type PageId } from "./lib/nav"
 import { navigate, useHashRoute } from "./lib/ui"
 
@@ -90,7 +92,7 @@ export default function App() {
 
           <button onClick={() => navigate("home")} className="flex items-center gap-2.5">
             <BrandMark size={32} />
-            <span className="font-heading text-lg font-bold tracking-tight">Trikern UI</span>
+            <span className="font-heading text-h3 font-bold tracking-tight">Trikern UI</span>
           </button>
           <Badge variant="outline" className="ml-1 hidden font-mono sm:inline-flex">
             v0.1.0
@@ -103,7 +105,7 @@ export default function App() {
               aria-label={dark ? "Светлая тема" : "Тёмная тема"}
               onClick={() => setDark(!dark)}
             >
-              {dark ? "☀" : "☾"}
+              {dark ? <Sun aria-hidden /> : <Moon aria-hidden />}
             </Button>
             <a
               href="https://github.com/ilya-lavrov68/Trikern-Components-Library"
@@ -139,11 +141,11 @@ export default function App() {
                   "rounded-[var(--radius-control)] px-3 py-2 text-base transition-colors",
                   pageId === item.id
                     ? "bg-accent text-accent-foreground font-medium"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground active:bg-[color-mix(in_oklab,var(--muted)_86%,var(--foreground))] active:text-foreground",
                 )}
               >
                 <span className="block">{item.title}</span>
-                <span className="block text-[11px] opacity-70">{item.description}</span>
+                <span className="block text-nano opacity-70">{item.description}</span>
               </a>
             ))}
           </nav>
@@ -151,7 +153,7 @@ export default function App() {
           <Separator className="my-5" />
 
           <div className="rounded-[var(--radius-control)] border border-border bg-muted/40 p-3">
-            <p className="text-[11px] leading-relaxed text-muted-foreground">
+            <p className="text-nano leading-relaxed text-muted-foreground">
               Витрина на живом пакете <code className="font-mono">@trikern/ui</code>. Пакета пока нет в npm —
               установка тарболлом.
             </p>
@@ -170,8 +172,7 @@ export default function App() {
           <footer className="mt-14 flex flex-wrap items-center gap-3 border-t border-border pt-6 text-base text-muted-foreground">
             <BrandMark size={20} variant="white" />
             <span>© {new Date().getFullYear()} Trikern</span>
-            <span className="text-muted-foreground/60">·</span>
-            <a className="hover:text-foreground" href="https://github.com/ilya-lavrov68/Trikern-Components-Library">
+            <a className="hover:text-foreground active:text-foreground active:opacity-80" href="https://github.com/ilya-lavrov68/Trikern-Components-Library">
               Репозиторий
             </a>
             <span className="ml-auto font-mono text-micro">@trikern/ui v0.1.0</span>

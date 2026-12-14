@@ -1,4 +1,5 @@
 import * as React from "react"
+import { Mail } from "lucide-react"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -147,7 +148,7 @@ export default function ShowcasePage() {
                     <Badge variant="outline" className="mb-2">
                       слайд {i + 1}
                     </Badge>
-                    <p className="font-heading text-lg font-bold">{s.title}</p>
+                    <p className="font-heading text-base font-bold">{s.title}</p>
                     <p className="mt-1 text-base text-muted-foreground">{s.body}</p>
                   </div>
                 </div>
@@ -173,7 +174,9 @@ export default function ShowcasePage() {
         <div className="grid gap-4 rounded-[var(--radius-item)] border border-dashed">
           <Empty>
             <EmptyHeader>
-              <EmptyMedia variant="icon">✉</EmptyMedia>
+              <EmptyMedia variant="icon">
+                <Mail aria-hidden />
+              </EmptyMedia>
               <EmptyTitle>Пока ни одной задачи</EmptyTitle>
               <EmptyDescription>Создайте первую — она появится здесь.</EmptyDescription>
             </EmptyHeader>

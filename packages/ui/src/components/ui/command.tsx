@@ -122,6 +122,7 @@ function CommandItem({ className, ...props }: React.ComponentProps<typeof Comman
         // обязана быть мгновенной, иначе непонятно, что выбрано сейчас.
         "transition-colors duration-[var(--motion-instant)] ease-[var(--ease-brand)]",
         "data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground",
+        "active:bg-[color-mix(in_oklab,var(--accent)_86%,var(--foreground))] active:text-accent-foreground data-[selected=true]:active:bg-[color-mix(in_oklab,var(--accent)_86%,var(--foreground))]",
         "data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50",
         "[&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0",
         className,
@@ -132,7 +133,20 @@ function CommandItem({ className, ...props }: React.ComponentProps<typeof Comman
 }
 
 function CommandShortcut({ className, ...props }: React.ComponentProps<"span">) {
-  return <span data-slot="command-shortcut" className={cn("ml-auto font-mono text-micro tabular-nums text-muted-foreground", className)} {...props} />
+  return (
+    <span
+      data-slot="command-shortcut"
+      className={cn(
+        "ml-auto flex shrink-0 items-center gap-1 font-mono text-micro tabular-nums text-muted-foreground",
+        // Kbd внутри наследует размер строки и растягивается по высоте —
+        // клавиши становятся разной высоты в зависимости от текста рядом.
+        // Фиксируем: 20px, как в Kbd по умолчанию.
+        "[&_[data-slot=kbd]]:h-5 [&_[data-slot=kbd]]:min-w-5 [&_[data-slot=kbd]]:px-1",
+        className,
+      )}
+      {...props}
+    />
+  )
 }
 
 export {

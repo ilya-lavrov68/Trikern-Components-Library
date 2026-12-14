@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react"
 import {
   Breadcrumb,
   BreadcrumbEllipsis,
@@ -205,7 +206,8 @@ export default function NavigationPage() {
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-item)] border border-border px-4 py-3">
           <div className="flex items-center gap-3">
             <Button variant="ghost" size="sm" onClick={() => history.back()}>
-              ← Назад
+              <ArrowLeft aria-hidden />
+              Назад
             </Button>
             <Separator orientation="vertical" className="h-5" />
             <Breadcrumb>

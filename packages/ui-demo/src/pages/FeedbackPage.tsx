@@ -1,11 +1,11 @@
-import { Alert, AlertDescription, AlertTitle, Button, Separator, toast } from "@trikern/ui"
+import { Alert, AlertDescription, AlertTitle, Button, ErrorState, Separator, toast } from "@trikern/ui"
 
 import { Demo, PageHeader } from "../lib/ui"
 
 export default function FeedbackPage() {
   return (
     <div className="grid gap-8">
-      <PageHeader title="Отклик" hint="Alert — встроенные сообщения, Toast — всплывающие уведомления" />
+      <PageHeader title="Отклик" hint="Alert — встроенные сообщения, ErrorState — ошибка с причиной и действием, Toast — всплывающие уведомления" />
 
       <Demo title="Alert" note="5 вариантов" code={`<Alert variant="success"><AlertTitle>…</AlertTitle>…`}>
         <div className="grid gap-3">
@@ -19,7 +19,7 @@ export default function FeedbackPage() {
           </Alert>
           <Alert variant="success">
             <AlertTitle>Готово</AlertTitle>
-            <AlertDescription>Пакет установлен: 126 экспортов в ESM и CJS.</AlertDescription>
+            <AlertDescription>Пакет установлен: 333 экспорта в ESM и CJS.</AlertDescription>
           </Alert>
           <Alert variant="warning">
             <AlertTitle>Внимание</AlertTitle>
@@ -49,11 +49,37 @@ export default function FeedbackPage() {
         </div>
       </Demo>
 
+      <Demo
+        title="ErrorState"
+        note="что упало, почему, что делать — три поля обязательны"
+        code={`<ErrorState
+  title="Не удалось загрузить заказы"
+  description="Сервер не ответил за 10 секунд. Заказы не потеряны — попробуйте ещё раз."
+  action={<Button size="sm">Повторить</Button>}
+/>`}
+      >
+        <div className="grid max-w-xl gap-4">
+          <ErrorState
+            title="Не удалось загрузить заказы"
+            description="Сервер не ответил за 10 секунд. Заказы не потеряны — попробуйте ещё раз."
+            action={
+              <>
+                <Button size="sm">Повторить</Button>
+                <Button size="sm" variant="ghost">
+                  Написать в поддержку
+                </Button>
+              </>
+            }
+            detail="request_id: 7f3c-91a2"
+          />
+        </div>
+      </Demo>
+
       <Separator />
 
       <Demo
         title="Toast"
-        note="sonner · 4 вида + promise"
+        note="sonner: четыре вида и promise"
         code={`toast.success("Сохранено")\ntoast.promise(p, { loading, success, error })`}
       >
         <div className="flex flex-wrap gap-2">

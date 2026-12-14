@@ -56,7 +56,7 @@ export default function DataPage() {
         <div className="grid gap-6">
           {(["compact", "normal", "relaxed"] as const).map((d) => (
             <div key={d} className="grid gap-2">
-              <span className="font-mono text-nano uppercase tracking-wider text-muted-foreground">
+              <span className="font-mono text-nano text-muted-foreground">
                 density="{d}"
               </span>
               <Table density={d}>
@@ -80,7 +80,7 @@ export default function DataPage() {
             </div>
           ))}
           <div className="grid gap-2">
-            <span className="font-mono text-nano uppercase tracking-wider text-muted-foreground">
+            <span className="font-mono text-nano text-muted-foreground">
               stickyHeader — прокрутите внутри
             </span>
             <Table
@@ -220,7 +220,7 @@ export default function DataPage() {
           <Accordion type="single" collapsible defaultValue="a1">
             <AccordionItem value="a1">
               <AccordionTrigger>Что внутри пакета?</AccordionTrigger>
-              <AccordionContent>31 компонент, токены, логотип и градиентный фон на hazeglow.</AccordionContent>
+              <AccordionContent>71 компонент, 9 блоков, токены, логотип и градиентный фон на hazeglow.</AccordionContent>
             </AccordionItem>
             <AccordionItem value="a2">
               <AccordionTrigger>Какие форматы сборки?</AccordionTrigger>
@@ -253,7 +253,7 @@ export default function DataPage() {
             </TabsContent>
             <TabsContent value="props">
               <p className="pt-2 text-base text-muted-foreground">
-                <code className="font-mono text-micro">variant</code>: default · secondary · outline · ghost · link · destructive
+                <code className="font-mono text-micro">variant</code>: default, secondary, outline, ghost, link, destructive
               </p>
             </TabsContent>
           </Tabs>

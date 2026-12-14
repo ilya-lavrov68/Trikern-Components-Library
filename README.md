@@ -5,14 +5,15 @@
 
 **Дизайн-система на React + Tailwind. Написана руками, под один бренд.**
 
-[![Компоненты](https://img.shields.io/badge/компонентов-70-1957FB?style=flat-square)](packages/ui)
+[![Компоненты](https://img.shields.io/badge/компонентов-71-1957FB?style=flat-square)](packages/ui)
 [![Блоки](https://img.shields.io/badge/блоков-9-1957FB?style=flat-square)](packages/ui/src/components/blocks)
-[![Тесты](https://img.shields.io/badge/тесты-75%2F75-4ADE80?style=flat-square)](packages/ui/tests/run.js)
+[![Тесты](https://img.shields.io/badge/тесты-88%2F88-4ADE80?style=flat-square)](packages/ui/tests/run.js)
 [![Лицензия](https://img.shields.io/badge/лицензия-MIT-8EADFF?style=flat-square)](LICENSE)
 
-[**Витрина компонентов**](https://ilya-lavrov68.github.io/Trikern-Components-Library/) ·
-[Пакет](packages/ui) ·
-[Для агентов](AGENTS.md)
+[**Витрина компонентов**](https://ilya-lavrov68.github.io/Trikern-Components-Library/),
+[Пакет](packages/ui),
+[Для агентов](AGENTS.md),
+[DESIGN.md](DESIGN.md)
 
 </div>
 
@@ -120,7 +121,7 @@ Radix, скроллбары брендовые тонкие.
 
 | Пакет | Что это |
 |---|---|
-| <img src="site/assets/favicon.svg" width="20" align="top" /> **[`@trikern/ui`](packages/ui)** | Библиотека: 70 компонентов и 9 блоков, токены, логотип, градиентный фон |
+| <img src="site/assets/favicon.svg" width="20" align="top" /> **[`@trikern/ui`](packages/ui)** | Библиотека: 71 компонент и 9 блоков, токены, логотип, градиентный фон |
 | [`@trikern/ui-demo`](packages/ui-demo) | Витрина → GitHub Pages |
 
 ```
@@ -178,41 +179,36 @@ CSS-переменные. Тёмная тема включается класс�
 
 ### Компоненты
 
-**База** — Button · Badge · Input · Textarea · Label · Field · Choice ·
-ChoiceGroup · Card (+7 частей) · Typography · ColorPalette
+**База** — Button, Badge, Input, Textarea, Label, Field, Choice, ChoiceGroup, Card (+7 частей), Typography, ColorPalette
 
-**Бренд** — BrandMark · BrandShader · BrandSection
+**Бренд** — BrandMark, BrandShader, BrandSection
 
-**Данные** — Table (+10 частей) · DataTable · Progress · Avatar · Skeleton ·
-Separator · Accordion · Tabs · Chart
+**Данные** — Table (+10 частей), DataTable, Progress, Avatar, Skeleton, Separator, Accordion, Tabs, Chart
 
-**Формы** — Select · Combobox · Checkbox · Switch · RadioGroup · Slider ·
-InputOTP · Calendar · DatePicker · Toggle · ToggleGroup · ButtonGroup
+**Формы** — Select, Combobox, Checkbox, Switch, RadioGroup, Slider, InputOTP, Calendar, DatePicker, Toggle, ToggleGroup, ButtonGroup
 
-**Оверлеи** — Dialog · AlertDialog · Sheet · Drawer · DropdownMenu ·
-ContextMenu · Menubar · Popover · Tooltip · HoverCard · NavigationMenu ·
-Command · Toast · Toaster
+**Оверлеи** — Dialog, AlertDialog, Sheet, Drawer, DropdownMenu, ContextMenu, Menubar, Popover, Tooltip, HoverCard, NavigationMenu, Command, Toast, Toaster
 
-**Отклик** — Alert (+3 части) · Spinner · Empty
+**Отклик** — Alert (+3 части), Spinner, Empty
 
-**Компоновка** — Sidebar · Item · ResizablePanelGroup · ScrollArea ·
-Collapsible · AspectRatio · Breadcrumb · Pagination · Kbd
+**Компоновка** — Sidebar, Item, ResizablePanelGroup, ScrollArea, Collapsible, AspectRatio, Breadcrumb, Pagination, Kbd
 
-**Код и ИИ** — CodeBlock · Message · Bubble · MessageScroller · Attachment ·
-Marker · Questionnaire · Trace · Carousel
+**Код и ИИ** — CodeBlock, Message, Bubble, MessageScroller, Attachment, Marker, Questionnaire, Trace, Carousel
 
-**Утилиты** — `cn` · `tokens` · варианты (`buttonVariants`, …)
+**Утилиты** — `cn`, `tokens`, варианты (`buttonVariants`, …)
 
 Каждый компонент — на [витрине](https://ilya-lavrov68.github.io/Trikern-Components-Library/)
 с живым примером и кодом.
 
 ### Блоки
 
-Секции страниц. Контракт один: **пропсы вместо разметки** — блок копируют
-целиком и меняют в нём данные, а не классы.
+Секции страниц. Контракт один: **блок — это раскладка и данные, а не
+поверхность**. Кромку, радиус, фон, метки и панели дают примитивы (`Card`,
+`Badge`, `Sheet`, `Separator`), а блок отвечает за композицию и слоты
+(`actions`, `media`, `left/center/right`). Разбор расхождений с shadcn и
+правила для новых блоков — в [packages/ui/BLOCKS.md](packages/ui/BLOCKS.md).
 
-`Section` · `SectionHeading` · `Navbar` · `Hero` · `LogoCloud` ·
-`PricingCard` · `PricingGrid` · `ProductCard` · `CTA` · `Footer`
+`Section`, `SectionHeading`, `Navbar`, `Hero`, `LogoCloud`, `PricingCard`, `PricingGrid`, `ProductCard`, `CTA`, `Footer`
 
 **Вертикальный ритм держит `Section`.** Отступы заданы padding, а не margin:
 у margin соседних блоков поля схлопываются, и два блока по 48px дают на
@@ -232,7 +228,12 @@ Marker · Questionnaire · Trace · Carousel
 
 **За шейдеры отвечает [`hazeglow`](https://github.com/hazeglow/hazeglow), не мы.**
 Свой GLSL не пишем и не поддерживаем. `hazeglow` — WebGL2-рендерер
-меш-градиентов с зерном и мягким движением, ~13 КБ, смешивает цвета в Oklab.
+градиентных фонов с зерном и мягким движением, ~13 КБ, смешивает цвета в Oklab.
+
+**Конфиг градиента собирается в [генераторе hazeglow](https://hazeglow.dev/generator)**,
+а не пишется руками: в `brand-shader.tsx` лежит share-строка из ссылки `#c=…`
+и разворачивается `decodeConfig` из пакета. Другой градиент — собрать в
+генераторе и заменить строку.
 
 `BrandShader` — тонкая обёртка, чтобы страницы не зависели от деталей пакета:
 
@@ -242,10 +243,10 @@ Marker · Questionnaire · Trace · Carousel
 <BrandShader grain={0.3} speed={0.4} />
 ```
 
-Палитра берётся из токенов темы (`--primary`, `--shader-*`), поэтому фон сам
-следует за светлой и тёмной темой и не содержит зашитых цветов. Если WebGL2
-недоступен или устройство рисует программно, обёртка показывает тот же
-градиент обычным CSS — контент никогда не остаётся на пустом фоне.
+Если WebGL2 недоступен или устройство рисует программно, обёртка показывает
+приближение градиента обычным CSS из токенов `--shader-*` (они совпадают с
+палитрой конфига, это проверяет тест) — контент никогда не остаётся на
+пустом фоне.
 
 ---
 
@@ -253,7 +254,8 @@ Marker · Questionnaire · Trace · Carousel
 
 ```bash
 npm run build        # packages/ui: tsc (esm + cjs) + dist/styles.css
-npm test             # 75 инвариантов исходников
+npm test             # 88 инвариантов исходников
+npm run scan         # сканер признаков ИИ (avoid-ai-design, вендорен)
 npm run demo         # витрина на :5173 — требует npm run build до запуска
 npm run typecheck    # ui + ui-demo
 npm run demo:build   # сборка витрины в packages/ui-demo/dist
@@ -296,13 +298,14 @@ npm run demo:build   # сборка витрины в packages/ui-demo/dist
 ```
 packages/
 ├─ ui/                          @trikern/ui — библиотека
-│  ├─ src/components/ui/        70 компонентов, исходник правится руками
+│  ├─ src/components/ui/        71 компонент, исходник правится руками
 │  ├─ src/components/blocks/    9 блоков страниц
 │  ├─ src/styles.css            токены: цвет, радиусы, движение, прокрутка
 │  ├─ brand/trikern.json        справка по бренду (не конфиг генератора)
-│  ├─ tests/run.js              75 тестов инвариантов
+│  ├─ tests/run.js              88 тестов инвариантов
 │  └─ dist/                     сборка, НЕ коммитится (npm run build)
 ├─ ui-demo/                     витрина → GitHub Pages
+DESIGN.md                       контракт токенов для агентов (lint: @google/design.md)
 scripts/
 ├─ import-logo.js               SVG дизайнера → logo-data.ts
 └─ finalize-dist.js             пост-обработка dist (стили, ESM-расширения)
@@ -315,6 +318,6 @@ site/assets/                    логотип и фавикон
 
 <img src="site/assets/logo-white.svg" alt="" width="28" height="28" />
 
-**MIT** · Сделано в Trikern
+**MIT**. Сделано в Trikern
 
 </div>

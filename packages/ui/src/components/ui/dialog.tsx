@@ -138,7 +138,7 @@ function DialogContent({
             className={cn(
               "absolute top-5 right-5 inline-flex size-8 items-center justify-center rounded-full text-muted-foreground outline-none",
               "transition-[color,background-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
-              "hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/45",
+              "hover:bg-accent hover:text-foreground active:bg-[color-mix(in_oklab,var(--accent)_86%,var(--foreground))] active:text-foreground active:duration-[var(--motion-instant)] focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
               "disabled:pointer-events-none [&_svg]:size-4",
             )}
           >

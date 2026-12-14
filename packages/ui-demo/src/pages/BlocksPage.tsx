@@ -46,15 +46,24 @@ function Logo({ name }: { name: string }) {
 
 export default function BlocksPage() {
   return (
-    <>
+    <div className="grid gap-8">
       <PageHeader
         title="Блоки"
-        hint="Секции страниц: пропсы вместо разметки, ритм держит Section"
+        hint="Секции страниц: слоты для содержимого, ритм держит Section"
       />
+
+      {/* Каталог L9 (cookie-cutter section order) называет порядок
+          «hero → логотипы → тарифы → CTA → футер» признаком шаблона.
+          Здесь этот порядок собран намеренно — как полигон, где видно
+          ритм блоков вместе; это не лендинг продукта. */}
+      <p className="rounded-[var(--radius-item)] border border-dashed border-border bg-muted/40 px-4 py-3 text-base text-muted-foreground">
+        Это <strong className="font-semibold text-foreground">полигон</strong>, а не лендинг: страница собрана из всех
+        девяти блоков подряд, чтобы проверить их ритм. Тексты — демо-данные.
+      </p>
 
       <Demo
         title="Страница из блоков"
-        note="Hero → LogoCloud → PricingGrid → CTA → Footer, собрано целиком"
+        note="Hero, LogoCloud, PricingGrid, CTA и Footer на одной странице"
         className="mb-8"
       >
         <div className="-mx-6 -my-8 overflow-hidden rounded-[var(--radius-item)] border border-border">
@@ -79,30 +88,29 @@ export default function BlocksPage() {
             right={
               <>
                 <Button variant="ghost" size="sm">
-                  Войти
+                  Документация
                 </Button>
-                <Button size="sm">Начать</Button>
+                <Button size="sm">Открыть витрину</Button>
               </>
             }
             items={NAV_ITEMS}
           />
 
           <Hero
-            eyebrow="Вышла версия 2.0"
             title="Компоненты, которые знают своё состояние"
             description="Библиотека Trikern: токены бренда, стекло, доступность и движение по шкале — без сборки из десятка кусков."
             actions={
               <>
-                <Button>Начать бесплатно</Button>
-                <Button variant="outline">Документация</Button>
+                <Button>Открыть витрину</Button>
+                <Button variant="outline">Скопировать блок</Button>
               </>
             }
-            note="Без карты. Отмена в один клик."
+            note="9 блоков и 71 компонент в одном пакете."
           />
 
           <Section spacing="compact" surface="quiet">
             <LogoCloud
-              label="Нам доверяют"
+              label="Примеры логотипов: слот держит их одной высотой"
               columns={5}
               items={[
                 { name: "Плазма", mark: "Плазма" },
@@ -115,9 +123,8 @@ export default function BlocksPage() {
           </Section>
 
           <Section
-            eyebrow="Тарифы"
-            title="Платите за то, чем пользуетесь"
-            description="Три тарифа, без скрытых лимитов и доплат за то, что уже входит."
+            title="PricingGrid: три карточки из данных"
+            description="Цена, список возможностей и действие приходят пропсами; высоту ряда держит items-stretch."
           >
             <PricingGrid columns={3}>
               {[
@@ -125,40 +132,40 @@ export default function BlocksPage() {
                   name: "Старт",
                   price: "0 ₽",
                   period: "/мес",
-                  description: "Для знакомства и небольших проектов.",
+                  description: "Один проект, базовые компоненты.",
                   features: [
                     { label: "5 компонентов" },
                     { label: "Токены бренда" },
                     { label: "Стекло и движение", included: false },
                   ],
-                  action: "Начать",
+                  action: "Открыть витрину",
                 },
                 {
                   name: "Команда",
                   price: "2 490 ₽",
                   period: "/мес",
-                  description: "Для продуктовых команд, которые растут.",
-                  badge: "Популярный",
+                  description: "Для продуктовых команд.",
+                  badge: "Для команд",
                   featured: true,
                   features: [
-                    { label: "Все 60 компонентов" },
+                    { label: "Все 71 компонент" },
                     { label: "Блоки страниц" },
                     { label: "Тема: светлая и тёмная" },
                   ],
-                  action: "Попробовать",
-                  footnote: "14 дней бесплатно",
+                  action: "Скопировать блок",
+                  footnote: "Лицензия MIT, без лимита на проекты",
                 },
                 {
                   name: "Бизнес",
                   price: "9 900 ₽",
                   period: "/мес",
-                  description: "Для нескольких команд и своих тем.",
+                  description: "Несколько команд и свои темы.",
                   features: [
                     { label: "Всё из «Команды»" },
                     { label: "Свои темы и токены" },
                     { label: "Поддержка в чате" },
                   ],
-                  action: "Связаться",
+                  action: "Написать нам",
                 },
               ].map((plan) => (
                 <PricingCard key={plan.name} {...plan} />
@@ -167,10 +174,9 @@ export default function BlocksPage() {
           </Section>
 
           <Section
-            eyebrow="Каталог"
-            title="Компоненты"
-            description="Каждый с анатомией, состояниями и тестом."
-            actions={<Button variant="outline">Смотреть все</Button>}
+            title="ProductCard: карточки из массива"
+            description="Каждый компонент с анатомией, состояниями и тестом."
+            actions={<Button variant="outline">Все 71 компонент</Button>}
           >
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {[
@@ -193,8 +199,8 @@ export default function BlocksPage() {
 
           <Section spacing="none" container="wide">
             <CTA
-              title="Соберите страницу за вечер"
-              description="Блоки принимают данные и раскладывают сами — разметку трогать не нужно."
+              title="Блоки принимают данные, а не разметку"
+              description="Hero, тарифы, CTA и футер собираются пропсами; ритм между ними держит Section."
               actions={
                 <>
                   <Button variant="secondary">Открыть документацию</Button>
@@ -203,7 +209,7 @@ export default function BlocksPage() {
                   </Button>
                 </>
               }
-              note="Без карты. Отмена в один клик."
+              note="Девять блоков в пакете: Section, Navbar, Hero, LogoCloud, PricingGrid, CTA, Footer и ещё два."
             />
           </Section>
 
@@ -212,7 +218,7 @@ export default function BlocksPage() {
               <>
                 <Logo name="Trikern" />
                 <Typography variant="muted">
-                  Дизайн-система с характером: токены бренда, стекло и движение по шкале.
+                  Дизайн-система Trikern: токены двух тем, стекло и движение по шкале.
                 </Typography>
               </>
             }
@@ -276,6 +282,6 @@ export default function BlocksPage() {
           <ProductCard title="Кнопка" price="750 ₽" description="onSelect вместо ссылки." imageAlt="Кнопка" onSelect={() => {}} badge="Новый" />
         </div>
       </Demo>
-    </>
+    </div>
   )
 }

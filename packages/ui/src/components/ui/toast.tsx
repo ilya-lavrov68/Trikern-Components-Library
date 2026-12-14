@@ -71,8 +71,8 @@ function ToastAction({ className, ...props }: React.ComponentProps<typeof ToastP
       data-slot="toast-action"
       className={cn(
         "inline-flex h-8 shrink-0 items-center justify-center rounded-full px-3 text-base font-bold",
-        "bg-primary text-primary-foreground outline-none hover:opacity-90",
-        "focus-visible:ring-[3px] focus-visible:ring-ring/45",
+        "bg-primary text-primary-foreground outline-none hover:opacity-90 active:bg-[color-mix(in_oklab,var(--primary)_88%,black)] active:opacity-100",
+        "focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
         className,
       )}
       {...props}
@@ -86,7 +86,7 @@ function ToastClose({ className, ...props }: React.ComponentProps<typeof ToastPr
       data-slot="toast-close"
       className={cn(
         "absolute top-3 right-3 rounded-full p-1 opacity-60 transition-opacity",
-        "hover:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/45 focus-visible:outline-none",
+        "hover:opacity-100 active:opacity-80 focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color) focus-visible:outline-none",
         "[&_svg]:size-4",
         className,
       )}

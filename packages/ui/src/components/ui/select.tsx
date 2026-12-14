@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import * as SelectPrimitive from "@radix-ui/react-select"
+// avoid-ai-design-ignore: I3 — Check/ChevronDown/ChevronUp — отметка пункта и шевроны
 import { Check, ChevronDown, ChevronUp } from "lucide-react"
 
 import { cn } from "../../lib/utils"
@@ -116,7 +117,7 @@ function SelectLabel({ className, ...props }: React.ComponentProps<typeof Select
   return (
     <SelectPrimitive.Label
       data-slot="select-label"
-      className={cn("px-2 py-1.5 text-micro font-bold text-muted-foreground uppercase", className)}
+      className={cn("px-2 py-1.5 text-micro font-medium text-muted-foreground", className)}
       {...props}
     />
   )
@@ -133,6 +134,7 @@ function SelectItem({ className, children, ...props }: React.ComponentProps<type
         "text-base leading-5 outline-none select-none",
         "transition-colors duration-[var(--motion-instant)]",
         "focus:bg-accent focus:text-accent-foreground data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground",
+        "active:bg-[color-mix(in_oklab,var(--accent)_86%,var(--foreground))] active:text-accent-foreground data-[highlighted]:active:bg-[color-mix(in_oklab,var(--accent)_86%,var(--foreground))]",
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,

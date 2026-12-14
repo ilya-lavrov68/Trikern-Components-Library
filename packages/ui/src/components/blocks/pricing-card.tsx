@@ -1,29 +1,41 @@
 import * as React from "react"
 
 import { cn } from "../../lib/utils"
+import { Badge } from "../ui/badge"
 import { Button } from "../ui/button"
+import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "../ui/card"
 
 /**
  * PricingCard — тариф.
  *
- * ── Где здесь чаще всего ошибаются ───────────────────────────────────────
+ * ── Как устроен ──────────────────────────────────────────────────────────
  *
- * Выделенный тариф делают крупнее соседей, и ряд «прыгает»: карточки
- * разной высоты, кнопки на разной линии, взгляд спотыкается. Здесь высота
- * задаётся общим гридом (h-full), а выделение — цветом кромки и бейджем.
- * Признак рекомендации читается, геометрия не ломается.
+ * Это не самостоятельная поверхность, а «содержимое тарифа, положенное в
+ * Card». Кромка, радиус, фон, отступы и растягивание по высоте ряда — уже
+ * в Card; здесь только то, что относится именно к тарифу: цена, список
+ * возможностей, кнопка. Поэтому карточка тарифа и обычная карточка на
+ * одной странице не разъезжаются по радиусу и кромке — их рисует один и
+ * тот же примитив.
  *
- * Цена — одна цифра крупно и период мелко рядом. «От 990 ₽/мес» уезжает
- * в `priceNote`: это уже про условия, а не про цену, и мешает сравнить
- * тарифы по главному числу.
+ * ── Равная высота ────────────────────────────────────────────────────────
+ *
+ * `h-full` у Card + `items-stretch` у PricingGrid: карточки в ряду одной
+ * высоты, кнопки на одной линии. Выделенный тариф не делают крупнее —
+ * он выделяется цветом кромки и бейджем, геометрия ряда не ломается.
+ *
+ * ── Цена ─────────────────────────────────────────────────────────────────
+ *
+ * Одна цифра крупно, период мелко рядом. «От 990 ₽/мес» — это уже про
+ * условия, ему место в `priceNote`: главное число должно сравниваться
+ * между тарифами взглядом.
  */
 interface PricingFeature {
   label: React.ReactNode
-  /** Нет в тарифе: строка остаётся, но приглушена и с minus. */
+  /** Нет в тарифе: строка остаётся, но приглушена и с минусом. */
   included?: boolean
 }
 
-interface PricingCardProps extends React.HTMLAttributes<HTMLDivElement> {
+interface PricingCardProps extends React.ComponentProps<typeof Card> {
   name: string
   /** Главная цифра. Строкой, а не числом: «Бесплатно» — тоже цена. */
   price: React.ReactNode
@@ -31,12 +43,12 @@ interface PricingCardProps extends React.HTMLAttributes<HTMLDivElement> {
   period?: string
   description?: React.ReactNode
   features?: PricingFeature[]
-  /** Текст кнопки. */
-  action?: string
+  /** Содержимое кнопки. */
+  action?: React.ReactNode
   onAction?: () => void
   /** Тариф рекомендован: акцентная кромка, бейдж, primary-кнопка. */
   featured?: boolean
-  /** Подпись над названием: «Популярный», «Для команд». */
+  /** Подпись у названия: «Популярный», «Для команд». */
   badge?: React.ReactNode
   /** Мелкий текст под ценой: «при оплате за год». */
   priceNote?: React.ReactNode
@@ -63,37 +75,28 @@ const PricingCard = React.forwardRef<HTMLDivElement, PricingCardProps>(function 
   ref,
 ) {
   return (
-    <div
+    <Card
       ref={ref}
       data-slot="pricing-card"
       data-featured={featured || undefined}
-      className={cn(
-        // h-full: карточки в одном ряду одной высоты, кнопки на одной линии
-        "flex h-full flex-col gap-6 rounded-[var(--radius-panel)] border bg-card p-6",
-        featured ? "border-primary" : "border-border",
-        className,
-      )}
+      // border-primary, а не variant="featured": у featured кольцо ring-4,
+      // и два выделенных тарифа рядом дают двойную линию между ними.
+      className={cn("h-full", featured && "border-primary", className)}
       {...props}
     >
-      <div className="flex flex-col gap-4">
-        <div className="flex items-center justify-between gap-3">
-          <h3 className="font-heading text-h3 font-bold tracking-tight text-foreground">{name}</h3>
+      <CardHeader>
+        <CardTitle className="text-h3">{name}</CardTitle>
+        <CardAction>
           {badge && (
-            <span
-              data-slot="pricing-badge"
-              className={cn(
-                "inline-flex items-center rounded-[var(--radius-pill)] px-2.5 py-0.5",
-                "font-ui text-micro font-medium",
-                featured ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
-              )}
-            >
+            <Badge data-slot="pricing-badge" variant={featured ? "default" : "secondary"}>
               {badge}
-            </span>
+            </Badge>
           )}
-        </div>
+        </CardAction>
+        {description && <CardDescription className="text-base">{description}</CardDescription>}
+      </CardHeader>
 
-        {description && <p className="text-base text-muted-foreground">{description}</p>}
-
+      <CardContent className="flex flex-col gap-6">
         <div className="flex flex-col gap-1">
           <p className="flex items-baseline gap-1.5">
             <span className="font-heading text-h1 font-extrabold tracking-tight text-foreground tabular-nums">
@@ -103,55 +106,58 @@ const PricingCard = React.forwardRef<HTMLDivElement, PricingCardProps>(function 
           </p>
           {priceNote && <p className="text-micro text-muted-foreground">{priceNote}</p>}
         </div>
-      </div>
 
-      {features && features.length > 0 && (
-        <ul data-slot="pricing-features" className="flex flex-col gap-2.5">
-          {features.map((feature) => {
-            const included = feature.included !== false
-            return (
-              <li
-                key={String(feature.label)}
-                className={cn(
-                  "flex items-start gap-2.5 text-base",
-                  included ? "text-foreground" : "text-muted-foreground",
-                )}
-              >
-                {/* Признак включённости — не только цвет: цвет теряется
-                    при дальтонизме и на печати, форма — нет. */}
-                <span
-                  aria-hidden
+        {features && features.length > 0 && (
+          <ul data-slot="pricing-features" className="flex flex-col gap-2.5">
+            {features.map((feature) => {
+              const included = feature.included !== false
+              return (
+                <li
+                  key={String(feature.label)}
                   className={cn(
-                    "mt-0.5 grid size-4 shrink-0 place-items-center rounded-full text-nano font-bold",
-                    included ? "bg-primary/12 text-primary" : "bg-muted text-muted-foreground",
+                    "flex items-start gap-2.5 text-base",
+                    included ? "text-foreground" : "text-muted-foreground",
                   )}
                 >
-                  {included ? "✓" : "−"}
-                </span>
-                <span className={cn(!included && "line-through decoration-border")}>
-                  {feature.label}
-                </span>
-              </li>
-            )
-          })}
-        </ul>
-      )}
+                  {/* Признак включённости — не только цвет: цвет теряется
+                      при дальтонизме и на печати, форма — нет. */}
+                  {/* Символ, а не цветная плашка: цвет теряется при
+                      дальтонизме и на печати, форма — нет. Но кружок
+                      вокруг галочки — декор, который ничего не сообщает;
+                      знак сам по себе читается, поэтому оставлен только он. */}
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "mt-0.5 w-4 shrink-0 text-nano font-bold",
+                      included ? "text-primary" : "text-muted-foreground",
+                    )}
+                  >
+                    {included ? "✓" : "−"}
+                  </span>
+                  <span className={cn(!included && "line-through decoration-border")}>
+                    {feature.label}
+                  </span>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </CardContent>
 
-      <div className="mt-auto flex flex-col gap-3">
+      <CardFooter className="mt-auto flex-col items-stretch gap-3">
         <Button
           variant={featured ? "default" : "outline"}
           className="w-full"
           onClick={onAction}
-          aria-label={`${action}: ${name}`}
+          aria-label={`${typeof action === "string" ? action : "Выбрать тариф"}: ${name}`}
         >
           {action}
         </Button>
-        {/* Место под подпись резервируется всегда: иначе карточка с
-            сноской ниже соседей, и кнопки встают на разные линии —
-            ровно то, от чего защищает h-full. */}
+        {/* Место под сноску резервируется всегда: иначе карточка с
+            подписью ниже соседей и кнопки встают на разные линии. */}
         <p className="min-h-5 text-center text-micro text-muted-foreground">{footnote ?? "\u00a0"}</p>
-      </div>
-    </div>
+      </CardFooter>
+    </Card>
   )
 })
 
@@ -162,7 +168,7 @@ const PricingCard = React.forwardRef<HTMLDivElement, PricingCardProps>(function 
  * равную высоту (items-stretch) и одинаковые промежутки. Собранный на
  * месте грид рано или поздно получит items-center, и карточки разъедутся.
  */
-interface PricingGridProps extends React.HTMLAttributes<HTMLDivElement> {
+interface PricingGridProps extends React.ComponentProps<"div"> {
   columns?: 2 | 3 | 4
 }
 

@@ -232,7 +232,9 @@ export function ThemeToggle() {
 | `--brand-ink` (`#F4F4F4`) | Цвет знака в логотипе. Логотип встроен как есть; смена токена с ним разойдётся |
 | `--radius-pill` | Влияет на кнопки-капсулы и бейджи разом |
 
-Полный список — 94 переменные в `styles.css`. Смотреть: страница
+Полный список — 228 переменных в `styles.css`: 112 в `:root` (светлая тема),
+40 переопределяются в тёмной, 116 маппятся в утилиты Tailwind в `@theme`.
+Смотреть: страница
 **Токены** в [витрине](https://ilya-lavrov68.github.io/Trikern-Components-Library/#/tokens).
 
 ---
@@ -253,7 +255,7 @@ export function ThemeToggle() {
 
 ## 7. Куда дальше
 
-- **Витрина** — все 70 компонентов и 9 блоков живьём, с тёмной темой:
+- **Витрина** — все 71 компонент и 9 блоков живьём, с тёмной темой:
   [ilya-lavrov68.github.io/Trikern-Components-Library](https://ilya-lavrov68.github.io/Trikern-Components-Library/)
 - **Справочник** — [README пакета](README.md): таблица всех экспортов
 - **Бренд** — [brand/trikern.json](brand/trikern.json): решения по цвету,

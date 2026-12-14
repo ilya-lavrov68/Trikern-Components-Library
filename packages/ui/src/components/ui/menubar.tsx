@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import * as MenubarPrimitive from "@radix-ui/react-menubar"
+// avoid-ai-design-ignore: I3 — Check/Circle/ChevronRight — отметки и подменю
 import { Check, ChevronRight, Circle } from "lucide-react"
 
 import { cn } from "../../lib/utils"
@@ -57,7 +58,7 @@ function MenubarTrigger({ className, ...props }: React.ComponentProps<typeof Men
       data-slot="menubar-trigger"
       className={cn(
         "flex cursor-pointer items-center rounded-[var(--radius-control)] px-2 py-1 text-base font-medium outline-none select-none",
-        "focus:bg-accent data-[state=open]:bg-accent",
+        "focus:bg-accent data-[state=open]:bg-accent active:bg-[color-mix(in_oklab,var(--accent)_86%,var(--foreground))] active:duration-[var(--motion-instant)]",
         className,
       )}
       {...props}
@@ -95,7 +96,7 @@ function MenubarItem({
       data-variant={variant}
       className={cn(
         "relative flex cursor-pointer items-center gap-2 rounded-[var(--radius-control)] px-2 py-1 text-base leading-5 outline-none select-none transition-colors duration-[var(--motion-instant)] ease-[var(--ease-brand)]",
-        "focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        "focus:bg-accent focus:text-accent-foreground active:bg-[color-mix(in_oklab,var(--accent)_86%,var(--foreground))] active:text-accent-foreground active:duration-[var(--motion-instant)] data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         "data-[variant=destructive]:text-destructive",
         inset && "pl-8",
         className,
@@ -111,7 +112,7 @@ function MenubarCheckboxItem({ className, children, checked, ...props }: React.C
       data-slot="menubar-checkbox-item"
       className={cn(
         "relative flex cursor-pointer items-center gap-2 rounded-[var(--radius-control)] py-1 pr-2 pl-8 text-base leading-5 outline-none select-none transition-colors duration-[var(--motion-instant)] ease-[var(--ease-brand)]",
-        "focus:bg-accent data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        "focus:bg-accent active:bg-[color-mix(in_oklab,var(--accent)_86%,var(--foreground))] active:duration-[var(--motion-instant)] data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         className,
       )}
       checked={checked}
@@ -131,7 +132,7 @@ function MenubarRadioItem({ className, children, ...props }: React.ComponentProp
       data-slot="menubar-radio-item"
       className={cn(
         "relative flex cursor-pointer items-center gap-2 rounded-[var(--radius-control)] py-1 pr-2 pl-8 text-base leading-5 outline-none select-none transition-colors duration-[var(--motion-instant)] ease-[var(--ease-brand)]",
-        "focus:bg-accent data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        "focus:bg-accent active:bg-[color-mix(in_oklab,var(--accent)_86%,var(--foreground))] active:duration-[var(--motion-instant)] data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         className,
       )}
       {...props}
@@ -166,7 +167,7 @@ function MenubarSubTrigger({ className, inset, children, ...props }: React.Compo
       data-slot="menubar-sub-trigger"
       className={cn(
         "flex cursor-pointer items-center gap-2 rounded-[var(--radius-control)] px-2 py-1 text-base leading-5 outline-none select-none",
-        "focus:bg-accent data-[state=open]:bg-accent",
+        "focus:bg-accent data-[state=open]:bg-accent active:bg-[color-mix(in_oklab,var(--accent)_86%,var(--foreground))] active:duration-[var(--motion-instant)]",
         inset && "pl-8",
         className,
       )}

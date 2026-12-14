@@ -126,7 +126,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
         // Подсветка строки под курсором — instant: при переборе строк
         // задержка читается как «таблица тормозит».
         "border-b border-border transition-colors duration-[var(--motion-instant)] ease-[var(--ease-brand)]",
-        "hover:bg-secondary/40 data-[state=selected]:bg-accent",
+        "hover:bg-secondary/40 active:bg-secondary/60 data-[state=selected]:bg-accent",
         className,
       )}
       {...props}
@@ -141,7 +141,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
       data-slot="table-head"
       className={cn(
         densityStyles[density].head,
-        "text-left align-middle text-micro font-bold tracking-wide text-muted-foreground uppercase whitespace-nowrap",
+        "text-left align-middle text-micro font-medium text-muted-foreground whitespace-nowrap",
         "[&:has([role=checkbox])]:pr-0",
         className,
       )}

@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import useEmblaCarousel, { type UseEmblaCarouselType } from "embla-carousel-react"
+// avoid-ai-design-ignore: I3 — ArrowLeft/ArrowRight — стрелки навигации карусели
 import { ArrowLeft, ArrowRight } from "lucide-react"
 
 import { cn } from "../../lib/utils"

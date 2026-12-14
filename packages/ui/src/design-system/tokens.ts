@@ -1,6 +1,10 @@
 /**
  * Design tokens для JS/TS-доступа (документация, графики, canvas).
- * Источник правды для CSS — styles/globals.css. Файл сгенерирован brandbook.
+ *
+ * Источник правды — packages/ui/src/styles.css (токены CSS); этот файл —
+ * его JS-проекция для мест, где CSS-переменную не прочесть (canvas, графики).
+ * Значения сверяет тест «JS-токены совпадают со styles.css».
+ * avoid-ai-design-ignore: SD4w
  */
 export const tokens = {
   brand: {
@@ -8,7 +12,7 @@ export const tokens = {
   },
   color: {
     primary: "#1957FB",
-    secondary: "#211F26",
+    secondary: "oklch(0.951 0.005 264)",
     accent: "#1957FB",
     scales: {
       primary: {
@@ -69,10 +73,11 @@ export const tokens = {
       },
     },
     semantic: {
-      success: "oklch(0.52 0.1377 151.71)",
-      warning: "oklch(0.52 0.1067 84.43)",
-      destructive: "oklch(0.52 0.1628 22.22)",
-      info: "oklch(0.52 0.121 267.64)",
+      // Светлая тема, как в styles.css (:root). Тёмные значения — там же.
+      success: "oklch(0.44 0.132 152)",
+      warning: "oklch(0.465 0.118 72)",
+      destructive: "oklch(0.46 0.194 25.5)",
+      info: "oklch(0.47 0.148 264)",
     },
   },
   typography: {
@@ -85,14 +90,16 @@ export const tokens = {
     /** Основной текст. */
     body: "Inter",
     mono: "Geist Mono",
-    baseSize: 15,
+    // --text-base в styles.css: 0.875rem = 14px.
+    baseSize: 14,
     density: "normal",
   },
   shape: {
     radius: "12px",
     radiusStyle: "moderate",
     borderWidth: "1px",
-    shadow: "soft",
+    // Теней в системе нет: глубина — светлотой поверхности и границей.
+    shadow: "none",
     spacingStep: 4,
   },
   a11y: {

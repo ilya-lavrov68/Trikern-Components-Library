@@ -1,6 +1,7 @@
 import * as React from "react"
 
 import { cn } from "../../lib/utils"
+import { Separator } from "../ui/separator"
 
 /**
  * Footer — подвал страницы.
@@ -63,7 +64,7 @@ const Footer = React.forwardRef<HTMLElement, FooterProps>(function Footer(
             >
               {columns.map((column) => (
                 <nav key={column.title} aria-label={column.title} className="flex flex-col gap-3">
-                  <h3 className="font-ui text-micro font-medium tracking-wider text-foreground uppercase">
+                  <h3 className="font-ui text-base font-medium text-foreground">
                     {column.title}
                   </h3>
                   <ul className="flex flex-col gap-2">
@@ -73,10 +74,10 @@ const Footer = React.forwardRef<HTMLElement, FooterProps>(function Footer(
                           href={link.href}
                           className={cn(
                             "text-base text-muted-foreground",
-                            "transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
-                            "hover:text-foreground",
+                            "transition-[color,opacity] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
+                            "hover:text-foreground active:text-foreground active:opacity-80 active:duration-[var(--motion-instant)]",
                             "rounded-[var(--radius-micro)] outline-none",
-                            "focus-visible:ring-[3px] focus-visible:ring-ring/45",
+                            "focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
                           )}
                         >
                           {link.label}
@@ -93,15 +94,18 @@ const Footer = React.forwardRef<HTMLElement, FooterProps>(function Footer(
         {children}
 
         {bottom && (
-          <div
-            data-slot="footer-bottom"
-            className={cn(
-              "mt-10 flex flex-col gap-3 pt-6 sm:flex-row sm:items-center sm:justify-between",
-              divider && "border-t border-border",
-            )}
-          >
-            {bottom}
-          </div>
+          <>
+            {/* Линия низа — Separator, а не border-t: она и есть граница
+                между навигацией и реквизитами, и семантически это
+                разделитель, а не кромка блока. */}
+            <Separator className={cn("mt-10", !divider && "opacity-60")} />
+            <div
+              data-slot="footer-bottom"
+              className="flex flex-col gap-3 pt-6 sm:flex-row sm:items-center sm:justify-between"
+            >
+              {bottom}
+            </div>
+          </>
         )}
       </div>
     </footer>

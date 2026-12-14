@@ -170,7 +170,7 @@ export default function AIPage() {
       >
         <div className="grid max-w-lg gap-4">
           <Trace defaultOpen>
-            <TraceHeader>Выполнено 4 шага · 3,4 с</TraceHeader>
+            <TraceHeader>Выполнено 4 шага, 3,4 с</TraceHeader>
             <TraceStep status="done" title="Прочитал бриф" duration="0.4 с" />
             <TraceStep status="done" title="Поиск в документации" duration="1.2 с" detail="12 совпадений по «токены»" />
             <TraceStep status="running" title="Сборка компонентов" duration="1.8 с" />
@@ -178,7 +178,7 @@ export default function AIPage() {
           </Trace>
           <Trace>
             <TraceHeader>Ошибка</TraceHeader>
-            <TraceStep status="error" title="Запрос к API" detail="429 Too Many Requests · повтор через 30 с" />
+            <TraceStep status="error" title="Запрос к API" detail="429 Too Many Requests, повтор через 30 с" />
           </Trace>
         </div>
       </Demo>

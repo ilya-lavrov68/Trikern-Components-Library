@@ -1,7 +1,7 @@
 {
   "name": "@trikern/ui",
   "version": "0.1.0",
-  "description": "Дизайн-система Trikern: 20 компонентов на React + Tailwind v4, токены брендбука, логотип и живой WebGL2-шейдер. Генерируется из шаблонов trikern-brandbook.",
+  "description": "Дизайн-система Trikern: 71 компонент и 9 блоков страниц на React + Tailwind v4, токены двух тем, логотип и живой градиент на hazeglow.",
   "license": "MIT",
   "author": "Trikern",
   "type": "module",

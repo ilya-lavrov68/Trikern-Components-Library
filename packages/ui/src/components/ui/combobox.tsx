@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+// avoid-ai-design-ignore: I3 — Check — отметка выбранного пункта списка
 import { Check, ChevronsUpDown } from "lucide-react"
 
 import { cn } from "../../lib/utils"

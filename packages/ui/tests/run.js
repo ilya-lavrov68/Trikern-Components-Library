@@ -218,6 +218,52 @@ test('тёмная тема: текст и сигнальные цвета ≥ 4
   }
 })
 
+test('текст × поверхность ≥ 4.5 в обеих темах', () => {
+  // Раньше проверялся только текст на --background. Но muted-foreground
+  // живёт на muted/secondary, а secondary-foreground — на secondary:
+  // именно там 0.639 в тёмной теме давало 4.29 на muted (ниже AA).
+  // Проверяем матрицу: каждый «текстовый» токен на каждой поверхности.
+  const surfaces = ['background', 'card', 'popover', 'muted', 'secondary']
+  const texts = ['foreground', 'card-foreground', 'popover-foreground', 'muted-foreground', 'secondary-foreground']
+  for (const [theme, sel] of [['светлая', ':root {'], ['тёмная', '[data-theme="dark"] {']]) {
+    const t = tokensIn(sel)
+    for (const tx of texts) {
+      assert(t[tx], `${theme}: нет --${tx}`)
+      for (const sf of surfaces) {
+        assert(t[sf], `${theme}: нет --${sf}`)
+        const ratio = contrast(t[tx], t[sf])
+        assert(ratio >= 4.5, `${theme}: ${tx}/${sf} = ${ratio.toFixed(2)} (< AA)`)
+      }
+    }
+  }
+})
+
+test('статусы: текст на тонированной подложке и чернила на заливке ≥ 4.5', () => {
+  // Статусный цвет в компонентах встречается в двух ролях:
+  //   1. текст на 15–20%-тонированной подложке (Badge, Alert, Avatar,
+  //      Table, Dialog) — bg-<status>/15 + text-<status>;
+  //   2. чернила *-foreground на залитом цвете (Button destructive,
+  //      ColorPalette).
+  // Первая роль раньше не проверялась: в светлой теме 0.55 давало 3.77–4.35.
+  // В тёмной *-foreground был белым на ярком статусе — 1.96–2.55:1.
+  const surfaces = ['background', 'card', 'muted']
+  const over = (fg, bg, a) => fg.map((v, i) => v * a + bg[i] * (1 - a))
+  for (const [theme, sel] of [['светлая', ':root {'], ['тёмная', '[data-theme="dark"] {']]) {
+    const t = tokensIn(sel)
+    for (const name of ['destructive', 'success', 'warning', 'info']) {
+      for (const sf of surfaces) {
+        for (const a of [0.15, 0.2]) {
+          const tinted = over(t[name], t[sf], a)
+          const ratio = contrast(t[name], tinted)
+          assert(ratio >= 4.5, `${theme}: ${name} на ${Math.round(a * 100)}% от ${sf} = ${ratio.toFixed(2)} (< AA)`)
+        }
+      }
+      const fgRatio = contrast(t[`${name}-foreground`], t[name])
+      assert(fgRatio >= 4.5, `${theme}: ${name}-foreground/${name} = ${fgRatio.toFixed(2)} (< AA)`)
+    }
+  }
+})
+
 test('каждый токен из компонентов определён в обеих темах', () => {
   // Это ловит самый неприятный класс багов: компонент ссылается на
   // var(--surface-container), токен есть только в :root, и на тёмной
@@ -329,6 +375,12 @@ test('типографика идёт по шкале, а не произвол�
     }
     if (/\btext-sm\b/.test(src)) offenders.push(`${f}: text-sm`)
     if (/\btext-xs\b/.test(src)) offenders.push(`${f}: text-xs`)
+    // Крупные дефолты Tailwind (text-lg…text-6xl) — тот же дрейф: у них
+    // нет нашего трекинга, и Typography на них расходилась со шкалой.
+    const codeOnly = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '')
+    for (const m of codeOnly.matchAll(/\btext-(lg|xl|[2-6]xl)\b/g)) {
+      offenders.push(`${f}: ${m[0]}`)
+    }
   }
   assert(offenders.length === 0, `кегли вне шкалы: ${offenders.slice(0, 5).join(', ')}`)
 })
@@ -365,8 +417,9 @@ test('кнопка показывает фокус-кольцо', () => {
   // ring-* пропадёт (или его затрёт shadow-*), интерфейс станет
   // непригодным для тех, кто ходит табом. Проверяем оба класса.
   const button = fs.readFileSync(path.join(UI, 'button.tsx'), 'utf8')
-  assert(/focus-visible:ring-\[3px\]/.test(button), 'нет ширины кольца')
-  assert(/focus-visible:ring-ring\/45/.test(button), 'нет цвета кольца')
+  // Кольцо — токенами: --focus-ring-width и --focus-ring-color (см. styles.css).
+  assert(/focus-visible:ring-\(length:--focus-ring-width\)/.test(button), 'нет ширины кольца')
+  assert(/focus-visible:ring-\(--focus-ring-color\)/.test(button), 'нет цвета кольца')
   assert(/outline-none/.test(button), 'не сброшен системный outline')
 })
 
@@ -387,15 +440,94 @@ test('каждый интерактивный компонент имеет hove
   assert(missing.length === 0, `нет hover: ${missing.join(', ')}`)
 })
 
-test('шейдер выставляет буфер канваса по контейнеру', () => {
-  // hazeglow читает размер из атрибутов canvas, а не из CSS. Без явной
-  // подгонки канвас остаётся 300×150 и растягивается стилями — картинка
-  // мутная. Проверяем, что обёртка это делает и следит за ресайзом.
+test('у интерактивных с hover есть :active — отклик на нажатие', () => {
+  // Hover без active читается как «неживое»: элемент подсвечивается под
+  // курсором, но на нажатие не отвечает. Владелец выбрал: состояние
+  // нажатия — 90 мс (--motion-instant) там, где раньше был только hover.
+  // Исключения: Button (active уже есть в базе и вариантах), а поля
+  // (Input/Textarea/Select) получают active из общей fieldStates в input.tsx.
+  const shared = ['textarea.tsx', 'select.tsx']
+  const fromFactory = shared
+  const factory = fs.readFileSync(path.join(UI, 'input.tsx'), 'utf8')
+  assert(/active:/.test(factory), 'в fieldStates (input.tsx) нет active:')
+  const missing = []
+  for (const f of fs.readdirSync(UI).filter((f) => f.endsWith('.tsx'))) {
+    const src = fs.readFileSync(path.join(UI, f), 'utf8')
+    if (fromFactory.includes(f)) continue
+    if (!/hover:/.test(src)) continue
+    if (!/active:/.test(src)) missing.push(f)
+  }
+  assert(missing.length === 0, `hover без active: ${missing.join(', ')}`)
+
+  // Нажатие отвечает за 90 мс, а не за общие 140: у Button и Toggle это
+  // прямо записано, остальные берут --motion-instant в active-классах.
+  const button = fs.readFileSync(path.join(UI, 'button.tsx'), 'utf8')
+  assert(/active:duration-\[var\(--motion-instant\)\]/.test(button), 'кнопка не ускоряет нажатие до instant')
+  // И нажатие — цветом, а не сдвигом/масштабом: карточка и кнопка не «прыгают».
+  for (const bad of [/active:translate-/, /active:scale-/]) {
+    assert(!bad.test(button), `button: ${bad}`)
+  }
+})
+
+test('градиент бренда — конфиг владельца из генератора hazeglow', () => {
+  // Владелец собрал градиент в hazeglow.dev/generator и прислал share-ссылку
+  // #c=<base64>. Строка хранится как есть и разворачивается decodeConfig
+  // из пакета; поля руками не пишутся (hazeglow: «pick a config, don't
+  // write one field by field»).
+  //
+  // Раньше здесь стоял самодельный конфиг shape:"mesh" с пустым mesh:
+  // у mesh цвета берутся из точек mesh, palette игнорируется — на экране
+  // оставался пустой холст. Этот тест не даёт вернуть пустой шейп и
+  // сверяет CSS-фолбэк с палитрой конфига.
   const shader = fs.readFileSync(path.join(UI, 'brand-shader.tsx'), 'utf8')
-  assert(/devicePixelRatio/.test(shader), 'не учитывается DPR')
-  assert(/ResizeObserver/.test(shader), 'нет слежения за размером контейнера')
-  assert(/canvas\.width\s*=/.test(shader), 'буфер канваса не выставляется')
-  assert(/canvas\.height\s*=/.test(shader), 'высота буфера не выставляется')
+  const m = shader.match(/HAZEGLOW_SHARE\s*=\s*"([A-Za-z0-9_-]+)"/)
+  assert(m, 'нет share-строки HAZEGLOW_SHARE')
+  const share = m[1]
+  const config = JSON.parse(Buffer.from(share, 'base64url').toString('utf8'))
+  assert(config.version === 1, 'version должен быть 1')
+  assert(
+    ['pill', 'band', 'blob', 'ring', 'mesh'].includes(config.shape),
+    `неизвестная форма ${config.shape}`,
+  )
+  assert(
+    config.shape !== 'mesh' || (Array.isArray(config.mesh) && config.mesh.length > 0),
+    'shape "mesh" без точек: цвета берутся из mesh, palette игнорируется — пустой холст',
+  )
+  assert(Array.isArray(config.palette) && config.palette.length >= 2, 'палитра пуста')
+  assert(shader.includes('decodeConfig'), 'конфиг не разворачивается через decodeConfig')
+  // Строка каноническая: encodeConfig возвращает ту же, значит градиент
+  // открывается в генераторе обратно без потерь.
+  assert(
+    Buffer.from(JSON.stringify(config)).toString('base64url') === share,
+    'строка не каноническая: encodeConfig её не воспроизведёт',
+  )
+  // CSS-фолбэк без WebGL2 рисует те же цвета: токены --shader-* обязаны
+  // совпадать с палитрой и фоном конфига.
+  const rootBlock = styles.slice(styles.indexOf(':root {'), styles.indexOf('.dark,'))
+  const bg = rootBlock.match(/--shader-bg:\s*(#[0-9a-fA-F]{6})/)?.[1]
+  assert(bg, 'нет --shader-bg')
+  assert(
+    bg.toLowerCase() === String(config.background).toLowerCase(),
+    `--shader-bg ${bg} ≠ фону конфига ${config.background}`,
+  )
+  const tokens = [...rootBlock.matchAll(/--shader-(\d+):\s*(#[0-9a-fA-F]{6})/g)]
+    .sort((a, b) => Number(a[1]) - Number(b[1]))
+    .map((x) => x[2].toLowerCase())
+  const palette = config.palette.map((c) => String(c).toLowerCase())
+  assert(
+    JSON.stringify(tokens) === JSON.stringify(palette),
+    `токены ${tokens.join(' ')} ≠ палитре ${palette.join(' ')}`,
+  )
+})
+
+test('шейдер не переписывает буфер канваса — размером владеет hazeglow', () => {
+  // В hazeglow 0.6.1 ResizeObserver и DPR (≤2) внутри компонента: он сам
+  // выставляет canvas.width/height по контейнеру. Ручная подгонка поверх
+  // этого — гонка с пакетом, а не исправление. Проверяем, что её нет.
+  const shader = fs.readFileSync(path.join(UI, 'brand-shader.tsx'), 'utf8')
+  const code = shader.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '')
+  assert(!/canvas\.width\s*=/.test(code), 'ручная подгонка canvas.width поверх hazeglow')
+  assert(!/ResizeObserver/.test(code), 'свой ResizeObserver поверх hazeglow')
 })
 
 test('в интерфейсе нет теней', () => {
@@ -820,16 +952,23 @@ test('transition-all не используется — только конкре
   assert(bad.length === 0, `transition-all в: ${bad.join(', ')}`)
 })
 
-test('фокус-кольцо одинаковой прозрачности во всём пакете', () => {
-  // Кольцо фокуса — системный сигнал: у него одна прозрачность (45%).
-  // Исключение — декоративное hover-кольцо слайдера (ring/15): это не фокус.
+test('фокус-кольцо задано токенами, а не литералами', () => {
+  // Кольцо фокуса — системный сигнал: ширина и цвет живут в токенах
+  // --focus-ring-width / --focus-ring-color, а не в паре классов
+  // ring-[3px] ring-ring/45, повторённой в 31 месте. Литерал в компоненте —
+  // значит кто-то снова захардкодил кольцо мимо токенов.
   const bad = []
   for (const { file, text } of readUi()) {
-    for (const m of text.matchAll(/ring-ring\/(\d+)/g)) {
-      if (!['45', '15'].includes(m[1])) bad.push(`${file}: ring-ring/${m[1]}`)
-    }
+    if (/focus-(visible|within):ring-\[3px\]/.test(text)) bad.push(`${file}: ring-[3px]`)
+    if (/focus-(visible|within):ring-ring\/\d+/.test(text)) bad.push(`${file}: ring-ring/N`)
+    if (/ring-ring\/(?!15\b)\d+/.test(text)) bad.push(`${file}: ring-ring/N`)
   }
-  assert(bad.length === 0, `разнобой в кольце фокуса: ${bad.slice(0, 5).join(', ')}`)
+  assert(bad.length === 0, `кольцо фокуса мимо токенов: ${bad.slice(0, 5).join(', ')}`)
+  // Сами токены объявлены и пересчитаны в тёмной теме
+  assert(/--focus-ring-width:\s*3px/.test(styles), 'нет --focus-ring-width')
+  assert(/--focus-ring-color:\s*var\(--ring\)/.test(styles), 'нет --focus-ring-color')
+  const dark = styles.slice(styles.indexOf('.dark,'), styles.indexOf('@theme', styles.indexOf('.dark,')))
+  assert(/--focus-ring-color/.test(dark), 'кольцо не пересчитано в тёмной теме')
 })
 
 test('анимации уважают prefers-reduced-motion', () => {
@@ -1092,9 +1231,14 @@ test('Navbar — стекло и sticky, а не fixed', () => {
   assert(/surface-glass-bar/.test(code), 'шапка не на стекле')
   assert(/sticky/.test(code), 'шапка не sticky')
   assert(!/\bfixed\b/.test(code), 'sticky, а не fixed: fixed вынимает из потока')
-  // Мобильное меню — кнопка с состоянием, а не div по клику.
-  assert(/aria-expanded=/.test(code), 'у кнопки меню нет aria-expanded')
-  assert(/aria-controls=/.test(code), 'у кнопки меню нет aria-controls')
+  // Мобильное меню — оверлей, а не div, который толкает контент.
+  // aria-expanded/aria-controls ставит сам Radix на триггер Sheet:
+  // в исходнике этих атрибутов нет, и требовать их текстом — значит
+  // заставлять писать их руками поверх Dialog, то есть дублировать
+  // поведение примитива. Проверяем, что меню действительно Sheet.
+  assert(/<Sheet\b/.test(code), 'мобильное меню не на Sheet')
+  assert(/SheetTrigger/.test(code) && /SheetContent/.test(code), 'нет триггера/содержимого Sheet')
+  assert(/SheetTitle/.test(code), 'у панели нет SheetTitle: скринридер не назовёт диалог')
   assert(/aria-current=/.test(code), 'текущий пункт не помечен aria-current')
 })
 
@@ -1112,7 +1256,9 @@ test('PricingCard: одинаковая высота и признак, а не 
 test('ProductCard: картинка держит сетку, вся карточка — одна цель', () => {
   const src = fs.readFileSync(path.join(BLOCKS, 'product-card.tsx'), 'utf8')
   const code = codeOf(src)
-  assert(/aspect-\[4\/3\]/.test(code), 'нет фиксированного соотношения сторон')
+  // Соотношение сторон задаёт AspectRatio (ratio={4/3}); допускаем и
+  // класс, если блок когда-нибудь вернётся к чистому CSS.
+  assert(/ratio=\{4 \/ 3\}|aspect-\[4\/3\]/.test(code), 'нет фиксированного соотношения сторон')
   assert(/object-cover/.test(code), 'картинка не обрезается по центру')
   // Карточка-ссылка должна иметь осмысленное имя: иначе скринридер читает URL.
   assert(/aria-label=/.test(code), 'у ссылки-карточки нет доступного имени')
@@ -1156,8 +1302,91 @@ test('блоки доступны с клавиатуры: фокус виден
   const interactive = ['navbar.tsx', 'product-card.tsx', 'logo-cloud.tsx', 'footer.tsx']
   for (const file of interactive) {
     const code = codeOf(fs.readFileSync(path.join(BLOCKS, file), 'utf8'))
-    assert(/focus-visible:ring-\[3px\] focus-visible:ring-ring\/45/.test(code), `${file}: нет фокус-кольца`)
+    assert(/focus-visible:ring-\(length:--focus-ring-width\) focus-visible:ring-\(--focus-ring-color\)/.test(code), `${file}: нет фокус-кольца`)
   }
+})
+
+test('нет нейрослопных подписей: капса-надзаголовка и точек-разделителей', () => {
+  // Два признака, по которым узнаётся сгенерированная вёрстка:
+  //   1. «ГЛАВНАЯ» капсом над заголовком (eyebrow) — ярлык, который ничего
+  //      не добавляет: заголовок и так говорит, о чём раздел;
+  //   2. «·» как декоративный разделитель между словами в интерфейсе —
+  //      вместо запятой, двоеточия или пробела.
+  // Оба — редфлаг: так пишет генератор, человек выбирает знак по смыслу.
+  const offenders = []
+  for (const { file, text } of readBlocks()) {
+    const code = codeOf(text)
+    if (/uppercase/.test(code)) offenders.push(`блок ${file}: uppercase`)
+    if (/\beyebrow\b/.test(text)) offenders.push(`блок ${file}: eyebrow`)
+  }
+  for (const f of fs.readdirSync(UI).filter((x) => x.endsWith('.tsx'))) {
+    const src = fs.readFileSync(path.join(UI, f), 'utf8')
+    if (/\buppercase\b/.test(src)) offenders.push(`${f}: uppercase`)
+  }
+  const demo = path.resolve(ROOT, '..', 'ui-demo', 'src')
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name)
+      if (entry.isDirectory()) walk(full)
+      else if (/\.(tsx?|css)$/.test(entry.name)) {
+        const src = fs.readFileSync(full, 'utf8')
+        if (src.includes('\u00b7')) offenders.push(`${path.relative(demo, full)}: точка-разделитель`)
+      }
+    }
+  }
+  walk(demo)
+  const readme = fs.readFileSync(path.resolve(ROOT, '..', '..', 'README.md'), 'utf8')
+  if (readme.includes('\u00b7')) offenders.push('README.md: точка-разделитель')
+  assert(offenders.length === 0, `вернулся признак: ${[...new Set(offenders)].slice(0, 8).join(', ')}`)
+})
+
+test('нет признаков генерации: сырых цветов, эмодзи-иконок, движения без guard', () => {
+  // По каталогу «признаков ИИ» (avoid-ai-design, 90 телов с ранжированием):
+  //  - K2/C4: сырая палитра Tailwind вместо токенов бренда — «emerald-500»
+  //    читается как чужая библиотека рядом с #1957FB;
+  //  - I2: эмодзи или глиф-символ вместо иконки — самый быстрый способ
+  //    выдать генерацию (☀ ☾ ✉ ☰ ★ ▦ ▲);
+  //  - M6: анимация без prefers-reduced-motion — провал «качества пола».
+  const bad = []
+  const uiFiles = fs.readdirSync(UI).filter((f) => f.endsWith('.tsx'))
+  const palette = /\b(?:bg|text|border|ring|fill|stroke)-(?:emerald|amber|red|green|blue|slate|zinc|gray|stone|neutral|violet|indigo|purple|orange|yellow|sky|cyan|teal|lime|rose|pink|fuchsia)-\d{2,3}\b/
+  for (const f of uiFiles) {
+    const src = fs.readFileSync(path.join(UI, f), 'utf8')
+    const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '')
+    if (palette.test(code)) bad.push(`${f}: цвет не из токенов`)
+    if (/animate-/.test(code) && !/motion-safe|motion-reduce/.test(code)) bad.push(`${f}: animate без guard`)
+    // Глиф-иконки (эмодзи и пиктограммы), но не клавиатурные ⌘ ↵
+    const glyphs = code.match(/[\u2600-\u27bf\u25a0-\u25ff\u2190-\u21ff]/g)
+    if (glyphs) bad.push(`${f}: глиф-иконка ${[...new Set(glyphs)].join(' ')}`)
+  }
+  const demo = path.resolve(ROOT, '..', 'ui-demo', 'src')
+  if (fs.existsSync(demo)) {
+    const walk = (dir) => {
+      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, e.name)
+        if (e.isDirectory()) walk(full)
+        else if (/\.tsx$/.test(e.name)) {
+          const code = fs.readFileSync(full, 'utf8')
+          const glyphs = code.match(/[\u2600-\u27bf\u25a0-\u25ff]/g)
+          if (glyphs) bad.push(`${path.relative(demo, full)}: глиф-иконка ${[...new Set(glyphs)].join(' ')}`)
+          if (palette.test(code)) bad.push(`${path.relative(demo, full)}: цвет не из токенов`)
+        }
+      }
+    }
+    walk(demo)
+  }
+  assert(bad.length === 0, bad.slice(0, 6).join(', '))
+})
+
+test('базовый слой: схема темы, выделение и переносы заданы', () => {
+  // color-scheme — чтобы нативные части (скроллбары Safari, поля, фокус)
+  // знали про тёмную тему; ::selection — акцентом, а не системным синим;
+  // text-wrap: balance/pretty — без одинокой буквы в конце строки.
+  assert(/color-scheme:\s*light/.test(styles), 'нет color-scheme: light')
+  assert(/color-scheme:\s*dark/.test(styles), 'нет color-scheme: dark')
+  assert(/::selection/.test(styles), 'нет ::selection')
+  assert(/text-wrap:\s*balance/.test(styles), 'нет text-wrap: balance')
+  assert(/text-wrap:\s*pretty/.test(styles), 'нет text-wrap: pretty')
 })
 
 console.log('\nДокументация')
@@ -1173,10 +1402,17 @@ test('числа в документации совпадают с исходн�
   const skill = fs.readFileSync(path.resolve(ROOT, 'SKILL.md'), 'utf8')
   const guide = fs.readFileSync(path.resolve(ROOT, 'GUIDE.md'), 'utf8')
 
-  assert(readme.includes(`${ui.length} компонентов`), `README: не ${ui.length} компонентов`)
+  // Русское склонение: 70 компонентов, но 71 компонент. Без этого
+  // тест требовал бы неграмотное «71 компонентов».
+  const plural = (n) => {
+    if (n % 10 === 1 && n % 100 !== 11) return `${n} компонент`
+    if ([2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100)) return `${n} компонента`
+    return `${n} компонентов`
+  }
+  assert(readme.includes(plural(ui.length)), `README: не «${plural(ui.length)}»`)
   assert(readme.includes(`${blocks.length} блоков`), `README: не ${blocks.length} блоков`)
-  assert(skill.includes(`${ui.length} компонентов`), `SKILL.md: не ${ui.length} компонентов`)
-  assert(guide.includes(`${ui.length} компонентов`), `GUIDE.md: не ${ui.length} компонентов`)
+  assert(skill.includes(plural(ui.length)), `SKILL.md: не «${plural(ui.length)}»`)
+  assert(guide.includes(plural(ui.length)), `GUIDE.md: не «${plural(ui.length)}»`)
 
   // Мета-описание витрины — тоже документация: оно уезжает в поиск и в
   // превью ссылок. Там ещё стояло «31 компонент».
@@ -1278,8 +1514,12 @@ test('витрина тоже живёт по шкале, а не на text-xs/t
         const code = fs.readFileSync(p, 'utf8')
           .replace(/\/\*[\s\S]*?\*\//g, '')
           .replace(/\/\/.*$/gm, '')
-        if (/\btext-xs\b/.test(code)) offenders.push(`${entry.name}: text-xs`)
-        if (/\btext-sm\b/.test(code)) offenders.push(`${entry.name}: text-sm`)
+        // Не только xs/sm: text-lg…text-6xl — тоже дефолты Tailwind со
+        // своим трекингом. После того как Typography перевели на шкалу
+        // --text-*, весь разнобой вида text-5xl в витрине стал виден.
+        for (const m of code.matchAll(/\btext-(xs|sm|lg|xl|[2-6]xl)\b/g)) {
+          offenders.push(`${entry.name}: ${m[0]}`)
+        }
       }
     }
   }
@@ -1378,6 +1618,161 @@ test('документация не врёт про палитру', () => {
   const dark = styles.slice(styles.indexOf('.dark,'))
   assert(/--background: oklch\(0 0 0\)/.test(dark), 'фон тёмной темы не чистый чёрный')
   assert(/--card: oklch\(0\.204 0 0\)/.test(dark), 'карточка тёмной темы с оттенком')
+})
+
+test('страницы витрины единообразны: PageHeader, один h1, один контейнер', () => {
+  // Витрина — тоже продукт: сгенерированная страница узнаётся по разнобою
+  // шапок. Правило простое:
+  //   1. у всех страниц, кроме Home, шапка — <PageHeader …> (он рендерит
+  //      единственный h1 и задаёт ритм «заголовок — пояснение»);
+  //   2. ни одна страница не пишет свой <h1> — иначе на экране два главных
+  //      заголовка, и скринридер не знает, о чём страница;
+  //   3. корневой контейнер — один .grid.gap-8: вертикальный ритм задаёт
+  //      одна строка, а не 20 разных gap-* по страницам.
+  const demo = path.resolve(ROOT, '..', 'ui-demo', 'src', 'pages')
+  const files = fs.readdirSync(demo).filter((f) => f.endsWith('.tsx'))
+  assert(files.length >= 14, `страниц витрины всего ${files.length} — проверка ослепла`)
+  const offenders = []
+  for (const name of files) {
+    const src = fs.readFileSync(path.join(demo, name), 'utf8')
+    const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
+    if (name === 'Home.tsx') {
+      // У Home своя композиция, но h1 — ровно один.
+      const h1 = (code.match(/<h1\b/g) || []).length
+      if (h1 !== 1) offenders.push(`Home.tsx: h1 встречается ${h1} раз`)
+      continue
+    }
+    if (!code.includes('<PageHeader')) offenders.push(`${name}: нет <PageHeader`)
+    if (/<h1\b/.test(code)) offenders.push(`${name}: свой <h1> при PageHeader`)
+    if (!/className="grid gap-8"/.test(code)) offenders.push(`${name}: корневой контейнер не grid gap-8`)
+  }
+  assert(offenders.length === 0, offenders.slice(0, 8).join('; '))
+})
+
+test('в className нет литералов вида {WORD}: подстановка, пережившая шаблон', () => {
+  // Склейка строк через f-string/python однажды оставила в product-card.tsx
+  // литерал "{INST}" вместо утилиты: className валиден для TS, но браузер
+  // молча выбрасывает неизвестный класс. Ловим сам шаблон: фигурные скобки
+  // с идентификатором внутри строкового className — это всегда промах
+  // шаблонизатора, а не Tailwind (у Tailwind скобки идут в [..] и (..)).
+  const dirs = [
+    path.join(SRC, 'components', 'ui'),
+    path.join(SRC, 'components', 'blocks'),
+    path.join(ROOT, '..', 'ui-demo', 'src'),
+  ]
+  const offenders = []
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name)
+      if (entry.isDirectory()) walk(full)
+      else if (/\.tsx?$/.test(entry.name)) {
+        const src = fs.readFileSync(full, 'utf8')
+        for (const m of src.matchAll(/className=(?:"([^"]*)"|\{`([^`]*)`\})/g)) {
+          const body = m[1] ?? m[2] ?? ''
+          if (/\{[A-Za-z_][A-Za-z0-9_]*\}/.test(body)) {
+            offenders.push(`${path.relative(ROOT, full)}: ${m[0].slice(0, 60)}`)
+          }
+        }
+      }
+    }
+  }
+  dirs.forEach(walk)
+  assert(offenders.length === 0, offenders.slice(0, 5).join(' | '))
+})
+
+test('SKILL.md перечисляет все экспорты пакета, и только их', () => {
+  // Список «что есть» в SKILL.md разошёлся с пакетом: было 99 имён из 333,
+  // а BRAND_SHADER_DEFAULTS к тому моменту уже не существовал. Сверяем
+  // список с исходниками: ценности, которые экспортируют модули ui/,
+  // blocks/ и утилиты. Типы (ButtonProps и т.п.) не перечисляем — они в .d.ts.
+  const valueExports = (file) => {
+    const t = fs.readFileSync(file, 'utf8')
+    const out = new Set()
+    for (const m of t.matchAll(/^export (?:declare )?(?:function|const|class|let|var|enum) ([A-Za-z0-9_]+)/gm)) out.add(m[1])
+    for (const m of t.matchAll(/^export \{(?!\s*type)([^}]+)\}/gm)) {
+      for (const n of m[1].split(',')) {
+        const v = n.trim()
+        if (!v || v.startsWith('type ')) continue
+        out.add(v.split(/\s+as\s+/).pop().trim())
+      }
+    }
+    return [...out]
+  }
+  const actual = new Set()
+  for (const dir of [UI, BLOCKS]) {
+    for (const f of fs.readdirSync(dir).filter((f) => /\.tsx?$/.test(f))) {
+      for (const n of valueExports(path.join(dir, f))) actual.add(n)
+    }
+  }
+  for (const n of valueExports(path.join(SRC, 'lib', 'utils.ts'))) if (n !== 'twMerge') actual.add(n)
+  for (const n of valueExports(path.join(SRC, 'design-system', 'tokens.ts'))) actual.add(n)
+
+  const skill = fs.readFileSync(path.join(ROOT, 'SKILL.md'), 'utf8')
+  const block = skill.match(/```ts\n([\s\S]*?)```/)[1]
+  // Строки-комментарии-заголовки групп — разделители, а не имена.
+  const listed = new Set(
+    block.replace(/^\/\/.*$/gm, ',').replace(/\s+/g, ' ').split(',').map((x) => x.trim()).filter(Boolean),
+  )
+  const missing = [...actual].filter((n) => !listed.has(n)).sort()
+  const extra = [...listed].filter((n) => !actual.has(n)).sort()
+  assert(missing.length === 0, `SKILL.md не перечисляет ${missing.length}: ${missing.slice(0, 10).join(', ')}`)
+  assert(extra.length === 0, `SKILL.md перечисляет лишнее: ${extra.slice(0, 10).join(', ')}`)
+  assert(listed.size === actual.size, `SKILL.md: ${listed.size} имён против ${actual.size} в исходниках`)
+})
+
+test('hex в документации есть в палитре styles.css', () => {
+  // Доки показывали палитру ДО правок контраста: success #4ADE80, фон
+  // #F4F4F4, панель #141218 — значения, которых в styles.css уже нет.
+  // Записанный hex не падает и не мигает — его просто читают и верят.
+  // Правило: каждый хекс в README пакета, SKILL.md и brand/trikern.json
+  // обязан существовать в styles.css — буквально или как oklch→sRGB.
+  const toHex = (l, c, hDeg) => {
+    const rgb = oklchToRgb(l, c, hDeg)
+    return '#' + rgb.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('').toUpperCase()
+  }
+  const allowed = new Set()
+  for (const m of styles.matchAll(/oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\)/g)) {
+    allowed.add(toHex(+m[1], +m[2], +m[3]))
+  }
+  for (const m of styles.matchAll(/#[0-9a-fA-F]{6}\b/g)) allowed.add(m[0].toUpperCase())
+
+  const docs = [
+    path.join(ROOT, 'README.md'),
+    path.join(ROOT, 'SKILL.md'),
+    path.join(ROOT, 'brand', 'trikern.json'),
+  ]
+  const offenders = []
+  for (const file of docs) {
+    const text = fs.readFileSync(file, 'utf8')
+    for (const line of text.split('\n')) {
+      if (/img\.shields\.io/.test(line)) continue // бейджи — не токены
+      for (const m of line.matchAll(/#[0-9a-fA-F]{6}\b/g)) {
+        if (!allowed.has(m[0].toUpperCase())) offenders.push(`${path.basename(file)}: ${m[0]}`)
+      }
+    }
+  }
+  assert(offenders.length === 0, `нет в styles.css: ${[...new Set(offenders)].slice(0, 8).join(', ')}`)
+})
+
+test('JS-токены совпадают со styles.css', () => {
+  // tokens.ts — ручная проекция styles.css, и она разъезжалась: secondary
+  // был #211F26 (старая тёмная поверхность), statuses — чужие oklch,
+  // baseSize 15 при --text-base 14px, shadow "soft" при полном отказе от
+  // теней. Сверяем то, что читает витрина и код.
+  const t = fs.readFileSync(path.join(SRC, 'design-system', 'tokens.ts'), 'utf8')
+  const val = (re) => (t.match(re) || [])[1]
+  assert(val(/primary:\s*"(#[0-9A-Fa-f]{6})"/) === '#1957FB', 'tokens.color.primary ≠ #1957FB')
+
+  const light = styles.slice(0, styles.indexOf('.dark,'))
+  const lightVal = (name) => (light.match(new RegExp(`--${name}:\\s*([^;]+);`)) || [])[1]?.trim()
+  assert(val(/secondary:\s*"([^"]+)"/) === lightVal('secondary'), `tokens.color.secondary ≠ --secondary (${lightVal('secondary')})`)
+  for (const n of ['success', 'warning', 'destructive', 'info']) {
+    const inTs = val(new RegExp(`${n}:\\s*"(oklch\\([^)]+\\))"`))
+    assert(inTs === lightVal(n), `tokens.color.semantic.${n} = ${inTs}, в styles.css ${lightVal(n)}`)
+  }
+  const baseRem = styles.match(/--text-base:\s*([\d.]+)rem/)
+  assert(+val(/baseSize:\s*(\d+)/) === +baseRem[1] * 16, `baseSize ${val(/baseSize:\s*(\d+)/)} ≠ --text-base ${+baseRem[1] * 16}px`)
+  assert(/shadow:\s*"none"/.test(t), 'tokens.shape.shadow должен быть "none": теней в системе нет')
 })
 
 // ── Итог ────────────────────────────────────────────────────────────────────

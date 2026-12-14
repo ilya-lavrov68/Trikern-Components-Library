@@ -63,7 +63,7 @@ function Slider({
           // Рука при нажатии не масштабируется: то же правило, что у кнопки.
           // Отклик — кольцо и цвет, а не изменение размера: масштаб ручки
           // под пальцем сдвигает точку захвата, и перетаскивание уводит.
-          className="block size-4 shrink-0 rounded-full border-2 border-primary bg-background transition-[color,border-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)] hover:border-primary hover:ring-4 hover:ring-ring/15 focus-visible:ring-[3px] focus-visible:ring-ring/45 focus-visible:outline-none disabled:pointer-events-none"
+          className="block size-4 shrink-0 rounded-full border-2 border-primary bg-background transition-[color,border-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)] hover:border-primary hover:ring-4 hover:ring-ring/15 active:ring-4 focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color) focus-visible:outline-none disabled:pointer-events-none"
         />
       ))}
     </SliderPrimitive.Root>

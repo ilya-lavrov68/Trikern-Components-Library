@@ -106,7 +106,7 @@ export const NAV: NavItem[] = [
     id: "feedback",
     title: "Отклик",
     description: "Уведомления и статусы",
-    components: ["Alert", "Toaster"],
+    components: ["Alert", "ErrorState", "Toaster"],
   },
   {
     id: "tokens",
@@ -125,4 +125,6 @@ export const NAV: NavItem[] = [
 export const PAGE_IDS = NAV.map((n) => n.id)
 
 /** Плоский список всех компонентов — для счётчика и поиска. */
-export const ALL_COMPONENTS = NAV.flatMap((n) => n.components)
+// Set: один компонент может жить на двух страницах (Skeleton — в
+// «Компоновке» и в «Данных»), но в счётчике он один.
+export const ALL_COMPONENTS = [...new Set(NAV.flatMap((n) => n.components))]

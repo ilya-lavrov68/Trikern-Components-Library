@@ -1,22 +1,30 @@
 import * as React from "react"
 
 import { cn } from "../../lib/utils"
+import { AspectRatio } from "../ui/aspect-ratio"
+import { Badge } from "../ui/badge"
+import { Card, CardContent, CardFooter, CardHeader, CardMedia, CardTitle } from "../ui/card"
 
 /**
  * ProductCard — товар или объект в каталоге.
  *
  * ── Отличие от Card ──────────────────────────────────────────────────────
  *
- * Card — поверхность для произвольного контента. ProductCard — карточка,
- * у которой всё содержимое предсказуемо: картинка, название, цена, статус.
- * Поэтому она берёт на себя то, что иначе повторяют в каждом каталоге:
+ * Card — поверхность для произвольного контента. ProductCard — та же
+ * поверхность, но с предсказуемым содержимым: картинка, название, цена,
+ * статус. Поэтому она не рисует свою кромку и радиус, а берёт Card: в
+ * каталоге рядом с карточкой товара может стоять обычная Card, и они
+ * должны совпадать по геометрии, а не отличаться на пиксель.
  *
- *   картинка       фиксированное соотношение сторон (4:3): сетка не
- *                  прыгает, пока грузятся изображения разной высоты
- *   цена           крупно, старая цена — зачёркнута и приглушена
+ * Что здесь решено, а не скопировано:
+ *
+ *   картинка       фиксированное соотношение 4:3 через AspectRatio: сетка
+ *                  не прыгает, пока грузятся изображения разной высоты
+ *   цена           крупно, старая — зачёркнута и приглушена, цифры
+ *                  табличные, чтобы столбец цен читался
  *   статус         «Нет в наличии» / «Хит» — бейджем, а не цветом текста
  *   вся карточка   одна ссылка: клик по любому месту ведёт на товар,
- *                  а вложенные ссылки внутри не нужны
+ *                  вложенных ссылок внутри нет
  *
  * ── Доступность ──────────────────────────────────────────────────────────
  *
@@ -24,7 +32,7 @@ import { cn } from "../../lib/utils"
  * ссылка получает aria-label из названия, а не становится «ссылкой без
  * текста», которую скринридер читает как URL.
  */
-interface ProductCardProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "onClick" | "title"> {
+interface ProductCardProps extends Omit<React.ComponentProps<typeof Card>, "onClick" | "title"> {
   title: React.ReactNode
   price: React.ReactNode
   /** Старая цена: показывается зачёркнутой. */
@@ -59,78 +67,77 @@ const ProductCard = React.forwardRef<HTMLDivElement, ProductCardProps>(function 
   },
   ref,
 ) {
-  const interactive = Boolean(href || onSelect)
+  const interactive = Boolean(href || onSelect) && !soldOut
 
-  const inner = (
-    <>
-      {/* Соотношение сторон держит сетку. object-cover обрезает по центру:
+  const card = (
+    <Card
+      data-slot="product-card"
+      className={cn(
+        "group h-full gap-4 overflow-hidden p-0",
+        "transition-[border-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
+        interactive && "group-hover:border-[color-mix(in_oklab,var(--border)_55%,var(--foreground))] group-active:border-[color-mix(in_oklab,var(--border)_40%,var(--foreground))] group-active:duration-[var(--motion-instant)]",
+        soldOut && "opacity-75",
+        className,
+      )}
+    >
+      {/* CardMedia убирает поля карточки: картинка идёт от края до края.
+          Соотношение сторон держит высоту, object-cover — композицию:
           иначе вертикальная фотография сплющивается в блин. */}
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
-        {image ? (
-          <img
-            src={image}
-            alt={imageAlt ?? ""}
-            className={cn(
-              "size-full object-cover",
-              "transition-[scale] duration-[var(--motion-base)] ease-[var(--ease-brand)]",
-              interactive && "group-hover:scale-[1.02]",
-              soldOut && "opacity-50 grayscale",
-            )}
-            loading="lazy"
-          />
-        ) : (
-          <div className="grid size-full place-items-center text-micro text-muted-foreground">
-            {imageAlt ?? "Нет изображения"}
-          </div>
-        )}
+      <CardMedia className="relative bg-muted">
+        <AspectRatio ratio={4 / 3}>
+          {image ? (
+            <img
+              src={image}
+              alt={imageAlt ?? ""}
+              className={cn(
+                "size-full object-cover",
+                "transition-[scale] duration-[var(--motion-base)] ease-[var(--ease-brand)]",
+                interactive && "group-hover:scale-[1.02]",
+                soldOut && "opacity-50 grayscale",
+              )}
+              loading="lazy"
+            />
+          ) : (
+            <div className="grid size-full place-items-center text-micro text-muted-foreground">
+              {imageAlt ?? "Нет изображения"}
+            </div>
+          )}
+        </AspectRatio>
 
         {badge && (
-          <span
+          <Badge
             data-slot="product-badge"
-            className={cn(
-              "absolute left-3 top-3 inline-flex items-center rounded-[var(--radius-pill)] px-2.5 py-0.5",
-              "font-ui text-micro font-medium",
-              soldOut ? "bg-muted text-muted-foreground" : "bg-card text-foreground",
-              "border border-border",
-            )}
+            variant={soldOut ? "secondary" : "default"}
+            className="absolute left-3 top-3"
           >
             {badge}
-          </span>
+          </Badge>
         )}
-      </div>
+      </CardMedia>
 
-      <div className="flex flex-1 flex-col gap-1.5 p-4">
-        <h3 className="font-ui text-base font-semibold text-foreground">{title}</h3>
-        {description && (
-          <p className="line-clamp-2 text-micro text-muted-foreground">{description}</p>
+      <CardHeader className="gap-1 px-4">
+        <CardTitle className="font-ui text-base font-semibold">{title}</CardTitle>
+        {description && <p className="line-clamp-2 text-micro text-muted-foreground">{description}</p>}
+      </CardHeader>
+
+      <CardFooter className="mt-auto items-baseline gap-2 px-4 pb-4">
+        <span className="font-ui text-h3 font-semibold text-foreground tabular-nums">{price}</span>
+        {oldPrice && (
+          <span className="text-micro text-muted-foreground line-through tabular-nums">{oldPrice}</span>
         )}
-
-        <p className="mt-auto flex items-baseline gap-2 pt-2">
-          <span className="font-ui text-h3 font-semibold text-foreground tabular-nums">{price}</span>
-          {oldPrice && (
-            <span className="text-micro text-muted-foreground line-through tabular-nums">{oldPrice}</span>
-          )}
-        </p>
-      </div>
-    </>
+      </CardFooter>
+    </Card>
   )
 
-  const shell = cn(
-    "group flex flex-col overflow-hidden rounded-[var(--radius-item)] border border-border bg-card",
-    "transition-[border-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
-    interactive && !soldOut && "cursor-pointer hover:border-[color-mix(in_oklab,var(--border)_55%,var(--foreground))]",
-    "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/45",
-    soldOut && "opacity-75",
-    className,
-  )
+  const shell = "block outline-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)"
 
-  // Вся карточка — одна ссылка: вложенные ссылки внутри карточки-ссылки
-  // делают цель клика неоднозначной и ломают клавиатурную навигацию.
+  // Вся карточка — одна цель: вложенные ссылки внутри карточки-ссылки
+  // делают клик неоднозначным и ломают клавиатурную навигацию.
   if (href && !soldOut) {
     return (
-      <div ref={ref} data-slot="product-card" {...props}>
-        <a href={href} aria-label={`${title}`} className={cn(shell, "h-full")}>
-          {inner}
+      <div ref={ref} {...props}>
+        <a href={href} aria-label={String(title)} className={cn(shell, "h-full")}>
+          {card}
         </a>
       </div>
     )
@@ -138,17 +145,17 @@ const ProductCard = React.forwardRef<HTMLDivElement, ProductCardProps>(function 
 
   if (onSelect && !soldOut) {
     return (
-      <div ref={ref} data-slot="product-card" {...props}>
-        <button type="button" onClick={onSelect} className={cn(shell, "h-full text-left")}>
-          {inner}
+      <div ref={ref} {...props}>
+        <button type="button" onClick={onSelect} className={cn(shell, "h-full w-full text-left")}>
+          {card}
         </button>
       </div>
     )
   }
 
   return (
-    <div ref={ref} data-slot="product-card" className={shell} {...props}>
-      {inner}
+    <div ref={ref} {...props}>
+      {card}
     </div>
   )
 })

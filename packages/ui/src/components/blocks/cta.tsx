@@ -1,6 +1,7 @@
 import * as React from "react"
 
 import { cn } from "../../lib/utils"
+import { Card, CardContent, CardDescription, CardHeader } from "../ui/card"
 
 /**
  * CTA — призыв к действию в конце страницы.
@@ -43,64 +44,64 @@ const CTA = React.forwardRef<HTMLElement, CTAProps>(function CTA(
       {...props}
     >
       <div className="mx-auto w-full max-w-5xl px-5 sm:px-8">
-        <div
+        {/* h2 внутри Card, а не h2 + своя плашка: кромку, радиус и фон
+            даёт Card, как и везде на странице. accent — это data-атрибут,
+            а не второй набор классов поверхности. */}
+        <Card
           data-slot="cta-panel"
+          data-tone={tone}
           className={cn(
-            "flex flex-col items-center gap-5 rounded-[var(--radius-panel)] px-6 py-12 text-center sm:px-12",
-            // Акцент: заливка герой-цветом, текст по primary-foreground.
-            // Не градиент: градиент на большой плашке даёт полосы, а
-            // ровная заливка держит контраст предсказуемым (проверяется
-            // тестом на ≥ 4.5).
-            accent ? "bg-primary text-primary-foreground" : "border border-border bg-card",
+            "items-center gap-5 text-center",
+            accent && "border-primary bg-primary text-primary-foreground",
           )}
         >
-          <h2
-            data-slot="cta-title"
-            className={cn(
-              "font-heading text-h2 font-extrabold tracking-tight text-balance",
-              accent ? "text-primary-foreground" : "text-foreground",
+          <CardHeader className="items-center gap-2 px-6 pt-12">
+            {/* Не CardTitle: он рендерит h3, а CTA — секция страницы и
+                вправе ставить h2. Кегль и трекинг берём те же. */}
+            <h2
+              data-slot="cta-title"
+              className="font-heading text-h2 leading-tight font-semibold tracking-tight text-balance"
+            >
+              {title}
+            </h2>
+            {description && (
+              <CardDescription
+                data-slot="cta-description"
+                className={cn(
+                  "max-w-xl text-lead",
+                  accent
+                    ? // На акценте muted-foreground рассчитан на фон страницы
+                      // и не читается: смешиваем с цветом текста на акценте.
+                      "text-[color-mix(in_oklab,var(--primary-foreground)_80%,transparent)]"
+                    : "text-muted-foreground",
+                )}
+              >
+                {description}
+              </CardDescription>
             )}
-          >
-            {title}
-          </h2>
+          </CardHeader>
 
-          {description && (
-            <p
-              data-slot="cta-description"
-              className={cn(
-                "max-w-xl text-lead",
-                accent
-                  ? // На акценте приглушённый текст не читается: смешиваем
-                    // с основным цветом текста, а не берём muted-foreground,
-                    // который рассчитан на фон страницы.
-                    "text-[color-mix(in_oklab,var(--primary-foreground)_80%,transparent)]"
-                  : "text-muted-foreground",
-              )}
-            >
-              {description}
-            </p>
-          )}
-
-          {actions && (
-            <div data-slot="cta-actions" className="mt-1 flex flex-wrap items-center justify-center gap-3">
-              {actions}
-            </div>
-          )}
-
-          {note && (
-            <p
-              data-slot="cta-note"
-              className={cn(
-                "text-micro",
-                accent
-                  ? "text-[color-mix(in_oklab,var(--primary-foreground)_70%,transparent)]"
-                  : "text-muted-foreground",
-              )}
-            >
-              {note}
-            </p>
-          )}
-        </div>
+          <CardContent className="flex flex-col items-center gap-3 px-6 pb-12">
+            {actions && (
+              <div data-slot="cta-actions" className="flex flex-wrap items-center justify-center gap-3">
+                {actions}
+              </div>
+            )}
+            {note && (
+              <p
+                data-slot="cta-note"
+                className={cn(
+                  "text-micro",
+                  accent
+                    ? "text-[color-mix(in_oklab,var(--primary-foreground)_70%,transparent)]"
+                    : "text-muted-foreground",
+                )}
+              >
+                {note}
+              </p>
+            )}
+          </CardContent>
+        </Card>
         {children}
       </div>
     </section>

@@ -20,16 +20,23 @@ const typographyVariants = cva("text-foreground", {
       /* display — роль витринного шрифта (Sora у Trikern): hero, крупные титулы.
          h1–h4 — заголовки секций; при отдельном display-шрифте сознательно
          остаются на heading, иначе крупный текст «съезжает» по характеру. */
-      display: "font-display text-5xl md:text-6xl font-[700] tracking-tight leading-[1.02]",
-      h1: "font-heading text-4xl md:text-5xl font-[700] tracking-tight leading-tight",
-      h2: "font-heading text-3xl md:text-4xl font-[700] tracking-tight leading-tight",
-      h3: "font-heading text-2xl font-semibold leading-snug",
-      h4: "font-heading text-xl font-semibold leading-snug",
-      lead: "text-xl text-muted-foreground leading-relaxed",
-      body: "text-base leading-relaxed",
-      small: "text-base leading-normal",
+      // Шкала одна на всю систему (--text-*): та же, что у Card, Hero и
+      // Section. До этого Typography шла на дефолтных размерах Tailwind со
+      // своим трекингом и интерлиньяжем — ровно тот дрейф, когда «заголовок
+      // из Typography» и «заголовок секции» живут по разным правилам.
+      // h4 сводим к h3: отдельного шага в шкале нет, а роль «подраздел»
+      // уже закрыта h3 — лучше быть честным, чем рисовать 20px, которого
+      // в шкале нет.
+      display: "font-display text-display font-bold text-balance",
+      h1: "font-heading text-h1 font-bold text-balance",
+      h2: "font-heading text-h2 font-bold text-balance",
+      h3: "font-heading text-h3 font-semibold",
+      h4: "font-heading text-h3 font-semibold",
+      lead: "text-lead text-muted-foreground",
+      body: "text-base",
+      small: "text-small",
       muted: "text-base text-muted-foreground",
-      caption: "text-micro text-muted-foreground uppercase tracking-wider font-ui",
+      caption: "text-micro text-muted-foreground font-ui",
       code: "font-mono text-base rounded bg-muted px-1.5 py-0.5",
       blockquote: "border-l-4 border-primary pl-4 italic text-muted-foreground",
     },
