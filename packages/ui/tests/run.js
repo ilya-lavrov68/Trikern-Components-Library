@@ -88,7 +88,17 @@ function contrast(rgb1, rgb2) {
 function tokensIn(selector) {
   const start = styles.indexOf(selector)
   assert(start !== -1, `нет селектора ${selector}`)
-  const block = styles.slice(start, styles.indexOf('}', start))
+  // Ищем закрывающую скобку блока, а не первую попавшуюся '}':
+  // в комментарии может стоять var(--x), и наивный indexOf обрезает
+  // блок посреди объявлений. Именно так тест на «чёрную палитру»
+  // молча проходил, не найдя ни одного токена.
+  let depth = 0, i = styles.indexOf('{', start), end = -1
+  for (; i < styles.length; i++) {
+    if (styles[i] === '{') depth++
+    else if (styles[i] === '}') { depth--; if (depth === 0) { end = i; break } }
+  }
+  assert(end !== -1, `не закрыт блок ${selector}`)
+  const block = styles.slice(start, end)
   const out = {}
   const okRe = /--([\w-]+):\s*oklch\(([\d.]+)\s+([\d.]+)\s+([\d.]+)\)/g
   let m
@@ -133,18 +143,40 @@ test('герой-цвет бренда — #1957FB', () => {
   assert(close, `--primary = #${hex}, ожидался #1957fb (±2%)`)
 })
 
-test('палитра холодная: у поверхностей hue ~264', () => {
+test('светлая тема — Stripe, тёмная — чёрная палитра X', () => {
   const light = tokensIn(':root {')
-  for (const name of ['background', 'foreground', 'card', 'muted', 'border']) {
-    assert(light[name], `нет токена --${name} в :root`)
-  }
-  // Проверяем не hue напрямую (его съедает перевод), а то, что синий канал
-  // не ниже красного: тёплый сдвиг сразу виден по R > B.
+  const dark = tokensIn('[data-theme="dark"] {')
+
+  // Светлая: нейтрали холодные, как у Stripe. Синий канал не ниже
+  // красного — тёплый сдвиг сразу виден по R > B.
   for (const name of ['background', 'card', 'muted', 'border']) {
     const [r, g, b] = light[name]
-    assert(b >= r, `--${name} ушёл в тёплую зону (r=${r.toFixed(3)} > b=${b.toFixed(3)})`)
-    assert(b >= g, `--${name} ушёл в тёплую зону (g=${g.toFixed(3)} > b=${b.toFixed(3)})`)
+    assert(b >= r && b >= g, `--${name} в светлой теме ушёл в тёплую зону`)
   }
+  assert(light[ 'muted-foreground'], 'нет muted-foreground в :root')
+
+  // Тёмная: нейтрали чёрные, без синевы. Это решение владельца —
+  // у X тёмная тема монохромная, и сине-серые поверхности он называет
+  // «нейрослопом». Допуск 2/255: oklch→sRGB даёт микросдвиг,
+  // но 8/255 (как было при хроме 0.008–0.013) уже видно как оттенок.
+  const surfaces = ['background', 'card', 'popover', 'secondary', 'muted', 'border', 'surface-container']
+  for (const name of surfaces) {
+    if (!dark[name]) continue
+    const [r, g, b] = dark[name]
+    // Значения нормализованы 0..1. Порог 6/255 ≈ 0.024: при хроме 0.009
+    // разброс каналов 0.025 — уже видно на OLED как синева; при хроме 0
+    // он нулевой. Раньше здесь стояло «2», то есть 2.0 при максимуме 1.0,
+    // и тест не падал никогда.
+    const spread = Math.max(r, g, b) - Math.min(r, g, b)
+    assert(spread <= 0.018, `--${name} в тёмной теме с оттенком: каналы ${r.toFixed(3)},${g.toFixed(3)},${b.toFixed(3)}`)
+  }
+
+  // Текст X — не чистый белый: 21:1 утомляет быстрее, чем 15:1
+  const [fr] = dark.foreground
+  assert(fr < 0.99, 'тёмная тема на чистом белом тексте')
+
+  // Фон — чистый чёрный, как Lights Out у X
+  assert(dark.background.every((c) => c <= 0.02), 'тёмный фон не чёрный')
 })
 
 console.log('\nКонтраст (WCAG AA = 4.5 для текста, 3.0 для границ)')
