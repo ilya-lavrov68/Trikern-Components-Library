@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="site/assets/LinkPreview.jpg" alt="Trikern" width="112" height="112" />
+<img src="site/assets/LinkPreview.jpg" alt="Trikern" width="1280" height="640" />
 
 # Trikern
 
