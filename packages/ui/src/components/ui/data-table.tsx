@@ -88,34 +88,67 @@ function DataTable<TData, TValue>({
         />
       )}
 
-      <div className="rounded-[var(--radius-card)] border">
+      <div className="rounded-[var(--radius-card)] border border-border">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => (
-                  <TableHead key={header.id}>
-                    {header.isPlaceholder ? null : (
-                      <button
-                        type="button"
-                        className={cn(
-                          "inline-flex items-center gap-1",
-                          header.column.getCanSort() && "cursor-pointer select-none hover:text-foreground",
-                        )}
-                        onClick={header.column.getToggleSortingHandler()}
-                        aria-label={header.column.getCanSort() ? "Сортировать" : undefined}
-                      >
-                        {flexRender(header.column.columnDef.header, header.getContext())}
-                        {header.column.getCanSort() && (
-                          <ArrowUpDown
-                            className={cn("size-3.5", header.column.getIsSorted() ? "text-foreground" : "opacity-40")}
-                            aria-hidden
-                          />
-                        )}
-                      </button>
-                    )}
-                  </TableHead>
-                ))}
+                {headerGroup.headers.map((header) => {
+                  // aria-sort на ячейке — правильный способ сообщить
+                  // состояние сортировки: скринридер читает «Имя, по
+                  // возрастанию» вместе с заголовком. Раньше состояние
+                  // было видно только по иконке.
+                  const sorted = header.column.getIsSorted()
+                  const label = header.column.columnDef.header
+                  return (
+                    <TableHead
+                      key={header.id}
+                      aria-sort={
+                        header.column.getCanSort()
+                          ? sorted === "asc"
+                            ? "ascending"
+                            : sorted === "desc"
+                              ? "descending"
+                              : "none"
+                          : undefined
+                      }
+                    >
+                      {header.isPlaceholder ? null : (
+                        <button
+                          type="button"
+                          className={cn(
+                            // h-8: цель 24px — минимум, 32px — рабочий размер.
+                            // Раньше кнопка была 18px: в неё трудно попасть,
+                            // а на тач-экране невозможно.
+                            "inline-flex h-8 items-center gap-1 rounded-[var(--radius-micro)]",
+                            "outline-none focus-visible:ring-[3px] focus-visible:ring-ring/45",
+                            header.column.getCanSort() &&
+                              "cursor-pointer select-none hover:text-foreground",
+                          )}
+                          onClick={header.column.getToggleSortingHandler()}
+                          // Имя включает колонку: три одинаковых
+                          // «Сортировать» скринридер не различит.
+                          aria-label={
+                            header.column.getCanSort()
+                              ? `Сортировать: ${typeof label === "string" ? label : header.column.id}`
+                              : undefined
+                          }
+                        >
+                          {flexRender(header.column.columnDef.header, header.getContext())}
+                          {header.column.getCanSort() && (
+                            <ArrowUpDown
+                              className={cn(
+                                "size-3.5",
+                                sorted ? "text-foreground" : "opacity-40",
+                              )}
+                              aria-hidden
+                            />
+                          )}
+                        </button>
+                      )}
+                    </TableHead>
+                  )
+                })}
               </TableRow>
             ))}
           </TableHeader>
@@ -140,11 +173,11 @@ function DataTable<TData, TValue>({
       </div>
 
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs text-muted-foreground">
+        <p className="text-micro text-muted-foreground">
           Выбрано {table.getFilteredSelectedRowModel().rows.length} из {table.getFilteredRowModel().rows.length}
         </p>
         <div className="flex items-center gap-2">
-          <span className="text-xs text-muted-foreground">
+          <span className="text-micro text-muted-foreground">
             Страница {table.getState().pagination.pageIndex + 1} из {Math.max(1, table.getPageCount())}
           </span>
           <Button

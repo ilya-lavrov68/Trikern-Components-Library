@@ -33,13 +33,13 @@ function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPr
       data-slot="tabs-trigger"
       className={cn(
         "inline-flex h-8 items-center justify-center gap-1.5 rounded-[var(--radius-pill,9999px)] px-3.5",
-        "text-sm font-bold whitespace-nowrap text-muted-foreground outline-none select-none",
+        "text-base font-bold whitespace-nowrap text-muted-foreground outline-none select-none",
         "hover:text-foreground",
         "focus-visible:ring-[3px] focus-visible:ring-ring/45",
         "disabled:pointer-events-none disabled:opacity-50",
-        "data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm",
+        "data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        "transition-[color,background-color,box-shadow] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
+        "transition-[color,background-color,] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
         className,
       )}
       {...props}

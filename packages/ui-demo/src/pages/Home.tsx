@@ -17,7 +17,7 @@ const FEATURES = [
   },
   {
     title: "Скорость — часть дизайна",
-    body: "Шкала движения 90 / 140 / 200 / 280 мс. Нажатие сжимает кнопку, а не масштабирует её. Медленнее 300 мс не бывает ничего.",
+    body: "Шкала движения 90 / 140 / 200 / 280 мс. Кнопка не едет и не сжимается при нажатии — состояние видно цветом и тенью. Медленнее 300 мс не бывает ничего.",
   },
   {
     title: "Без ванильных контролов",
@@ -33,7 +33,7 @@ export default function Home() {
   return (
     <div className="grid gap-8">
       <BrandSection className="rounded-[var(--radius-panel)]">
-        <div className="grid gap-6">
+        <div className="grid gap-8">
           <div className="flex flex-wrap items-center gap-5">
             <BrandMark size={72} />
             <div>
@@ -43,12 +43,13 @@ export default function Home() {
               </p>
             </div>
           </div>
+          {/* На градиенте обычные тона не читаются — используем on-strong */}
           <div className="flex flex-wrap gap-2">
-            <Badge>v0.1.0</Badge>
-            <Badge variant="info">React 18 / 19</Badge>
-            <Badge variant="secondary">Tailwind v4</Badge>
-            <Badge variant="outline">Radix UI</Badge>
-            <Badge variant="success">MIT</Badge>
+            <Badge variant="on-strong">v0.1.0</Badge>
+            <Badge variant="on-strong">React 18 / 19</Badge>
+            <Badge variant="on-strong">Tailwind v4</Badge>
+            <Badge variant="on-strong">Radix UI</Badge>
+            <Badge variant="on-strong">MIT</Badge>
           </div>
           <div className="flex flex-wrap gap-3">
             <Button size="lg" onClick={() => navigate("buttons")}>
@@ -65,7 +66,7 @@ export default function Home() {
         {STATS.map((s) => (
           <div key={s.label} className="rounded-[var(--radius-item)] border border-border bg-card p-5 text-center">
             <div className="font-heading text-3xl font-extrabold tracking-tight text-primary">{s.value}</div>
-            <div className="mt-1 text-xs text-muted-foreground">{s.label}</div>
+            <div className="mt-1 text-micro text-muted-foreground">{s.label}</div>
           </div>
         ))}
       </div>
@@ -74,7 +75,7 @@ export default function Home() {
         <h2 className="mb-4 font-heading text-xl font-semibold">Установка</h2>
         <Card>
           <CardContent className="pt-6">
-            <pre className="overflow-x-auto text-sm">
+            <pre className="overflow-x-auto text-base">
               <code>{`# пакета в npm пока нет — ставится тарболлом
 npm i ./packages/ui/trikern-ui-0.1.0.tgz
 
@@ -96,7 +97,7 @@ import { Button, Card, BrandMark } from "@trikern/ui";`}</code>
               <CardTitle className="text-lg">{f.title}</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm leading-relaxed text-muted-foreground">{f.body}</p>
+              <p className="text-base leading-relaxed text-muted-foreground">{f.body}</p>
             </CardContent>
           </Card>
         ))}
@@ -111,13 +112,13 @@ import { Button, Card, BrandMark } from "@trikern/ui";`}</code>
             <button
               key={n.id}
               onClick={() => navigate(n.id)}
-              className="group rounded-[var(--radius-item)] border border-border bg-card p-4 text-left motion-safe:transition-all hover:border-primary/40 hover:shadow-md"
+              className="group rounded-[var(--radius-item)] border border-border bg-card p-4 text-left motion-safe:transition-all hover:border-primary/60 hover:bg-accent/40"
             >
               <div className="flex items-center justify-between">
                 <span className="font-semibold group-hover:text-primary">{n.title}</span>
                 <span className="text-muted-foreground motion-safe:transition-transform group-hover:translate-x-0.5">→</span>
               </div>
-              <div className="mt-1 text-xs text-muted-foreground">{n.description}</div>
+              <div className="mt-1 text-micro text-muted-foreground">{n.description}</div>
               <div className="mt-2 font-mono text-[11px] text-muted-foreground/70">{n.components.join(" · ")}</div>
             </button>
           ))}

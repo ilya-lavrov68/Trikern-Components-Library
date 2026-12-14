@@ -37,7 +37,7 @@ function Attachment({
     <div
       data-slot="attachment"
       className={cn(
-        "flex max-w-xs items-center gap-2.5 rounded-[var(--radius-item)] border bg-muted/40 px-2.5 py-2",
+        "flex max-w-xs items-center gap-2.5 rounded-[var(--radius-item)] border border-border bg-muted/40 px-2.5 py-2",
         className,
       )}
       {...props}
@@ -46,17 +46,19 @@ function Attachment({
         {icon ?? <FileText className="size-4" aria-hidden />}
       </span>
       <span className="flex min-w-0 flex-col">
-        <span className="truncate text-sm font-medium">{name}</span>
-        {size && <span className="text-[0.6875rem] text-muted-foreground">{size}</span>}
+        <span className="truncate text-base font-medium">{name}</span>
+        {size && <span className="text-nano text-muted-foreground">{size}</span>}
       </span>
       {onRemove && (
         <button
           type="button"
           onClick={onRemove}
           aria-label={removeLabel}
-          className="ml-auto rounded-[var(--radius-item)] p-1 text-muted-foreground transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)] hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/45 focus-visible:outline-none"
+          // size-7 (28px): WCAG 2.2 требует цель от 24px, а p-1 вокруг
+          // иконки 14px давал 22px — на тач-экране промах.
+          className="ml-auto grid size-7 shrink-0 place-items-center rounded-[var(--radius-item)] text-muted-foreground transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)] hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/45 focus-visible:outline-none"
         >
-          <X className="size-3.5" />
+          <X className="size-3.5" aria-hidden />
         </button>
       )}
     </div>

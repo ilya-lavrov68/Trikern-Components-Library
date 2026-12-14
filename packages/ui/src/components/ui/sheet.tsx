@@ -8,28 +8,38 @@ import { X } from "lucide-react"
 import { cn } from "../../lib/utils"
 
 /**
- * Sheet — выезжающая панель поверх интерфейса.
- * Тот же примитив, что у Dialog (Radix Dialog): focus-trap, Esc,
- * клик по фону, возврат фокуса на триггер и aria-labelledby — всё из коробки.
+ * Sheet — панель, выезжающая из края экрана.
  *
  *   <Sheet>
  *     <SheetTrigger asChild><Button>Фильтры</Button></SheetTrigger>
- *     <SheetContent side="right" size="default">
+ *     <SheetContent side="right" size="default" busy={saving}>
  *       <SheetHeader>
  *         <SheetTitle>Фильтры</SheetTitle>
  *         <SheetDescription>Уточните выборку</SheetDescription>
  *       </SheetHeader>
- *       …
+ *       <SheetBody>…</SheetBody>
+ *       <SheetFooter>
+ *         <SheetClose asChild><Button variant="ghost">Отмена</Button></SheetClose>
+ *         <Button loading={saving}>Применить</Button>
+ *       </SheetFooter>
  *     </SheetContent>
  *   </Sheet>
  *
- * Стороны: top / right / bottom / left.
- * Размеры: compact / default / wide / fullscreen.
- *   Для right|left size задаёт ширину, для top|bottom — высоту.
+ * Тот же примитив, что у Dialog (Radix Dialog): focus-trap, Esc, клик по
+ * фону, возврат фокуса и aria-labelledby — из коробки.
  *
- * Не забывайте про SheetTitle: он служит доступным именем диалога.
- * Если заголовок не нужен визуально — оставьте его и добавьте `sr-only`
- * через className, но не убирайте совсем.
+ * Что панель берёт на себя:
+ *
+ *   скругление   только у внутренней кромки. Панель прижата к краю экрана —
+ *                скруглять наружные углы значит рисовать их в пустоте;
+ *   прокрутка    SheetBody прокручивается, шапка и действия стоят. В боковой
+ *                панели это важнее, чем в диалоге: форма на всю высоту
+ *                уносит кнопки за нижний край, и «Сохранить» не найти;
+ *   busy         пока идёт запрос, панель не закрывается ни Esc, ни кликом
+ *                мимо, ни крестиком;
+ *   фокус        при открытии фокус ставится на саму панель, а не в первое
+ *                поле: иначе мобильная клавиатура выезжает сразу и закрывает
+ *                половину панели, а содержимое прыгает под курсором.
  */
 const Sheet = SheetPrimitive.Root
 const SheetTrigger = SheetPrimitive.Trigger
@@ -42,8 +52,9 @@ function SheetOverlay({ className, ...props }: React.ComponentProps<typeof Sheet
       data-slot="sheet-overlay"
       className={cn(
         "fixed inset-0 z-50 bg-[var(--surface)]/80 backdrop-blur-sm",
-        "motion-safe:duration-[var(--motion-base)] motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in-0",
-        "motion-safe:duration-[var(--motion-fast)] motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:fade-out-0",
+        "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:duration-[var(--motion-base)]",
+        "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-[var(--motion-fast)]",
+        "motion-reduce:animate-none",
         className,
       )}
       {...props}
@@ -53,26 +64,27 @@ function SheetOverlay({ className, ...props }: React.ComponentProps<typeof Sheet
 
 const sheetVariants = cva(
   [
-    "fixed z-50 flex flex-col gap-4 overflow-y-auto bg-[var(--surface-container)] p-6 text-foreground shadow-lg",
-    "outline-none",
-    "motion-safe:duration-[var(--motion-slow)] motion-safe:data-[state=open]:animate-in motion-safe:data-[state=closed]:animate-out",
-    "motion-safe:data-[state=open]:fade-in-0 motion-safe:data-[state=closed]:fade-out-0",
+    "fixed z-50 flex flex-col surface-glass p-6 text-foreground outline-none",
+    // Выезд — единственное движение панели. Появление поверхности без scale:
+    // масштаб на панели во всю высоту читается как рывок.
+    "data-[state=open]:animate-in data-[state=open]:duration-[var(--motion-slow)]",
+    "data-[state=open]:ease-[var(--ease-brand)]",
+    "data-[state=closed]:animate-out data-[state=closed]:duration-[var(--motion-base)]",
+    "data-[state=closed]:ease-[var(--ease-brand-in-out)]",
+    "motion-reduce:animate-none",
   ],
   {
     variants: {
       side: {
-        // Скругление НЕ здесь: оно зависит от size (fullscreen = без скруглений),
-        // поэтому живёт в compoundVariants ниже. Иначе два rounded-* класса
-        // конкурируют, и какой победит — зависит от порядка в CSS.
         right:
-          "inset-y-0 right-0 h-full border-l motion-safe:data-[state=open]:slide-in-from-right motion-safe:data-[state=closed]:slide-out-to-right",
-        left: "inset-y-0 left-0 h-full border-r motion-safe:data-[state=open]:slide-in-from-left motion-safe:data-[state=closed]:slide-out-to-left",
-        top: "inset-x-0 top-0 w-full border-b motion-safe:data-[state=open]:slide-in-from-top motion-safe:data-[state=closed]:slide-out-to-top",
+          "inset-y-0 right-0 h-full border-l border-border data-[state=open]:slide-in-from-right data-[state=closed]:slide-out-to-right",
+        left: "inset-y-0 left-0 h-full border-r border-border data-[state=open]:slide-in-from-left data-[state=closed]:slide-out-to-left",
+        top: "inset-x-0 top-0 w-full border-b border-border data-[state=open]:slide-in-from-top data-[state=closed]:slide-out-to-top",
         bottom:
-          "inset-x-0 bottom-0 w-full border-t motion-safe:data-[state=open]:slide-in-from-bottom motion-safe:data-[state=closed]:slide-out-to-bottom",
+          "inset-x-0 bottom-0 w-full border-t border-border data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom",
       },
       size: {
-        // Для боковых панелей — ширина, для верх/низ — высота
+        // Для боковых — ширина, для верх/низ — высота.
         compact: "",
         default: "",
         wide: "",
@@ -80,16 +92,22 @@ const sheetVariants = cva(
       },
     },
     compoundVariants: [
-      // Ширина/высота по размеру + скругление внутренней кромки.
-      // fullscreen — единственный вариант без скруглений и без рамки.
-      { side: ["right", "left"], size: "compact", className: "w-full max-w-xs rounded-[var(--radius-panel)]" },
-      { side: ["right", "left"], size: "default", className: "w-full max-w-md rounded-[var(--radius-panel)]" },
-      { side: ["right", "left"], size: "wide", className: "w-full max-w-2xl rounded-[var(--radius-panel)]" },
-      { side: ["right", "left"], size: "fullscreen", className: "w-screen max-w-none border-0 rounded-none" },
-      { side: ["top", "bottom"], size: "compact", className: "h-auto max-h-[30vh] rounded-[var(--radius-panel)]" },
-      { side: ["top", "bottom"], size: "default", className: "h-auto max-h-[60vh] rounded-[var(--radius-panel)]" },
-      { side: ["top", "bottom"], size: "wide", className: "h-auto max-h-[85vh] rounded-[var(--radius-panel)]" },
-      { side: ["top", "bottom"], size: "fullscreen", className: "h-screen max-h-none border-0 rounded-none" },
+      { side: "right", size: "compact", className: "w-[min(20rem,100%)] rounded-l-[var(--radius-panel)]" },
+      { side: "right", size: "default", className: "w-[min(28rem,100%)] rounded-l-[var(--radius-panel)]" },
+      { side: "right", size: "wide", className: "w-[min(42rem,100%)] rounded-l-[var(--radius-panel)]" },
+      { side: "right", size: "fullscreen", className: "w-screen border-0" },
+      { side: "left", size: "compact", className: "w-[min(20rem,100%)] rounded-r-[var(--radius-panel)]" },
+      { side: "left", size: "default", className: "w-[min(28rem,100%)] rounded-r-[var(--radius-panel)]" },
+      { side: "left", size: "wide", className: "w-[min(42rem,100%)] rounded-r-[var(--radius-panel)]" },
+      { side: "left", size: "fullscreen", className: "w-screen border-0" },
+      { side: "top", size: "compact", className: "max-h-[30vh] rounded-b-[var(--radius-panel)]" },
+      { side: "top", size: "default", className: "max-h-[60vh] rounded-b-[var(--radius-panel)]" },
+      { side: "top", size: "wide", className: "max-h-[85vh] rounded-b-[var(--radius-panel)]" },
+      { side: "top", size: "fullscreen", className: "h-screen border-0" },
+      { side: "bottom", size: "compact", className: "max-h-[30vh] rounded-t-[var(--radius-panel)]" },
+      { side: "bottom", size: "default", className: "max-h-[60vh] rounded-t-[var(--radius-panel)]" },
+      { side: "bottom", size: "wide", className: "max-h-[85vh] rounded-t-[var(--radius-panel)]" },
+      { side: "bottom", size: "fullscreen", className: "h-screen border-0" },
     ],
     defaultVariants: {
       side: "right",
@@ -101,27 +119,54 @@ const sheetVariants = cva(
 function SheetContent({
   className,
   children,
-  side,
+  side = "right",
   size,
   showCloseButton = true,
+  busy = false,
+  onOpenAutoFocus,
+  onEscapeKeyDown,
+  onPointerDownOutside,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> &
-  VariantProps<typeof sheetVariants> & { showCloseButton?: boolean }) {
+  VariantProps<typeof sheetVariants> & {
+    showCloseButton?: boolean
+    /** Идёт операция: панель не закрывается ни одним из способов. */
+    busy?: boolean
+  }) {
   return (
     <SheetPortal>
       <SheetOverlay />
       <SheetPrimitive.Content
         data-slot="sheet-content"
+        data-side={side}
+        aria-busy={busy || undefined}
+        onOpenAutoFocus={(event) => {
+          // Фокус на панель, а не в первое поле: иначе ввод начинается
+          // сразу и панель дёргается под пальцем.
+          event.preventDefault()
+          const el = event.currentTarget as HTMLElement | null
+          el?.focus()
+          onOpenAutoFocus?.(event)
+        }}
+        onEscapeKeyDown={(event) => {
+          if (busy) event.preventDefault()
+          onEscapeKeyDown?.(event)
+        }}
+        onPointerDownOutside={(event) => {
+          if (busy) event.preventDefault()
+          onPointerDownOutside?.(event)
+        }}
         className={cn("font-ui", sheetVariants({ side, size }), className)}
         {...props}
       >
         {children}
-        {showCloseButton && (
+        {showCloseButton && !busy && (
           <SheetPrimitive.Close
             data-slot="sheet-close"
             className={cn(
-              "absolute top-4 right-4 rounded-full p-1.5 opacity-70 outline-none",
-              "hover:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/45",
+              "absolute top-5 right-5 inline-flex size-8 items-center justify-center rounded-full text-muted-foreground outline-none",
+              "transition-[color,background-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
+              "hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/45",
               "disabled:pointer-events-none [&_svg]:size-4",
             )}
           >
@@ -135,14 +180,29 @@ function SheetContent({
 }
 
 function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="sheet-header" className={cn("flex flex-col gap-1.5 pr-8", className)} {...props} />
+  return <div data-slot="sheet-header" className={cn("flex shrink-0 flex-col gap-1.5 pr-9", className)} {...props} />
+}
+
+function SheetBody({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="sheet-body"
+      // Отступы больше зоны затухания маски — в покое ничего не бледнеет.
+      className={cn(
+        "mt-4 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 py-4",
+        "[mask-image:linear-gradient(to_bottom,transparent_0,black_10px,black_calc(100%-14px),transparent_100%)]",
+        className,
+      )}
+      {...props}
+    />
+  )
 }
 
 function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="sheet-footer"
-      className={cn("mt-auto flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)}
+      className={cn("mt-4 flex shrink-0 flex-wrap justify-end gap-2", className)}
       {...props}
     />
   )
@@ -152,7 +212,7 @@ function SheetTitle({ className, ...props }: React.ComponentProps<typeof SheetPr
   return (
     <SheetPrimitive.Title
       data-slot="sheet-title"
-      className={cn("text-lg leading-none font-extrabold tracking-tight", className)}
+      className={cn("text-h3 font-extrabold tracking-tight text-foreground", className)}
       {...props}
     />
   )
@@ -162,7 +222,7 @@ function SheetDescription({ className, ...props }: React.ComponentProps<typeof S
   return (
     <SheetPrimitive.Description
       data-slot="sheet-description"
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn("text-base text-muted-foreground", className)}
       {...props}
     />
   )
@@ -170,6 +230,7 @@ function SheetDescription({ className, ...props }: React.ComponentProps<typeof S
 
 export {
   Sheet,
+  SheetBody,
   SheetClose,
   SheetContent,
   SheetDescription,

@@ -31,7 +31,7 @@ function ItemGroup({ className, ...props }: React.ComponentProps<"ul">) {
 }
 
 const itemVariants = cva(
-  "group/item flex w-full items-center gap-3 rounded-[var(--radius-item)] text-sm outline-none transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
+  "group/item flex w-full items-center gap-3 rounded-[var(--radius-item)] text-base outline-none transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
   {
     variants: {
       variant: {
@@ -96,7 +96,7 @@ function ItemTitle({ className, ...props }: React.ComponentProps<"div">) {
 
 function ItemDescription({ className, ...props }: React.ComponentProps<"p">) {
   return (
-    <p data-slot="item-description" className={cn("line-clamp-2 text-xs text-muted-foreground", className)} {...props} />
+    <p data-slot="item-description" className={cn("line-clamp-2 text-micro text-muted-foreground", className)} {...props} />
   )
 }
 

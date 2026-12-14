@@ -1,6 +1,22 @@
+import * as React from "react"
+import { Archive, Loader2, Trash2 } from "lucide-react"
+
 import {
+  Alert,
+  AlertDescription,
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+  AlertTitle,
   Button,
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -27,6 +43,7 @@ import {
   SelectTrigger,
   SelectValue,
   Sheet,
+  SheetBody,
   SheetClose,
   SheetContent,
   SheetDescription,
@@ -46,23 +63,23 @@ import { Demo, PageHeader } from "../lib/ui"
 
 export default function OverlaysPage() {
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-8">
       <PageHeader
         title="Оверлеи"
         hint="Radix: фокус-трап, Escape, порталы. Рендерятся только на клиенте"
       />
 
       <Demo
-        title="Dialog"
-        note="модальное окно"
-        code={`<Dialog>\n  <DialogTrigger asChild><Button>Открыть</Button></DialogTrigger>\n  <DialogContent>…</DialogContent>\n</Dialog>`}
+        title="Dialog — иконка в заголовке"
+        note="tone повторяет смысл действия, а не украшает"
+        code={`<DialogHeader icon={<Trash2 />} tone="destructive">\n  <DialogTitle>Удалить проект?</DialogTitle>\n</DialogHeader>`}
       >
         <Dialog>
           <DialogTrigger asChild>
-            <Button variant="outline">Открыть диалог</Button>
+            <Button variant="outline">Удалить проект</Button>
           </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
+          <DialogContent size="sm">
+            <DialogHeader icon={<Trash2 />} tone="destructive">
               <DialogTitle>Удалить проект?</DialogTitle>
               <DialogDescription>
                 Действие необратимо. Файлы останутся в архиве 30 дней, потом удалятся.
@@ -78,6 +95,22 @@ export default function OverlaysPage() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+      </Demo>
+
+      <Demo
+        title="Dialog — запрос в процессе"
+        note="busy: окно не закрывается ни Esc, ни кликом мимо"
+        code={`<DialogContent busy={saving}>\n  <DialogFooter><Button loading={saving}>Сохранить</Button></DialogFooter>\n</DialogContent>`}
+      >
+        <BusyDialogDemo />
+      </Demo>
+
+      <Demo
+        title="Dialog — длинное тело"
+        note="прокручивается только содержимое, шапка и действия на месте"
+        code={`<DialogContent>\n  <DialogHeader>…</DialogHeader>\n  <DialogBody>…</DialogBody>\n  <DialogFooter>…</DialogFooter>\n</DialogContent>`}
+      >
+        <LongBodyDialogDemo />
       </Demo>
 
       <Demo
@@ -99,14 +132,16 @@ export default function OverlaysPage() {
                     <SheetTitle>Панель · {side}</SheetTitle>
                     <SheetDescription>Форма внутри боковой панели.</SheetDescription>
                   </SheetHeader>
-                  <div className="grid gap-4 py-4">
-                    <Field label="Имя">
-                      <Input placeholder="Новый проект" />
-                    </Field>
-                    <Field label="Описание">
-                      <Textarea rows={3} placeholder="Коротко о задаче" />
-                    </Field>
-                  </div>
+                  <SheetBody>
+                    <div className="grid gap-4">
+                      <Field label="Имя">
+                        <Input placeholder="Новый проект" />
+                      </Field>
+                      <Field label="Описание">
+                        <Textarea rows={3} placeholder="Коротко о задаче" />
+                      </Field>
+                    </div>
+                  </SheetBody>
                   <SheetFooter>
                     <SheetClose asChild>
                       <Button variant="ghost">Отмена</Button>
@@ -137,6 +172,79 @@ export default function OverlaysPage() {
             ))}
           </div>
         </div>
+      </Demo>
+
+      <Demo
+        title="AlertDialog — три степени риска"
+        note="полоса сверху: красная значит необратимо"
+        code={`<AlertDialogContent tone="destructive">\n  <AlertDialogAction loading={busy}>Удалить</AlertDialogAction>\n</AlertDialogContent>`}
+      >
+        <div className="flex flex-wrap gap-2">
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="outline">Удалить</Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent tone="destructive">
+              <AlertDialogHeader>
+                <AlertDialogTitle>Удалить проект?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Файлы останутся в архиве 30 дней, потом удалятся навсегда. Восстановить
+                  после этого нельзя.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Отмена</AlertDialogCancel>
+                <AlertDialogAction>Удалить</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="outline">Опубликовать</Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent tone="warning">
+              <AlertDialogHeader>
+                <AlertDialogTitle>Опубликовать наружу?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Ссылка станет доступна всем, у кого она есть. Отозвать доступ можно, но
+                  копию уже не отозвать.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Отмена</AlertDialogCancel>
+                <AlertDialogAction>Опубликовать</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="outline">Сохранить черновик</Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent tone="info">
+              <AlertDialogHeader>
+                <AlertDialogTitle>Сохранить черновик?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Черновик виден только вам. Кнопка повторяет глагол из заголовка: пользователь
+                  читает действие, а не заголовок.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Отмена</AlertDialogCancel>
+                <AlertDialogAction>Сохранить</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
+      </Demo>
+
+      <Demo
+        title="Sheet — панель фильтров"
+        note="длинное тело прокручивается, шапка и действия на месте"
+        code={`<SheetContent side="right">\n  <SheetHeader>…</SheetHeader>\n  <SheetBody>…</SheetBody>\n  <SheetFooter>…</SheetFooter>\n</SheetContent>`}
+      >
+        <FiltersSheetDemo />
       </Demo>
 
       <div className="grid gap-6 md:grid-cols-2">
@@ -174,7 +282,7 @@ export default function OverlaysPage() {
             </PopoverTrigger>
             <PopoverContent align="start">
               <div className="grid gap-3">
-                <div className="text-sm font-medium">Заметка к релизу</div>
+                <div className="text-base font-medium">Заметка к релизу</div>
                 <Textarea rows={3} placeholder="Что изменилось…" />
                 <Button size="sm" onClick={() => toast.success("Заметка сохранена")}>
                   Сохранить
@@ -187,8 +295,8 @@ export default function OverlaysPage() {
 
       <div className="grid gap-6 md:grid-cols-2">
         <Demo title="Tooltip" note="по наведению и фокусу" code={`<TooltipProvider><Tooltip><TooltipTrigger asChild>…`}>
-          <TooltipProvider>
-            <div className="flex flex-wrap gap-2">
+          <TooltipProvider delayDuration={400}>
+            <div className="flex flex-wrap items-center gap-2">
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button variant="outline">Наведи</Button>
@@ -202,6 +310,16 @@ export default function OverlaysPage() {
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent side="bottom">Справка по компоненту</TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant="ghost" size="icon" aria-label="Архив">
+                    <Archive />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="right" arrow>
+                  В архив — стрелка держит связь с элементом
+                </TooltipContent>
               </Tooltip>
             </div>
           </TooltipProvider>
@@ -240,7 +358,7 @@ export default function OverlaysPage() {
                 <Input type="email" placeholder="name@company.com" />
               </Field>
               <div className="grid gap-1.5">
-                <span className="text-sm font-medium">Роль</span>
+                <span className="text-base font-medium">Роль</span>
                 <Select defaultValue="viewer">
                   <SelectTrigger>
                     <SelectValue />
@@ -265,5 +383,206 @@ export default function OverlaysPage() {
         </Dialog>
       </Demo>
     </div>
+  )
+}
+
+function BusyDialogDemo() {
+  const [saving, setSaving] = React.useState(false)
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline">Сохранить изменения</Button>
+      </DialogTrigger>
+      <DialogContent size="sm" busy={saving}>
+        <DialogHeader icon={saving ? <Loader2 className="animate-spin" /> : <Archive />} tone="info">
+          <DialogTitle>{saving ? "Публикуем…" : "Опубликовать версию?"}</DialogTitle>
+          <DialogDescription>
+            Пока идёт запрос, окно не закроется ни по Esc, ни кликом мимо: закрытие посреди
+            операции — это не «передумал», а потерянная работа.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          {saving ? null : (
+            <DialogClose asChild>
+              <Button variant="ghost">Отмена</Button>
+            </DialogClose>
+          )}
+          <Button
+            loading={saving}
+            onClick={() => {
+              setSaving(true)
+              window.setTimeout(() => {
+                setSaving(false)
+                toast.success("Версия опубликована")
+              }, 1800)
+            }}
+          >
+            Опубликовать
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function LongBodyDialogDemo() {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline">Настройки проекта</Button>
+      </DialogTrigger>
+      <DialogContent size="md">
+        <DialogHeader icon={<Archive />}>
+          <DialogTitle>Настройки проекта</DialogTitle>
+          <DialogDescription>Описание и заметки для команды.</DialogDescription>
+        </DialogHeader>
+        <DialogBody>
+          <div className="grid gap-4">
+            <Field label="Название" required>
+              <Input defaultValue="Trikern" />
+            </Field>
+            {["Описание", "Заметки", "Внутренний комментарий", "Инструкция для команды", "Чек-лист релиза"].map(
+              (label) => (
+                <Field key={label} label={label} maxLength={200}>
+                  <Textarea rows={3} placeholder="Пусто" />
+                </Field>
+              ),
+            )}
+          </div>
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="ghost">Отмена</Button>
+          </DialogClose>
+          <Button>Сохранить</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+const FILTERS = ["Активные", "Архивные", "Черновики", "На паузе", "Завершённые", "Просроченные"]
+
+function FiltersSheetDemo() {
+  const [busy, setBusy] = React.useState(false)
+  const [picked, setPicked] = React.useState<string[]>(["Активные"])
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Sheet>
+        <SheetTrigger asChild>
+          <Button variant="outline">Фильтры</Button>
+        </SheetTrigger>
+        <SheetContent side="right">
+          <SheetHeader>
+            <SheetTitle>Фильтры</SheetTitle>
+            <SheetDescription>Выберите статусы и период.</SheetDescription>
+          </SheetHeader>
+          <SheetBody>
+            <div className="grid gap-4">
+              <div className="flex flex-col gap-2">
+                <span className="text-small font-medium">Статус</span>
+                {FILTERS.map((f) => (
+                  <label key={f} className="flex cursor-pointer items-center gap-2 text-base">
+                    <input
+                      type="checkbox"
+                      className="size-4 accent-[var(--primary)]"
+                      checked={picked.includes(f)}
+                      onChange={(e) =>
+                        setPicked((prev) => (e.target.checked ? [...prev, f] : prev.filter((x) => x !== f)))
+                      }
+                    />
+                    {f}
+                  </label>
+                ))}
+              </div>
+              <Field label="Период" maxLength={40}>
+                <Input placeholder="Например, последний месяц" />
+              </Field>
+              <Field label="Ответственный" maxLength={40}>
+                <Input placeholder="Имя" />
+              </Field>
+              <Field label="Проект" maxLength={40}>
+                <Input placeholder="Название" />
+              </Field>
+              <Field label="Метка" maxLength={40}>
+                <Input placeholder="design" />
+              </Field>
+              <Field label="Сортировка" maxLength={40}>
+                <Input placeholder="По дате" />
+              </Field>
+              <Alert variant="info">
+                <AlertTitle>Плотность vs высота</AlertTitle>
+                <AlertDescription>
+                  Тело прокручивается отдельно: заголовок и кнопки не уезжают, даже когда фильтров
+                  больше, чем помещается.
+                </AlertDescription>
+              </Alert>
+            </div>
+          </SheetBody>
+          <SheetFooter>
+            <SheetClose asChild>
+              <Button variant="ghost">Сбросить</Button>
+            </SheetClose>
+            <Button
+              loading={busy}
+              onClick={() => {
+                setBusy(true)
+                window.setTimeout(() => {
+                  setBusy(false)
+                  toast.success("Фильтры применены")
+                }, 1500)
+              }}
+            >
+              Применить
+            </Button>
+          </SheetFooter>
+        </SheetContent>
+      </Sheet>
+
+      <Sheet>
+        <SheetTrigger asChild>
+          <Button variant="outline">Панель в процессе</Button>
+        </SheetTrigger>
+        <BusySheetDemo />
+      </Sheet>
+    </div>
+  )
+}
+
+function BusySheetDemo() {
+  const [saving, setSaving] = React.useState(false)
+  return (
+    <SheetContent side="right" size="compact" busy={saving}>
+      <SheetHeader>
+        <SheetTitle>{saving ? "Сохраняем…" : "Новая заметка"}</SheetTitle>
+        <SheetDescription>
+          {saving ? "Панель не закроется до конца операции." : "Пока идёт запрос, Esc и клик мимо не работают."}
+        </SheetDescription>
+      </SheetHeader>
+      <SheetBody>
+        <Field label="Текст" maxLength={200}>
+          <Textarea rows={6} placeholder="Что нужно помнить" disabled={saving} />
+        </Field>
+      </SheetBody>
+      <SheetFooter>
+        {saving ? null : (
+          <SheetClose asChild>
+            <Button variant="ghost">Отмена</Button>
+          </SheetClose>
+        )}
+        <Button
+          loading={saving}
+          onClick={() => {
+            setSaving(true)
+            window.setTimeout(() => {
+              setSaving(false)
+              toast.success("Заметка сохранена")
+            }, 1800)
+          }}
+        >
+          Сохранить
+        </Button>
+      </SheetFooter>
+    </SheetContent>
   )
 }

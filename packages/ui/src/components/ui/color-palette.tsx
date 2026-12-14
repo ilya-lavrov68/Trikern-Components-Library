@@ -50,13 +50,13 @@ function Swatch({ token, fgToken, label }: { token: string; fgToken?: string; la
   }
 
   return (
-    <div data-slot="swatch" className="overflow-hidden rounded-lg border">
-      <div className="flex h-16 items-end p-2 text-xs font-medium" style={swatchStyle}>
+    <div data-slot="swatch" className="overflow-hidden rounded-lg border border-border">
+      <div className="flex h-16 items-end p-2 text-micro font-medium" style={swatchStyle}>
         {fgToken ? "Aa" : null}
       </div>
       <div className="space-y-0.5 bg-card p-2">
-        <p className="text-xs font-medium">{label ?? token}</p>
-        <p className="font-mono text-[10px] text-muted-foreground">{value || "—"}</p>
+        <p className="text-micro font-medium">{label ?? token}</p>
+        <p className="font-mono text-nano text-muted-foreground">{value || "—"}</p>
       </div>
     </div>
   )
@@ -66,7 +66,7 @@ function ColorPalette({ className }: { className?: string }) {
   return (
     <section data-slot="color-palette" className={cn("space-y-8", className)}>
       <div className="space-y-3">
-        <h3 className="font-heading text-lg font-semibold">Brand scale</h3>
+        <h3 className="font-heading text-h3 font-extrabold tracking-tight">Brand scale</h3>
         <div className="grid grid-cols-4 gap-3 sm:grid-cols-6 lg:grid-cols-11">
           {SCALE.map((step) => (
             <Swatch key={step} token={`brand-${step}`} label={String(step)} />
@@ -74,7 +74,7 @@ function ColorPalette({ className }: { className?: string }) {
         </div>
       </div>
       <div className="space-y-3">
-        <h3 className="font-heading text-lg font-semibold">Semantic</h3>
+        <h3 className="font-heading text-h3 font-extrabold tracking-tight">Semantic</h3>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {SEMANTIC.map((c) => (
             <Swatch key={c.name} token={c.name} fgToken={c.fg} />

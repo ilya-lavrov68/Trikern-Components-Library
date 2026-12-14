@@ -69,7 +69,7 @@ function ChartContainer({
         data-chart={chartId}
         data-slot="chart"
         className={cn(
-          "flex aspect-video justify-center text-xs",
+          "flex aspect-video justify-center text-micro",
           "[&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground",
           "[&_.recharts-cartesian-grid_line]:stroke-border/50",
           "[&_.recharts-curve.recharts-tooltip-cursor]:stroke-border",
@@ -160,7 +160,7 @@ function ChartTooltipContent({
   return (
     <div
       className={cn(
-        "grid min-w-[8rem] items-start gap-1.5 rounded-[var(--radius-item)] border bg-[var(--surface-container)] px-2.5 py-1.5 text-xs shadow-xl",
+        "grid min-w-[8rem] items-start gap-1.5 rounded-[var(--radius-item)] border border-border bg-[var(--surface-container)] px-2.5 py-1.5 text-micro",
         className,
       )}
     >

@@ -32,7 +32,7 @@ function ToastViewport({ className, ...props }: React.ComponentProps<typeof Toas
 const toastVariants = cva(
   [
     "group pointer-events-auto relative flex w-full items-center justify-between gap-3 overflow-hidden",
-    "rounded-[var(--radius-card,var(--radius-item))] border p-4 pr-10 shadow-lg",
+    "rounded-[var(--radius-card,var(--radius-item))] border border-border p-4 pr-10",
     "data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none",
     "data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)]",
     // Тост выезжает снизу за base (200 мс): его читают, а не отслеживают.
@@ -70,7 +70,7 @@ function ToastAction({ className, ...props }: React.ComponentProps<typeof ToastP
     <ToastPrimitive.Action
       data-slot="toast-action"
       className={cn(
-        "inline-flex h-8 shrink-0 items-center justify-center rounded-full px-3 text-sm font-bold",
+        "inline-flex h-8 shrink-0 items-center justify-center rounded-full px-3 text-base font-bold",
         "bg-primary text-primary-foreground outline-none hover:opacity-90",
         "focus-visible:ring-[3px] focus-visible:ring-ring/45",
         className,
@@ -98,14 +98,14 @@ function ToastClose({ className, ...props }: React.ComponentProps<typeof ToastPr
 }
 
 function ToastTitle({ className, ...props }: React.ComponentProps<typeof ToastPrimitive.Title>) {
-  return <ToastPrimitive.Title data-slot="toast-title" className={cn("text-sm font-bold", className)} {...props} />
+  return <ToastPrimitive.Title data-slot="toast-title" className={cn("text-base font-bold", className)} {...props} />
 }
 
 function ToastDescription({ className, ...props }: React.ComponentProps<typeof ToastPrimitive.Description>) {
   return (
     <ToastPrimitive.Description
       data-slot="toast-description"
-      className={cn("text-sm opacity-80", className)}
+      className={cn("text-base opacity-80", className)}
       {...props}
     />
   )

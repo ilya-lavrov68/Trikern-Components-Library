@@ -34,7 +34,7 @@ export function PageHeader({
     <header className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
       <div>
         <h1 className="font-heading text-3xl font-extrabold tracking-tight md:text-4xl">{title}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{hint}</p>
+        <p className="mt-1 text-base text-muted-foreground">{hint}</p>
       </div>
       {right}
     </header>
@@ -59,14 +59,25 @@ export function Demo({
   children: React.ReactNode
 }) {
   return (
-    <section className={cn("overflow-hidden rounded-[var(--radius-item)] border border-border bg-card", className)}>
-      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 border-b border-border/60 px-5 py-3">
-        <h2 className="font-mono text-sm font-semibold text-foreground">{title}</h2>
-        {note && <span className="text-xs text-muted-foreground">{note}</span>}
+    <section
+      className={cn(
+        "overflow-hidden rounded-[var(--radius-item)] border border-border bg-card",
+        className,
+      )}
+    >
+      {/* Шапка: имя компонента моноширинным — так оно читается как код,
+          а подпись рядом поясняет, что именно демонстрируется. */}
+      <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 px-6 pb-4 pt-5">
+        <h2 className="font-mono text-small font-semibold text-foreground">{title}</h2>
+        {note && <span className="text-micro text-muted-foreground">{note}</span>}
       </div>
-      <div className="p-5">{children}</div>
+      {/* Поле примеров. Рамка сверху и снизу отделяет «сцену» от текста —
+          компонент живёт внутри своего пространства, как в документации. */}
+      <div className="border-y border-border/70 bg-[color-mix(in_oklab,var(--muted)_45%,var(--card))] px-6 py-8">
+        {children}
+      </div>
       {code && (
-        <pre className="overflow-x-auto border-t border-border/60 bg-muted/60 px-5 py-3 text-xs leading-relaxed text-muted-foreground">
+        <pre className="overflow-x-auto bg-muted/90 px-6 py-4 font-mono text-micro leading-relaxed text-muted-foreground">
           <code>{code}</code>
         </pre>
       )}

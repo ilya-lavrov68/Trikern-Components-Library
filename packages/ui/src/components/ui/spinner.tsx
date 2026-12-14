@@ -33,7 +33,7 @@ function Spinner({
       {...props}
     >
       <Loader2 className={cn(dims, "motion-safe:animate-spin")} aria-hidden />
-      {label && <span className="text-sm">{label}</span>}
+      {label && <span className="text-base">{label}</span>}
     </span>
   )
 }

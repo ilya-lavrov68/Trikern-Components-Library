@@ -45,8 +45,66 @@ export default function DataPage() {
   const [empty, setEmpty] = React.useState(false)
 
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-8">
       <PageHeader title="Данные" hint="Таблицы с состояниями, прогресс, скелетоны, аккордеон, табы" />
+
+      <Demo
+        title="Table"
+        note="три плотности: 32 / 44 / 56 px"
+        code={`<Table density="compact">\n<Table stickyHeader>  {/* шапка держится */}`}
+      >
+        <div className="grid gap-6">
+          {(["compact", "normal", "relaxed"] as const).map((d) => (
+            <div key={d} className="grid gap-2">
+              <span className="font-mono text-nano uppercase tracking-wider text-muted-foreground">
+                density="{d}"
+              </span>
+              <Table density={d}>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Компонент</TableHead>
+                    <TableHead>Группа</TableHead>
+                    <TableHead className="text-right">Экспортов</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {ROWS.slice(0, 3).map((r) => (
+                    <TableRow key={r.name}>
+                      <TableCell className="font-medium">{r.name}</TableCell>
+                      <TableCell className="text-muted-foreground">{r.group}</TableCell>
+                      <TableCell className="text-right tabular-nums">{r.exports}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          ))}
+          <div className="grid gap-2">
+            <span className="font-mono text-nano uppercase tracking-wider text-muted-foreground">
+              stickyHeader — прокрутите внутри
+            </span>
+            <Table
+              stickyHeader
+              containerClassName="max-h-44 overflow-y-auto rounded-[var(--radius-item)] border border-border"
+            >
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Компонент</TableHead>
+                  <TableHead className="text-right">Экспортов</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {[...ROWS, ...ROWS, ...ROWS].map((r, i) => (
+                  <TableRow key={r.name + i}>
+                    <TableCell className="font-medium">{r.name}</TableCell>
+                    <TableCell className="text-right tabular-nums">{r.exports}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </div>
+      </Demo>
 
       <Demo
         title="Table"
@@ -125,7 +183,7 @@ export default function DataPage() {
                 <AvatarImage src="logo-original.svg" alt="Логотип Trikern" className="object-contain p-1" />
                 <AvatarFallback>TR</AvatarFallback>
               </Avatar>
-              <div className="text-sm">
+              <div className="text-base">
                 <div className="font-medium">Trikern UI</div>
                 <div className="text-muted-foreground">дизайн-система</div>
               </div>
@@ -133,7 +191,7 @@ export default function DataPage() {
             <Separator />
             <div className="flex items-center gap-2">
               <Avatar className="size-6"><AvatarFallback className="text-[10px]">A</AvatarFallback></Avatar>
-              <Avatar className="size-8"><AvatarFallback className="text-xs">B</AvatarFallback></Avatar>
+              <Avatar className="size-8"><AvatarFallback className="text-micro">B</AvatarFallback></Avatar>
               <Avatar className="size-12"><AvatarFallback>C</AvatarFallback></Avatar>
             </div>
           </div>
@@ -183,7 +241,7 @@ export default function DataPage() {
               <TabsTrigger value="props">Пропсы</TabsTrigger>
             </TabsList>
             <TabsContent value="code">
-              <pre className="overflow-x-auto rounded-[var(--radius-control)] bg-muted p-3 text-xs">
+              <pre className="overflow-x-auto rounded-[var(--radius-control)] bg-muted p-3 text-micro">
                 <code>{`import { Button } from "@trikern/ui"\n\n<Button variant="outline">Готово</Button>`}</code>
               </pre>
             </TabsContent>
@@ -194,8 +252,8 @@ export default function DataPage() {
               </div>
             </TabsContent>
             <TabsContent value="props">
-              <p className="pt-2 text-sm text-muted-foreground">
-                <code className="font-mono text-xs">variant</code>: default · secondary · outline · ghost · link · destructive
+              <p className="pt-2 text-base text-muted-foreground">
+                <code className="font-mono text-micro">variant</code>: default · secondary · outline · ghost · link · destructive
               </p>
             </TabsContent>
           </Tabs>
@@ -203,7 +261,7 @@ export default function DataPage() {
       </div>
 
       <Demo title="Separator" note="горизонтальный и вертикальный" code={`<Separator orientation="vertical" />`}>
-        <div className="flex items-center gap-4 text-sm">
+        <div className="flex items-center gap-4 text-base">
           <span>Слева</span>
           <Separator orientation="vertical" className="h-6" />
           <span>В центре</span>

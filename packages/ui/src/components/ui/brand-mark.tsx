@@ -78,7 +78,7 @@ function squirclePath(size: number, radius: number, smoothing: number): string {
     `C 0 ${r - k1} ${r - k1} 0 ${r} 0`,
     "Z",
   ]
-  return p.join(" ")
+  return p.join("")
 }
 
 /** Фолбэк-глиф: три капсулы из общего центра. */

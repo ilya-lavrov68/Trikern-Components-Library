@@ -19,8 +19,10 @@ function Switch({ className, ...props }: React.ComponentProps<typeof SwitchPrimi
     <SwitchPrimitive.Root
       data-slot="switch"
       className={cn(
-        "peer inline-flex h-5 w-9 shrink-0 items-center rounded-full border border-transparent shadow-xs outline-none",
+        "peer inline-flex h-5 w-9 shrink-0 items-center rounded-full border border-transparent outline-none",
         "data-[state=checked]:bg-primary data-[state=unchecked]:bg-input",
+        "hover:data-[state=unchecked]:bg-[color-mix(in_oklab,var(--input)_82%,var(--foreground))]",
+        "hover:data-[state=checked]:bg-[color-mix(in_oklab,var(--primary)_90%,white)]",
         "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45",
         "disabled:cursor-not-allowed disabled:opacity-50",
         "transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
@@ -32,7 +34,7 @@ function Switch({ className, ...props }: React.ComponentProps<typeof SwitchPrimi
       <SwitchPrimitive.Thumb
         data-slot="switch-thumb"
         className={cn(
-          "pointer-events-none block size-4 rounded-full bg-background shadow-sm ring-0",
+          "pointer-events-none block size-4 rounded-full bg-background ring-0",
           "data-[state=checked]:translate-x-4 data-[state=unchecked]:translate-x-0.5",
           // Ход ручки: fast с перелётом. При reduced motion ручка просто стоит
           // на месте — смена цвета остаётся достаточным сигналом.

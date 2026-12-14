@@ -29,7 +29,7 @@ import { Demo, PageHeader } from "../lib/ui"
 
 export default function NavigationPage() {
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-8">
       <PageHeader
         title="Навигация"
         hint="Breadcrumb, Pagination, NavigationMenu, Kbd — как пользователь понимает, где он и куда идти"
@@ -112,7 +112,7 @@ export default function NavigationPage() {
               </PaginationItem>
             </PaginationContent>
           </Pagination>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-micro text-muted-foreground">
             Страницы — ссылки, поэтому открываются в новой вкладке и имеют URL. Текущая помечена{" "}
             <code className="font-mono">aria-current="page"</code>.
           </p>
@@ -178,7 +178,7 @@ export default function NavigationPage() {
         code={`<KbdGroup><Kbd>⌘</Kbd><Kbd>K</Kbd></KbdGroup>`}
       >
         <div className="grid gap-3">
-          <div className="flex flex-wrap items-center gap-4 text-sm">
+          <div className="flex flex-wrap items-center gap-4 text-base">
             <span className="flex items-center gap-1.5">
               Открыть палитру <KbdGroup><Kbd>⌘</Kbd><Kbd>K</Kbd></KbdGroup>
             </span>
@@ -191,7 +191,7 @@ export default function NavigationPage() {
               Esc <Kbd>Esc</Kbd>
             </span>
           </div>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-micro text-muted-foreground">
             Начертание mono — чтобы буквы не «прыгали» между раскладками и не читались как часть фразы.
           </p>
         </div>

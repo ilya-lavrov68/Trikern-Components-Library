@@ -16,6 +16,7 @@ import LayoutPage from "./pages/LayoutPage"
 import AdvancedPage from "./pages/AdvancedPage"
 import AIPage from "./pages/AIPage"
 import ShowcasePage from "./pages/ShowcasePage"
+import BlocksPage from "./pages/BlocksPage"
 import { NAV, type PageId } from "./lib/nav"
 import { navigate, useHashRoute } from "./lib/ui"
 
@@ -34,6 +35,7 @@ const PAGES: Record<PageId, React.ComponentType> = {
   advanced: AdvancedPage,
   ai: AIPage,
   showcase: ShowcasePage,
+  blocks: BlocksPage,
 }
 
 function useTheme() {
@@ -68,7 +70,10 @@ export default function App() {
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
-      <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-xl">
+      {/* Шапка — стекло, а не «фон с прозрачностью». Кромка снизу 2px
+          приглушённого серого заменяет border: линия border на размытой
+          поверхности выглядит как рамка, а не как край стекла. */}
+      <header className="surface-glass-bar sticky top-0 z-40">
         <div className="mx-auto flex h-16 w-[min(94%,84rem)] items-center gap-3">
           <button
             onClick={() => setMenuOpen((v) => !v)}
@@ -119,7 +124,9 @@ export default function App() {
         <aside
           className={cn(
             "w-60 shrink-0 py-8",
-            "max-lg:fixed max-lg:inset-y-16 max-lg:left-0 max-lg:z-30 max-lg:w-full max-lg:max-w-xs max-lg:overflow-y-auto max-lg:border-r max-lg:border-border max-lg:bg-background max-lg:px-4 max-lg:transition-transform",
+            // Мобильный navbar — то же стекло, что у шапки: два разных
+            // материала на одном экране читаются как ошибка.
+            "max-lg:fixed max-lg:inset-y-16 max-lg:left-0 max-lg:z-30 max-lg:w-full max-lg:max-w-xs max-lg:overflow-y-auto max-lg:surface-glass-bar max-lg:px-4 max-lg:transition-transform",
             menuOpen ? "max-lg:translate-x-0" : "max-lg:-translate-x-full",
           )}
         >
@@ -129,7 +136,7 @@ export default function App() {
                 key={item.id}
                 href={`#/${item.id}`}
                 className={cn(
-                  "rounded-[var(--radius-control)] px-3 py-2 text-sm transition-colors",
+                  "rounded-[var(--radius-control)] px-3 py-2 text-base transition-colors",
                   pageId === item.id
                     ? "bg-accent text-accent-foreground font-medium"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground",
@@ -153,16 +160,21 @@ export default function App() {
 
         {/* Контент */}
         <main className="min-w-0 flex-1 py-8">
-          <Page />
+          {/* key по маршруту: смена страницы перемонтирует блок, и вход
+              проигрывается заново. 200 мс — на грани восприятия, поэтому
+              страница не «появляется», а просто оказывается на месте. */}
+          <div key={pageId} className="animate-[var(--animate-page-in)] motion-reduce:animate-none">
+            <Page />
+          </div>
 
-          <footer className="mt-14 flex flex-wrap items-center gap-3 border-t border-border pt-6 text-sm text-muted-foreground">
+          <footer className="mt-14 flex flex-wrap items-center gap-3 border-t border-border pt-6 text-base text-muted-foreground">
             <BrandMark size={20} variant="white" />
             <span>© {new Date().getFullYear()} Trikern</span>
             <span className="text-muted-foreground/60">·</span>
             <a className="hover:text-foreground" href="https://github.com/ilya-lavrov68/Trikern-Components-Library">
               Репозиторий
             </a>
-            <span className="ml-auto font-mono text-xs">@trikern/ui v0.1.0</span>
+            <span className="ml-auto font-mono text-micro">@trikern/ui v0.1.0</span>
           </footer>
         </main>
       </div>

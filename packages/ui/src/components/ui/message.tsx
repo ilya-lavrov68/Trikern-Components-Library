@@ -56,7 +56,7 @@ function MessageAvatar({
   return (
     <Avatar className={cn("mt-0.5 size-8 shrink-0", className)}>
       {src && <AvatarImage src={src} alt="" />}
-      <AvatarFallback className="text-xs">{fallback ?? "?"}</AvatarFallback>
+      <AvatarFallback className="text-micro">{fallback ?? "?"}</AvatarFallback>
     </Avatar>
   )
 }
@@ -70,11 +70,11 @@ function MessageHeader({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 function MessageAuthor({ className, ...props }: React.ComponentProps<"span">) {
-  return <span data-slot="message-author" className={cn("text-xs font-medium", className)} {...props} />
+  return <span data-slot="message-author" className={cn("text-micro font-medium", className)} {...props} />
 }
 
 function MessageTime({ className, ...props }: React.ComponentProps<"time">) {
-  return <time data-slot="message-time" className={cn("text-[0.6875rem] text-muted-foreground", className)} {...props} />
+  return <time data-slot="message-time" className={cn("text-nano text-muted-foreground", className)} {...props} />
 }
 
 export { Message, MessageGroup, MessageAvatar, MessageBody, MessageHeader, MessageAuthor, MessageTime, Bubble, BubbleContent, BubbleMeta }

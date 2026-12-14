@@ -38,8 +38,12 @@ const DropdownMenuRadioGroup = DropdownMenuPrimitive.RadioGroup
  * в меню двигается быстро и запаздывание читается как «залипание».
  */
 const itemBase = [
-  "relative flex cursor-default items-center gap-2 rounded-[var(--radius-badge,var(--radius-micro))] px-2 py-1.5",
-  "text-sm outline-none select-none",
+  // Высота 28px = 6+20+6, а не 36: text-base у нас 14px с интерлиньяжем 24px
+  // (в shadcn это 16px/20px, откуда и брался py-1.5). Пункт меню — компактный
+  // контрол: он должен вставать в один ряд с кнопками размера sm, а не
+  // возвышаться над ними на 4px.
+  "relative flex cursor-pointer items-center gap-2 rounded-[var(--radius-control)] px-2 py-1",
+  "text-base leading-5 outline-none select-none",
   "transition-colors duration-[var(--motion-instant)] ease-[var(--ease-brand)]",
   "focus:bg-accent focus:text-accent-foreground",
   "data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground",
@@ -60,7 +64,10 @@ function DropdownMenuContent({
         className={cn(
           "z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[10rem] overflow-y-auto overflow-x-hidden scrollbar-thin",
           "font-ui",
-          "rounded-[var(--radius-card,var(--radius-item))] border bg-[var(--surface-container)] p-1 text-foreground shadow-lg",
+          // Радиус панели: меню, диалог и панель — одна поверхность одного
+          // уровня. 12px у меню рядом с 20px у диалога читались как
+          // компоненты из разных библиотек.
+          "rounded-[var(--radius-panel)] surface-glass p-1 text-foreground",
           "origin-[var(--radix-dropdown-menu-content-transform-origin)]",
           // Меню — прямой отклик на клик: вход fast, выход instant.
           "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.98]",
@@ -153,7 +160,7 @@ function DropdownMenuLabel({
   return (
     <DropdownMenuPrimitive.Label
       data-slot="dropdown-menu-label"
-      className={cn("px-2 py-1.5 text-xs font-bold text-muted-foreground uppercase tracking-wide", inset && "pl-8", className)}
+      className={cn("px-2 py-1.5 text-micro font-bold text-muted-foreground uppercase", inset && "pl-8", className)}
       {...props}
     />
   )
@@ -174,7 +181,10 @@ function DropdownMenuShortcut({ className, ...props }: React.ComponentProps<"spa
   return (
     <span
       data-slot="dropdown-menu-shortcut"
-      className={cn("ml-auto text-xs tracking-widest text-muted-foreground", className)}
+      // Без tracking-widest: разрядка на «⌘O» набирает лишние 1.2px на пару
+      // символов и читается как разъехавшийся текст. Цифры — табличные,
+      // чтобы ⌘1 и ⌘8 стояли друг под другом.
+      className={cn("ml-auto font-ui text-micro tabular-nums text-muted-foreground", className)}
       {...props}
     />
   )
@@ -206,8 +216,8 @@ function DropdownMenuSubContent({
     <DropdownMenuPrimitive.SubContent
       data-slot="dropdown-menu-sub-content"
       className={cn(
-        "z-50 min-w-[8rem] overflow-hidden rounded-[var(--radius-card,var(--radius-item))] border",
-        "bg-[var(--surface-container)] p-1 text-foreground shadow-lg",
+        "z-50 min-w-[8rem] overflow-hidden rounded-[var(--radius-panel)] border border-border",
+        "surface-glass p-1 text-foreground",
         "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.98]",
         "data-[state=open]:duration-[var(--motion-fast)] data-[state=open]:ease-[var(--ease-brand)]",
         "motion-reduce:animate-none",

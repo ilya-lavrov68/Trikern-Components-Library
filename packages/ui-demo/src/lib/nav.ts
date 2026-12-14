@@ -18,6 +18,7 @@ export type PageId =
   | "advanced"
   | "ai"
   | "showcase"
+  | "blocks"
 
 export interface NavItem {
   id: PageId
@@ -69,13 +70,19 @@ export const NAV: NavItem[] = [
     id: "advanced",
     title: "Продвинутое",
     description: "Поиск, таблицы, даты, код",
-    components: ["Command", "Combobox", "DataTable", "Calendar", "DatePicker", "DateRangePicker", "InputOTP", "Slider", "NativeSelect", "Toggle", "ToggleGroup", "Tabs"],
+    components: ["Command", "Combobox", "DataTable", "Calendar", "DatePicker", "DateRangePicker", "InputOTP", "Slider", "Toggle", "ToggleGroup", "Tabs"],
   },
   {
     id: "ai",
     title: "Диалоги и агенты",
     description: "Чат, трассировка, опросы",
     components: ["Message", "Bubble", "MessageScroller", "Attachment", "Trace", "CodeBlock", "Questionnaire", "Marker"],
+  },
+  {
+    id: "blocks",
+    title: "Блоки",
+    description: "Секции страниц",
+    components: ["Section", "SectionHeading", "Navbar", "Hero", "LogoCloud", "PricingCard", "PricingGrid", "ProductCard", "CTA", "Footer"],
   },
   {
     id: "showcase",

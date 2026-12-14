@@ -1,5 +1,5 @@
 import * as React from "react"
-import { ColorPalette, Separator, tokens } from "@trikern/ui"
+import { ColorPalette, Separator, cn, tokens } from "@trikern/ui"
 
 import { Demo, PageHeader } from "../lib/ui"
 
@@ -51,7 +51,7 @@ function TokenCard({ name, label }: { name: string; label: string }) {
     <div className="overflow-hidden rounded-[var(--radius-control)] border border-border">
       <div ref={ref} className="h-20" style={{ background: `var(${name})` }} />
       <div className="grid gap-0.5 bg-card p-2">
-        <span className="text-xs font-medium">{label}</span>
+        <span className="text-micro font-medium">{label}</span>
         <code className="text-[11px] text-muted-foreground">{name}</code>
         <code className="text-[11px] text-muted-foreground">{value}</code>
       </div>
@@ -62,7 +62,7 @@ function TokenCard({ name, label }: { name: string; label: string }) {
 export default function TokensPage() {
   const scale = tokens.color.scales.primary
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-8">
       <PageHeader title="Токены" hint="Значения читаются из живых CSS-переменных темы. Не хардкодьте цвета — используйте утилиты" />
 
       <Demo title="Брендовые токены" note="значение — из getComputedStyle, тема переключаема" code={`bg-primary · bg-accent-active · text-success`}>
@@ -89,7 +89,7 @@ export default function TokensPage() {
               </div>
             ))}
           </div>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-micro text-muted-foreground">
             primary = {tokens.color.primary} · scale[600] = {scale[600]} · шкала построена вокруг бренда
           </p>
         </div>
@@ -104,7 +104,7 @@ export default function TokensPage() {
                 style={{ borderRadius: value }}
               />
               <div className="text-center">
-                <div className="font-mono text-xs font-medium">{name}</div>
+                <div className="font-mono text-micro font-medium">{name}</div>
                 <div className="text-[11px] text-muted-foreground">{value}</div>
                 <div className="text-[11px] text-muted-foreground/70">{role}</div>
               </div>
@@ -120,7 +120,7 @@ export default function TokensPage() {
       </Demo>
 
       <Demo title="Как это подключить" note="порядок важен" code="globals.css">
-        <pre className="overflow-x-auto text-xs leading-relaxed">
+        <pre className="overflow-x-auto text-micro leading-relaxed">
           <code>{`@import "tailwindcss";        /* всегда первым */
 @import "tw-animate-css";     /* анимации оверлеев */
 @import "@trikern/ui/styles.css";
@@ -129,8 +129,36 @@ export default function TokensPage() {
         </pre>
       </Demo>
 
+      <Demo
+        title="Глубина"
+        note="теней нет — вложенность показывается светлотой и границей"
+        code={`--surface-container   /* панель */\nborder               /* граница 1px */`}
+      >
+        <div className="grid gap-4">
+          <p className="max-w-2xl text-small text-muted-foreground">
+            Тень на интерфейсном элементе работает только на одном фоне: на светлом читается,
+            на тёмном исчезает. Поэтому её нет ни у кнопок, ни у меню, ни у карточек. Вложенность
+            показывают три вещи: светлота поверхности, граница в 1px и цвет действия.
+          </p>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[
+              ["--background", "фон страницы", "bg-background"],
+              ["--surface-container", "панель, поповер", "bg-[var(--surface-container)]"],
+              ["--card", "карточка", "bg-card"],
+            ].map(([token, role, cls]) => (
+              <div key={token} className="grid gap-2">
+                <div className={cn("grid h-16 place-items-center rounded-[var(--radius-item)] border border-border", cls)}>
+                  <span className="font-mono text-nano text-muted-foreground">{token}</span>
+                </div>
+                <span className="text-micro text-muted-foreground">{role}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </Demo>
+
       <Demo title="Токены из JS" note="для графиков, canvas, инлайна" code={`import { tokens } from "@trikern/ui/tokens"`}>
-        <pre className="overflow-x-auto text-xs leading-relaxed">
+        <pre className="overflow-x-auto text-micro leading-relaxed">
           <code>{`tokens.color.primary          // "${tokens.color.primary}"
 tokens.color.scales.primary[600]
 tokens.shape.radius           // "${tokens.shape.radius}"

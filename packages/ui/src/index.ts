@@ -1,4 +1,8 @@
-// @trikern/ui — компоненты Trikern. Сгенерировано scripts/build-ui-package.js
+// @trikern/ui — компоненты Trikern.
+//
+// Один экспорт-модуль на строку, без повторов: `input` одно время стоял
+// дважды (в начале и в конце файла), и документация считала по строкам —
+// отсюда «70 компонентов» при 69 файлах.
 
 export * from "./components/ui/button"
 export * from "./components/ui/input"
@@ -18,6 +22,7 @@ export * from "./components/ui/toast"
 export * from "./components/ui/avatar"
 export * from "./components/ui/select"
 export * from "./components/ui/checkbox"
+export * from "./components/ui/choice"
 export * from "./components/ui/switch"
 export * from "./components/ui/tooltip"
 export * from "./components/ui/skeleton"
@@ -69,6 +74,6 @@ export * from "./components/ui/code-block"
 export * from "./components/ui/message-scroller"
 export * from "./components/ui/questionnaire"
 export * from "./components/ui/trace"
-export * from "./components/ui/input"
+export * from "./components/blocks"
 export { cn } from "./lib/utils"
 export * from "./design-system/tokens"

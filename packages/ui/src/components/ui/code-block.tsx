@@ -42,11 +42,11 @@ function CodeBlock({ code, language, filename, children, className, ...props }: 
   return (
     <div
       data-slot="code-block"
-      className={cn("relative overflow-hidden rounded-[var(--radius-card)] border bg-[var(--surface-container)]", className)}
+      className={cn("relative overflow-hidden rounded-[var(--radius-card)] border border-border bg-[var(--surface-container)]", className)}
       {...props}
     >
       {(filename || language) && (
-        <div className="flex items-center justify-between gap-2 border-b px-3 py-1.5 text-xs text-muted-foreground">
+        <div className="flex items-center justify-between gap-2 border-b px-3 py-1.5 text-micro text-muted-foreground">
           <span className="truncate font-mono">{filename ?? language}</span>
           {filename && language && <span className="shrink-0">{language}</span>}
         </div>
@@ -59,7 +59,7 @@ function CodeBlock({ code, language, filename, children, className, ...props }: 
       >
         {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
       </button>
-      <pre className="overflow-x-auto p-4 text-[0.8125rem] leading-relaxed">
+      <pre className="overflow-x-auto p-4 text-small leading-relaxed">
         <code className="font-mono">{children ?? code}</code>
       </pre>
       <span aria-live="polite" className="sr-only">

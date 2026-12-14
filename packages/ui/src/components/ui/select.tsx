@@ -5,6 +5,7 @@ import * as SelectPrimitive from "@radix-ui/react-select"
 import { Check, ChevronDown, ChevronUp } from "lucide-react"
 
 import { cn } from "../../lib/utils"
+import { fieldBase, fieldStates } from "./input"
 
 /**
  * Select — список выбора на Radix: полная поддержка клавиатуры
@@ -17,6 +18,10 @@ import { cn } from "../../lib/utils"
  *       <SelectItem value="base">Базовый</SelectItem>
  *     </SelectContent>
  *   </Select>
+ *
+ * Триггер и пункт — контролы одного размера с Input: 40px и 28px.
+ * Это не косметика: триггер Select стоит рядом с Input в одной форме, и
+ * разница в 4px читается как небрежность, хотя по отдельности всё ровно.
  */
 const Select = SelectPrimitive.Root
 const SelectGroup = SelectPrimitive.Group
@@ -31,15 +36,15 @@ function SelectTrigger({
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       className={cn(
-        "flex h-10 w-full items-center justify-between gap-2 px-3 py-2",
-        "rounded-[var(--radius-input,var(--radius-control))] border border-input bg-background",
-        "text-sm whitespace-nowrap shadow-xs outline-none",
+        // Тот же набор, что у Input: треггер Select стоит рядом с полями
+        // в одной форме и не должен отличаться ни рамкой, ни фоном, ни
+        // состоянием фокуса.
+        "flex h-10 items-center justify-between gap-2 px-3 whitespace-nowrap",
+        fieldBase,
+        fieldStates,
         "data-[placeholder]:text-muted-foreground",
-        "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45",
-        "disabled:cursor-not-allowed disabled:opacity-50",
-        "aria-invalid:border-destructive aria-invalid:ring-destructive/25",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        "transition-[color,box-shadow,border-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
+        "transition-[color,border-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
         // Шеврон поворачивается на открытии — единственное движение в триггере
         "[&>svg:last-child]:transition-transform [&>svg:last-child]:duration-[var(--motion-base)] [&>svg:last-child]:ease-[var(--ease-brand)]",
         "data-[state=open]:[&>svg:last-child]:rotate-180",
@@ -67,9 +72,12 @@ function SelectContent({
         data-slot="select-content"
         position={position}
         className={cn(
-          "relative z-50 max-h-[var(--radix-select-content-available-height)] min-w-[8rem] overflow-y-auto overflow-x-hidden scrollbar-thin",
+          "relative z-50 max-h-[var(--radix-select-content-available-height)] w-fit max-w-[min(22rem,var(--radix-select-content-available-width))] overflow-y-auto overflow-x-hidden scrollbar-thin",
+          // Radix пишет minWidth инлайном = ширине триггера. Для формы на
+          // 448px четыре коротких варианта превращались в полосы пустоты.
+          "[&]:!min-w-[8rem]",
           "font-ui",
-          "rounded-[var(--radius-card,var(--radius-item))] border bg-[var(--surface-container)] p-1 text-foreground shadow-lg",
+          "rounded-[var(--radius-panel)] surface-glass p-1 text-foreground",
           position === "popper" && "data-[side=bottom]:translate-y-1 data-[side=top]:-translate-y-1",
           // Вход и выход одной парой: 140 мс, origin у триггера
           "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.98]",
@@ -85,7 +93,14 @@ function SelectContent({
           <ChevronUp className="size-4" />
         </SelectPrimitive.ScrollUpButton>
         <SelectPrimitive.Viewport
-          className={cn("p-1", position === "popper" && "h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)]")}
+          // Ширина меню не обязана равняться триггеру: для четырёх коротких
+          // вариантов меню на 448px — это полосы пустоты, которые глаз читает
+          // как ошибку вёрстки. Триггер задаёт левую границу и минимальную
+          // ширину, дальше меню растёт по содержимому.
+          //
+          // !w-auto нужен потому, что Radix ставит minWidth = ширине триггера
+          // инлайновым стилем на обёртку; класс поверх инлайна не работает.
+          className="p-1"
         >
           {children}
         </SelectPrimitive.Viewport>
@@ -101,7 +116,7 @@ function SelectLabel({ className, ...props }: React.ComponentProps<typeof Select
   return (
     <SelectPrimitive.Label
       data-slot="select-label"
-      className={cn("px-2 py-1.5 text-xs font-bold text-muted-foreground uppercase tracking-wide", className)}
+      className={cn("px-2 py-1.5 text-micro font-bold text-muted-foreground uppercase", className)}
       {...props}
     />
   )
@@ -112,8 +127,10 @@ function SelectItem({ className, children, ...props }: React.ComponentProps<type
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        "relative flex w-full cursor-default items-center gap-2 rounded-[var(--radius-badge,var(--radius-micro))] py-2 pr-8 pl-2",
-        "text-sm outline-none select-none",
+        // py-1 + leading-5 = 28px, как пункт меню. py-2 давал 40px —
+        // пункт был выше самого триггера, что уж совсем нелогично.
+        "relative flex w-full cursor-pointer items-center gap-2 rounded-[var(--radius-control)] py-1 pr-8 pl-2",
+        "text-base leading-5 outline-none select-none",
         "transition-colors duration-[var(--motion-instant)]",
         "focus:bg-accent focus:text-accent-foreground data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground",
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",

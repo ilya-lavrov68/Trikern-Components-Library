@@ -38,8 +38,8 @@ function HoverCardContent({
         sideOffset={sideOffset}
         className={cn(
           "z-50 w-64 origin-[var(--radix-hover-card-content-transform-origin)]",
-          "rounded-[var(--radius-card,var(--radius-item))] border bg-[var(--surface-container)] p-4 text-foreground shadow-lg outline-none",
-          "motion-safe:duration-[var(--motion-fast)] motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in-0 motion-safe:data-[state=open]:zoom-in-95",
+          "rounded-[var(--radius-panel)] surface-glass p-4 text-foreground outline-none",
+          "motion-safe:duration-[var(--motion-fast)] motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in-0 motion-safe:data-[state=open]:slide-in-from-top-1",
           "motion-safe:duration-[var(--motion-fast)] motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:fade-out-0 motion-safe:data-[state=closed]:zoom-out-95",
           className,
         )}

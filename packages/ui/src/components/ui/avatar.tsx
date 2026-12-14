@@ -22,9 +22,9 @@ function Avatar({
         "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full",
         "bg-secondary text-secondary-foreground font-bold select-none",
         {
-          xs: "size-6 text-[10px]",
-          sm: "size-8 text-xs",
-          md: "size-10 text-sm",
+          xs: "size-6 text-nano",
+          sm: "size-8 text-micro",
+          md: "size-10 text-base",
           lg: "size-14 text-base",
         }[size],
         className,

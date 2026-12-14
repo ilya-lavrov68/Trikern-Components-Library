@@ -64,7 +64,7 @@ function Progress({
         />
       </div>
       {showValue && !indeterminate ? (
-        <span className="w-10 shrink-0 text-right text-xs font-medium text-muted-foreground tabular-nums">
+        <span className="w-10 shrink-0 text-right text-micro font-medium text-muted-foreground tabular-nums">
           {percent}%
         </span>
       ) : null}

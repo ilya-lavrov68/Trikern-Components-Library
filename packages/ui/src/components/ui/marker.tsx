@@ -16,7 +16,7 @@ import { cn } from "../../lib/utils"
  *
  * Цвет не единственный сигнал: текст внутри должен называть статус.
  */
-const markerVariants = cva("inline-flex items-center gap-1.5 text-xs font-medium", {
+const markerVariants = cva("inline-flex items-center gap-1.5 text-micro font-medium", {
   variants: {
     variant: {
       default: "text-muted-foreground",

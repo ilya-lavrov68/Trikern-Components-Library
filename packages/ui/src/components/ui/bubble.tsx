@@ -33,7 +33,7 @@ const bubbleVariants = cva("flex w-fit max-w-[85%] flex-col gap-1", {
   defaultVariants: { align: "start", variant: "default" },
 })
 
-const bubbleContentVariants = cva("rounded-[var(--radius-card)] px-3.5 py-2 text-sm leading-relaxed", {
+const bubbleContentVariants = cva("rounded-[var(--radius-card)] px-3.5 py-2 text-base leading-relaxed", {
   variants: {
     variant: {
       default: "bg-muted text-foreground",
@@ -81,7 +81,7 @@ function BubbleContent({
 }
 
 function BubbleMeta({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="bubble-meta" className={cn("px-1 text-[0.6875rem] text-muted-foreground", className)} {...props} />
+  return <div data-slot="bubble-meta" className={cn("px-1 text-nano text-muted-foreground", className)} {...props} />
 }
 
 export { Bubble, BubbleContent, BubbleMeta }

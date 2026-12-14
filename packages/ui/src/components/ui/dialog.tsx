@@ -2,20 +2,82 @@
 
 import * as React from "react"
 import * as DialogPrimitive from "@radix-ui/react-dialog"
+import { cva, type VariantProps } from "class-variance-authority"
 import { X } from "lucide-react"
 
 import { cn } from "../../lib/utils"
 
 /**
  * Dialog — модальное окно на Radix.
- * Поверхность: surface-container (см. --surface-container), радиус — panel.
+ *
+ *   <Dialog>
+ *     <DialogTrigger asChild><Button>Удалить</Button></DialogTrigger>
+ *     <DialogContent size="sm" busy={deleting}>
+ *       <DialogHeader icon={<Trash2 />} tone="destructive">
+ *         <DialogTitle>Удалить проект?</DialogTitle>
+ *         <DialogDescription>Восстановить не получится.</DialogDescription>
+ *       </DialogHeader>
+ *       <DialogFooter>
+ *         <DialogClose asChild><Button variant="ghost">Отмена</Button></DialogClose>
+ *         <Button variant="destructive" loading={deleting}>Удалить</Button>
+ *       </DialogFooter>
+ *     </DialogContent>
+ *   </Dialog>
+ *
  * Esc, клик по фону, focus-trap и возврат фокуса — из Radix.
- * Анимации отключаются при prefers-reduced-motion (motion-safe:*).
+ * Анимации отключаются при prefers-reduced-motion.
+ *
+ * Три вещи, которые диалог берёт на себя, чтобы их не повторять в каждом окне:
+ *
+ *   размеры   sm / md / lg — по типу содержимого, а не max-w-lg на каждом;
+ *   прокрутка DialogBody прокручивается, заголовок и действия стоят на месте.
+ *             Иначе в длинной форме кнопки уезжают вверх, и «Сохранить»
+ *             приходится искать прокруткой;
+ *   busy      пока идёт запрос, диалог не закрывается ни по Esc, ни кликом
+ *             мимо, ни крестиком. Случайный Esc посреди сохранения — это
+ *             потерянная работа, а не «передумал».
  */
 const Dialog = DialogPrimitive.Root
 const DialogTrigger = DialogPrimitive.Trigger
 const DialogPortal = DialogPrimitive.Portal
 const DialogClose = DialogPrimitive.Close
+
+const dialogContentVariants = cva(
+  [
+    "fixed top-1/2 left-1/2 z-50 flex w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col",
+    "max-h-[calc(100dvh-2rem)] overflow-hidden",
+    "font-ui surface-glass rounded-[var(--radius-panel)] p-6 text-foreground",
+    // Появление поверхности: проявление + подъём на 4px. Без масштаба —
+    // окно не должно «наезжать» на экран, оно просто появляется сверху.
+    "data-[state=open]:animate-in data-[state=open]:fade-in-0",
+    "data-[state=open]:slide-in-from-bottom-1 data-[state=open]:duration-[var(--motion-base)]",
+    "data-[state=open]:ease-[var(--ease-brand)]",
+    // Уход короче прихода: задержка на закрытии читается как тормоз.
+    "data-[state=closed]:animate-out data-[state=closed]:fade-out-0",
+    "data-[state=closed]:duration-[var(--motion-fast)] data-[state=closed]:ease-[var(--ease-brand-in-out)]",
+    "motion-reduce:animate-none",
+    // Разделители появляются только когда тело прокручивается — короткому
+    // диалогу рамки ни к чему. Без них содержимое обрезается прямо под
+    // описанием и читается как обрезанный элемент, а не как прокрутка.
+    "has-[[data-slot=dialog-body]]:[&>[data-slot=dialog-header]]:border-b",
+    "has-[[data-slot=dialog-body]]:[&>[data-slot=dialog-header]]:border-border",
+    "has-[[data-slot=dialog-body]]:[&>[data-slot=dialog-header]]:pb-4",
+    "has-[[data-slot=dialog-body]]:[&>[data-slot=dialog-footer]]:border-t",
+    "has-[[data-slot=dialog-body]]:[&>[data-slot=dialog-footer]]:border-border",
+    "has-[[data-slot=dialog-body]]:[&>[data-slot=dialog-footer]]:mt-0",
+    "has-[[data-slot=dialog-body]]:[&>[data-slot=dialog-footer]]:pt-4",
+  ],
+  {
+    variants: {
+      size: {
+        sm: "max-w-md",
+        md: "max-w-xl",
+        lg: "max-w-3xl",
+      },
+    },
+    defaultVariants: { size: "md" },
+  },
+)
 
 function DialogOverlay({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Overlay>) {
   return (
@@ -23,8 +85,6 @@ function DialogOverlay({ className, ...props }: React.ComponentProps<typeof Dial
       data-slot="dialog-overlay"
       className={cn(
         "fixed inset-0 z-50 bg-[var(--surface)]/80 backdrop-blur-sm",
-        // Открытие = base (появление поверхности), закрытие = fast.
-        // Диалог не должен «уходить» дольше, чем пришёл: это ощущается как тормоз.
         "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:duration-[var(--motion-base)]",
         "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:duration-[var(--motion-fast)]",
         "motion-reduce:animate-none",
@@ -39,35 +99,45 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  size,
+  busy = false,
+  onEscapeKeyDown,
+  onPointerDownOutside,
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Content> & { showCloseButton?: boolean }) {
+}: React.ComponentProps<typeof DialogPrimitive.Content> &
+  VariantProps<typeof dialogContentVariants> & {
+    showCloseButton?: boolean
+    /**
+     * Идёт операция: диалог не закрывается ни одним из способов.
+     * Крестик в это время скрыт — кнопка, которая молча не работает,
+     * хуже, чем её отсутствие.
+     */
+    busy?: boolean
+  }) {
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Content
         data-slot="dialog-content"
-        className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4",
-          "font-ui",
-          "rounded-[var(--radius-card,var(--radius-item))] border bg-[var(--surface-container)] p-6 text-foreground shadow-lg",
-          // Вход: 8px снизу + лёгкое приближение. Выход: короче и без отскока.
-          "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.97]",
-          "data-[state=open]:slide-in-from-bottom-2 data-[state=open]:duration-[var(--motion-base)]",
-          "data-[state=open]:ease-[var(--ease-brand)]",
-          "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-100",
-          "data-[state=closed]:duration-[var(--motion-fast)] data-[state=closed]:ease-[var(--ease-brand-in-out)]",
-          "motion-reduce:animate-none",
-          className,
-        )}
+        aria-busy={busy || undefined}
+        onEscapeKeyDown={(event) => {
+          if (busy) event.preventDefault()
+          onEscapeKeyDown?.(event)
+        }}
+        onPointerDownOutside={(event) => {
+          if (busy) event.preventDefault()
+          onPointerDownOutside?.(event)
+        }}
+        className={cn(dialogContentVariants({ size }), className)}
         {...props}
       >
         {children}
-        {showCloseButton && (
+        {showCloseButton && !busy && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
             className={cn(
-              "absolute top-4 right-4 rounded-full p-1.5 text-muted-foreground outline-none",
-              "transition-[color,background-color,opacity] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
+              "absolute top-5 right-5 inline-flex size-8 items-center justify-center rounded-full text-muted-foreground outline-none",
+              "transition-[color,background-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
               "hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/45",
               "disabled:pointer-events-none [&_svg]:size-4",
             )}
@@ -81,15 +151,74 @@ function DialogContent({
   )
 }
 
-function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="dialog-header" className={cn("flex flex-col gap-1.5 pr-8", className)} {...props} />
+const dialogIconVariants = cva(
+  "inline-flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-item)] [&_svg]:size-5",
+  {
+    variants: {
+      tone: {
+        default: "bg-accent text-foreground",
+        info: "bg-info/15 text-info",
+        success: "bg-success/15 text-success",
+        warning: "bg-warning/15 text-warning",
+        destructive: "bg-destructive/15 text-destructive",
+      },
+    },
+    defaultVariants: { tone: "default" },
+  },
+)
+
+function DialogHeader({
+  className,
+  icon,
+  tone,
+  children,
+  ...props
+}: React.ComponentProps<"div"> &
+  VariantProps<typeof dialogIconVariants> & {
+    /** Иконка над заголовком: удаление, предупреждение, подтверждение. */
+    icon?: React.ReactNode
+  }) {
+  return (
+    <div
+      data-slot="dialog-header"
+      className={cn("flex shrink-0 flex-col items-start gap-3 pr-9", className)}
+      {...props}
+    >
+      {icon ? (
+        <span data-slot="dialog-icon" className={dialogIconVariants({ tone })}>
+          {icon}
+        </span>
+      ) : null}
+      {children ? <div className="flex w-full flex-col gap-1.5">{children}</div> : null}
+    </div>
+  )
+}
+
+function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="dialog-body"
+      // Прокручивается только содержимое; шапка и действия стоят.
+      //
+      // Маска по краям — вместо градиента поверх: обрезанный текст сам
+      // показывает, что ниже есть ещё, и при этом не перехватывает клики
+      // по полям. Отступы больше зоны затухания, поэтому в состоянии покоя
+      // ничего не бледнеет — только то, что уезжает под край.
+      className={cn(
+        "mt-4 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 py-4",
+        "[mask-image:linear-gradient(to_bottom,transparent_0,black_10px,black_calc(100%-14px),transparent_100%)]",
+        className,
+      )}
+      {...props}
+    />
+  )
 }
 
 function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-footer"
-      className={cn("flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)}
+      className={cn("mt-6 flex shrink-0 flex-wrap justify-end gap-2", className)}
       {...props}
     />
   )
@@ -99,17 +228,20 @@ function DialogTitle({ className, ...props }: React.ComponentProps<typeof Dialog
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("text-lg leading-none font-extrabold tracking-tight", className)}
+      className={cn("text-h3 font-extrabold tracking-tight text-foreground", className)}
       {...props}
     />
   )
 }
 
-function DialogDescription({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Description>) {
+function DialogDescription({
+  className,
+  ...props
+}: React.ComponentProps<typeof DialogPrimitive.Description>) {
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn("text-base text-muted-foreground", className)}
       {...props}
     />
   )
@@ -117,6 +249,7 @@ function DialogDescription({ className, ...props }: React.ComponentProps<typeof 
 
 export {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -126,4 +259,6 @@ export {
   DialogPortal,
   DialogTitle,
   DialogTrigger,
+  dialogContentVariants,
+  dialogIconVariants,
 }

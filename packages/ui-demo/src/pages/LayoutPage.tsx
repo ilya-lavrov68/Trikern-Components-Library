@@ -48,7 +48,7 @@ export default function LayoutPage() {
   const [open, setOpen] = React.useState(false)
 
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-8">
       <PageHeader
         title="Компоновка"
         hint="Sidebar, Item, Resizable, ScrollArea, Collapsible, AspectRatio, Spinner — каркас экрана"
@@ -73,7 +73,7 @@ export default function LayoutPage() {
             <Sidebar className="h-80">
               <SidebarHeader>
                 <SidebarTrigger />
-                <span className="truncate text-sm font-semibold">Проект «Север»</span>
+                <span className="truncate text-base font-semibold">Проект «Север»</span>
               </SidebarHeader>
               <SidebarContent>
                 <SidebarGroup>
@@ -108,7 +108,7 @@ export default function LayoutPage() {
               </SidebarFooter>
             </Sidebar>
             <SidebarInset className="p-4">
-              <p className="text-sm text-muted-foreground">
+              <p className="text-base text-muted-foreground">
                 В свёрнутом виде подписи остаются для скринридера (sr-only) — иконка без текста нечитаема.
               </p>
             </SidebarInset>
@@ -151,7 +151,7 @@ export default function LayoutPage() {
           </ItemGroup>
 
           <div>
-            <p className="mb-2 font-mono text-xs text-muted-foreground">с разделителями и align="start"</p>
+            <p className="mb-2 font-mono text-micro text-muted-foreground">с разделителями и align="start"</p>
             <ItemGroup className="rounded-[var(--radius-item)] border">
               {PEOPLE.slice(0, 2).map((p, i) => (
                 <React.Fragment key={p.name}>
@@ -184,11 +184,11 @@ export default function LayoutPage() {
         <div className="h-40 overflow-hidden rounded-[var(--radius-item)] border border-border">
           <ResizablePanelGroup direction="horizontal">
             <ResizablePanel defaultSize={30} className="grid place-items-center p-3 text-center">
-              <span className="text-xs text-muted-foreground">Код</span>
+              <span className="text-micro text-muted-foreground">Код</span>
             </ResizablePanel>
             <ResizableHandle withHandle />
             <ResizablePanel className="grid place-items-center p-3 text-center">
-              <span className="text-xs text-muted-foreground">Превью — тяните границу</span>
+              <span className="text-micro text-muted-foreground">Превью — тяните границу</span>
             </ResizablePanel>
           </ResizablePanelGroup>
         </div>
@@ -202,7 +202,7 @@ export default function LayoutPage() {
         <ScrollArea className="h-40 rounded-[var(--radius-item)] border">
           <div className="grid gap-3 p-4">
             {Array.from({ length: 12 }, (_, i) => (
-              <p key={i} className="text-sm">
+              <p key={i} className="text-base">
                 Строка {i + 1} — прокрутите область. Ползунок нарисован поверх контента и не сдвигает текст.
               </p>
             ))}
@@ -222,11 +222,11 @@ export default function LayoutPage() {
           <CollapsibleTrigger asChild>
             <Button variant="outline" className="justify-between">
               Технические детали
-              <span className="text-xs text-muted-foreground">{open ? "▲" : "▼"}</span>
+              <span className="text-micro text-muted-foreground">{open ? "▲" : "▼"}</span>
             </Button>
           </CollapsibleTrigger>
           <CollapsibleContent>
-            <div className="mt-2 grid gap-2 rounded-[var(--radius-item)] border bg-muted/40 p-3 text-sm">
+            <div className="mt-2 grid gap-2 rounded-[var(--radius-item)] border bg-muted/40 p-3 text-base">
               <p>Высота измеряется через --radix-collapsible-content-height, поэтому длина текста не важна.</p>
               <p className="text-muted-foreground">Анимация отключается при prefers-reduced-motion.</p>
             </div>
@@ -238,7 +238,7 @@ export default function LayoutPage() {
         <Demo title="AspectRatio" note="пропорции без скачков вёрстки" code={`<AspectRatio ratio={16 / 9}>…</AspectRatio>`}>
           <div className="rounded-[var(--radius-item)] border border-dashed p-3">
             <AspectRatio ratio={16 / 9} className="overflow-hidden rounded-[var(--radius-item)] bg-primary/10">
-              <div className="grid h-full w-full place-items-center text-sm text-primary">16 : 9</div>
+              <div className="grid h-full w-full place-items-center text-base text-primary">16 : 9</div>
             </AspectRatio>
           </div>
         </Demo>

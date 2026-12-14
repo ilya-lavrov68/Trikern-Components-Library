@@ -53,7 +53,7 @@ const ROLES = [
 
 export default function TypographyPage() {
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-8">
       <PageHeader title="Типографика" hint="Три роли бренда: Sora · Geist · Inter" />
 
       <Demo
@@ -68,14 +68,14 @@ export default function TypographyPage() {
                 {r.role}
               </code>
               <span className={`${r.cls} text-2xl`}>{r.family}</span>
-              <span className="text-sm text-muted-foreground">{r.note}</span>
+              <span className="text-base text-muted-foreground">{r.note}</span>
             </div>
           ))}
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <Button size="sm">Кнопка · Geist</Button>
             <Badge variant="secondary">Бейдж · Geist</Badge>
             <Typography variant="caption">Caption · Geist</Typography>
-            <Typography variant="body" className="text-sm">А это Inter — текст</Typography>
+            <Typography variant="body" className="text-base">А это Inter — текст</Typography>
           </div>
         </div>
       </Demo>

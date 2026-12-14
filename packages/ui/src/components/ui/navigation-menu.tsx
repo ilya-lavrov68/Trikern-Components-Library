@@ -61,7 +61,7 @@ function NavigationMenuItem({ ...props }: React.ComponentProps<typeof Navigation
 }
 
 const navigationMenuTriggerStyle = cva(
-  "group inline-flex h-9 w-max items-center justify-center gap-1 rounded-[var(--radius-item)] px-3 text-sm font-medium outline-none transition-[color,background-color,box-shadow] duration-[var(--motion-fast)] ease-[var(--ease-brand)] hover:bg-accent hover:text-accent-foreground focus:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/45 disabled:pointer-events-none disabled:opacity-50 data-[state=open]:bg-accent/50 data-[active=true]:bg-accent/50",
+  "group inline-flex h-9 w-max items-center justify-center gap-1 rounded-[var(--radius-control)] px-3 text-base font-medium outline-none transition-[color,background-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)] hover:bg-accent hover:text-accent-foreground focus:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/45 disabled:pointer-events-none disabled:opacity-50 data-[state=open]:bg-accent/50 data-[active=true]:bg-accent/50",
 )
 
 function NavigationMenuTrigger({ className, children, ...props }: React.ComponentProps<typeof NavigationMenuPrimitive.Trigger>) {
@@ -92,7 +92,7 @@ function NavigationMenuLink({ className, ...props }: React.ComponentProps<typeof
     <NavigationMenuPrimitive.Link
       data-slot="navigation-menu-link"
       className={cn(
-        "flex flex-col gap-1 rounded-[var(--radius-item)] p-2 text-sm outline-none transition-colors duration-[var(--motion-fast)]",
+        "flex flex-col gap-1 rounded-[var(--radius-control)] p-2 text-base outline-none transition-colors duration-[var(--motion-fast)]",
         "hover:bg-accent focus:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/45",
         "data-[active=true]:bg-accent/50",
         className,
@@ -109,8 +109,8 @@ function NavigationMenuViewport({ className, ...props }: React.ComponentProps<ty
         data-slot="navigation-menu-viewport"
         className={cn(
           "relative mt-1.5 h-[var(--radix-navigation-menu-viewport-height)] w-full origin-[top_center] overflow-hidden",
-          "rounded-[var(--radius-card)] border bg-[var(--surface-container)] shadow-lg md:w-[var(--radix-navigation-menu-viewport-width)]",
-          "motion-safe:duration-[var(--motion-fast)] motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:zoom-in-90 motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:zoom-out-90",
+          "rounded-[var(--radius-panel)] surface-glass md:w-[var(--radix-navigation-menu-viewport-width)]",
+          "motion-safe:duration-[var(--motion-fast)] motion-safe:data-[state=open]:animate-in motion-safe:data-[state=closed]:animate-out",
           className,
         )}
         {...props}

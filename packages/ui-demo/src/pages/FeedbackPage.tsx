@@ -4,7 +4,7 @@ import { Demo, PageHeader } from "../lib/ui"
 
 export default function FeedbackPage() {
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-8">
       <PageHeader title="Отклик" hint="Alert — встроенные сообщения, Toast — всплывающие уведомления" />
 
       <Demo title="Alert" note="5 вариантов" code={`<Alert variant="success"><AlertTitle>…</AlertTitle>…`}>

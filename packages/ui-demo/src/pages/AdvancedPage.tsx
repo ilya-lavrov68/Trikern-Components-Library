@@ -75,7 +75,7 @@ export default function AdvancedPage() {
   const [view, setView] = React.useState("grid")
 
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-8">
       <PageHeader
         title="Продвинутое"
         hint="Command, Combobox, DataTable, Calendar, OTP, Slider — когда простого поля уже не хватает"
@@ -137,7 +137,7 @@ export default function AdvancedPage() {
             placeholder="Выберите страну"
             searchPlaceholder="Найти страну…"
           />
-          <p className="text-xs text-muted-foreground">
+          <p className="text-micro text-muted-foreground">
             Выбрано: <code className="font-mono">{country}</code> — выберите другой вариант или наберите «арм».
           </p>
         </div>
@@ -159,11 +159,11 @@ export default function AdvancedPage() {
       >
         <div className="grid max-w-md gap-4 sm:grid-cols-2">
           <div className="grid gap-2">
-            <span className="text-xs text-muted-foreground">Одна дата</span>
+            <span className="text-micro text-muted-foreground">Одна дата</span>
             <DatePicker value={date} onChange={setDate} />
           </div>
           <div className="grid gap-2">
-            <span className="text-xs text-muted-foreground">Период</span>
+            <span className="text-micro text-muted-foreground">Период</span>
             <DateRangePicker value={range} onChange={setRange} />
           </div>
         </div>
@@ -188,7 +188,7 @@ export default function AdvancedPage() {
               <InputOTPSlot index={5} />
             </InputOTPGroup>
           </InputOTP>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-micro text-muted-foreground">
             {code.length === 6 ? `Код введён: ${code}` : `Введено ${code.length} из 6 — ячейки переключаются сами`}
           </p>
         </div>
@@ -198,7 +198,7 @@ export default function AdvancedPage() {
         <Demo title="Slider" note="пропорция, а не точное число" code={`<Slider value={volume} onValueChange={setVolume} />`}>
           <div className="grid gap-3">
             <Slider value={volume} onValueChange={setVolume} max={100} step={1} aria-label="Громкость" />
-            <span className="font-mono text-xs text-muted-foreground">Громкость: {volume[0]}%</span>
+            <span className="font-mono text-micro text-muted-foreground">Громкость: {volume[0]}%</span>
           </div>
         </Demo>
 
@@ -214,7 +214,7 @@ export default function AdvancedPage() {
                 <SelectItem value="de">Deutsch</SelectItem>
               </SelectContent>
             </Select>
-            <span className="text-xs text-muted-foreground">
+            <span className="text-micro text-muted-foreground">
               В дизайн-системе один select — тот, что принадлежит бренду.
             </span>
           </div>
@@ -242,9 +242,9 @@ export default function AdvancedPage() {
                 ☰
               </ToggleGroupItem>
             </ToggleGroup>
-            <span className="font-mono text-xs text-muted-foreground">view: {view}</span>
+            <span className="font-mono text-micro text-muted-foreground">view: {view}</span>
           </div>
-          <div className="flex items-center gap-2 text-sm">
+          <div className="flex items-center gap-2 text-base">
             <Switch checked={dense} onCheckedChange={setDense} id="dense" />
             <label htmlFor="dense" className="text-muted-foreground">
               Плотный режим — это настройка, поэтому Switch, а не Toggle
@@ -270,7 +270,7 @@ export default function AdvancedPage() {
             </Typography>
           </TabsContent>
           <TabsContent value="code">
-            <pre className="overflow-x-auto rounded-[var(--radius-item)] border bg-muted/50 p-3 text-xs">
+            <pre className="overflow-x-auto rounded-[var(--radius-item)] border bg-muted/50 p-3 text-micro">
               <code>{`<Tabs defaultValue="preview">\n  <TabsList>…</TabsList>\n</Tabs>`}</code>
             </pre>
           </TabsContent>

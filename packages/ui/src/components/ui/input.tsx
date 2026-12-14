@@ -4,6 +4,34 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "../../lib/utils"
 
 /**
+ * ── Общая фабрика полей ──────────────────────────────────────────────────
+ * Input, Textarea и Select должны быть одним контролом с
+ * разной обвязкой. Пока у каждого свои классы, они расходятся: в одной
+ * форме оказываются залитое поле без рамки, поле с рамкой и поле на
+ * другом фоне, и это читается как ошибка сборки, даже если всё «ровно».
+ *
+ * Здесь одно место, где заданы рамка, фон, фокус, ошибка и переход.
+ * Компоненты добавляют только то, что действительно отличается: высоту
+ * (Input) или ресайз (Textarea).
+ */
+const fieldBase = [
+  "w-full min-w-0 font-ui bg-card text-base text-foreground",
+  "rounded-[var(--radius-input)] border border-input",
+  "placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground",
+  "outline-none",
+  "transition-[color,border-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
+  "aria-invalid:border-destructive aria-invalid:ring-destructive/25",
+  "disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-muted/60",
+] as const
+
+/** Состояния, которые одинаковы у всех полей: hover, фокус, кольцо ошибки. */
+const fieldStates = [
+  "hover:border-[color-mix(in_oklab,var(--input)_78%,var(--foreground))]",
+  "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45",
+  "aria-invalid:focus-visible:ring-destructive/25",
+] as const
+
+/**
  * Input — базовое поле ввода.
  *
  * Граница — единственный сигнал, который меняется при фокусе: за 140 мс
@@ -12,36 +40,39 @@ import { cn } from "../../lib/utils"
  */
 const inputVariants = cva(
   [
-    "flex w-full min-w-0 bg-transparent text-base md:text-sm",
-    "font-ui",
-    "placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground",
-    "file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium",
-    "outline-none disabled:cursor-not-allowed disabled:opacity-50",
-    "transition-[color,box-shadow,border-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
-    "aria-invalid:border-destructive aria-invalid:ring-destructive/20",
+    "flex",
+    ...fieldBase,
+    ...fieldStates,
+    "file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-base file:font-medium",
   ],
   {
     variants: {
       variant: {
-        outline:
-          "rounded-[var(--radius-input,var(--radius-control))] border border-input bg-background shadow-xs focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45",
+        outline: "",
         filled:
-          "rounded-[var(--radius-input,var(--radius-control))] border border-transparent bg-muted focus-visible:bg-background focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/45",
+          "border-transparent bg-muted hover:bg-[color-mix(in_oklab,var(--muted)_92%,var(--foreground))] focus-visible:bg-card focus-visible:border-ring",
         underline:
-          "rounded-none border-0 border-b-2 border-input px-0 focus-visible:border-primary",
+          "rounded-none border-0 border-b-2 border-input bg-transparent px-0 focus-visible:border-primary",
       },
       inputSize: {
-        sm: "h-8 px-2.5 text-sm",
-        md: "h-10 px-3 py-2",
-        lg: "h-12 px-4 text-base",
+        sm: "h-8 px-2.5",
+        md: "h-10 px-3",
+        lg: "h-12 px-4",
       },
     },
     defaultVariants: {
-      variant: "filled",
+      // outline, а не filled: рядом в форме стоит Select с рамкой и белым
+      // фоном. Залитое поле без рамки рядом с ним читалось как два разных
+      // компонента из двух разных библиотек. filled остаётся для плотных
+      // панелей, где рамки в каждом поле — шум.
+      variant: "outline",
       inputSize: "md",
     },
   }
 )
+
+/** Экспорт фабрики: Textarea и Select пользуются тем же набором. */
+export { fieldBase, fieldStates }
 
 export interface InputProps
   extends Omit<React.ComponentProps<"input">, "size">,
