@@ -51,8 +51,16 @@ const inputVariants = cva(
         outline: "",
         filled:
           "border-transparent bg-muted hover:bg-[color-mix(in_oklab,var(--muted)_92%,var(--foreground))] focus-visible:bg-card focus-visible:border-ring",
+        // underline — единственный вариант без рамки, значит и без кольца:
+        // ring рисует прямоугольник вокруг всего поля, и рядом с линией
+        // снизу это два разных языка («рамка» и «подчёркивание»). Фокус
+        // показывает сама линия: 1px → 2px и в цвет акцента.
         underline:
-          "rounded-none border-0 border-b-2 border-input bg-transparent px-0 focus-visible:border-primary",
+          "rounded-none border-0 border-b border-input bg-transparent px-0 " +
+          "hover:border-[color-mix(in_oklab,var(--input)_78%,var(--foreground))] " +
+          "focus-visible:border-primary focus-visible:ring-0 " +
+          "[&:focus-visible]:[border-bottom-width:2px] " +
+          "transition-[color,border-color,border-bottom-width] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
       },
       inputSize: {
         sm: "h-8 px-2.5",
