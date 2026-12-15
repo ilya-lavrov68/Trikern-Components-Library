@@ -115,6 +115,14 @@ export const NAV: NavItem[] = [
   },
 ]
 
+/** Группы для боковой навигации, палитры поиска и мобильного каталога. */
+export const NAV_SECTIONS: { title: string; items: PageId[] }[] = [
+  { title: "Старт", items: ["home"] },
+  { title: "Фундамент", items: ["brand", "tokens", "typography"] },
+  { title: "Компоненты", items: ["buttons", "forms", "data", "overlays", "feedback"] },
+  { title: "Паттерны", items: ["navigation", "layout", "advanced", "ai", "showcase"] },
+]
+
 export const PAGE_IDS = NAV.map((n) => n.id)
 
 /** Плоский список всех компонентов — для счётчика и поиска. */

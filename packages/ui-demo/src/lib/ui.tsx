@@ -31,12 +31,12 @@ export function PageHeader({
   right?: React.ReactNode
 }) {
   return (
-    <header className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
-      <div>
-        <h1 className="font-heading text-h1 font-extrabold tracking-tight md:text-display">{title}</h1>
-        <p className="mt-1 text-base text-muted-foreground">{hint}</p>
+    <header className="mb-8 flex min-w-0 flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
+      <div className="min-w-0 flex-1">
+        <h1 className="break-words font-heading text-h1 font-extrabold tracking-tight sm:text-display">{title}</h1>
+        <p className="mt-1 max-w-2xl text-base text-muted-foreground">{hint}</p>
       </div>
-      {right}
+      {right && <div className="min-w-0 max-w-full shrink-0">{right}</div>}
     </header>
   )
 }
@@ -61,25 +61,23 @@ export function Demo({
   return (
     <section
       className={cn(
-        "flex flex-col overflow-hidden rounded-[var(--radius-item)] border border-border bg-card",
+        "flex min-w-0 max-w-full flex-col overflow-hidden rounded-[var(--radius-item)] border border-border bg-card",
         className,
       )}
     >
       {/* Шапка: имя компонента моноширинным — так оно читается как код,
           а подпись рядом поясняет, что именно демонстрируется. */}
-      <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 px-6 pb-4 pt-5">
-        <h2 className="font-mono text-small font-semibold text-foreground">{title}</h2>
-        {note && <span className="text-micro text-muted-foreground">{note}</span>}
+      <div className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-1 px-4 pb-4 pt-5 sm:px-6">
+        <h2 className="max-w-full break-words font-mono text-small font-semibold text-foreground">{title}</h2>
+        {note && <span className="min-w-0 text-micro text-muted-foreground">{note}</span>}
       </div>
-      {/* Поле примеров. Рамка сверху и снизу отделяет «сцену» от текста —
-          компонент живёт внутри своего пространства, как в документации.
-          Сцена растягивается на всю высоту карточки: в парных демо пустота
-          уходит в неё, а не остаётся белым пятном под кодом. */}
-      <div className="flex-1 border-y border-border/70 bg-[color-mix(in_oklab,var(--muted)_45%,var(--card))] px-6 py-8">
+      {/* Поле примеров может содержать широкие таблицы или строки: на телефоне
+          они прокручиваются внутри карточки, а не расширяют всю страницу. */}
+      <div className="min-w-0 max-w-full flex-1 overflow-x-auto border-y border-border/70 bg-[color-mix(in_oklab,var(--muted)_45%,var(--card))] px-4 py-6 sm:px-6 sm:py-8">
         {children}
       </div>
       {code && (
-        <pre className="overflow-x-auto bg-muted/90 px-6 py-4 font-mono text-micro leading-relaxed text-muted-foreground">
+        <pre className="min-w-0 max-w-full overflow-x-auto bg-muted/90 px-4 py-4 font-mono text-micro leading-relaxed text-muted-foreground sm:px-6">
           <code>{code}</code>
         </pre>
       )}

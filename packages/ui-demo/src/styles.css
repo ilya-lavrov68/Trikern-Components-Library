@@ -9,6 +9,21 @@
 @import "tw-animate-css";
 @import "@trikern/ui/styles.css";
 
+/* Фиксированные поверхности учитывают вырезы и системную home-зону. */
+.demo-topbar {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.mobile-bottom-nav {
+  padding-inline-start: env(safe-area-inset-left, 0px);
+  padding-inline-end: env(safe-area-inset-right, 0px);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.375rem);
+}
+
+.mobile-drawer-content {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem);
+}
+
 /* Шрифты бренда Trikern — три роли:
      Sora   — display: витринные заголовки и титулы
      Geist  — ui: кнопки, меню, бейджи, подписи (Geist Mono для кода)
