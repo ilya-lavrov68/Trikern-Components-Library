@@ -1,6 +1,30 @@
 import * as React from "react"
-
-import { Badge, BrandMark, Button, cn, Separator, Toaster } from "@trikern/ui"
+import {
+  Badge,
+  BrandMark,
+  Button,
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerHeader,
+  DrawerTitle,
+  Toaster,
+  cn,
+} from "@trikern/ui"
+import {
+  CloseIcon,
+  MagnifierIcon,
+  MenuDotsIcon,
+  MoonIcon,
+  SunIcon,
+} from "@solar-icons/react/linear"
 
 import Home from "./pages/Home"
 import BrandPage from "./pages/BrandPage"
@@ -16,9 +40,9 @@ import LayoutPage from "./pages/LayoutPage"
 import AdvancedPage from "./pages/AdvancedPage"
 import AIPage from "./pages/AIPage"
 import ShowcasePage from "./pages/ShowcasePage"
-import { MoonIcon, SunIcon } from "@solar-icons/react/linear"
 
-import { NAV, type PageId } from "./lib/nav"
+import { NAV, NAV_SECTIONS, type PageId } from "./lib/nav"
+import { PageIcon } from "./lib/nav-icons"
 import { navigate, useHashRoute } from "./lib/ui"
 
 const PAGES: Record<PageId, React.ComponentType> = {
@@ -38,6 +62,16 @@ const PAGES: Record<PageId, React.ComponentType> = {
   showcase: ShowcasePage,
 }
 
+const NAV_BY_ID = Object.fromEntries(NAV.map((item) => [item.id, item])) as Record<PageId, (typeof NAV)[number]>
+
+const MOBILE_TABS = [
+  { id: "home", label: "Обзор" },
+  { id: "buttons", label: "Кнопки" },
+  { id: "forms", label: "Формы" },
+  { id: "tokens", label: "Токены" },
+  { id: "all", label: "Все" },
+] as const
+
 function useTheme() {
   const [dark, setDark] = React.useState(() =>
     typeof document !== "undefined" ? document.documentElement.classList.contains("dark") : false,
@@ -56,127 +90,284 @@ function useTheme() {
 export default function App() {
   const route = useHashRoute()
   const [dark, setDark] = useTheme()
-  const [menuOpen, setMenuOpen] = React.useState(false)
+  const [searchOpen, setSearchOpen] = React.useState(false)
+  const [sectionsOpen, setSectionsOpen] = React.useState(false)
 
-  const pageId = (NAV.some((n) => n.id === route) ? route : "home") as PageId
+  const pageId = (NAV.some((item) => item.id === route) ? route : "home") as PageId
   const Page = PAGES[pageId]
 
-  // На чужой hash — привести к валидному, чтобы сайдбар не «терял» активный пункт
   React.useEffect(() => {
-    if (!NAV.some((n) => n.id === route)) navigate("home")
+    if (!NAV.some((item) => item.id === route)) navigate("home")
   }, [route])
 
-  React.useEffect(() => setMenuOpen(false), [pageId])
+  React.useEffect(() => setSectionsOpen(false), [pageId])
+
+  React.useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k") return
+      const target = event.target as HTMLElement | null
+      if (target?.isContentEditable || (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return
+      event.preventDefault()
+      setSearchOpen(true)
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [])
+
+  const openPage = (id: PageId) => {
+    navigate(id)
+    setSearchOpen(false)
+    setSectionsOpen(false)
+  }
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
-      {/* Шапка — стекло, а не «фон с прозрачностью». Кромка снизу 2px
-          приглушённого серого заменяет border: линия border на размытой
-          поверхности выглядит как рамка, а не как край стекла. */}
-      <header className="surface-glass-bar sticky top-0 z-40">
-        <div className="mx-auto flex h-16 w-[min(94%,84rem)] items-center gap-3">
-          <button
-            onClick={() => setMenuOpen((v) => !v)}
-            className="grid size-9 place-items-center rounded-[var(--radius-control)] border border-border lg:hidden"
-            aria-label="Меню"
-            aria-expanded={menuOpen}
+      <header className="demo-topbar surface-glass-bar sticky top-0 z-40 border-b border-border/70">
+        <div className="mx-auto flex h-14 w-full max-w-[1440px] items-center gap-3 px-4 sm:px-6 lg:px-8">
+          <a
+            href="#/home"
+            onClick={(event) => {
+              event.preventDefault()
+              openPage("home")
+            }}
+            className="flex min-w-0 shrink-0 items-center gap-2.5 rounded-[var(--radius-control)] outline-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)"
           >
-            <span className="grid gap-1">
-              <span className="block h-0.5 w-4 bg-foreground" />
-              <span className="block h-0.5 w-4 bg-foreground" />
-              <span className="block h-0.5 w-4 bg-foreground" />
-            </span>
-          </button>
-
-          <button onClick={() => navigate("home")} className="flex items-center gap-2.5">
-            <BrandMark size={32} />
+            <BrandMark size={30} />
             <span className="font-heading text-h3 font-bold tracking-tight">Trikern UI</span>
-          </button>
-          <Badge variant="outline" className="ml-1 hidden font-mono sm:inline-flex">
-            v0.1.0
-          </Badge>
+          </a>
+          <Badge variant="outline" className="hidden font-mono text-nano xl:inline-flex">v0.1.0</Badge>
 
-          <div className="ml-auto flex items-center gap-2">
+          <span className="hidden border-l border-border pl-3 text-small text-muted-foreground lg:inline">
+            {NAV_BY_ID[pageId].title}
+          </span>
+
+          <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              className="hidden h-9 w-full max-w-sm items-center gap-2.5 rounded-[var(--radius-control)] border border-input bg-background/70 px-3 text-left text-small text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color) md:flex"
+              aria-label="Поиск по компонентам и разделам"
+            >
+              <MagnifierIcon aria-hidden="true" className="size-4 shrink-0" />
+              <span className="min-w-0 flex-1 truncate">Поиск компонентов и разделов</span>
+              <kbd className="shrink-0 rounded-[var(--radius-micro)] border border-border bg-muted px-1.5 py-0.5 font-mono text-nano text-muted-foreground">
+                Ctrl K
+              </kbd>
+            </button>
             <Button
               variant="ghost"
               size="icon"
-              aria-label={dark ? "Светлая тема" : "Тёмная тема"}
+              className="md:hidden"
+              aria-label="Открыть поиск"
+              onClick={() => setSearchOpen(true)}
+            >
+              <MagnifierIcon aria-hidden="true" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={dark ? "Включить светлую тему" : "Включить тёмную тему"}
               onClick={() => setDark(!dark)}
             >
-              {dark ? <SunIcon aria-hidden /> : <MoonIcon aria-hidden />}
+              {dark ? <SunIcon aria-hidden="true" /> : <MoonIcon aria-hidden="true" />}
             </Button>
             <a
               href="https://github.com/ilya-lavrov68/Trikern-Components-Library"
               target="_blank"
               rel="noreferrer"
-              className="hidden sm:block"
+              className="hidden lg:inline-flex"
             >
-              <Button variant="outline" size="sm">
-                GitHub
-              </Button>
+              <Button variant="outline" size="sm">GitHub</Button>
             </a>
           </div>
         </div>
       </header>
 
-      <div className="mx-auto flex w-[min(94%,84rem)] gap-8">
-        {/* Сайдбар */}
-        <aside
-          className={cn(
-            "w-60 shrink-0 py-8",
-            // Мобильный navbar — то же стекло, что у шапки: два разных
-            // материала на одном экране читаются как ошибка.
-            "max-lg:fixed max-lg:inset-y-16 max-lg:left-0 max-lg:z-30 max-lg:w-full max-lg:max-w-xs max-lg:overflow-y-auto max-lg:surface-glass-bar max-lg:px-4 max-lg:transition-transform",
-            menuOpen ? "max-lg:translate-x-0" : "max-lg:-translate-x-full",
-          )}
-        >
-          <nav className="grid gap-0.5">
-            {NAV.map((item) => (
-              <a
-                key={item.id}
-                href={`#/${item.id}`}
-                className={cn(
-                  "rounded-[var(--radius-control)] px-3 py-2 text-base transition-colors",
-                  pageId === item.id
-                    ? "bg-accent text-accent-foreground font-medium"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                )}
-              >
-                <span className="block">{item.title}</span>
-                <span className="block text-nano opacity-70">{item.description}</span>
-              </a>
+      <div className="mx-auto flex w-full max-w-[1440px] gap-8 px-4 sm:px-6 lg:px-8">
+        <aside className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-56 shrink-0 flex-col border-r border-border/70 py-6 pr-4 lg:flex">
+          <nav aria-label="Разделы документации" className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain pr-1">
+            {NAV_SECTIONS.map((section) => (
+              <div key={section.title}>
+                <p className="px-2 text-nano font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                  {section.title}
+                </p>
+                <div className="mt-2 grid gap-0.5">
+                  {section.items.map((id) => {
+                    const item = NAV_BY_ID[id]
+                    return (
+                      <a
+                        key={item.id}
+                        href={`#/${item.id}`}
+                        onClick={(event) => {
+                          event.preventDefault()
+                          openPage(item.id)
+                        }}
+                        aria-current={pageId === item.id ? "page" : undefined}
+                        className={cn(
+                          "flex min-w-0 items-center gap-2.5 rounded-[var(--radius-control)] px-2.5 py-2 text-small outline-none transition-colors focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
+                          pageId === item.id
+                            ? "bg-accent font-medium text-accent-foreground"
+                            : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                        )}
+                      >
+                        <PageIcon pageId={item.id} className="size-4 shrink-0" />
+                        <span className="min-w-0 flex-1 truncate">{item.title}</span>
+                        {pageId === item.id && <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-primary" />}
+                      </a>
+                    )
+                  })}
+                </div>
+              </div>
             ))}
           </nav>
 
-          <Separator className="my-5" />
-
-          <div className="rounded-[var(--radius-control)] border border-border bg-muted/40 p-3">
+          <div className="mt-5 border-t border-border pt-4">
             <p className="text-nano leading-relaxed text-muted-foreground">
-              Витрина на живом пакете <code className="font-mono">@trikern/ui</code>. Пакета пока нет в npm —
-              установка тарболлом.
+              Живая витрина компонентов <code className="font-mono">@trikern/ui</code>.
             </p>
+            <a
+              href="https://github.com/ilya-lavrov68/Trikern-Components-Library"
+              target="_blank"
+              rel="noreferrer"
+              className="mt-2 inline-flex text-nano font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+            >
+              Исходный код
+            </a>
           </div>
         </aside>
 
-        {/* Контент */}
-        <main className="min-w-0 flex-1 py-8">
-          {/* key по маршруту: смена страницы перемонтирует блок, и вход
-              проигрывается заново. 200 мс — на грани восприятия, поэтому
-              страница не «появляется», а просто оказывается на месте. */}
-          <div key={pageId} className="animate-[var(--animate-page-in)] motion-reduce:animate-none">
-            <Page />
-          </div>
+        <main className="min-w-0 flex-1 py-8 pb-32 sm:py-10 sm:pb-32 lg:pb-10">
+          <div className="mx-auto min-w-0 w-full max-w-5xl">
+            <div key={pageId} className="min-w-0 max-w-full animate-[var(--animate-page-in)] motion-reduce:animate-none">
+              <Page />
+            </div>
 
-          <footer className="mt-14 flex flex-wrap items-center gap-3 border-t border-border pt-6 text-base text-muted-foreground">
-            <BrandMark size={20} variant="white" />
-            <span>© {new Date().getFullYear()} Trikern</span>
-            <a className="hover:text-foreground" href="https://github.com/ilya-lavrov68/Trikern-Components-Library">
-              Репозиторий
-            </a>
-            <span className="ml-auto font-mono text-micro">@trikern/ui v0.1.0</span>
-          </footer>
+            <footer className="mt-14 flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-border pt-6 text-small text-muted-foreground">
+              <div className="flex items-center gap-2">
+                <BrandMark size={20} variant="white" />
+                <span>© {new Date().getFullYear()} Trikern</span>
+              </div>
+              <a className="underline decoration-border underline-offset-4 hover:text-foreground hover:decoration-foreground" href="https://github.com/ilya-lavrov68/Trikern-Components-Library">
+                Репозиторий
+              </a>
+              <span className="font-mono text-micro sm:ml-auto">@trikern/ui v0.1.0</span>
+            </footer>
+          </div>
         </main>
       </div>
+
+      <nav
+        aria-label="Основная мобильная навигация"
+        className="mobile-bottom-nav surface-glass-bar fixed inset-x-0 bottom-0 z-50 border-t border-border/80 lg:hidden"
+      >
+        <div className="mx-auto grid h-14 max-w-xl grid-cols-5 gap-1 px-2">
+          {MOBILE_TABS.map((tab) => {
+            const isAll = tab.id === "all"
+            const isActive = isAll
+              ? !(["home", "buttons", "forms", "tokens"] as PageId[]).includes(pageId)
+              : pageId === tab.id
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => (isAll ? setSectionsOpen(true) : openPage(tab.id))}
+                aria-current={isActive ? "page" : undefined}
+                aria-expanded={isAll ? sectionsOpen : undefined}
+                aria-haspopup={isAll ? "dialog" : undefined}
+                className={cn(
+                  "flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-[var(--radius-control)] px-1 py-1 text-nano outline-none transition-colors focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
+                  isActive ? "font-semibold text-primary" : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {isAll ? <MenuDotsIcon aria-hidden="true" className="size-5" /> : <PageIcon pageId={tab.id} className="size-5" />}
+                <span className="max-w-full truncate">{tab.label}</span>
+              </button>
+            )
+          })}
+        </div>
+      </nav>
+
+      <Drawer open={sectionsOpen} onOpenChange={setSectionsOpen}>
+        <DrawerContent className="mobile-drawer-content max-h-[88dvh]">
+          <DrawerHeader className="relative px-5 pb-3 pr-14 pt-4 text-left">
+            <DrawerTitle>Все разделы</DrawerTitle>
+            <DrawerDescription>Библиотека компонентов и дизайн-система Trikern UI.</DrawerDescription>
+            <DrawerClose asChild>
+              <button
+                type="button"
+                aria-label="Закрыть список разделов"
+                className="absolute right-4 top-4 grid size-9 place-items-center rounded-full text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)"
+              >
+                <CloseIcon aria-hidden="true" className="size-4" />
+              </button>
+            </DrawerClose>
+          </DrawerHeader>
+          <div className="min-h-0 overflow-y-auto overscroll-contain px-4 pb-5">
+            <div className="grid gap-5 sm:grid-cols-2">
+              {NAV_SECTIONS.map((section) => (
+                <section key={section.title} className="min-w-0">
+                  <h3 className="border-b border-border pb-2 text-nano font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                    {section.title}
+                  </h3>
+                  <div className="mt-2 grid gap-1">
+                    {section.items.map((id) => {
+                      const item = NAV_BY_ID[id]
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => openPage(item.id)}
+                          aria-current={pageId === item.id ? "page" : undefined}
+                          className={cn(
+                            "flex min-w-0 items-start gap-3 rounded-[var(--radius-control)] px-3 py-2.5 text-left outline-none transition-colors focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
+                            pageId === item.id ? "bg-accent text-accent-foreground" : "hover:bg-muted",
+                          )}
+                        >
+                          <PageIcon pageId={item.id} className="mt-0.5 size-4 shrink-0" />
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-small font-medium">{item.title}</span>
+                            <span className="mt-0.5 block text-nano leading-snug text-muted-foreground">{item.description}</span>
+                          </span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </section>
+              ))}
+            </div>
+          </div>
+        </DrawerContent>
+      </Drawer>
+
+      <CommandDialog
+        open={searchOpen}
+        onOpenChange={setSearchOpen}
+        title="Поиск по компонентам и разделам"
+        description="Найдите страницу по названию или компоненту."
+      >
+        <CommandInput placeholder="Например: кнопки, таблица, токены…" />
+        <CommandList>
+          <CommandEmpty>Ничего не найдено.</CommandEmpty>
+          {NAV_SECTIONS.map((section) => (
+            <CommandGroup key={section.title} heading={section.title}>
+              {section.items.map((id) => {
+                const item = NAV_BY_ID[id]
+                return (
+                  <CommandItem
+                    key={item.id}
+                    value={`${item.title} ${item.description} ${item.components.join(" ")}`}
+                    onSelect={() => openPage(item.id)}
+                  >
+                    <PageIcon pageId={item.id} className="size-4 text-muted-foreground" />
+                    <span className="min-w-0 flex-1 truncate">{item.title}</span>
+                    <span className="hidden max-w-[45%] truncate text-nano text-muted-foreground sm:inline">{item.description}</span>
+                  </CommandItem>
+                )
+              })}
+            </CommandGroup>
+          ))}
+        </CommandList>
+      </CommandDialog>
 
       <Toaster />
     </div>
