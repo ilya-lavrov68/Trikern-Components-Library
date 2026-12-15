@@ -149,6 +149,19 @@ import { Button, Card, CardHeader, CardTitle, BrandShader } from "@trikern/ui";
 - **`DropdownMenu`** открывается по `pointerdown`, а не `click`.
 - Всё уважает `prefers-reduced-motion`.
 
+## Каталог и Wiki
+
+Каталог и отдельные страницы компонентов публикуются вместе с
+[витриной](../ui-demo/README.md). Версионируемая Wiki в
+`packages/ui-demo/wiki/components/` содержит установку, живой TSX-пример,
+варианты, API и сведения о доступности каждого публичного модуля. При
+добавлении или изменении публичного экспорта обновляйте соответствующую
+страницу Wiki в том же изменении; проверка покрытия запускается из корня:
+
+```bash
+npm run docs:check
+```
+
 ## Проверка
 
 ```bash

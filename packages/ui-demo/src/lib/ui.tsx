@@ -31,12 +31,12 @@ export function PageHeader({
   right?: React.ReactNode
 }) {
   return (
-    <header className="mb-8 flex min-w-0 flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
+    <header className="mb-8 grid min-w-0 grid-cols-1 items-end gap-4 border-b border-border pb-6 sm:grid-cols-[minmax(0,1fr)_auto]">
       <div className="min-w-0 flex-1">
         <h1 className="break-words font-heading text-h1 font-extrabold tracking-tight sm:text-display">{title}</h1>
         <p className="mt-1 max-w-2xl text-base text-muted-foreground">{hint}</p>
       </div>
-      {right && <div className="min-w-0 max-w-full shrink-0">{right}</div>}
+      {right && <div className="min-w-0 max-w-full w-full sm:w-auto sm:justify-self-end">{right}</div>}
     </header>
   )
 }

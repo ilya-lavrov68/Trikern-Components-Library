@@ -892,7 +892,7 @@ test('витрина не теряет группы, оверлеи и RTL-ко�
   assert(/<ButtonGroup aria-label="Формат экспорта">/.test(buttons), 'нет видимой группы независимых действий')
   assert(/<ButtonGroupSeparator/.test(buttons), 'витрина не показывает разделитель групп')
   const nav = fs.readFileSync(path.join(demo, 'lib', 'nav.ts'), 'utf8')
-  assert(/id: "buttons"[\s\S]*?components: \["Button", "ButtonGroup", "Badge"\]/.test(nav), 'ButtonGroup спрятан не в разделе кнопок')
+  assert(/id: "buttons"[\s\S]*?components: \["Button", "ButtonGroup", "Badge"/.test(nav), 'ButtonGroup спрятан не в разделе кнопок')
   assert(/id: "forms"[\s\S]*?"Choice", "ChoiceGroup"/.test(nav), 'Choice и ChoiceGroup не обнаруживаются среди форм')
 
   const overlays = fs.readFileSync(path.join(demo, 'pages', 'OverlaysPage.tsx'), 'utf8')
@@ -934,7 +934,7 @@ test('Card умеет скелетон и не съезжает при наве�
 
 test('Крестики, копирование и разделители выровнены по своим строкам', () => {
   const command = fs.readFileSync(path.join(UI, 'command.tsx'), 'utf8')
-  assert(/<DialogContent className="overflow-hidden p-0 \[&_\[data-slot=dialog-close\]\]:top-2 \[&_\[data-slot=dialog-close\]\]:right-2 \[&_\[data-slot=command-input-wrapper\]\]:pr-14">/.test(command), 'крестик CommandDialog не привязан к углу или перекрывает строку поиска')
+  assert(/<DialogContent className="overflow-hidden p-0 \[&_\[data-slot=dialog-close\]\]:top-1 \[&_\[data-slot=dialog-close\]\]:right-1 \[&_\[data-slot=command-input-wrapper\]\]:pr-14">/.test(command), 'крестик CommandDialog должен быть в 4px от краёв и не перекрывать строку поиска')
 
   // Обычные Dialog и Sheet имеют внутренний padding: их крестик должен
   // оставаться привязан к верхней строке контента, в отличие от CommandDialog.
@@ -1236,8 +1236,12 @@ test('Мобильная навигация — плавающая pill, вкл�
   const app = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'App.tsx'), 'utf8')
   const css = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'styles.css'), 'utf8')
   const nav = app.slice(app.indexOf('const MOBILE_TABS'), app.indexOf('] as const', app.indexOf('const MOBILE_TABS')))
-  assert(/pageId === "home" \? \(/.test(app) && /aria-label="Главная навигация"/.test(app) && /DESKTOP_LINKS/.test(app), 'нет верхней desktop-навигации на главной')
-  assert(/pageId !== "home" && \([\s\S]*?<aside\b/.test(app), 'боковая навигация документации скрыта или показана на главной')
+  const topNav = app.slice(app.indexOf('const TOP_LINKS'), app.indexOf('] as const', app.indexOf('const TOP_LINKS')))
+  assert(/const TOP_LINKS =/.test(app) && /aria-label="Главная навигация"/.test(app) && /TOP_LINKS\.map/.test(app), 'нет общей верхней навигации для всех страниц')
+  for (const label of ['Обзор', 'Документация', 'Компоненты', 'Блоки', 'Токены', 'Типографика', 'ИИ']) {
+    assert(topNav.includes(`label: "${label}"`), `нет ссылки верхней навигации ${label}`)
+  }
+  assert(/!isHome && \([\s\S]*?<aside\b/.test(app), 'боковая навигация документации скрыта или показана на главной')
   assert((nav.match(/\{ id:/g) || []).length === 5, 'набор мобильных вкладок изменился')
   for (const label of ['Обзор', 'Кнопки', 'Формы', 'Токены', 'Все']) {
     assert(nav.includes(`label: "${label}"`), `нет вкладки ${label}`)

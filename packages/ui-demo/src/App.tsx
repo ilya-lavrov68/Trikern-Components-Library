@@ -1,6 +1,5 @@
 import * as React from "react"
 import {
-  Badge,
   BrandMark,
   Button,
   CommandDialog,
@@ -27,6 +26,9 @@ import {
 } from "@solar-icons/react/linear"
 
 import Home from "./pages/Home"
+import DocsPage from "./pages/DocsPage"
+import ComponentsPage from "./pages/ComponentsPage"
+import ComponentDocsPage from "./pages/ComponentDocsPage"
 import BrandPage from "./pages/BrandPage"
 import ButtonsPage from "./pages/ButtonsPage"
 import FormsPage from "./pages/FormsPage"
@@ -41,12 +43,15 @@ import AdvancedPage from "./pages/AdvancedPage"
 import AIPage from "./pages/AIPage"
 import ShowcasePage from "./pages/ShowcasePage"
 
+import { COMPONENT_CATEGORIES, COMPONENT_DOCS } from "./lib/component-docs"
 import { NAV, NAV_SECTIONS, type PageId } from "./lib/nav"
 import { PageIcon } from "./lib/nav-icons"
 import { navigate, useHashRoute } from "./lib/ui"
 
 const PAGES: Record<PageId, React.ComponentType> = {
   home: Home,
+  docs: DocsPage,
+  components: ComponentsPage,
   brand: BrandPage,
   buttons: ButtonsPage,
   forms: FormsPage,
@@ -72,19 +77,23 @@ const MOBILE_TABS = [
   { id: "all", label: "Все" },
 ] as const
 
-const DESKTOP_LINKS = [
-  { id: "home", label: "Главная" },
-  { id: "buttons", label: "Компоненты" },
+const TOP_LINKS = [
+  { id: "home", label: "Обзор" },
+  { id: "docs", label: "Документация" },
+  { id: "components", label: "Компоненты" },
   { id: "showcase", label: "Блоки" },
   { id: "tokens", label: "Токены" },
   { id: "typography", label: "Типографика" },
-  { id: "ai", label: "AI" },
+  { id: "ai", label: "ИИ" },
 ] as const satisfies ReadonlyArray<{ id: PageId; label: string }>
+
+const MOBILE_CORE_ROUTES = new Set(["home", "buttons", "forms", "tokens"])
 
 function useTheme() {
   const [dark, setDark] = React.useState(() =>
     typeof document !== "undefined" ? document.documentElement.classList.contains("dark") : false,
   )
+
   React.useEffect(() => {
     document.documentElement.classList.toggle("dark", dark)
     try {
@@ -93,7 +102,12 @@ function useTheme() {
       /* приватный режим — не критично */
     }
   }, [dark])
+
   return [dark, setDark] as const
+}
+
+function routeParts(route: string) {
+  return route.split("/").filter(Boolean)
 }
 
 export default function App() {
@@ -102,14 +116,19 @@ export default function App() {
   const [searchOpen, setSearchOpen] = React.useState(false)
   const [sectionsOpen, setSectionsOpen] = React.useState(false)
 
-  const pageId = (NAV.some((item) => item.id === route) ? route : "home") as PageId
+  const [rootRoute, componentSlug] = routeParts(route)
+  const componentArea = rootRoute === "components"
+  const componentPage = componentArea && Boolean(componentSlug)
+  const isKnownRoute = NAV.some((item) => item.id === rootRoute)
+  const pageId = (componentArea ? "components" : isKnownRoute ? rootRoute : "home") as PageId
   const Page = PAGES[pageId]
+  const isHome = pageId === "home"
 
   React.useEffect(() => {
-    if (!NAV.some((item) => item.id === route)) navigate("home")
-  }, [route])
+    if (!isKnownRoute && !componentArea) navigate("home")
+  }, [componentArea, isKnownRoute])
 
-  React.useEffect(() => setSectionsOpen(false), [pageId])
+  React.useEffect(() => setSectionsOpen(false), [route])
 
   React.useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -123,219 +142,102 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKeyDown)
   }, [])
 
-  const openPage = (id: PageId) => {
+  const openRoute = (id: string) => {
     navigate(id)
     setSearchOpen(false)
     setSectionsOpen(false)
   }
 
+  const topLinkIsActive = (id: PageId) => {
+    if (id === "components") return componentArea
+    if (id === "docs") return pageId === "docs" || (!isHome && !componentArea && !TOP_LINKS.some((link) => link.id === pageId))
+    return pageId === id
+  }
+
+  const mobileTabIsActive = (id: (typeof MOBILE_TABS)[number]["id"]) => {
+    if (id === "all") return componentArea || !MOBILE_CORE_ROUTES.has(pageId)
+    if (id === "buttons") return pageId === "buttons"
+    return pageId === id
+  }
+
+  const pageTitle = componentPage
+    ? COMPONENT_DOCS.find((doc) => doc.slug === componentSlug)?.title ?? "Компонент"
+    : NAV_BY_ID[pageId].title
+
   return (
     <div className="min-h-dvh bg-background text-foreground">
-      <header className="demo-topbar surface-glass-bar sticky top-0 z-40 border-b border-border/70">
-        {pageId === "home" ? (
-          <div className="mx-auto flex h-14 w-full max-w-[1600px] items-center gap-3 px-4 sm:gap-5 sm:px-6 lg:px-8">
-            <a
-              href="#/home"
-              onClick={(event) => {
-                event.preventDefault()
-                openPage("home")
-              }}
-              className="flex shrink-0 items-center gap-2 rounded-[var(--radius-control)] outline-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)"
-            >
-              <BrandMark size={26} />
-              <span className="font-heading text-small font-bold tracking-tight">Trikern UI</span>
-            </a>
+      <header className="demo-topbar surface-glass-bar sticky top-0 z-40 border-b border-border/70 dark:border-b-0">
+        <div className="mx-auto flex h-14 w-full max-w-[1600px] items-center gap-3 px-4 sm:gap-5 sm:px-6 lg:px-8">
+          <a
+            href="#/home"
+            onClick={(event) => { event.preventDefault(); openRoute("home") }}
+            aria-label="Trikern UI — обзор"
+            className="flex shrink-0 items-center gap-2 rounded-[var(--radius-control)] outline-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)"
+          >
+            <BrandMark size={28} />
+            <span className="font-heading text-small font-bold tracking-tight">Trikern UI</span>
+          </a>
 
-            <nav aria-label="Главная навигация" className="hidden min-w-0 flex-1 items-center gap-0 lg:flex">
-              {DESKTOP_LINKS.map((item) => (
-                <a
-                  key={item.id}
-                  href={`#/${item.id}`}
-                  onClick={(event) => {
-                    event.preventDefault()
-                    openPage(item.id)
-                  }}
-                  aria-current={pageId === item.id ? "page" : undefined}
-                  className={cn(
-                    "whitespace-nowrap rounded-[var(--radius-pill)] px-2.5 py-2 text-micro font-medium outline-none transition-colors focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
-                    pageId === item.id
-                      ? "text-brand-700 dark:text-brand-300"
-                      : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  {item.label}
-                </a>
-              ))}
-            </nav>
-
-            <div className="ml-auto flex min-w-0 items-center gap-1 sm:gap-1.5">
-              <button
-                type="button"
-                onClick={() => setSearchOpen(true)}
-                className="hidden h-9 w-full max-w-[18rem] items-center gap-2.5 rounded-[var(--radius-pill)] border border-input bg-background/70 px-3 text-left text-small text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color) xl:flex"
-                aria-label="Поиск по компонентам и разделам"
-              >
-                <MagnifierIcon aria-hidden="true" className="size-4 shrink-0" />
-                <span className="min-w-0 flex-1 truncate">Поиск по библиотеке</span>
-                <kbd className="shrink-0 rounded-[var(--radius-pill)] border border-border px-2 py-0.5 font-mono text-nano text-muted-foreground">
-                  Ctrl K
-                </kbd>
-              </button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="xl:hidden"
-                aria-label="Открыть поиск"
-                onClick={() => setSearchOpen(true)}
-              >
-                <MagnifierIcon aria-hidden="true" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={dark ? "Включить светлую тему" : "Включить тёмную тему"}
-                onClick={() => setDark(!dark)}
-              >
-                {dark ? <SunIcon aria-hidden="true" /> : <MoonIcon aria-hidden="true" />}
-              </Button>
+          <nav aria-label="Главная навигация" className="hidden min-w-0 flex-1 items-center gap-0.5 lg:flex">
+            {TOP_LINKS.map((item) => (
               <a
-                href="https://github.com/ilya-lavrov68/Trikern-Components-Library"
-                target="_blank"
-                rel="noreferrer"
-                className="hidden sm:inline-flex"
+                key={item.id}
+                href={`#/${item.id}`}
+                onClick={(event) => { event.preventDefault(); openRoute(item.id) }}
+                aria-current={topLinkIsActive(item.id) ? "page" : undefined}
+                className={cn(
+                  "whitespace-nowrap rounded-[var(--radius-pill)] px-3 py-2 text-micro font-medium outline-none transition-colors focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
+                  topLinkIsActive(item.id) ? "bg-accent text-foreground" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                )}
               >
-                <Button variant="ghost" size="sm">GitHub</Button>
+                {item.label}
               </a>
-              <Button size="sm" className="hidden sm:inline-flex" onClick={() => openPage("buttons")}>
-                Начать
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <div className="mx-auto flex h-14 w-full max-w-[1440px] items-center gap-3 px-4 sm:px-6 lg:px-8">
-            <a
-              href="#/home"
-              onClick={(event) => {
-                event.preventDefault()
-                openPage("home")
-              }}
-              className="flex min-w-0 shrink-0 items-center gap-2.5 rounded-[var(--radius-control)] outline-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)"
-            >
-              <BrandMark size={30} />
-              <span className="font-heading text-h3 font-bold tracking-tight">Trikern UI</span>
-            </a>
-            <Badge variant="outline" className="hidden font-mono text-nano xl:inline-flex">v0.1.0</Badge>
-            <span className="hidden border-l border-border pl-3 text-small text-muted-foreground lg:inline">
-              {NAV_BY_ID[pageId].title}
-            </span>
+            ))}
+          </nav>
 
-            <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-2">
-              <button
-                type="button"
-                onClick={() => setSearchOpen(true)}
-                className="hidden h-9 w-full max-w-sm items-center gap-2.5 rounded-[var(--radius-control)] border border-input bg-background/70 px-3 text-left text-small text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color) md:flex"
-                aria-label="Поиск по компонентам и разделам"
-              >
-                <MagnifierIcon aria-hidden="true" className="size-4 shrink-0" />
-                <span className="min-w-0 flex-1 truncate">Поиск компонентов и разделов</span>
-                <kbd className="shrink-0 rounded-[var(--radius-micro)] border border-border bg-muted px-1.5 py-0.5 font-mono text-nano text-muted-foreground">
-                  Ctrl K
-                </kbd>
-              </button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="md:hidden"
-                aria-label="Открыть поиск"
-                onClick={() => setSearchOpen(true)}
-              >
-                <MagnifierIcon aria-hidden="true" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={dark ? "Включить светлую тему" : "Включить тёмную тему"}
-                onClick={() => setDark(!dark)}
-              >
-                {dark ? <SunIcon aria-hidden="true" /> : <MoonIcon aria-hidden="true" />}
-              </Button>
-              <a
-                href="https://github.com/ilya-lavrov68/Trikern-Components-Library"
-                target="_blank"
-                rel="noreferrer"
-                className="hidden lg:inline-flex"
-              >
-                <Button variant="outline" size="sm">GitHub</Button>
-              </a>
-            </div>
+          <span className="hidden min-w-0 max-w-48 truncate border-l border-border pl-3 text-micro text-muted-foreground 2xl:block">
+            {pageTitle}
+          </span>
+
+          <div className="ml-auto flex min-w-0 items-center gap-1 sm:gap-1.5">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              className="hidden h-9 w-full max-w-[17rem] items-center gap-2.5 rounded-[var(--radius-pill)] border border-input bg-background/70 px-3 text-left text-small text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color) xl:flex"
+              aria-label="Поиск по компонентам и разделам"
+            >
+              <MagnifierIcon aria-hidden="true" className="size-4 shrink-0" />
+              <span className="min-w-0 flex-1 truncate">Поиск по библиотеке</span>
+              <kbd className="shrink-0 rounded-[var(--radius-pill)] border border-border px-2 py-0.5 font-mono text-nano text-muted-foreground">Ctrl K</kbd>
+            </button>
+            <Button variant="ghost" size="icon" className="xl:hidden" aria-label="Открыть поиск" onClick={() => setSearchOpen(true)}>
+              <MagnifierIcon aria-hidden="true" />
+            </Button>
+            <Button variant="ghost" size="icon" aria-label={dark ? "Включить светлую тему" : "Включить тёмную тему"} onClick={() => setDark(!dark)}>
+              {dark ? <SunIcon aria-hidden="true" /> : <MoonIcon aria-hidden="true" />}
+            </Button>
+            <a href="https://github.com/ilya-lavrov68/Trikern-Components-Library" target="_blank" rel="noreferrer" className="hidden sm:inline-flex">
+              <Button variant="ghost" size="sm">GitHub</Button>
+            </a>
           </div>
-        )}
+        </div>
       </header>
 
-      <div className={cn(
-        "mx-auto flex w-full px-4 sm:px-6 lg:px-8",
-        pageId === "home" ? "max-w-[1600px]" : "max-w-[1440px] gap-8",
-      )}>
-        {pageId !== "home" && (
-          <aside className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-56 shrink-0 flex-col border-r border-border/70 py-6 pr-4 lg:flex">
-            <nav aria-label="Разделы документации" className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain pr-1">
-              {NAV_SECTIONS.map((section) => (
-                <div key={section.title}>
-                  <p className="px-2 text-nano font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-                    {section.title}
-                  </p>
-                  <div className="mt-2 grid gap-0.5">
-                    {section.items.map((id) => {
-                      const item = NAV_BY_ID[id]
-                      return (
-                        <a
-                          key={item.id}
-                          href={`#/${item.id}`}
-                          onClick={(event) => {
-                            event.preventDefault()
-                            openPage(item.id)
-                          }}
-                          aria-current={pageId === item.id ? "page" : undefined}
-                          className={cn(
-                            "flex min-w-0 items-center gap-2.5 rounded-[var(--radius-control)] px-2.5 py-2 text-small outline-none transition-colors focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
-                            pageId === item.id
-                              ? "bg-accent font-medium text-accent-foreground"
-                              : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                          )}
-                        >
-                          <PageIcon
-                            pageId={item.id}
-                            className={cn("size-4 shrink-0", pageId === item.id && "text-brand-700 dark:text-brand-300")}
-                          />
-                          <span className="min-w-0 flex-1 truncate">{item.title}</span>
-                        </a>
-                      )
-                    })}
-                  </div>
-                </div>
-              ))}
-            </nav>
-
-            <div className="mt-5 border-t border-border pt-4">
-              <p className="text-nano leading-relaxed text-muted-foreground">
-                Живая витрина компонентов <code className="font-mono">@trikern/ui</code>.
-              </p>
-              <a
-                href="https://github.com/ilya-lavrov68/Trikern-Components-Library"
-                target="_blank"
-                rel="noreferrer"
-                className="mt-2 inline-flex text-nano font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
-              >
-                Исходный код
-              </a>
-            </div>
+      <div className={cn("mx-auto flex w-full px-4 sm:px-6 lg:px-8", isHome ? "max-w-[1600px]" : "max-w-[1600px] gap-6 lg:gap-8")}>
+        {!isHome && (
+          <aside className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-56 shrink-0 flex-col py-6 pr-3 lg:flex xl:w-60">
+            {componentArea ? (
+              <ComponentSidebar componentSlug={componentSlug} onNavigate={openRoute} />
+            ) : (
+              <DocsSidebar pageId={pageId} onNavigate={openRoute} />
+            )}
           </aside>
         )}
 
-        <main className={cn("min-w-0 flex-1 pb-32 lg:pb-10", pageId === "home" ? "pt-0" : "py-8 sm:py-10")}>
-          <div className={cn("mx-auto min-w-0 w-full", pageId === "home" ? "max-w-none" : "max-w-5xl")}>
-            <div key={pageId} className="min-w-0 max-w-full animate-[var(--animate-page-in)] motion-reduce:animate-none">
-              <Page />
+        <main className={cn("min-w-0 flex-1 pb-32 lg:pb-10", isHome ? "pt-0" : "py-7 sm:py-9")}>
+          <div className={cn("mx-auto min-w-0 w-full", isHome ? "max-w-none" : componentPage ? "max-w-[92rem]" : "max-w-6xl")}>
+            <div key={route} className="min-w-0 max-w-full animate-[var(--animate-page-in)] motion-reduce:animate-none">
+              {componentPage ? <ComponentDocsPage slug={componentSlug} /> : <Page />}
             </div>
 
             <footer className="mt-14 flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-border pt-6 text-small text-muted-foreground">
@@ -359,22 +261,18 @@ export default function App() {
         <div className="grid h-12 w-full grid-cols-5 gap-1">
           {MOBILE_TABS.map((tab) => {
             const isAll = tab.id === "all"
-            const isActive = isAll
-              ? !(["home", "buttons", "forms", "tokens"] as PageId[]).includes(pageId)
-              : pageId === tab.id
+            const isActive = mobileTabIsActive(tab.id)
             return (
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => (isAll ? setSectionsOpen(true) : openPage(tab.id))}
+                onClick={() => (isAll ? setSectionsOpen(true) : openRoute(tab.id))}
                 aria-current={isActive ? "page" : undefined}
                 aria-expanded={isAll ? sectionsOpen : undefined}
                 aria-haspopup={isAll ? "dialog" : undefined}
                 className={cn(
                   "flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-[var(--radius-pill)] px-1 text-nano outline-none transition-colors focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
-                  isActive
-                    ? "bg-accent font-semibold text-brand-700 dark:text-brand-300"
-                    : "text-muted-foreground hover:bg-muted/70 hover:text-foreground",
+                  isActive ? "bg-accent font-semibold text-brand-700 dark:text-brand-300" : "text-muted-foreground hover:bg-muted/70 hover:text-foreground",
                 )}
               >
                 {isAll ? <MenuDotsIcon aria-hidden="true" className="size-5" /> : <PageIcon pageId={tab.id} className="size-5" />}
@@ -389,7 +287,7 @@ export default function App() {
         <DrawerContent className="mobile-drawer-content max-h-[88dvh]">
           <DrawerHeader className="relative px-5 pb-3 pr-14 pt-4 text-left">
             <DrawerTitle>Все разделы</DrawerTitle>
-            <DrawerDescription>Библиотека компонентов и дизайн-система Trikern UI.</DrawerDescription>
+            <DrawerDescription>Справочник, каталог компонентов и дизайн-система Trikern UI.</DrawerDescription>
             <DrawerClose asChild>
               <button
                 type="button"
@@ -404,9 +302,7 @@ export default function App() {
             <div className="grid gap-5 sm:grid-cols-2">
               {NAV_SECTIONS.map((section) => (
                 <section key={section.title} className="min-w-0">
-                  <h3 className="border-b border-border pb-2 text-nano font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-                    {section.title}
-                  </h3>
+                  <h3 className="border-b border-border pb-2 text-micro font-semibold text-muted-foreground">{section.title}</h3>
                   <div className="mt-2 grid gap-1">
                     {section.items.map((id) => {
                       const item = NAV_BY_ID[id]
@@ -414,7 +310,7 @@ export default function App() {
                         <button
                           key={item.id}
                           type="button"
-                          onClick={() => openPage(item.id)}
+                          onClick={() => openRoute(item.id)}
                           aria-current={pageId === item.id ? "page" : undefined}
                           className={cn(
                             "flex min-w-0 items-start gap-3 rounded-[var(--radius-control)] px-3 py-2.5 text-left outline-none transition-colors focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
@@ -433,6 +329,16 @@ export default function App() {
                 </section>
               ))}
             </div>
+            <section className="mt-6 border-t border-border pt-4">
+              <h3 className="text-micro font-semibold text-muted-foreground">Компоненты</h3>
+              <div className="mt-2 grid gap-1 sm:grid-cols-2">
+                {COMPONENT_DOCS.map((doc) => (
+                  <button key={doc.slug} type="button" onClick={() => openRoute(`components/${doc.slug}`)} className="rounded-[var(--radius-control)] px-3 py-2 text-left text-small text-muted-foreground hover:bg-muted hover:text-foreground">
+                    {doc.title}
+                  </button>
+                ))}
+              </div>
+            </section>
           </div>
         </DrawerContent>
       </Drawer>
@@ -454,7 +360,7 @@ export default function App() {
                   <CommandItem
                     key={item.id}
                     value={`${item.title} ${item.description} ${item.components.join(" ")}`}
-                    onSelect={() => openPage(item.id)}
+                    onSelect={() => openRoute(item.id)}
                   >
                     <PageIcon pageId={item.id} className="size-4 text-muted-foreground" />
                     <span className="min-w-0 flex-1 truncate">{item.title}</span>
@@ -464,10 +370,105 @@ export default function App() {
               })}
             </CommandGroup>
           ))}
+          {COMPONENT_CATEGORIES.map((category) => (
+            <CommandGroup key={category} heading={category}>
+              {COMPONENT_DOCS.filter((doc) => doc.category === category).map((doc) => (
+                <CommandItem
+                  key={doc.slug}
+                  value={`${doc.title} ${doc.slug} ${doc.category} ${doc.summary} ${doc.exports.join(" ")}`}
+                  onSelect={() => openRoute(`components/${doc.slug}`)}
+                >
+                  <PageIcon pageId="components" className="size-4 text-muted-foreground" />
+                  <span className="min-w-0 flex-1 truncate">{doc.title}</span>
+                  <span className="hidden max-w-[45%] truncate text-nano text-muted-foreground sm:inline">{doc.summary}</span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          ))}
         </CommandList>
       </CommandDialog>
 
       <Toaster />
     </div>
+  )
+}
+
+function DocsSidebar({ pageId, onNavigate }: { pageId: PageId; onNavigate: (id: string) => void }) {
+  return (
+    <>
+      <nav aria-label="Разделы документации" className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain pr-2">
+        {NAV_SECTIONS.map((section) => (
+          <div key={section.title}>
+            <p className="px-2 text-micro font-semibold text-muted-foreground">{section.title}</p>
+            <div className="mt-2 grid gap-0.5">
+              {section.items.map((id) => {
+                const item = NAV_BY_ID[id]
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => onNavigate(item.id)}
+                    aria-current={pageId === item.id ? "page" : undefined}
+                    className={cn(
+                      "flex min-w-0 items-center gap-2.5 rounded-[var(--radius-control)] px-2.5 py-2 text-left text-small outline-none transition-colors focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
+                      pageId === item.id ? "bg-accent font-medium text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                    )}
+                  >
+                    <PageIcon pageId={item.id} className={cn("size-4 shrink-0", pageId === item.id && "text-brand-700 dark:text-brand-300")} />
+                    <span className="min-w-0 flex-1 truncate">{item.title}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        ))}
+      </nav>
+      <div className="mt-5 border-t border-border pt-4">
+        <p className="text-nano leading-relaxed text-muted-foreground">Живая витрина компонентов <code className="font-mono">@trikern/ui</code>.</p>
+        <a href="https://github.com/ilya-lavrov68/Trikern-Components-Library" target="_blank" rel="noreferrer" className="mt-2 inline-flex text-nano font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
+          Исходный код
+        </a>
+      </div>
+    </>
+  )
+}
+
+function ComponentSidebar({ componentSlug, onNavigate }: { componentSlug?: string; onNavigate: (id: string) => void }) {
+  return (
+    <>
+      <div className="mb-4 border-b border-border pb-4">
+        <button type="button" onClick={() => onNavigate("components")} className="flex w-full items-center justify-between gap-2 rounded-[var(--radius-control)] px-2 py-2 text-left text-small font-semibold outline-none hover:bg-muted focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)">
+          <span>Компоненты</span>
+          <span className="font-mono text-nano text-muted-foreground">{COMPONENT_DOCS.length}</span>
+        </button>
+        <p className="px-2 text-nano leading-relaxed text-muted-foreground">Живые примеры, варианты и API</p>
+      </div>
+      <nav aria-label="Каталог компонентов" className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain pr-2">
+        {COMPONENT_CATEGORIES.map((category) => (
+          <section key={category}>
+            <p className="px-2 text-micro font-semibold text-muted-foreground">{category}</p>
+            <div className="mt-1 grid gap-0.5">
+              {COMPONENT_DOCS.filter((doc) => doc.category === category).map((doc) => (
+                <button
+                  key={doc.slug}
+                  type="button"
+                  onClick={() => onNavigate(`components/${doc.slug}`)}
+                  aria-current={componentSlug === doc.slug ? "page" : undefined}
+                  className={cn(
+                    "flex min-w-0 items-center rounded-[var(--radius-control)] px-2.5 py-1.5 text-left text-small outline-none transition-colors focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
+                    componentSlug === doc.slug ? "bg-accent font-medium text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                  )}
+                >
+                  <span className="min-w-0 truncate">{doc.title}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        ))}
+      </nav>
+      <div className="mt-4 border-t border-border pt-3">
+        <button type="button" onClick={() => onNavigate("docs")} className="text-nano font-medium text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground hover:decoration-foreground">Вернуться к документации</button>
+      </div>
+    </>
   )
 }

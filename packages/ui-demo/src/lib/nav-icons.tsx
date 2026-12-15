@@ -19,6 +19,8 @@ import type { PageId } from "./nav"
 
 const ICONS: Record<PageId, React.ElementType> = {
   home: HomeIcon,
+  docs: DocumentTextIcon,
+  components: Widget4Icon,
   brand: PaletteIcon,
   buttons: WidgetIcon,
   forms: ListCheckIcon,
