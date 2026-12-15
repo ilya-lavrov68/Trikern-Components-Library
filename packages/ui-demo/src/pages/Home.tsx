@@ -65,34 +65,37 @@ export default function Home() {
 
   return (
     <div className="home-page grid min-w-0 gap-10 sm:gap-12 lg:gap-14">
-      <section className="home-hero mx-auto flex w-full max-w-5xl flex-col items-center text-center">
-        <Badge variant="outline" className="rounded-full px-3 py-1 text-micro font-medium">
-          React components for product interfaces
-        </Badge>
-        {/* avoid-ai-design-ignore: L1 — the supplied reference explicitly uses this centered hero */}
-        <h1 className="mt-6 max-w-5xl font-heading text-h1 font-bold tracking-tight sm:text-display">
-          Фундамент для вашей дизайн-системы
-        </h1>
-        <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lead">
-          Доступные компоненты с рабочими состояниями, токенами и кодом. Соберите интерфейс Trikern под свой продукт — без повторной сборки базовых паттернов.
-        </p>
-        <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-          <Button rightIcon={<AltArrowRightIcon aria-hidden="true" />} onClick={() => navigate("components")}>
-            Смотреть компоненты
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => document.getElementById("installation")?.scrollIntoView({ behavior: "smooth", block: "start" })}
-          >
-            Установка
-          </Button>
-        </div>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-micro text-muted-foreground">
-          <span>73 компонента</span>
-          <Separator orientation="vertical" className="h-4" />
-          <span>React 18 / 19</span>
-          <Separator orientation="vertical" className="h-4" />
-          <span>Tailwind v4</span>
+      <section className="home-hero relative isolate mx-auto w-full max-w-5xl overflow-hidden rounded-[var(--radius-panel)]">
+        <BrandShader themeBackground className="home-hero-shader z-0" />
+        <div className="relative z-10 flex flex-col items-center text-center">
+          <Badge variant="outline" className="rounded-full px-3 py-1 text-micro font-medium">
+            React components for product interfaces
+          </Badge>
+          {/* avoid-ai-design-ignore: L1 — the supplied reference explicitly uses this centered hero */}
+          <h1 className="mt-6 max-w-5xl font-heading text-h1 font-bold tracking-tight sm:text-display">
+            Фундамент для вашей дизайн-системы
+          </h1>
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-foreground/80 sm:text-lead">
+            Доступные компоненты с рабочими состояниями, токенами и кодом. Соберите интерфейс Trikern под свой продукт — без повторной сборки базовых паттернов.
+          </p>
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <Button rightIcon={<AltArrowRightIcon aria-hidden="true" />} onClick={() => navigate("components")}>
+              Смотреть компоненты
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => document.getElementById("installation")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+            >
+              Установка
+            </Button>
+          </div>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-micro text-foreground/80">
+            <span>73 компонента</span>
+            <Separator orientation="vertical" className="h-4" />
+            <span>React 18 / 19</span>
+            <Separator orientation="vertical" className="h-4" />
+            <span>Tailwind v4</span>
+          </div>
         </div>
       </section>
 

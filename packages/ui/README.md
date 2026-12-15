@@ -28,7 +28,9 @@
 Свой GLSL в пакете не пишется. Конфиг собирается в
 [генераторе hazeglow](https://hazeglow.dev/generator): в `brand-shader.tsx`
 лежит share-строка из ссылки `#c=…` и разворачивается `decodeConfig`.
-`BrandShader` — обёртка со стабильным API (`intro`, `emphasize`).
+`BrandShader` — обёртка со стабильным API (`intro`, `emphasize`). Для фона,
+адаптивного к теме, используйте `themeBackground`: он берёт `--background`
+текущей темы и сохраняет общий брендовый цветовой переход.
 
 ## С чего начать
 

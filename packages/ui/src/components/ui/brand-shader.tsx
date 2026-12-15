@@ -25,7 +25,8 @@ import { cn } from "../../lib/utils"
  * hazeglow (ResizeObserver + DPR ≤ 2 внутри пакета); обёртка в это не лезет.
  *
  * Если WebGL2 недоступен — рисуем приближение обычным CSS из токенов
- * `--shader-*`. Токены совпадают с палитрой конфига, это проверяет тест.
+ * `--shader-*`; при `themeBackground` фон и в CSS, и в WebGL берётся из
+ * текущего `--background`. Палитра совпадает с конфигом, что проверяет тест.
  * Контент никогда не оказывается на пустом фоне.
  */
 
@@ -43,6 +44,8 @@ interface BrandShaderProps extends React.HTMLAttributes<HTMLDivElement> {
   speed?: number
   /** Фон приложения: фиксирует канвас на весь экран. */
   background?: boolean
+  /** Подставить текущий токен --background вместо фиксированного фона конфига. */
+  themeBackground?: boolean
   /** Стартовать с появления. */
   introOnMount?: boolean
   /** Не рендерить (для SSR-снапшотов и тестов). */
@@ -66,6 +69,7 @@ const BrandShader = React.forwardRef<BrandShaderHandle, BrandShaderProps>(functi
     grain = BRAND_CONFIG.grain,
     speed = BRAND_CONFIG.speed,
     background = false,
+    themeBackground = false,
     introOnMount = true,
     paused = false,
     className,
@@ -82,12 +86,15 @@ const BrandShader = React.forwardRef<BrandShaderHandle, BrandShaderProps>(functi
     () =>
       parseConfig({
         ...BRAND_CONFIG,
+        background: themeBackground ? "var(--background)" : BRAND_CONFIG.background,
         grain,
         speed: paused ? 0 : speed,
         motion: paused || speed === 0 ? "none" : BRAND_CONFIG.motion,
       }),
-    [grain, speed, paused],
+    [grain, speed, paused, themeBackground],
   )
+
+  const fallbackBackground = themeBackground ? "var(--background)" : "var(--shader-bg)"
 
   React.useImperativeHandle(ref, () => ({
     intro() {
@@ -123,8 +130,7 @@ const BrandShader = React.forwardRef<BrandShaderHandle, BrandShaderProps>(functi
         <div
           className="absolute inset-0"
           style={{
-            background:
-              "linear-gradient(to top, var(--shader-bg) 0%, var(--shader-1) 10%, var(--shader-2) 26%, var(--shader-3) 46%, var(--shader-4) 64%, var(--shader-5) 82%, var(--shader-6) 100%)",
+            background: `linear-gradient(to top, ${fallbackBackground} 0%, var(--shader-1) 10%, var(--shader-2) 26%, var(--shader-3) 46%, var(--shader-4) 64%, var(--shader-5) 82%, var(--shader-6) 100%)`,
           }}
           aria-hidden
         />
