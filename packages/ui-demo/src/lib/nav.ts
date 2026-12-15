@@ -38,7 +38,7 @@ export const NAV: NavItem[] = [
   {
     id: "brand",
     title: "Бренд",
-    description: "Логотип, градиент, секция",
+    description: "Логотип и фирменные компоненты",
     components: ["BrandMark", "BrandShader", "BrandSection"],
   },
   {

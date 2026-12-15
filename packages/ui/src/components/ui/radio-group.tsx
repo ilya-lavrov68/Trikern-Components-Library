@@ -44,7 +44,7 @@ function RadioGroupItem({ className, ...props }: React.ComponentProps<typeof Rad
         "focus-visible:border-ring focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
         "disabled:cursor-not-allowed disabled:opacity-50",
         "aria-invalid:border-destructive aria-invalid:ring-destructive/25",
-        "data-[state=checked]:border-primary data-[state=checked]:text-primary",
+        "data-[state=checked]:border-brand-700 data-[state=checked]:text-brand-700 dark:data-[state=checked]:border-brand-300 dark:data-[state=checked]:text-brand-300",
         className,
       )}
       {...props}

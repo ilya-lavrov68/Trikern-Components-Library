@@ -81,16 +81,16 @@ export default function OverlaysPage() {
       />
 
       <Demo
-        title="Dialog — иконка в заголовке"
-        note="tone повторяет смысл действия, а не украшает"
-        code={`<DialogHeader icon={<TrashBinMinimalisticIcon />} tone="destructive">\n  <DialogTitle>Удалить проект?</DialogTitle>\n</DialogHeader>`}
+        title="Dialog — нейтральный заголовок"
+        note="смысл удаления виден на destructive-кнопке"
+        code={`<DialogHeader icon={<TrashBinMinimalisticIcon />}>\n  <DialogTitle>Удалить проект?</DialogTitle>\n</DialogHeader>`}
       >
         <Dialog>
           <DialogTrigger asChild>
             <Button variant="outline">Удалить проект</Button>
           </DialogTrigger>
           <DialogContent size="sm">
-            <DialogHeader icon={<TrashBinMinimalisticIcon />} tone="destructive">
+            <DialogHeader icon={<TrashBinMinimalisticIcon />}>
               <DialogTitle>Удалить проект?</DialogTitle>
               <DialogDescription>
                 Действие необратимо. Файлы останутся в архиве 30 дней, потом удалятся.
@@ -187,7 +187,7 @@ export default function OverlaysPage() {
 
       <Demo
         title="AlertDialog — три степени риска"
-        note="полоса сверху: красная значит необратимо"
+        note="тон задаёт кнопку подтверждения; поверхность окна нейтральная"
         code={`<AlertDialogContent tone="destructive">\n  <AlertDialogAction loading={busy}>Удалить</AlertDialogAction>\n</AlertDialogContent>`}
       >
         <div className="flex flex-wrap gap-2">
@@ -453,7 +453,7 @@ function BusyDialogDemo() {
         <Button variant="outline">Сохранить изменения</Button>
       </DialogTrigger>
       <DialogContent size="sm" busy={saving}>
-        <DialogHeader icon={saving ? <LoaderIcon className="animate-spin" /> : <ArchiveIcon />} tone="info">
+        <DialogHeader icon={saving ? <LoaderIcon className="animate-spin" /> : <ArchiveIcon />}>
           <DialogTitle>{saving ? "Публикуем…" : "Опубликовать версию?"}</DialogTitle>
           <DialogDescription>
             Пока идёт запрос, окно не закроется ни по Esc, ни кликом мимо: закрытие посреди

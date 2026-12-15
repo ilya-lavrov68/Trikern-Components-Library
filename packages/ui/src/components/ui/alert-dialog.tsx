@@ -30,11 +30,9 @@ import { buttonVariants } from "./button"
  *
  * Что подтверждение берёт на себя:
  *
- *   tone     одна полоса вверху окна вместо иконки: у подтверждения она
- *            не украшение, а сигнал степени риска. Красная — необратимо,
- *            жёлтая — с последствиями, синяя — обычное действие.
- *            tone задаёт и вариант кнопки действия: красная полоса при
- *            синей кнопке «Удалить» — это две разные оценки одного риска;
+ *   tone     задаёт вариант кнопки действия: destructive делает подтверждение
+ *            удаления красным. Поверхность окна остаётся нейтральной — отдельная
+ *            цветная полоса дублировала бы смысл кнопки;
  *   действие глагол, а не «ОК»: кнопка повторяет глагол из заголовка.
  *            Пользователь читает не заголовок, а кнопку — она должна
  *            называть то, что произойдёт;
@@ -47,7 +45,7 @@ import { buttonVariants } from "./button"
 const AlertDialog = AlertDialogPrimitive.Root
 const AlertDialogTrigger = AlertDialogPrimitive.Trigger
 
-/** Тон полосы, чтобы кнопка действия не спорила с ним цветом. */
+/** Тон передаётся кнопке действия; поверхность диалога остаётся нейтральной. */
 const AlertDialogToneContext = React.createContext<string | null>(null)
 
 function AlertDialogPortal({ ...props }: React.ComponentProps<typeof AlertDialogPrimitive.Portal>) {
@@ -70,14 +68,11 @@ function AlertDialogOverlay({ className, ...props }: React.ComponentProps<typeof
   )
 }
 
-/**
- * Полоса по тону. Цвет — единственное, что отличает подтверждение удаления
- * от подтверждения отправки: текст у них часто одинаковый.
- */
+/** Тон остаётся частью API и задаёт цвет подтверждающего действия, не поверхности. */
 const alertDialogContentVariants = cva(
   [
     "fixed top-1/2 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col",
-    "overflow-hidden rounded-[var(--radius-panel)] surface-glass p-6 pt-7 font-ui text-foreground",
+    "overflow-hidden rounded-[var(--radius-panel)] surface-glass p-6 font-ui text-foreground",
     // Появление поверхности: без scale — окно не должно «наезжать».
     "data-[state=open]:animate-in data-[state=open]:fade-in-0",
     "data-[state=open]:slide-in-from-bottom-1 data-[state=open]:duration-[var(--motion-base)]",
@@ -85,17 +80,12 @@ const alertDialogContentVariants = cva(
     "data-[state=closed]:animate-out data-[state=closed]:fade-out-0",
     "data-[state=closed]:duration-[var(--motion-fast)] data-[state=closed]:ease-[var(--ease-brand-in-out)]",
     "motion-reduce:animate-none",
-    // Полоса: псевдоэлемент вместо отдельного div — не ломает дочерние селекторы.
-    "before:absolute before:inset-x-0 before:top-0 before:h-1 before:content-['']",
   ],
   {
     variants: {
-      tone: {
-        default: "before:bg-border",
-        info: "before:bg-info",
-        warning: "before:bg-warning",
-        destructive: "before:bg-destructive",
-      },
+      // Пустые значения сохраняют публичный variant API; tone передаётся
+      // через context и используется AlertDialogAction.
+      tone: { default: "", info: "", warning: "", destructive: "" },
     },
     defaultVariants: { tone: "destructive" },
   },
@@ -168,7 +158,7 @@ function AlertDialogDescription({
   )
 }
 
-/** Тон полосы задаёт и вариант кнопки действия: два разных сигнала об одном риске путают. */
+/** Семантический тон задаёт вариант подтверждающей кнопки, не оформление окна. */
 const TONE_TO_ACTION: Record<string, "default" | "destructive"> = {
   default: "default",
   info: "default",

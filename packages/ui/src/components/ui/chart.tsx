@@ -69,7 +69,7 @@ function ChartContainer({
         data-chart={chartId}
         data-slot="chart"
         className={cn(
-          "flex aspect-video justify-center text-micro",
+          "flex min-w-0 aspect-video justify-center text-micro",
           "[&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground",
           "[&_.recharts-cartesian-grid_line]:stroke-border/50",
           "[&_.recharts-curve.recharts-tooltip-cursor]:stroke-border",

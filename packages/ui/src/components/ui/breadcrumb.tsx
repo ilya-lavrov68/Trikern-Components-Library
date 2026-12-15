@@ -69,7 +69,7 @@ function BreadcrumbPage({ className, ...props }: React.ComponentProps<"span">) {
 
 function BreadcrumbSeparator({ children, className, ...props }: React.ComponentProps<"li">) {
   return (
-    <li data-slot="breadcrumb-separator" role="presentation" aria-hidden="true" className={cn("[&>svg]:size-3.5", className)} {...props}>
+    <li data-slot="breadcrumb-separator" role="presentation" aria-hidden="true" className={cn("flex items-center [&>svg]:size-3.5", className)} {...props}>
       {children ?? <AltArrowRightIcon />}
     </li>
   )

@@ -1,45 +1,42 @@
 import * as React from "react"
 
-import {
-  BrandMark,
-  BrandSection,
-  BrandShader,
-  Button,
-  Separator,
-  type BrandShaderHandle,
-  type BrandMarkVariant,
-} from "@trikern/ui"
+import { BrandMark, Button, CodeBlock, Separator, type BrandMarkVariant } from "@trikern/ui"
 
-import { Demo, PageHeader } from "../lib/ui"
+import { Demo, PageHeader, navigate } from "../lib/ui"
 
-/** Только исходники дизайнера. Фолбэки (brand/dark/light/mono/outline) —
- *  временная геометрия на случай пустого brand/logo; показывать их рядом
- *  с настоящим логотипом значит путать. */
+/** Только исходники дизайнера: фолбэки не подменяют фирменную графику. */
 const VARIANTS: BrandMarkVariant[] = ["original", "black", "white"]
 
-export default function BrandPage() {
-  const shaderRef = React.useRef<BrandShaderHandle>(null)
-  const [introKey, setIntroKey] = React.useState(0)
+const SHADER_CODE = `import { BrandShader } from "@trikern/ui"
 
+<BrandShader introOnMount />`
+
+const SECTION_CODE = `import { BrandSection } from "@trikern/ui"
+
+<BrandSection glass intro>
+  <h2>Заголовок секции</h2>
+</BrandSection>`
+
+export default function BrandPage() {
   return (
     <div className="grid gap-8">
-      <PageHeader title="Бренд" hint="Логотип дизайнера, градиент на hazeglow, секция с плашкой" />
+      <PageHeader title="Бренд" hint="Логотип дизайнера и правила его применения" />
 
-      <Demo title="BrandMark" note="три варианта дизайнера: SVG как есть, без перерисовки" code={`<BrandMark variant="original" size={48} />\n<BrandMark variant="white" size={48} />`}>
+      <Demo title="BrandMark" note="исходники дизайнера: SVG как есть, без перерисовки">
         <div className="grid gap-8">
           <div className="flex flex-wrap items-end gap-6">
-            {VARIANTS.map((v) => (
-              <div key={v} className="flex flex-col items-center gap-2">
+            {VARIANTS.map((variant) => (
+              <div key={variant} className="flex flex-col items-center gap-2">
                 <div
                   className={
-                    v === "white"
+                    variant === "white"
                       ? "rounded-[var(--radius-control)] border border-border/50 bg-[var(--surface-container-high)] p-3"
                       : "rounded-[var(--radius-control)] border border-border/50 bg-muted/40 p-3"
                   }
                 >
-                  <BrandMark variant={v} size={56} />
+                  <BrandMark variant={variant} size={56} />
                 </div>
-                <span className="font-mono text-micro text-muted-foreground">{v}</span>
+                <span className="font-mono text-micro text-muted-foreground">{variant}</span>
               </div>
             ))}
           </div>
@@ -51,51 +48,30 @@ export default function BrandPage() {
                 <span className="text-nano text-muted-foreground">{size}px</span>
               </div>
             ))}
-
           </div>
         </div>
       </Demo>
 
       <Demo
-        title="BrandShader"
-        note="hazeglow по конфигу из генератора: форма blob, шесть цветов, зерно и медленный drift"
-        code={`const ref = useRef<BrandShaderHandle>(null)\n<BrandShader ref={ref} introOnMount />\nref.current?.emphasize()`}
+        title="BrandShader и BrandSection"
+        note="API остаётся доступен; визуальный эффект намеренно не отображается на этой странице"
       >
-        <div className="grid gap-4">
-          <div className="relative h-64 overflow-hidden rounded-[var(--radius-item)]">
-            <BrandShader ref={shaderRef} key={introKey} className="z-0" introOnMount />
-            <div className="relative z-10 flex h-full flex-col items-center justify-center gap-3 text-white">
-              {/* drop-shadow здесь — не глубина, а контраст: белый текст на
-                насыщенном градиенте без него местами проваливается. */}
-            <span className="font-heading text-h2 font-bold">Градиент бренда</span>
-              <span className="text-base text-white/70">hazeglow: blob, grain 0.312, drift</span>
-            </div>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" onClick={() => shaderRef.current?.intro()}>
-              intro()
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => shaderRef.current?.emphasize()}>
-              emphasize()
-            </Button>
-            <Button variant="ghost" size="sm" onClick={() => setIntroKey((k) => k + 1)}>
-              Перезапустить intro
-            </Button>
-          </div>
-        </div>
-      </Demo>
-
-      <Demo title="BrandSection" note="градиент + стеклянная плашка" code={`<BrandSection glass intro>…</BrandSection>`}>
-        <BrandSection className="rounded-[var(--radius-item)]" intro={false}>
-          <div className="grid gap-3">
-            <BrandMark size={48} />
-            <h3 className="font-heading text-h2 font-bold text-white">Секция с градиентом на фоне</h3>
-            <p className="max-w-md text-base text-white/70">
-              Контент сидит на стеклянной плашке с backdrop-blur. Проп <code className="font-mono">bare</code> убирает
-              плашку — остаётся только фон.
+        <div className="grid gap-5">
+          <div className="grid gap-1.5">
+            <h2 className="text-small font-semibold">Градиент в контексте</h2>
+            <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">
+              Шейдер можно подключить как самостоятельный фон или как часть секции с контентом. Чтобы страница бренда оставалась спокойной и концентрировалась на исходном логотипе, живое превью здесь не рендерится.
             </p>
+            <p className="text-micro text-muted-foreground">Живой пример с перетаскиваемой границей Preview / Code находится на главной витрины.</p>
           </div>
-        </BrandSection>
+          <div className="grid gap-3 md:grid-cols-2">
+            <CodeBlock code={SHADER_CODE} filename="BrandShader.tsx" language="tsx" />
+            <CodeBlock code={SECTION_CODE} filename="BrandSection.tsx" language="tsx" />
+          </div>
+          <Button variant="outline" className="w-fit" onClick={() => navigate("home")}>
+            Перейти к живому примеру
+          </Button>
+        </div>
       </Demo>
     </div>
   )

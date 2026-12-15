@@ -20,9 +20,8 @@ import { cn } from "../../lib/utils"
  * Никогда не используйте Toggle для «включить функцию» в форме: состояние
  * потеряется при закрытии. Для настроек — Switch.
  *
- * Включённое состояние — surface-accent, а не второй цвет: в панели
- * инструментов таких кнопок может быть пять, и герой-цвет на всех сразу
- * превращает панель в светофор.
+ * Включённое состояние отмечено лёгкой синей подложкой и текстом: выбор
+ * заметен, но несколько включённых действий не превращают панель в заливку.
  */
 const toggleVariants = cva(
   [
@@ -32,7 +31,7 @@ const toggleVariants = cva(
     "hover:bg-muted hover:text-muted-foreground",
     "focus-visible:border-ring focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
     "disabled:pointer-events-none disabled:opacity-50",
-    "data-[state=on]:bg-accent data-[state=on]:text-accent-foreground",
+    "data-[state=on]:bg-primary/10 data-[state=on]:text-brand-700 dark:data-[state=on]:text-brand-300",
     "[&_svg:not([class*='size-'])]:size-4",
   ],
   {
