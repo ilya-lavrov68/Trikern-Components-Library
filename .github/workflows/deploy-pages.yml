@@ -43,6 +43,10 @@ jobs:
       - name: Tests (ui)
         run: npm test
 
+      # Wiki обязана покрывать каждый экспортируемый модуль компонентов.
+      - name: Check component wiki completeness
+        run: npm run docs:check
+
       # Сканер признаков ИИ из каталога avoid-ai-design (вендорен, MIT).
       # Осознанные случаи помечены avoid-ai-design-ignore(-file) в коде.
       - name: Scan for AI-design tells

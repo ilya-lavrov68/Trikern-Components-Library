@@ -1,3 +1,4 @@
+import * as React from "react"
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts"
 import { AltArrowRightIcon, CheckCircleIcon, LinkIcon } from "@solar-icons/react/linear"
 
@@ -15,6 +16,7 @@ import {
   CardTitle,
   ChartContainer,
   CodeBlock,
+  DatePicker,
   Empty,
   EmptyContent,
   EmptyDescription,
@@ -59,6 +61,8 @@ import "@trikern/ui/styles.css"
 import { Button, Card } from "@trikern/ui"`
 
 export default function Home() {
+  const [targetDate, setTargetDate] = React.useState<Date | undefined>(() => new Date(2026, 11, 20))
+
   return (
     <div className="home-page grid min-w-0 gap-10 sm:gap-12 lg:gap-14">
       <section className="home-hero mx-auto flex w-full max-w-5xl flex-col items-center text-center">
@@ -73,7 +77,7 @@ export default function Home() {
           Доступные компоненты с рабочими состояниями, токенами и кодом. Соберите интерфейс Trikern под свой продукт — без повторной сборки базовых паттернов.
         </p>
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-          <Button rightIcon={<AltArrowRightIcon aria-hidden="true" />} onClick={() => navigate("buttons")}>
+          <Button rightIcon={<AltArrowRightIcon aria-hidden="true" />} onClick={() => navigate("components")}>
             Смотреть компоненты
           </Button>
           <Button
@@ -176,7 +180,12 @@ export default function Home() {
                 <Input variant="filled" inputSize="sm" type="number" defaultValue="15000" />
               </Field>
               <Field label="Дата">
-                <Input variant="filled" inputSize="sm" type="date" defaultValue="2026-12-20" />
+                <DatePicker
+                  value={targetDate}
+                  onChange={setTargetDate}
+                  placeholder="Выберите дату"
+                  className="h-8 min-w-0 px-2 text-micro"
+                />
               </Field>
             </div>
             <div className="mt-1 grid gap-2">

@@ -6,10 +6,12 @@
 **Дизайн-система Trikern на React + Tailwind**
 
 [![Компоненты](https://img.shields.io/badge/компонентов-73-1957FB?style=flat-square)](packages/ui)
-[![Тесты](https://img.shields.io/badge/тесты-91%2F91-4ADE80?style=flat-square)](packages/ui/tests/run.js)
+[![Тесты](https://img.shields.io/badge/тесты-92%2F92-4ADE80?style=flat-square)](packages/ui/tests/run.js)
 [![Лицензия](https://img.shields.io/badge/лицензия-MIT-8EADFF?style=flat-square)](LICENSE)
 
 [**Витрина компонентов**](https://ilya-lavrov68.github.io/Trikern-Components-Library/),
+[Каталог компонентов](https://ilya-lavrov68.github.io/Trikern-Components-Library/#/components),
+[Wiki](packages/ui-demo/wiki/README.md),
 [Пакет](packages/ui),
 [Для агентов](AGENTS.md),
 [DESIGN.md](DESIGN.md)
@@ -199,8 +201,11 @@ CSS-переменные. Тёмная тема включается класс�
 
 **Утилиты** — `cn`, `tokens`, варианты (`buttonVariants`, …)
 
-Каждый компонент — на [витрине](https://ilya-lavrov68.github.io/Trikern-Components-Library/)
-с живым примером и кодом.
+Каждый модуль опубликован в [каталоге компонентов](https://ilya-lavrov68.github.io/Trikern-Components-Library/#/components):
+собственная страница включает живое превью, установку и код использования,
+варианты, API и доступность. Исходные Markdown-страницы Wiki хранятся в
+[`packages/ui-demo/wiki/components`](packages/ui-demo/wiki/components) и
+показываются прямо на витрине.
 
 ## Градиентный фон: hazeglow
 
@@ -232,7 +237,9 @@ CSS-переменные. Тёмная тема включается класс�
 
 ```bash
 npm run build        # packages/ui: tsc (esm) + dist/styles.css
-npm test             # 91 инвариант исходников
+npm test             # 92 инварианта исходников
+npm run typecheck    # ui + ui-demo
+npm run docs:check   # покрытие версионируемой Wiki
 npm run scan         # сканер признаков ИИ (avoid-ai-design, вендорен)
 npm run demo         # витрина на :5173 — требует npm run build до запуска
 npm run typecheck    # ui + ui-demo
@@ -278,13 +285,15 @@ packages/
 │  ├─ src/components/ui/        73 компонента, исходник правится руками
 │  ├─ src/styles.css            токены: цвет, радиусы, движение, прокрутка
 │  ├─ brand/trikern.json        справка по бренду (не конфиг генератора)
-│  ├─ tests/run.js              91 тест инвариантов
+│  ├─ tests/run.js              тесты инвариантов
 │  └─ dist/                     сборка, НЕ коммитится (npm run build)
-├─ ui-demo/                     витрина → GitHub Pages
+├─ ui-demo/                     витрина и Wiki → GitHub Pages
+│  └─ wiki/components/          версионируемая документация модулей
 DESIGN.md                       контракт токенов для агентов (lint: @google/design.md)
 scripts/
 ├─ import-logo.js               SVG дизайнера → logo-data.ts
-└─ finalize-dist.js             пост-обработка dist (стили, ESM-расширения)
+├─ finalize-dist.js             пост-обработка dist (стили, ESM-расширения)
+└─ check-component-wiki.mjs     полнота документации компонентов
 site/assets/                    логотип и фавикон
 ```
 

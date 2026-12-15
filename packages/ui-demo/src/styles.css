@@ -14,6 +14,20 @@
   padding-top: env(safe-area-inset-top, 0px);
 }
 
+/* avoid-ai-design-ignore: K3 — владелец согласовал blur только для липкой
+   шапки поверх прокручиваемого содержимого; светлая тема не меняется. */
+/* По согласованному тёмному оформлению верхняя навигация сливается с
+   чёрной поверхностью страницы: остаётся blur, но нет нижней кромки.
+   Светлая тема по-прежнему использует исходную поверхность и разделитель. */
+:root.dark .demo-topbar.surface-glass-bar,
+:root[data-theme="dark"] .demo-topbar.surface-glass-bar {
+  background-color: color-mix(in oklab, var(--background) 90%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(var(--glass-saturate)); /* avoid-ai-design-ignore: K3 */
+  backdrop-filter: blur(24px) saturate(var(--glass-saturate)); /* avoid-ai-design-ignore: K3 */
+  border-bottom: 0;
+  box-shadow: none;
+}
+
 .mobile-bottom-nav {
   width: min(28rem, calc(100% - 2rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
   bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
