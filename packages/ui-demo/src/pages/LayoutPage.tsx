@@ -80,7 +80,7 @@ export default function LayoutPage() {
 </SidebarProvider>`}
       >
         <div className="overflow-hidden rounded-[var(--radius-item)] border border-border">
-          <SidebarProvider>
+          <SidebarProvider className="min-h-80">
             <Sidebar className="h-80">
               <SidebarHeader>
                 <SidebarTrigger />
@@ -270,8 +270,8 @@ export default function LayoutPage() {
       <div className="grid gap-6 md:grid-cols-2">
         <Demo title="AspectRatio" note="пропорции без скачков вёрстки" code={`<AspectRatio ratio={16 / 9}>…</AspectRatio>`}>
           <div className="rounded-[var(--radius-item)] border border-border border-dashed p-3">
-            <AspectRatio ratio={16 / 9} className="overflow-hidden rounded-[var(--radius-item)] bg-primary/10">
-              <div className="grid h-full w-full place-items-center text-base text-primary">16 : 9</div>
+            <AspectRatio ratio={16 / 9} className="overflow-hidden rounded-[var(--radius-item)] bg-muted">
+              <div className="grid h-full w-full place-items-center text-base text-muted-foreground">16 : 9</div>
             </AspectRatio>
           </div>
         </Demo>

@@ -3,10 +3,19 @@ import * as React from "react"
 import {
   Choice,
   ChoiceGroup,
-  Checkbox,
+  DirectionProvider,
   Field,
   Input,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+  InputGroupText,
+  InputGroupTextarea,
   Label,
+  NativeSelect,
+  NativeSelectOptGroup,
+  NativeSelectOption,
   RadioGroup,
   RadioGroupItem,
   Select,
@@ -15,7 +24,6 @@ import {
   SelectTrigger,
   SelectValue,
   Separator,
-  Switch,
   Textarea,
 } from "@trikern/ui"
 
@@ -76,6 +84,46 @@ export default function FormsPage() {
         </div>
       </Demo>
 
+      <Demo
+        title="InputGroup"
+        note="addon после контрола в DOM; inline и block-композиции"
+        code={`<InputGroup>\n  <InputGroupInput aria-label="Сумма" placeholder="0,00" />\n  <InputGroupAddon align="inline-start"><InputGroupText>€</InputGroupText></InputGroupAddon>\n  <InputGroupAddon align="inline-end"><InputGroupText>EUR</InputGroupText></InputGroupAddon>\n</InputGroup>`}
+      >
+        <div className="grid max-w-xl gap-6">
+          <div className="grid gap-2">
+            <Label htmlFor="group-domain">Домен проекта</Label>
+            <InputGroup>
+              <InputGroupInput id="group-domain" defaultValue="acme" />
+              <InputGroupAddon align="inline-start">
+                <InputGroupText>https://</InputGroupText>
+              </InputGroupAddon>
+              <InputGroupAddon align="inline-end">
+                <InputGroupText>.trikern.com</InputGroupText>
+              </InputGroupAddon>
+            </InputGroup>
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="group-search">Поиск по библиотеке</Label>
+            <InputGroup>
+              <InputGroupInput id="group-search" placeholder="Кнопка — часть того же поля" />
+              <InputGroupAddon align="inline-end">
+                <InputGroupButton>Найти</InputGroupButton>
+              </InputGroupAddon>
+            </InputGroup>
+          </div>
+          <InputGroup>
+            <InputGroupTextarea aria-label="Сообщение" placeholder="Напишите комментарий…" />
+            <InputGroupAddon align="block-start">
+              <InputGroupText>Комментарий</InputGroupText>
+            </InputGroupAddon>
+            <InputGroupAddon align="block-end">
+              <InputGroupText>Можно добавить несколько строк</InputGroupText>
+              <InputGroupButton>Сохранить</InputGroupButton>
+            </InputGroupAddon>
+          </InputGroup>
+        </div>
+      </Demo>
+
       <Demo title="Input" note="3 варианта; по умолчанию filled" code={`<Input variant="outline" placeholder="…" />`}>
         <div className="grid max-w-xl gap-5">
           {/* Подпись — над полем и честная: по умолчанию у Input variant="filled",
@@ -105,7 +153,7 @@ export default function FormsPage() {
       </Demo>
 
       <Demo title="Select" note="Radix, клавиатура и поиск из коробки" code={`<Select><SelectTrigger><SelectValue /></SelectTrigger>…</Select>`}>
-        <div className="grid max-w-md gap-1.5">
+        <div className="grid max-w-xl gap-1.5">
           <Label>Роль в проекте</Label>
           <Select defaultValue="designer">
             <SelectTrigger>
@@ -119,6 +167,49 @@ export default function FormsPage() {
             </SelectContent>
           </Select>
         </div>
+      </Demo>
+
+      <Demo
+        title="NativeSelect"
+        note="браузерный picker для короткого списка; Radix Select остаётся для поиска и сложного меню"
+        code={`<NativeSelect defaultValue="designer">\n  <NativeSelectOption value="designer">Дизайнер</NativeSelectOption>\n  <NativeSelectOptGroup label="Разработка">\n    <NativeSelectOption value="engineer">Инженер</NativeSelectOption>\n  </NativeSelectOptGroup>\n</NativeSelect>`}
+      >
+        <div className="grid max-w-xl gap-2">
+          <Label htmlFor="native-role">Роль в проекте</Label>
+          <NativeSelect id="native-role" defaultValue="designer">
+            <NativeSelectOption value="designer">Дизайнер</NativeSelectOption>
+            <NativeSelectOptGroup label="Разработка">
+              <NativeSelectOption value="engineer">Инженер</NativeSelectOption>
+              <NativeSelectOption value="qa">Тестировщик</NativeSelectOption>
+            </NativeSelectOptGroup>
+            <NativeSelectOption value="pm">Продакт</NativeSelectOption>
+          </NativeSelect>
+          <p className="text-micro text-muted-foreground">
+            Для поиска и сложной навигации используйте Radix Select выше.
+          </p>
+        </div>
+      </Demo>
+
+      <Demo
+        title="DirectionProvider"
+        note="RTL-контекст для Radix внутри LTR-страницы"
+        code={`<DirectionProvider dir="rtl">\n  <Select>…</Select>\n</DirectionProvider>`}
+      >
+        <DirectionProvider dir="rtl">
+          <div dir="rtl" className="grid max-w-sm gap-1.5">
+            <Label>الدور في المشروع</Label>
+            <Select defaultValue="designer">
+              <SelectTrigger>
+                <SelectValue placeholder="اختر الدور" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="designer">مصمم</SelectItem>
+                <SelectItem value="engineer">مهندس</SelectItem>
+                <SelectItem value="pm">مدير منتج</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </DirectionProvider>
       </Demo>
 
       <div className="grid gap-6 md:grid-cols-2">

@@ -93,7 +93,9 @@ export default function AdvancedPage() {
   </CommandList>
 </Command>`}
       >
-        <div className="max-w-md overflow-hidden rounded-[var(--radius-item)] border border-border">
+        {/* Обёртка задаёт только ширину: у surface="panel" своя кромка
+            стекла и свой радиус — рамка здесь давала двойную рамку. */}
+        <div className="max-w-md">
           <Command>
             <CommandInput placeholder="Поиск или команда…" />
             <CommandList>

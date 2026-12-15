@@ -16,7 +16,6 @@ import LayoutPage from "./pages/LayoutPage"
 import AdvancedPage from "./pages/AdvancedPage"
 import AIPage from "./pages/AIPage"
 import ShowcasePage from "./pages/ShowcasePage"
-import BlocksPage from "./pages/BlocksPage"
 import { MoonIcon, SunIcon } from "@solar-icons/react/linear"
 
 import { NAV, type PageId } from "./lib/nav"
@@ -37,7 +36,6 @@ const PAGES: Record<PageId, React.ComponentType> = {
   advanced: AdvancedPage,
   ai: AIPage,
   showcase: ShowcasePage,
-  blocks: BlocksPage,
 }
 
 function useTheme() {

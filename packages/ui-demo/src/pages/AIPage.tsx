@@ -5,14 +5,17 @@ import {
   Bubble,
   BubbleContent,
   BubbleMeta,
-  Button,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
   CodeBlock,
-  Input,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupText,
+  InputGroupTextarea,
   Marker,
   Message,
   MessageAuthor,
@@ -55,32 +58,55 @@ const THREAD = [
 ]
 
 export default function AIPage() {
+  const [thread, setThread] = React.useState(THREAD)
   const [message, setMessage] = React.useState("")
   const [answers, setAnswers] = React.useState<Record<string, string> | null>(null)
+
+  function submitMessage(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const text = message.trim()
+    if (!text) return
+
+    setThread((current) => [
+      ...current,
+      {
+        id: current.length + 1,
+        author: "Вы",
+        time: new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }),
+        text,
+        mine: true,
+      },
+    ])
+    setMessage("")
+  }
 
   return (
     <div className="grid gap-8">
       <PageHeader
         title="Компоненты диалога"
-        hint="Message, Bubble, Attachment, Trace, CodeBlock, Questionnaire — чат, агенты и пошаговые формы"
+        hint="Message + MessageScroller, InputGroup для Prompt Input, Attachment, Trace, CodeBlock и Questionnaire — композиции для чата и агентов"
       />
 
       <Demo
-        title="Message + Bubble"
-        note="кто говорит — видно по положению"
-        code={`<MessageGroup>
-  <Message align="start">
-    <MessageAvatar fallback="М" />
-    <MessageBody>
-      <MessageHeader><MessageAuthor>Мария</MessageAuthor><MessageTime>12:40</MessageTime></MessageHeader>
-      <Bubble><BubbleContent>…</BubbleContent></Bubble>
-    </MessageBody>
-  </Message>
-</MessageGroup>`}
+        title="Chat composition"
+        note="Message + Bubble, live log и Prompt Input; Enter отправляет, Shift + Enter переносит"
+        code={`<MessageScroller>
+  <MessageGroup><Message align="start">…</Message></MessageGroup>
+</MessageScroller>
+<form onSubmit={submitMessage}>
+  <InputGroup>
+    <InputGroupTextarea aria-label="Сообщение" />
+    <InputGroupAddon align="block-end">
+      <InputGroupText>Shift + Enter — перенос строки</InputGroupText>
+      <InputGroupButton type="submit">Отправить</InputGroupButton>
+    </InputGroupAddon>
+  </InputGroup>
+</form>`}
       >
         <div className="max-w-lg">
-          <MessageGroup>
-            {THREAD.map((m) => (
+          <MessageScroller className="rounded-[var(--radius-item)] border border-border p-2">
+            <MessageGroup>
+            {thread.map((m) => (
               <Message key={m.id} align={m.mine ? "end" : "start"}>
                 {!m.mine && <MessageAvatar fallback={m.author[0]} />}
                 <MessageBody>
@@ -97,19 +123,32 @@ export default function AIPage() {
                 </MessageBody>
               </Message>
             ))}
-          </MessageGroup>
+            </MessageGroup>
+          </MessageScroller>
 
-          <div className="mt-4 flex gap-2">
-            <Input
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              placeholder="Написать сообщение…"
-              aria-label="Сообщение"
-            />
-            <Button onClick={() => setMessage("")} disabled={!message}>
-              Отправить
-            </Button>
-          </div>
+          <form className="mt-4" onSubmit={submitMessage}>
+            <InputGroup>
+              <InputGroupTextarea
+                value={message}
+                onChange={(event) => setMessage(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && !event.shiftKey) {
+                    event.preventDefault()
+                    event.currentTarget.form?.requestSubmit()
+                  }
+                }}
+                placeholder="Написать сообщение…"
+                aria-label="Сообщение"
+                rows={2}
+              />
+              <InputGroupAddon align="block-end">
+                <InputGroupText>Shift + Enter — перенос строки</InputGroupText>
+                <InputGroupButton type="submit" disabled={!message.trim()}>
+                  Отправить
+                </InputGroupButton>
+              </InputGroupAddon>
+            </InputGroup>
+          </form>
         </div>
       </Demo>
 

@@ -1,6 +1,6 @@
 ---
 name: trikern-ui-components
-description: Использование пакета @trikern/ui — готовой дизайн-системы Trikern (71 компонент и 9 блоков страниц на React + Tailwind v4, токены, логотип, WebGL2-шейдер). Инструкции по установке локально, подключению CSS, правилам импорта и типовым ошибкам. Использовать, когда нужно собрать интерфейс на компонентах Trikern, добавить экран/форму/таблицу в приложение Trikern, или когда у пользователя ошибка «стили не применились» / «not exported» / компонент упал в Next.js.
+description: Использование пакета @trikern/ui — готовой дизайн-системы Trikern (73 компонента на React + Tailwind v4, токены, логотип, WebGL2-шейдер). Инструкции по установке локально, подключению CSS, правилам импорта и типовым ошибкам. Использовать, когда нужно собрать интерфейс на компонентах Trikern, добавить экран/форму/таблицу в приложение Trikern, или когда у пользователя ошибка «стили не применились» / «not exported» / компонент упал в Next.js.
 license: MIT
 ---
 
@@ -115,13 +115,14 @@ import { Button, Card, CardHeader, CardTitle, CardContent } from "@trikern/ui";
 отключай правило. Прозу и витрину он не читает — заголовки и CTA проверяй
 глазами по `ANTI-SLOP.md`.
 
-**333 экспорта** (проверено тестом против исходников): по группам ниже,
+**326 экспортов** (проверено тестом против исходников): по группам ниже,
 источник — `packages/ui/src/index.ts`. В длинных семействах перечислены
 все части (Dialog* — 13 имён), а не «+Trigger, Content…».
 
 ```ts
 // База
-Button, buttonVariants, fieldBase, fieldStates, Input, inputVariants, Label, Field, Card,
+Button, buttonVariants, fieldBase, fieldStates, Input, inputVariants, InputGroup,
+InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupText, InputGroupTextarea, Label, Field, Card,
 CardMedia, CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter,
 cardVariants, Badge, badgeVariants, Typography, typographyVariants, ColorPalette, Swatch,
 Separator, Kbd, KbdGroup, AspectRatio, Skeleton, SkeletonGroup, Spinner, Avatar, AvatarFallback,
@@ -170,7 +171,8 @@ DirectionProvider, useDirection, Carousel, CarouselContent, CarouselItem, Carous
 CarouselNext
 // Формы
 Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger,
-SelectValue, Combobox, Checkbox, Switch, RadioGroup, RadioGroupItem, Textarea, InputOTP,
+SelectValue, NativeSelect, NativeSelectOptGroup, NativeSelectOption, Combobox, Checkbox, Switch,
+RadioGroup, RadioGroupItem, Textarea, InputOTP,
 InputOTPGroup, InputOTPSlot, InputOTPSeparator, Slider, Toggle, toggleVariants, ToggleGroup,
 ToggleGroupItem, ButtonGroup, ButtonGroupSeparator, Calendar, ru, DatePicker, DateRangePicker,
 Choice, ChoiceGroup, Questionnaire, Accordion, AccordionContent, AccordionItem, AccordionTrigger
@@ -184,10 +186,6 @@ Alert, AlertDescription, AlertTitle, alertVariants, ErrorState
 // Чат
 Bubble, BubbleContent, BubbleMeta, Message, MessageGroup, MessageAvatar, MessageBody,
 MessageHeader, MessageAuthor, MessageTime, Attachment, AttachmentGroup, Marker, MessageScroller
-// Блоки
-Section, sectionSpacing, sectionSurface, sectionContainer, SectionHeading, Navbar, NavLink,
-Hero, LogoCloud, PricingCard, PricingGrid, ProductCard, CTA, Footer, BLOCK_CONTAINER,
-BLOCK_PANEL
 // Утилиты
 cn, tokens
 ```
@@ -214,7 +212,27 @@ cn, tokens
 `Field` сам связывает label → control, ставит `aria-invalid` и
 `aria-describedby`, ошибка получает `role="alert"`. Не собирай это вручную.
 Дочерний элемент обязан принимать `id`, `aria-invalid`, `aria-describedby`
-(`Input`, `Textarea`, `Select`-триггер — подходят).
+(`Input`, `Textarea`, `NativeSelect`, `Select`-триггер — подходят).
+
+### InputGroup и NativeSelect
+```tsx
+<label htmlFor="domain">Домен</label>
+<InputGroup>
+  <InputGroupInput id="domain" defaultValue="acme" />
+  <InputGroupAddon align="inline-end">
+    <InputGroupText>.trikern.com</InputGroupText>
+  </InputGroupAddon>
+</InputGroup>
+
+<NativeSelect aria-label="Роль" defaultValue="designer">
+  <NativeSelectOption value="designer">Дизайнер</NativeSelectOption>
+  <NativeSelectOption value="engineer">Инженер</NativeSelectOption>
+</NativeSelect>
+```
+`InputGroup` объединяет контрол и addon; addon размещайте после контрола в DOM,
+даже когда визуально он слева. Берите `NativeSelect` для коротких списков и
+системного мобильного picker'а; для поиска и сложной навигации используйте
+Radix `Select`.
 
 ### Card
 ```tsx
@@ -347,7 +365,9 @@ size={40} withWordmark />` — логотип-сквиркл, векторный
 
 Не хардкодь цвета. Утилиты Tailwind: `bg-primary`, `text-muted-foreground`,
 `border-border`, `bg-accent-active`, `bg-success/15`, `ring-ring`,
-`rounded-[var(--radius-item)]`, `font-heading`.
+`rounded-[var(--radius-item)]`, `font-heading`. Опциональные пресеты включаются
+на `<html>`: `data-accent="violet|forest"`, `data-shape="sharp|soft"`; без
+атрибутов остаётся бренд Trikern. Они меняют CSS-токены, не компоненты.
 
 | Токен | Значение |
 |---|---|

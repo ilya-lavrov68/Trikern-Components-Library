@@ -64,7 +64,7 @@ function MessageScroller({ className, children, autoScroll = true, bottomLabel =
         <button
           type="button"
           onClick={() => scrollToBottom()}
-          className="absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full border border-border bg-background px-3 py-1 text-micro transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)] hover:bg-muted focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color) focus-visible:outline-none"
+          className="absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full border border-border bg-background px-3 py-1.5 text-micro transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)] hover:bg-muted focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color) focus-visible:outline-none"
         >
           <ArrowDownIcon className="size-3" aria-hidden />
           {bottomLabel}

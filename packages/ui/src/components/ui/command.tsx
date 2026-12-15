@@ -80,7 +80,7 @@ function CommandInput({ className, ...props }: React.ComponentProps<typeof Comma
       <CommandPrimitive.Input
         data-slot="command-input"
         className={cn(
-          "flex h-10 w-full bg-transparent py-3 text-base outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
+          "flex h-10 w-full bg-transparent py-2 text-base outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
           className,
         )}
         {...props}
@@ -128,7 +128,7 @@ function CommandItem({ className, ...props }: React.ComponentProps<typeof Comman
     <CommandPrimitive.Item
       data-slot="command-item"
       className={cn(
-        "relative flex cursor-pointer items-center gap-2 rounded-[var(--radius-inner)] px-2 py-1 text-base leading-5 outline-none select-none",
+        "relative flex cursor-pointer items-center gap-2 rounded-[var(--radius-inner)] px-2 py-1.5 text-base leading-5 outline-none select-none",
         // В палитре команд курсор прыгает по списку стрелками — подсветка
         // обязана быть мгновенной, иначе непонятно, что выбрано сейчас.
         "transition-colors duration-[var(--motion-instant)] ease-[var(--ease-brand)]",

@@ -1,7 +1,7 @@
 import * as React from "react"
 import { AddIcon } from "@solar-icons/react/linear"
 
-import { Badge, Button, cn } from "@trikern/ui"
+import { Badge, Button, ButtonGroup, ButtonGroupSeparator } from "@trikern/ui"
 
 import { Demo, PageHeader } from "../lib/ui"
 
@@ -30,7 +30,7 @@ function ActionButton() {
 export default function ButtonsPage() {
   return (
     <div className="grid gap-8">
-      <PageHeader title="Кнопки и метки" hint="Button — 6 вариантов × 4 размера, Badge — 7 статусов" />
+      <PageHeader title="Кнопки и метки" hint="Button — 6 вариантов × 4 размера, ButtonGroup — связанные действия, Badge — 8 тонов" />
 
       <Demo title="Button" note="варианты" code={`<Button variant="outline">Действие</Button>`}>
         <div className="grid grid-cols-2 gap-x-6 gap-y-7 sm:grid-cols-3">
@@ -41,7 +41,6 @@ export default function ButtonsPage() {
             const bare = v === "ghost" || v === "link"
             return (
               <div key={v} className="grid justify-items-start gap-2.5">
-                <span className="font-mono text-nano text-muted-foreground">{v}</span>
                 <div
                   className={
                     bare
@@ -51,6 +50,7 @@ export default function ButtonsPage() {
                 >
                   <Button variant={v}>{v === "default" ? "Действие" : v}</Button>
                 </div>
+                <span className="font-mono text-nano text-muted-foreground">{v}</span>
               </div>
             )
           })}
@@ -68,6 +68,28 @@ export default function ButtonsPage() {
             </div>
           ))}
         </div>
+      </Demo>
+
+      <Demo
+        title="ButtonGroup"
+        note="сегменты — отдельные кнопки; граница общая"
+        code={`<ButtonGroup aria-label="Формат экспорта">\n  <Button variant="outline">PDF</Button>\n  <Button variant="outline">CSV</Button>\n  <Button variant="outline">XLSX</Button>\n</ButtonGroup>`}
+      >
+        <div className="flex flex-wrap items-center gap-y-3">
+          <ButtonGroup aria-label="Формат экспорта">
+            <Button variant="outline" size="sm">PDF</Button>
+            <Button variant="outline" size="sm">CSV</Button>
+            <Button variant="outline" size="sm">XLSX</Button>
+          </ButtonGroup>
+          <ButtonGroupSeparator className="hidden sm:block" />
+          <ButtonGroup aria-label="Действия с файлом">
+            <Button variant="outline" size="sm">Копировать ссылку</Button>
+            <Button variant="outline" size="sm">Скачать</Button>
+          </ButtonGroup>
+        </div>
+        <p className="mt-3 text-small text-muted-foreground">
+          Здесь каждая часть нажимается отдельно. Для выбора одного активного режима используйте ToggleGroup.
+        </p>
       </Demo>
 
       <Demo
@@ -108,16 +130,16 @@ export default function ButtonsPage() {
           <Button variant="outline" disabled>
             Отключена, контур
           </Button>
-          <Button variant="outline" className="border-primary text-primary">
+          <Button variant="outline" className="border-foreground/40">
             Свои классы поверх
           </Button>
           <Button fullWidth>На всю ширину</Button>
         </div>
       </Demo>
 
-      <Demo title="Badge" note="7 статусов, включая семантические" code={`<Badge variant="success">готово</Badge>`}>
+      <Demo title="Badge" note="8 тонов, включая нейтральный default и явный брендовый" code={`<Badge variant="success">готово</Badge>`}>
         <div className="flex flex-wrap items-center gap-2">
-          {(["default", "secondary", "outline", "success", "warning", "destructive", "info"] as const).map((v) => (
+          {(["default", "brand", "secondary", "outline", "success", "warning", "destructive", "info"] as const).map((v) => (
             <Badge key={v} variant={v}>
               {v}
             </Badge>

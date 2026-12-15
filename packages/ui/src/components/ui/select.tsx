@@ -19,9 +19,9 @@ import { fieldBase, fieldStates } from "./input"
  *     </SelectContent>
  *   </Select>
  *
- * Триггер и пункт — контролы одного размера с Input: 40px и 28px.
- * Это не косметика: триггер Select стоит рядом с Input в одной форме, и
- * разница в 4px читается как небрежность, хотя по отдельности всё ровно.
+ * Триггер Select и Input имеют высоту 40px; строка раскрытого списка — 32px,
+ * как в DropdownMenu и Command. Список не спорит с размером поля, а у пункта
+ * есть достаточно воздуха для уверенного выбора курсором и клавиатурой.
  */
 const Select = SelectPrimitive.Root
 const SelectGroup = SelectPrimitive.Group
@@ -127,9 +127,9 @@ function SelectItem({ className, children, ...props }: React.ComponentProps<type
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        // py-1 + leading-5 = 28px, как пункт меню. py-2 давал 40px —
-        // пункт был выше самого триггера, что уж совсем нелогично.
-        "relative flex w-full cursor-pointer items-center gap-2 rounded-[var(--radius-item)] py-1 pr-8 pl-2",
+        // 32px: line box 20px + вертикальные отступы по 6px. Совпадает
+        // с остальными строками меню и даёт устойчивую область выбора.
+        "relative flex w-full cursor-pointer items-center gap-2 rounded-[var(--radius-item)] py-1.5 pr-8 pl-2",
         "text-base leading-5 outline-none select-none",
         "transition-colors duration-[var(--motion-instant)]",
         "focus:bg-accent focus:text-accent-foreground data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground",

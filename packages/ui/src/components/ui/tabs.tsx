@@ -37,7 +37,7 @@ function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPr
         "hover:text-foreground",
         "focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
         "disabled:pointer-events-none disabled:opacity-50",
-        "data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=",
+        "data-[state=active]:bg-primary data-[state=active]:text-primary-foreground",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         "transition-[color,background-color,] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
         className,

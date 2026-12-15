@@ -73,7 +73,7 @@ DESIGN.md                 контракт токенов для агентов 
 scripts/avoid-ai-design/  сканер признаков ИИ (detect.mjs + каталог, MIT)
 packages/ui/              @trikern/ui — библиотека
   src/                    исходник: правится руками
-    components/ui/        71 компонент
+    components/ui/        73 компонента
     styles.css            токены: цвет, радиусы, движение, прокрутка
   brand/trikern.json      справка по бренду (не конфиг генератора)
   tests/run.js            тесты инвариантов

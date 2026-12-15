@@ -446,11 +446,7 @@ test('состояния :active нет нигде — отклик держат
   // focus-visible (клавиатура) и disabled/selected (состояние данных).
   // Правило проверяется по исходникам, а не по договорённости: вернувшийся
   // `active:`-класс или `:active` в CSS — сразу красный тест.
-  const roots = [
-    UI,
-    path.join(SRC, 'components', 'blocks'),
-    path.resolve(ROOT, '..', 'ui-demo', 'src'),
-  ]
+  const roots = [UI, path.resolve(ROOT, '..', 'ui-demo', 'src')]
   const offenders = []
   const scan = (dir) => {
     if (!fs.existsSync(dir)) return
@@ -592,10 +588,9 @@ test('границы задают цвет явно — и у сторон то�
   // `border-2`, `border-t-[1.5px]`) в том же литерале обязан быть цвет
   // с той же вариантной приставкой (`border-border`, `hover:border-…`,
   // `[&_tr]:border-border`). Нулевая ширина (`border-0`) цвета не просит.
-  // Сканируются не только компоненты: блоки и витрина — тоже лицо пакета.
+  // Сканируются не только компоненты: витрина — тоже лицо пакета.
   const roots = [
     UI,
-    path.join(SRC, 'components', 'blocks'),
     path.resolve(ROOT, '..', 'ui-demo', 'src'),
   ]
   const splitVariant = (token) => {
@@ -659,7 +654,7 @@ test('границы задают цвет явно — и у сторон то�
   assert(/border-color:\s*var\(--border\)/.test(styles), 'в @layer base нет цвета границ по умолчанию')
 })
 
-test('радиусы — только из шкалы, вложенные концентричны', () => {
+test('радиусы и ритм строк — по шкале, меню и таблицы ровные', () => {
   // Шкала из styles.css: micro 4 / control 8 / item 12 / inner 16 / panel 20 /
   // pill 9999. Всё остальное — дрейф: `rounded-lg` и `rounded-sm` в компонентах
   // значили «радиус из дефолтной шкалы Tailwind», не из нашей, и на одной
@@ -674,7 +669,7 @@ test('радиусы — только из шкалы, вложенные кон
   assert(px('panel') - px('control') === px('item'), `panel − control ≠ item (${px('panel')}−${px('control')}≠${px('item')})`)
 
   // В классах — только токены шкалы (и inherit/полные стороны).
-  const roots = [UI, path.join(SRC, 'components', 'blocks'), path.resolve(ROOT, '..', 'ui-demo', 'src')]
+  const roots = [UI, path.resolve(ROOT, '..', 'ui-demo', 'src')]
   // var(--radius-x[, fallback]) — плюс rounded-[inherit] для обёрток
   const allowed = /^rounded(-[tblrse]{1,2})?-\[(var\(--radius-[a-z]+.*|inherit)\]$/
   const offenders = []
@@ -706,16 +701,27 @@ test('радиусы — только из шкалы, вложенные кон
   const utils = fs.readFileSync(path.join(SRC, 'lib', 'utils.ts'), 'utf8')
   assert(/"inner"/.test(utils), 'tailwind-merge не знает радиус inner')
 
-  // Концентричность применена: панели меню (radius-panel p-1) держат пункты
-  // radius-inner, а Select (p-1 + viewport p-1) — radius-item.
+  // Контекстное меню, Dropdown, Command, Menubar и Select держат одинаковую
+  // высоту строки: 20px line-height + 6px сверху/снизу = 32px. Контейнер
+  // панели оставляет 4px рамки, а пункт — по 8px по горизонтали.
   const drop = fs.readFileSync(path.join(UI, 'dropdown-menu.tsx'), 'utf8')
-  assert(/rounded-\[var\(--radius-inner\)\] px-2 py-1/.test(drop), 'пункт DropdownMenu не концентричен панели')
+  assert(/rounded-\[var\(--radius-inner\)\] px-2 py-1\.5/.test(drop), 'DropdownMenu: вертикальный отступ строки меньше 6px')
+  const ctx = fs.readFileSync(path.join(UI, 'context-menu.tsx'), 'utf8')
+  assert((ctx.match(/rounded-\[var\(--radius-inner\)\] px-2 py-1\.5/g) || []).length >= 2, 'ContextMenu: item/sub-trigger должны иметь py-1.5')
+  assert((ctx.match(/py-1\.5 pr-2 pl-8/g) || []).length === 2, 'ContextMenu: checkbox/radio должны иметь py-1.5')
   const cmd = fs.readFileSync(path.join(UI, 'command.tsx'), 'utf8')
-  assert(/rounded-\[var\(--radius-inner\)\] px-2 py-1/.test(cmd), 'пункт Command не концентричен панели')
+  assert(/rounded-\[var\(--radius-inner\)\] px-2 py-1\.5/.test(cmd), 'Command: вертикальный отступ строки меньше 6px')
+  assert(/h-10 w-full bg-transparent py-2 text-base/.test(cmd), 'CommandInput: padding не помещается в контрол высотой 40px')
   const menu = fs.readFileSync(path.join(UI, 'menubar.tsx'), 'utf8')
-  assert(/rounded-\[var\(--radius-inner\)\]/.test(menu), 'пункт Menubar не концентричен панели')
+  assert(/flex h-10 items-center gap-1 rounded-\[var\(--radius-control\)\].*p-1/.test(menu), 'Menubar: нет 40px оболочки с 4px внутренним полем')
+  assert((menu.match(/rounded-\[var\(--radius-inner\)\] px-2 py-1\.5/g) || []).length === 2, 'Menubar: item/sub-trigger должны иметь py-1.5')
+  assert((menu.match(/py-1\.5 pr-2 pl-8/g) || []).length === 2, 'Menubar: checkbox/radio должны иметь py-1.5')
   const sel = fs.readFileSync(path.join(UI, 'select.tsx'), 'utf8')
-  assert(/rounded-\[var\(--radius-item\)\] py-1 pr-8 pl-2/.test(sel), 'пункт Select не концентричен панели (p-1 + p-1 → 12)')
+  assert(/rounded-\[var\(--radius-item\)\] py-1\.5 pr-8 pl-2/.test(sel), 'Select: строка должна иметь py-1.5')
+  const sidebar = fs.readFileSync(path.join(UI, 'sidebar.tsx'), 'utf8')
+  assert(/px-2 py-1\.5 text-micro font-medium text-muted-foreground/.test(sidebar), 'Sidebar: отступ заголовка группы слишком плотный')
+  const scroller = fs.readFileSync(path.join(UI, 'message-scroller.tsx'), 'utf8')
+  assert(/bg-background px-3 py-1\.5 text-micro/.test(scroller), 'MessageScroller: плавающая кнопка сжата по вертикали')
   const nav = fs.readFileSync(path.join(UI, 'navigation-menu.tsx'), 'utf8')
   assert(/flex flex-col gap-1 rounded-\[var\(--radius-item\)\] p-2/.test(nav), 'ссылка NavigationMenu не концентрична панели (p-2 → 12)')
 })
@@ -726,7 +732,7 @@ test('иконки — только Solar linear: один стиль, один 
   // сетке плотнее и строже. Вторая иконочная библиотека в пакете — это
   // двойной вес и разнобой штрихов на одном экране, поэтому проверяем,
   // что lucide не вернулся и стиль у всех импортов один.
-  const roots = [UI, path.join(SRC, 'components', 'blocks'), path.resolve(ROOT, '..', 'ui-demo', 'src')]
+  const roots = [UI, path.resolve(ROOT, '..', 'ui-demo', 'src')]
   const offenders = []
   const scan = (dir) => {
     if (!fs.existsSync(dir)) return
@@ -787,6 +793,9 @@ test('пакет только ESM: один формат сборки, require-�
   assert(!('require' in tok), 'exports["./tokens"] снова с require-веткой')
   const fin = fs.readFileSync(path.resolve(ROOT, '..', '..', 'scripts', 'finalize-dist.js'), 'utf8')
   assert(!/type": "commonjs/.test(fin), 'finalize-dist пишет dist/cjs/package.json')
+  assert(/clean-dist\.js/.test(pkg.scripts.build), 'build не удаляет устаревшие файлы из dist')
+  const cleaner = fs.readFileSync(path.resolve(ROOT, '..', '..', 'scripts', 'clean-dist.js'), 'utf8')
+  assert(/rmSync\(DIST, \{\s*recursive: true, force: true \}\)/.test(cleaner), 'clean-dist не очищает dist перед сборкой')
   // Зависимости, ради которых CJS и умер, на месте и всё ещё ESM-only.
   for (const dep of ['@solar-icons/react', 'hazeglow']) {
     assert(pkg.dependencies[dep], `нет зависимости ${dep}`)
@@ -831,6 +840,10 @@ test('оверлей не рисует вторую поверхность: Comm
   const dp = fs.readFileSync(path.join(UI, 'date-picker.tsx'), 'utf8')
   const popovers = dp.match(/<PopoverContent className="[^"]*"/g) || []
   assert(popovers.length >= 2 && popovers.every((m) => /overflow-hidden/.test(m) && /p-0/.test(m)), 'DatePicker: PopoverContent без overflow-hidden p-0')
+  // Вторая рамка бывает и от витрины: контейнер с border вокруг Command
+  // surface="panel" даёт пару «рамка + кромка стекла» — как в баг-репорте.
+  const adv = fs.readFileSync(path.resolve(ROOT, '..', 'ui-demo', 'src', 'pages', 'AdvancedPage.tsx'), 'utf8')
+  assert(!/<div className="[^"]*border[^"]*"\s*>\s*<Command/.test(adv), 'витрина: Command обёрнут в рамку — двойная кромка')
 })
 
 test('Calendar говорит по-русски по умолчанию, а не «December / Su Mo»', () => {
@@ -867,6 +880,29 @@ test('кнопка знает свои состояния, а не только 
   assert(/aria-disabled/.test(button), 'отключение не через aria-disabled')
 })
 
+test('витрина не теряет группы, оверлеи и RTL-компонент', () => {
+  const group = fs.readFileSync(path.join(UI, 'button-group.tsx'), 'utf8')
+  assert(/role="group"/.test(group), 'ButtonGroup не сообщает роль group')
+  assert(/rounded-l-none/.test(group) && /rounded-r-none/.test(group), 'соседние сегменты не склеены')
+  const separator = group.slice(group.indexOf('function ButtonGroupSeparator'))
+  assert(/role="separator"/.test(separator) && /aria-orientation="vertical"/.test(separator), 'разделитель не помечен как вертикальный')
+
+  const demo = path.resolve(ROOT, '..', 'ui-demo', 'src')
+  const buttons = fs.readFileSync(path.join(demo, 'pages', 'ButtonsPage.tsx'), 'utf8')
+  assert(/<ButtonGroup aria-label="Формат экспорта">/.test(buttons), 'нет видимой группы независимых действий')
+  assert(/<ButtonGroupSeparator/.test(buttons), 'витрина не показывает разделитель групп')
+  const nav = fs.readFileSync(path.join(demo, 'lib', 'nav.ts'), 'utf8')
+  assert(/id: "buttons"[\s\S]*?components: \["Button", "ButtonGroup", "Badge"\]/.test(nav), 'ButtonGroup спрятан не в разделе кнопок')
+  assert(/id: "forms"[\s\S]*?"Choice", "ChoiceGroup"/.test(nav), 'Choice и ChoiceGroup не обнаруживаются среди форм')
+
+  const overlays = fs.readFileSync(path.join(demo, 'pages', 'OverlaysPage.tsx'), 'utf8')
+  assert(/<Drawer>/.test(overlays) && /<HoverCard>/.test(overlays), 'Drawer или HoverCard перечислен, но не показан')
+  const forms = fs.readFileSync(path.join(demo, 'pages', 'FormsPage.tsx'), 'utf8')
+  assert(/<DirectionProvider dir="rtl">/.test(forms), 'DirectionProvider перечислен, но не показан')
+  const app = fs.readFileSync(path.join(demo, 'App.tsx'), 'utf8')
+  assert(/<Toaster\s*\/>/.test(app), 'глобальный Toaster не смонтирован')
+})
+
 test('Field держит счётчик, префикс и связи', () => {
   // Field — микро-форма, а не обёртка: он берёт на себя то, что в каждом
   // проекте пишут заново.
@@ -901,6 +937,11 @@ test('Table знает плотность и залипающую шапку', (
   for (const d of ['compact', 'normal', 'relaxed']) {
     assert(table.includes(d + ':'), `нет режима ${d}`)
   }
+  // Отступы ячеек вместе с line-height 24px дают ту же высоту содержимого,
+  // что и шапка: 36 / 44 / 56px. Разделительная hairline не считается padding.
+  assert(/compact: \{ head: "h-9 px-2\.5", cell: "px-2\.5 py-1\.5" \}/.test(table), 'compact: строка/шапка не равны 36px')
+  assert(/normal: \{ head: "h-11 px-3", cell: "px-3 py-2\.5" \}/.test(table), 'normal: строка/шапка не равны 44px')
+  assert(/relaxed: \{ head: "h-14 px-4", cell: "px-4 py-4" \}/.test(table), 'relaxed: строка/шапка не равны 56px')
   // Sticky без фона на th не работает: строки просвечивают сквозь шапку
   assert(/_th\]:bg-card|_th\]\s*:bg-|_th\]:bg-/.test(table), 'у залипающей шапки нет фона')
 })
@@ -986,9 +1027,15 @@ test('Стекло: одна утилита, 1px кромка и блик, за�
   // Без поддержки backdrop-filter полупрозрачность без размытия выглядит грязью
   assert(/@supports not/.test(css), 'нет фолбэка для браузеров без backdrop-filter')
 
-  // Тень у тоста приходит из sonner литералом — обнулять надо на месте
-  assert(/!border-0 !shadow-none/.test(sonner), 'тень sonner не обнулена')
-  assert(/surface-glass-soft/.test(sonner), 'тост не на стекле')
+  // Sonner задаёт фон, border и внешний shadow селектором с двумя
+  // data-атрибутами — одной утилиты недостаточно. Scoped-правило обязано
+  // вернуть заливку и ту же inset-кромку, не снимать её через shadow-none.
+  assert(/\.toaster \[data-sonner-toast\]\[data-styled="true"\]\s*\{[\s\S]{0,240}inset 0 0 0 1px var\(--glass-edge\)/.test(css), 'Sonner не получил общую inset-кромку')
+  assert(/\.toaster \[data-sonner-toast\]\[data-styled="true"\]:focus-visible\s*\{[^}]*outline:/.test(css), 'у Sonner Toast нет видимого фокуса')
+  assert(!/!shadow-none/.test(sonner), 'кромка Sonner снова обнулена')
+  assert(/surface-glass-soft/.test(sonner), 'Sonner Toast не на стекле')
+  const radixToast = fs.readFileSync(path.join(UI, 'toast.tsx'), 'utf8')
+  assert(/surface-glass-soft/.test(radixToast), 'Radix Toast не на стекле')
 
   // Стекло — только у парящих слоёв. Карточки и поля не размываются:
   // там важна читаемость, а не глубина.
@@ -1006,6 +1053,7 @@ test('Стекло применено во всех парящих слоях, �
     'dialog.tsx', 'alert-dialog.tsx', 'sheet.tsx', 'drawer.tsx',
     'popover.tsx', 'dropdown-menu.tsx', 'context-menu.tsx', 'select.tsx',
     'menubar.tsx', 'navigation-menu.tsx', 'hover-card.tsx', 'command.tsx',
+    'toast.tsx', 'sonner.tsx',
   ]
   const missing = []
   for (const f of floating) {
@@ -1024,13 +1072,13 @@ test('Стекло применено во всех парящих слоях, �
   assert(solid.length === 0, `плотная поверхность под стеклом: ${solid.join(', ')}`)
 })
 
-test('Select: пункт ниже триггера, ширина по содержимому', () => {
+test('Select: строка 32px, ширина по содержимому', () => {
   const sel = fs.readFileSync(path.join(UI, 'select.tsx'), 'utf8')
   const code = sel.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n')
 
-  // py-2 давал пункт 40px — выше самого триггера (40px). Пункт списка
-  // не может быть больше контрола, который его открывает.
-  assert(/py-1 pr-8 pl-2/.test(sel) || /py-1 /.test(sel), 'пункт не 28px')
+  // 20px line box + 6px сверху/снизу = 32px: удобная область выбора,
+  // одинаковая с DropdownMenu, Command, ContextMenu и Menubar.
+  assert(/py-1\.5 pr-8 pl-2/.test(sel), 'SelectItem должен иметь по 6px вертикального воздуха')
   assert(/leading-5/.test(sel), 'нет явного интерлиньяжа 20px')
 
   // Одна поверхность — один радиус
@@ -1048,20 +1096,13 @@ test('Select: пункт ниже триггера, ширина по содер
   assert(/h-10 items-center justify-between/.test(sel) && /flex/.test(sel), 'триггер не 40px')
 })
 
-test('DropdownMenu: пункт 28px, радиус панели, шорткат без разрядки', () => {
+test('DropdownMenu: строка 32px, радиус панели, шорткат без разрядки', () => {
   const dm = fs.readFileSync(path.join(UI, 'dropdown-menu.tsx'), 'utf8')
 
-  // py-1.5 + text-base у нас даёт 36px: text-base это 14px с интерлиньяжем
-  // 24px, а не 16/20 как в shadcn, откуда класс брался. Пункт меню должен
-  // вставать в ряд с кнопкой sm, а не возвышаться на 4px.
-  assert(/px-2 py-1\b/.test(dm), 'пункт не 28px')
-  {
-    // Комментарии не считаем: в них класс цитируется по имени, объясняя, откуда он взялся
-    const base = dm.slice(dm.indexOf('const itemBase'), dm.indexOf(']', dm.indexOf('const itemBase')))
-    const baseCode = base.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n')
-    assert(!baseCode.includes('py-1.5'), 'в itemBase вернулся py-1.5')
-  }
-  assert(/leading-5/.test(dm), 'нет явного интерлиньяжа 20px')
+  // 20px line box + 6px сверху/снизу = 32px; горизонтальные 8px остаются
+  // в тех же пропорциях. Группы вариантов наследуют itemBase.
+  assert(/px-2 py-1\.5/.test(dm), 'DropdownMenu itemBase должен иметь 6px вертикального воздуха')
+  assert(/leading-5/.test(dm), 'нет явного интерлиньяжa 20px')
 
   // Одна поверхность — один радиус: меню, диалог, панель
   assert(/dropdown-menu-content[\s\S]{0,400}radius-panel/.test(dm), 'у меню не радиус панели')
@@ -1283,13 +1324,16 @@ test('нет следов генератора брендбука', () => {
   assert(bad.length === 0, `упоминают brandbook: ${bad.join(', ')}`)
 })
 
-test('нет нативных select в библиотеке', () => {
-  const bad = []
-  for (const { file, text } of readUi()) {
-    if (/<select\b/.test(text)) bad.push(file)
-  }
-  assert(bad.length === 0, `нативный <select>: ${bad.join(', ')}`)
-  assert(!fs.existsSync(path.join(UI, 'native-select.tsx')), 'native-select.tsx всё ещё существует')
+test('NativeSelect — единственный обёрнутый нативный select', () => {
+  const components = readUi()
+  const unexpected = components.filter(({ file, text }) => file !== 'native-select.tsx' && /<select\b/.test(text))
+  assert(unexpected.length === 0, `сырой <select> вне NativeSelect: ${unexpected.map(({ file }) => file).join(', ')}`)
+
+  const nativeSelect = components.find(({ file }) => file === 'native-select.tsx')
+  assert(nativeSelect, 'native-select.tsx не существует')
+  assert(/<select\b/.test(nativeSelect.text), 'NativeSelect не оборачивает HTML select')
+  assert(/function NativeSelectOption/.test(nativeSelect.text), 'нет компонента опции')
+  assert(/function NativeSelectOptGroup/.test(nativeSelect.text), 'нет группировки опций')
 })
 
 test('нет зашитых hex-цветов в компонентах', () => {
@@ -1353,9 +1397,51 @@ test('шейдеры не пишутся вручную: GLSL только че�
   }
 })
 
-test('экспорт native-select удалён из index.ts', () => {
+test('экспорт NativeSelect присутствует в index.ts', () => {
   const index = fs.readFileSync(path.join(SRC, 'index.ts'), 'utf8')
-  assert(!index.includes('native-select'), 'index.ts всё ещё экспортирует native-select')
+  assert(index.includes('./components/ui/native-select'), 'NativeSelect не экспортирован')
+  assert(index.includes('./components/ui/input-group'), 'InputGroup не экспортирован')
+})
+
+test('InputGroup exposes inline and block addons with shared grid layout', () => {
+  const source = fs.readFileSync(path.join(UI, 'input-group.tsx'), 'utf8')
+  assert(/data-slot="input-group"/.test(source), 'нет root InputGroup')
+  assert(/data-slot="input-group-control"/.test(source), 'нет data-slot контрола')
+  assert(/inline-start/.test(source) && /inline-end/.test(source), 'нет inline-размещения')
+  assert(/block-start/.test(source) && /block-end/.test(source), 'нет block-размещения')
+  assert(/grid-template-columns: max-content minmax\(0, 1fr\) max-content/.test(styles), 'нет сетки для двух inline-addon')
+  assert(/data-align="block-start"/.test(styles) && /data-align="block-end"/.test(styles), 'нет стилей block-addon')
+  assert(/data-slot="input-group-control"\]\[aria-invalid="true"/.test(styles), 'ошибка контрола не подсвечивает общую рамку')
+})
+
+test('CSS theme presets опциональны и меняют только заданные токены', () => {
+  assert(/:root\[data-accent="violet"\]/.test(styles), 'нет violet preset')
+  assert(/:root\[data-accent="forest"\]/.test(styles), 'нет forest preset')
+  assert(/:root\[data-shape="sharp"\]/.test(styles), 'нет sharp preset')
+  assert(/:root\[data-shape="soft"\]/.test(styles), 'нет soft preset')
+  const basePrimary = tokensIn(':root {').primary
+  const brandBlue = [0x19 / 255, 0x57 / 255, 0xfb / 255]
+  assert(basePrimary && basePrimary.every((value, index) => Math.abs(value - brandBlue[index]) < 0.02), 'основная тема больше не Trikern blue')
+})
+
+test('обычная link-кнопка нейтральна, выбранные состояния остаются синими', () => {
+  const button = fs.readFileSync(path.join(UI, 'button.tsx'), 'utf8')
+  const linkVariant = button.match(/link:\s*(["'][^\n]+["'])/)
+  assert(linkVariant, 'нет link-варианта Button')
+  assert(/text-foreground/.test(linkVariant[1]), 'link-вариант не нейтральный')
+  assert(!/text-primary|bg-primary/.test(linkVariant[1]), 'синий используется у обычной link-кнопки')
+
+  const selectedStates = [
+    ['checkbox.tsx', 'data-[state=checked]:bg-primary'],
+    ['switch.tsx', 'data-[state=checked]:bg-primary'],
+    ['tabs.tsx', 'data-[state=active]:bg-primary'],
+    ['sidebar.tsx', 'data-[active=true]:text-primary'],
+    ['calendar.tsx', 'modifiers.selected && "bg-primary'],
+  ]
+  for (const [file, state] of selectedStates) {
+    const source = fs.readFileSync(path.join(UI, file), 'utf8')
+    assert(source.includes(state), `${file}: синий пропал у выбранного состояния`)
+  }
 })
 
 test('каждый компонент в src экспортируется из index.ts', () => {
@@ -1369,213 +1455,6 @@ test('каждый компонент в src экспортируется из i
 })
 
 
-// ── Блоки ──────────────────────────────────────────────────────────────────
-// Блоки — секции страниц. Их ломает не «неверный класс», а расхождение:
-// один блок поставил себе mt, другой py — и страница поплыла. Поэтому
-// тесты ниже проверяют не вид, а правила, которые держат блоки вместе.
-
-console.log('\nБлоки')
-
-const BLOCKS = path.join(SRC, 'components', 'blocks')
-
-function readBlocks() {
-  return fs
-    .readdirSync(BLOCKS)
-    .filter((f) => f.endsWith('.tsx'))
-    .map((f) => ({ file: f, text: fs.readFileSync(path.join(BLOCKS, f), 'utf8') }))
-}
-
-/** Только код: комментарии в блоках длинные и объясняют правила. */
-function codeOf(text) {
-  return text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
-}
-
-test('блоки существуют и экспортируются из пакета', () => {
-  const expected = [
-    'Section',
-    'SectionHeading',
-    'Navbar',
-    'Hero',
-    'LogoCloud',
-    'PricingCard',
-    'PricingGrid',
-    'ProductCard',
-    'CTA',
-    'Footer',
-  ]
-  const index = fs.readFileSync(path.join(SRC, 'index.ts'), 'utf8')
-  assert(/export \* from "\.\/components\/blocks"/.test(index), 'блоки не подключены в index.ts')
-  const barrel = fs.readFileSync(path.join(BLOCKS, 'index.ts'), 'utf8')
-  for (const name of expected) {
-    const re = new RegExp(`\\b${name}\\b`)
-    const source = readBlocks().some(({ text }) => re.test(text))
-    assert(source, `${name}: нет среди файлов блоков`)
-  }
-})
-
-test('блоки не задают внешние отступы — ритм держит Section', () => {
-  // Самая дорогая ошибка раздела: блок с mt-12 и блок с py-16 на стыке
-  // дают непредсказуемый зазор. Вертикальные отступы снаружи запрещены
-  // всем, кроме Section и CTA — они и есть рамка страницы.
-  const allowed = new Set(['section.tsx', 'cta.tsx', 'hero.tsx', 'footer.tsx'])
-  const offenders = []
-  for (const file of fs.readdirSync(BLOCKS).filter((f) => f.endsWith('.tsx'))) {
-    if (allowed.has(file)) continue
-    const code = codeOf(fs.readFileSync(path.join(BLOCKS, file), 'utf8'))
-    // Правило — про корень блока, а не про выравнивание внутри: у галочки
-    // в списке mt-0.5 выравнивает её по первой строке текста, и
-    // вертикальный ритм карточки это не двигает. Поэтому смотрим только
-    // строки, где объявляется корневой элемент блока.
-    const rootLines = code
-      .split('\n')
-      .filter((l) => /data-slot="[a-z-]+"|const shell|className=\{cn\(/.test(l))
-    for (const line of rootLines) {
-      for (const m of line.matchAll(/\b(?:my|mt|mb)-(?:\d+|\[[^\]]+\])\b/g)) {
-        // mt-0 — отключение отступа, mt-auto — прижимание к низу flex-колонки.
-        if (/-(?:0|auto)$/.test(m[0])) continue
-        offenders.push(`${file}: ${m[0]}`)
-      }
-    }
-  }
-  assert(offenders.length === 0, `внешние отступы: ${offenders.slice(0, 6).join(', ')}`)
-})
-
-test('блоки не вводят вторую шкалу отступов', () => {
-  // В библиотеке шаг 4px и токены --space-*. Произвольные py-[3.1rem]
-  // и p-7 рядом с ними дают «почти сорок восемь» и разъехавшийся ритм.
-  const allowed = new Set([
-    'p-1', 'p-2', 'p-3', 'p-4', 'p-5', 'p-6', 'p-8', 'p-10',
-    'px-1', 'px-2', 'px-3', 'px-4', 'px-5', 'px-6', 'px-8',
-    'py-1', 'py-2', 'py-3', 'py-4', 'py-5', 'py-6', 'py-8', 'py-10', 'py-12', 'py-20',
-    'pt-1', 'pt-2', 'pt-6', 'pt-8',
-    'pb-4', 'pb-8',
-    'gap-1', 'gap-1.5', 'gap-2', 'gap-2.5', 'gap-3', 'gap-4', 'gap-5', 'gap-6', 'gap-8', 'gap-10', 'gap-12', 'gap-16',
-  ])
-  const offenders = []
-  for (const { file, text } of readBlocks()) {
-    const code = codeOf(text)
-    // Класс может быть с произвольным значением: py-[var(--space-12)].
-    // Наивная регулярка рвёт его на первой скобке, поэтому сначала
-    // читаем либо [...], либо обычный класс.
-    for (const m of code.matchAll(/\b([pmg][trblxy]?-(?:\[[^\]]*\]|[a-z0-9.]+))/g)) {
-      const cls = m[1]
-      // Токены шкалы — правильный способ.
-      if (cls.includes('var(--space-')) continue
-      if (allowed.has(cls)) continue
-      // gap-x-8, gap-y-8, px-5 и т.п. с вариантами по брейкпоинтам
-      if (/^[pmg][xytrbl]?-\d+(\.\d+)?$/.test(cls)) continue
-      if (cls.includes('auto')) continue
-      offenders.push(`${file}: ${cls}`)
-    }
-  }
-  assert(offenders.length === 0, `вне шкалы: ${[...new Set(offenders)].slice(0, 8).join(', ')}`)
-})
-
-test('в блоках нет теней и зашитых цветов', () => {
-  for (const { file, text } of readBlocks()) {
-    const code = codeOf(text)
-    assert(!/\bshadow-(?!none\b)/.test(code), `${file}: тень`)
-    assert(!/#[0-9a-fA-F]{6}\b/.test(code), `${file}: зашитый hex`)
-    assert(!/\bbg-white\b|\bbg-black\b/.test(code), `${file}: жёсткий белый/чёрный`)
-  }
-})
-
-test('Section держит ритм: padding, а не margin', () => {
-  const src = fs.readFileSync(path.join(BLOCKS, 'section.tsx'), 'utf8')
-  const code = codeOf(src)
-  // py-*, а не my-*: у margin соседних секций поля схлопываются.
-  assert(/py-\[var\(--space-/.test(code), 'Section не задаёт py через --space-*')
-  assert(!/\bmy-\[/.test(code), 'Section использует margin')
-  // Шкала: три шага + none, и все на токенах.
-  for (const step of ['compact', 'normal', 'spacious']) {
-    assert(src.includes(step), `нет шага ${step}`)
-  }
-  // Полотно центрировано и с полями: иначе текст прилипает к краю.
-  assert(/mx-auto/.test(code), 'полотно не центрировано')
-  assert(/px-5/.test(code), 'нет горизонтальных полей')
-})
-
-test('Navbar — стекло и sticky, а не fixed', () => {
-  const src = fs.readFileSync(path.join(BLOCKS, 'navbar.tsx'), 'utf8')
-  const code = codeOf(src)
-  assert(/surface-glass-bar/.test(code), 'шапка не на стекле')
-  assert(/sticky/.test(code), 'шапка не sticky')
-  assert(!/\bfixed\b/.test(code), 'sticky, а не fixed: fixed вынимает из потока')
-  // Мобильное меню — оверлей, а не div, который толкает контент.
-  // aria-expanded/aria-controls ставит сам Radix на триггер Sheet:
-  // в исходнике этих атрибутов нет, и требовать их текстом — значит
-  // заставлять писать их руками поверх Dialog, то есть дублировать
-  // поведение примитива. Проверяем, что меню действительно Sheet.
-  assert(/<Sheet\b/.test(code), 'мобильное меню не на Sheet')
-  assert(/SheetTrigger/.test(code) && /SheetContent/.test(code), 'нет триггера/содержимого Sheet')
-  assert(/SheetTitle/.test(code), 'у панели нет SheetTitle: скринридер не назовёт диалог')
-  assert(/aria-current=/.test(code), 'текущий пункт не помечен aria-current')
-})
-
-test('PricingCard: одинаковая высота и признак, а не только цвет', () => {
-  const src = fs.readFileSync(path.join(BLOCKS, 'pricing-card.tsx'), 'utf8')
-  const code = codeOf(src)
-  // h-full + items-stretch — ряд не «прыгает» из-за разной высоты.
-  assert(/h-full/.test(code), 'карточка не тянется на высоту ряда')
-  assert(/items-stretch/.test(code), 'PricingGrid не выравнивает по высоте')
-  // Включённость фичи — символ, а не только цвет.
-  assert(/✓/.test(src), 'нет символьного признака включённости')
-  assert(/line-through/.test(code), 'нет признака выключенной строки')
-})
-
-test('ProductCard: картинка держит сетку, вся карточка — одна цель', () => {
-  const src = fs.readFileSync(path.join(BLOCKS, 'product-card.tsx'), 'utf8')
-  const code = codeOf(src)
-  // Соотношение сторон задаёт AspectRatio (ratio={4/3}); допускаем и
-  // класс, если блок когда-нибудь вернётся к чистому CSS.
-  assert(/ratio=\{4 \/ 3\}|aspect-\[4\/3\]/.test(code), 'нет фиксированного соотношения сторон')
-  assert(/object-cover/.test(code), 'картинка не обрезается по центру')
-  // Карточка-ссылка должна иметь осмысленное имя: иначе скринридер читает URL.
-  assert(/aria-label=/.test(code), 'у ссылки-карточки нет доступного имени')
-  // Вложенных ссылок внутри карточки-ссылки быть не должно.
-  const anchors = (code.match(/<a\b/g) || []).length
-  assert(anchors <= 1, 'вложенные ссылки внутри карточки-ссылки')
-})
-
-test('Hero: один главный заголовок страницы', () => {
-  const src = fs.readFileSync(path.join(BLOCKS, 'hero.tsx'), 'utf8')
-  const code = codeOf(src)
-  // h1 на странице один: hero — единственный, кто его ставит.
-  assert(/<h1/.test(code), 'hero не ставит h1')
-  for (const { file, text } of readBlocks()) {
-    if (file === 'hero.tsx') continue
-    const other = codeOf(text)
-    assert(!/<h1[\s>]/.test(other), `${file}: второй h1 на странице`)
-  }
-})
-
-test('CTA: текст на акцентной плашке задан явно', () => {
-  const src = fs.readFileSync(path.join(BLOCKS, 'cta.tsx'), 'utf8')
-  const code = codeOf(src)
-  // На bg-primary обычный text-foreground теряет контраст.
-  assert(/text-primary-foreground/.test(code), 'на акценте не задан цвет текста')
-  // Приглушённый текст на акценте — смешением с основным, а не muted-foreground.
-  assert(/primary-foreground\)_\d+%/.test(code), 'приглушённый текст на акценте не рассчитан')
-})
-
-test('Footer: колонки данными, низ отделён', () => {
-  const src = fs.readFileSync(path.join(BLOCKS, 'footer.tsx'), 'utf8')
-  const code = codeOf(src)
-  assert(/FooterColumn/.test(src), 'нет типа колонки')
-  assert(/columns\.map/.test(code), 'колонки не проходят через map')
-  assert(/footer-bottom/.test(code), 'нет отдельного низа подвала')
-})
-
-test('блоки доступны с клавиатуры: фокус виден', () => {
-  // PricingCard в списке нет: карточка не интерактивна сама по себе —
-  // фокус получает кнопка внутри (Button, у него кольцо своё).
-  const interactive = ['navbar.tsx', 'product-card.tsx', 'logo-cloud.tsx', 'footer.tsx']
-  for (const file of interactive) {
-    const code = codeOf(fs.readFileSync(path.join(BLOCKS, file), 'utf8'))
-    assert(/focus-visible:ring-\(length:--focus-ring-width\) focus-visible:ring-\(--focus-ring-color\)/.test(code), `${file}: нет фокус-кольца`)
-  }
-})
-
 test('нет нейрослопных подписей: капса-надзаголовка и точек-разделителей', () => {
   // Два признака, по которым узнаётся сгенерированная вёрстка:
   //   1. «ГЛАВНАЯ» капсом над заголовком (eyebrow) — ярлык, который ничего
@@ -1584,11 +1463,6 @@ test('нет нейрослопных подписей: капса-надзаг�
   //      вместо запятой, двоеточия или пробела.
   // Оба — редфлаг: так пишет генератор, человек выбирает знак по смыслу.
   const offenders = []
-  for (const { file, text } of readBlocks()) {
-    const code = codeOf(text)
-    if (/uppercase/.test(code)) offenders.push(`блок ${file}: uppercase`)
-    if (/\beyebrow\b/.test(text)) offenders.push(`блок ${file}: eyebrow`)
-  }
   for (const f of fs.readdirSync(UI).filter((x) => x.endsWith('.tsx'))) {
     const src = fs.readFileSync(path.join(UI, f), 'utf8')
     if (/\buppercase\b/.test(src)) offenders.push(`${f}: uppercase`)
@@ -1667,20 +1541,18 @@ test('числа в документации совпадают с исходн�
   // дважды, и счётчик по строкам попадал в ровное число. Теперь цифры
   // считаются из файлов, а не на память.
   const ui = fs.readdirSync(UI).filter((f) => f.endsWith('.tsx'))
-  const blocks = fs.readdirSync(BLOCKS).filter((f) => f.endsWith('.tsx') && f !== 'index.ts')
   const readme = fs.readFileSync(path.resolve(ROOT, 'README.md'), 'utf8')
   const skill = fs.readFileSync(path.resolve(ROOT, 'SKILL.md'), 'utf8')
   const guide = fs.readFileSync(path.resolve(ROOT, 'GUIDE.md'), 'utf8')
 
-  // Русское склонение: 70 компонентов, но 71 компонент. Без этого
-  // тест требовал бы неграмотное «71 компонентов».
+  // Русское склонение проверяется по числу файлов: 71 компонент, 73 компонента.
+  // Не зашивай число в текст — используй plural() выше.
   const plural = (n) => {
     if (n % 10 === 1 && n % 100 !== 11) return `${n} компонент`
     if ([2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100)) return `${n} компонента`
     return `${n} компонентов`
   }
   assert(readme.includes(plural(ui.length)), `README: не «${plural(ui.length)}»`)
-  assert(readme.includes(`${blocks.length} блоков`), `README: не ${blocks.length} блоков`)
   assert(skill.includes(plural(ui.length)), `SKILL.md: не «${plural(ui.length)}»`)
   assert(guide.includes(plural(ui.length)), `GUIDE.md: не «${plural(ui.length)}»`)
 
@@ -1920,14 +1792,13 @@ test('страницы витрины единообразны: PageHeader, од
 })
 
 test('в className нет литералов вида {WORD}: подстановка, пережившая шаблон', () => {
-  // Склейка строк через f-string/python однажды оставила в product-card.tsx
+  // Склейка строк через f-string/python однажды оставила в className
   // литерал "{INST}" вместо утилиты: className валиден для TS, но браузер
   // молча выбрасывает неизвестный класс. Ловим сам шаблон: фигурные скобки
   // с идентификатором внутри строкового className — это всегда промах
   // шаблонизатора, а не Tailwind (у Tailwind скобки идут в [..] и (..)).
   const dirs = [
     path.join(SRC, 'components', 'ui'),
-    path.join(SRC, 'components', 'blocks'),
     path.join(ROOT, '..', 'ui-demo', 'src'),
   ]
   const offenders = []
@@ -1951,10 +1822,10 @@ test('в className нет литералов вида {WORD}: подстанов
 })
 
 test('SKILL.md перечисляет все экспорты пакета, и только их', () => {
-  // Список «что есть» в SKILL.md разошёлся с пакетом: было 99 имён из 333,
-  // а BRAND_SHADER_DEFAULTS к тому моменту уже не существовал. Сверяем
-  // список с исходниками: ценности, которые экспортируют модули ui/,
-  // blocks/ и утилиты. Типы (ButtonProps и т.п.) не перечисляем — они в .d.ts.
+  // Список «что есть» в SKILL.md раньше разошёлся с пакетом, а
+  // BRAND_SHADER_DEFAULTS к тому моменту уже не существовал. Сверяем
+  // список с исходниками: ценности, которые экспортируют модули ui/
+  // и утилиты. Типы (ButtonProps и т.п.) не перечисляем — они в .d.ts.
   const valueExports = (file) => {
     const t = fs.readFileSync(file, 'utf8')
     const out = new Set()
@@ -1969,7 +1840,7 @@ test('SKILL.md перечисляет все экспорты пакета, и �
     return [...out]
   }
   const actual = new Set()
-  for (const dir of [UI, BLOCKS]) {
+  for (const dir of [UI]) {
     for (const f of fs.readdirSync(dir).filter((f) => /\.tsx?$/.test(f))) {
       for (const n of valueExports(path.join(dir, f))) actual.add(n)
     }

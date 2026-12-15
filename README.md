@@ -6,8 +6,7 @@
 **Дизайн-система на React + Tailwind. Написана руками, под один бренд.**
 
 [![Компоненты](https://img.shields.io/badge/компонентов-71-1957FB?style=flat-square)](packages/ui)
-[![Блоки](https://img.shields.io/badge/блоков-9-1957FB?style=flat-square)](packages/ui/src/components/blocks)
-[![Тесты](https://img.shields.io/badge/тесты-94%2F94-4ADE80?style=flat-square)](packages/ui/tests/run.js)
+[![Тесты](https://img.shields.io/badge/тесты-83%2F83-4ADE80?style=flat-square)](packages/ui/tests/run.js)
 [![Лицензия](https://img.shields.io/badge/лицензия-MIT-8EADFF?style=flat-square)](LICENSE)
 
 [**Витрина компонентов**](https://ilya-lavrov68.github.io/Trikern-Components-Library/),
@@ -109,11 +108,12 @@ Easing — `--ease-brand: cubic-bezier(0.22, 1, 0.36, 1)` для входа и
 Карточки и поля намеренно **не** стеклянные: там читаемость важнее глубины,
 и это тоже проверяется тестом.
 
-### 4. Никаких нативных контролов
+### 4. Нативные контролы — по задаче
 
-Системные `<select>`, `<input type=date>` и ползунки прокрутки в интерфейсе
-не появляются: `native-select` удалён из библиотеки, поля выбора собраны на
-Radix, скроллбары брендовые тонкие.
+`NativeSelect` — стилизованная обёртка над системным `<select>` для коротких
+списков и нативного мобильного picker'а. `Select` на Radix остаётся выбором
+для поисковых меню и сложной навигации. Нативный `<select>` используется
+только внутри `NativeSelect`; даты и скроллбары остаются кастомными.
 
 ---
 
@@ -121,7 +121,7 @@ Radix, скроллбары брендовые тонкие.
 
 | Пакет | Что это |
 |---|---|
-| <img src="site/assets/favicon.svg" width="20" align="top" /> **[`@trikern/ui`](packages/ui)** | Библиотека: 71 компонент и 9 блоков, токены, логотип, градиентный фон |
+| <img src="site/assets/favicon.svg" width="20" align="top" /> **[`@trikern/ui`](packages/ui)** | Библиотека: 73 компонента, токены, логотип, градиентный фон |
 | [`@trikern/ui-demo`](packages/ui-demo) | Витрина → GitHub Pages |
 
 ```
@@ -179,13 +179,15 @@ CSS-переменные. Тёмная тема включается класс�
 
 ### Компоненты
 
-**База** — Button, Badge, Input, Textarea, Label, Field, Choice, ChoiceGroup, Card (+7 частей), Typography, ColorPalette
+**Кнопки и метки** — Button, ButtonGroup (+разделитель), Badge
+
+**База** — Input, InputGroup, Textarea, Label, Field, Choice, ChoiceGroup, Card (+7 частей), Typography, ColorPalette
 
 **Бренд** — BrandMark, BrandShader, BrandSection
 
 **Данные** — Table (+10 частей), DataTable, Progress, Avatar, Skeleton, Separator, Accordion, Tabs, Chart
 
-**Формы** — Select, Combobox, Checkbox, Switch, RadioGroup, Slider, InputOTP, Calendar, DatePicker, Toggle, ToggleGroup, ButtonGroup
+**Формы** — Select, NativeSelect, Combobox, Checkbox, Switch, RadioGroup, Slider, InputOTP, Calendar, DatePicker, Toggle, ToggleGroup
 
 **Оверлеи** — Dialog, AlertDialog, Sheet, Drawer, DropdownMenu, ContextMenu, Menubar, Popover, Tooltip, HoverCard, NavigationMenu, Command, Toast, Toaster
 
@@ -199,30 +201,6 @@ CSS-переменные. Тёмная тема включается класс�
 
 Каждый компонент — на [витрине](https://ilya-lavrov68.github.io/Trikern-Components-Library/)
 с живым примером и кодом.
-
-### Блоки
-
-Секции страниц. Контракт один: **блок — это раскладка и данные, а не
-поверхность**. Кромку, радиус, фон, метки и панели дают примитивы (`Card`,
-`Badge`, `Sheet`, `Separator`), а блок отвечает за композицию и слоты
-(`actions`, `media`, `left/center/right`). Разбор расхождений с shadcn и
-правила для новых блоков — в [packages/ui/BLOCKS.md](packages/ui/BLOCKS.md).
-
-`Section`, `SectionHeading`, `Navbar`, `Hero`, `LogoCloud`, `PricingCard`, `PricingGrid`, `ProductCard`, `CTA`, `Footer`
-
-**Вертикальный ритм держит `Section`.** Отступы заданы padding, а не margin:
-у margin соседних блоков поля схлопываются, и два блока по 48px дают на
-стыке 48, а не 96. Padding складывается честно.
-
-```tsx
-<Section title="Тарифы" description="Без скрытых лимитов">
-  <PricingGrid columns={3}>
-    <PricingCard name="Старт" price="0 ₽" period="/мес" features={[…]} />
-  </PricingGrid>
-</Section>
-```
-
----
 
 ## Градиентный фон: hazeglow
 
@@ -254,7 +232,7 @@ CSS-переменные. Тёмная тема включается класс�
 
 ```bash
 npm run build        # packages/ui: tsc (esm) + dist/styles.css
-npm test             # 94 инварианта исходников
+npm test             # 83 инварианта исходников
 npm run scan         # сканер признаков ИИ (avoid-ai-design, вендорен)
 npm run demo         # витрина на :5173 — требует npm run build до запуска
 npm run typecheck    # ui + ui-demo
@@ -283,10 +261,9 @@ npm run demo:build   # сборка витрины в packages/ui-demo/dist
 - **Кегли** — только шаги шкалы, в компонентах и в витрине.
 - **Цель нажатия** — не меньше 24px (WCAG 2.2), считается по габариту.
 - **Стекло** — во всех 12 парящих слоях, кромка 1px, блик на месте.
-- **Блоки** — не задают внешние отступы, не вводят вторую шкалу отступов.
 - **Документация** — числа в README и SKILL.md совпадают с числом файлов.
-- **Чистота** — нет следов генератора, нет `<select>`, нет hex вне токенов,
-  нет своего GLSL, `dist` не в git.
+- **Чистота** — нет следов генератора, нативный `<select>` только внутри
+  `NativeSelect`, нет hex вне токенов и своего GLSL, `dist` не в git.
 
 Тест падает на реальной регрессии, а не на стиле кода. Новый компонент
 добавляется в `src/index.ts` — тест проверит, что экспорт не забыт.
@@ -298,11 +275,10 @@ npm run demo:build   # сборка витрины в packages/ui-demo/dist
 ```
 packages/
 ├─ ui/                          @trikern/ui — библиотека
-│  ├─ src/components/ui/        71 компонент, исходник правится руками
-│  ├─ src/components/blocks/    9 блоков страниц
+│  ├─ src/components/ui/        73 компонента, исходник правится руками
 │  ├─ src/styles.css            токены: цвет, радиусы, движение, прокрутка
 │  ├─ brand/trikern.json        справка по бренду (не конфиг генератора)
-│  ├─ tests/run.js              94 теста инвариантов
+│  ├─ tests/run.js              86 тестов инвариантов
 │  └─ dist/                     сборка, НЕ коммитится (npm run build)
 ├─ ui-demo/                     витрина → GitHub Pages
 DESIGN.md                       контракт токенов для агентов (lint: @google/design.md)

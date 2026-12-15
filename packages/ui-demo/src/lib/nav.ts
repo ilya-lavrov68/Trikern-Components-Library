@@ -18,7 +18,6 @@ export type PageId =
   | "advanced"
   | "ai"
   | "showcase"
-  | "blocks"
 
 export interface NavItem {
   id: PageId
@@ -45,14 +44,14 @@ export const NAV: NavItem[] = [
   {
     id: "buttons",
     title: "Кнопки и метки",
-    description: "Действия и статусы",
-    components: ["Button", "Badge"],
+    description: "Действия, группы и статусы",
+    components: ["Button", "ButtonGroup", "Badge"],
   },
   {
     id: "forms",
     title: "Формы",
     description: "Ввод и выбор",
-    components: ["Field", "Input", "Textarea", "Label", "Select", "Checkbox", "Switch", "RadioGroup", "ButtonGroup", "DirectionProvider"],
+    components: ["Field", "Input", "InputGroup", "NativeSelect", "Textarea", "Label", "Select", "Choice", "ChoiceGroup", "RadioGroup", "DirectionProvider"],
   },
   {
     id: "navigation",
@@ -76,13 +75,7 @@ export const NAV: NavItem[] = [
     id: "ai",
     title: "Диалоги и агенты",
     description: "Чат, трассировка, опросы",
-    components: ["Message", "Bubble", "MessageScroller", "Attachment", "Trace", "CodeBlock", "Questionnaire", "Marker"],
-  },
-  {
-    id: "blocks",
-    title: "Блоки",
-    description: "Секции страниц",
-    components: ["Section", "SectionHeading", "Navbar", "Hero", "LogoCloud", "PricingCard", "PricingGrid", "ProductCard", "CTA", "Footer"],
+    components: ["Message", "Bubble", "MessageScroller", "InputGroup", "Attachment", "Trace", "CodeBlock", "Questionnaire", "Marker"],
   },
   {
     id: "showcase",
