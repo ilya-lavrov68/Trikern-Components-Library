@@ -1,5 +1,5 @@
 import * as React from "react"
-import { ColorPalette, Separator, cn, tokens } from "@trikern/ui"
+import { Button, ColorPalette, Separator, cn, tokens } from "@trikern/ui"
 
 import { Demo, PageHeader } from "../lib/ui"
 
@@ -21,12 +21,12 @@ const BRAND = [
 ] as const
 
 const RADII = [
-  ["micro", "4px", "badge"],
-  ["control", "8px", "input"],
-  ["item", "12px", "card"],
+  ["micro", "4px", "бейдж"],
+  ["control", "8px", "поле"],
+  ["item", "12px", "карточка"],
   ["inner", "16px", "пункт в меню"],
-  ["panel", "20px", "panel"],
-  ["pill", "9999px", "button"],
+  ["panel", "20px", "панель"],
+  ["pill", "9999px", "кнопка"],
 ] as const
 
 /**
@@ -42,9 +42,12 @@ function TokenCard({ name, label }: { name: string; label: string }) {
     const read = () =>
       setValue(getComputedStyle(ref.current!).getPropertyValue(name).trim() || "—")
     read()
-    // Тема меняется классом на <html> — перечитываем при переключении
+    // Тема и пресеты меняют атрибуты на <html> — перечитываем значения.
     const observer = new MutationObserver(read)
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme"] })
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class", "data-theme", "data-accent", "data-shape"],
+    })
     return () => observer.disconnect()
   }, [name])
 
@@ -62,6 +65,26 @@ function TokenCard({ name, label }: { name: string; label: string }) {
 
 export default function TokensPage() {
   const scale = tokens.color.scales.primary
+  const [accentPreset, setAccentPreset] = React.useState<"brand" | "violet" | "forest">("brand")
+  const [shapePreset, setShapePreset] = React.useState<"brand" | "sharp" | "soft">("brand")
+
+  React.useEffect(() => {
+    const root = document.documentElement
+    const previousAccent = root.getAttribute("data-accent")
+    const previousShape = root.getAttribute("data-shape")
+    const apply = (name: string, value: string) =>
+      value === "brand" ? root.removeAttribute(name) : root.setAttribute(name, value)
+    const restore = (name: string, value: string | null) =>
+      value === null ? root.removeAttribute(name) : root.setAttribute(name, value)
+
+    apply("data-accent", accentPreset)
+    apply("data-shape", shapePreset)
+    return () => {
+      restore("data-accent", previousAccent)
+      restore("data-shape", previousShape)
+    }
+  }, [accentPreset, shapePreset])
+
   return (
     <div className="grid gap-8">
       <PageHeader title="Токены" hint="Значения читаются из живых CSS-переменных темы. Не хардкодьте цвета — используйте утилиты" />
@@ -74,7 +97,7 @@ export default function TokensPage() {
         </div>
       </Demo>
 
-      <Demo title="Шкала акцента" note="600 — рабочий оттенок, primary остаётся ровно #1957FB" code="tokens.color.scales.primary">
+      <Demo title="Шкала акцента" note="базовая шкала Trikern; CSS-пресеты ниже переопределяют только primary" code="tokens.color.scales.primary">
         <div className="grid gap-2">
           <div className="flex overflow-hidden rounded-[var(--radius-control)]">
             {Object.entries(scale).map(([step, value]) => (
@@ -93,6 +116,68 @@ export default function TokensPage() {
           <p className="text-micro text-muted-foreground">
             primary = {tokens.color.primary}, scale[600] = {scale[600]}; шкала построена вокруг бренда
           </p>
+        </div>
+      </Demo>
+
+      <Demo
+        title="CSS-пресеты"
+        note="атрибуты на html меняют токены, компоненты остаются теми же"
+        code={`<html data-accent="violet" data-shape="soft">`}
+      >
+        <div className="grid gap-5">
+          <div className="grid gap-2">
+            <span className="text-micro font-medium">Primary-палитра</span>
+            <div role="group" aria-label="Primary-палитра" className="flex flex-wrap gap-2">
+              {([
+                ["brand", "Trikern"],
+                ["violet", "Violet"],
+                ["forest", "Forest"],
+              ] as const).map(([value, label]) => (
+                <Button
+                  key={value}
+                  type="button"
+                  size="sm"
+                  variant={accentPreset === value ? "default" : "outline"}
+                  aria-pressed={accentPreset === value}
+                  onClick={() => setAccentPreset(value)}
+                >
+                  {label}
+                </Button>
+              ))}
+            </div>
+          </div>
+          <div className="grid gap-2">
+            <span className="text-micro font-medium">Форма</span>
+            <div role="group" aria-label="Форма компонентов" className="flex flex-wrap gap-2">
+              {([
+                ["brand", "Trikern"],
+                ["sharp", "Sharp"],
+                ["soft", "Soft"],
+              ] as const).map(([value, label]) => (
+                <Button
+                  key={value}
+                  type="button"
+                  size="sm"
+                  variant={shapePreset === value ? "default" : "outline"}
+                  aria-pressed={shapePreset === value}
+                  onClick={() => setShapePreset(value)}
+                >
+                  {label}
+                </Button>
+              ))}
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 rounded-[var(--radius-item)] border border-border bg-card p-4">
+            <Button>Создать проект</Button>
+            <Button variant="outline">Настройки</Button>
+            <span className="rounded-[var(--radius-control)] border border-border px-3 py-2 text-small">
+              Образец поверхности
+            </span>
+          </div>
+          <code className="text-micro text-muted-foreground">
+            data-accent="{accentPreset === "brand" ? "(brand)" : accentPreset}" /
+            data-shape="{shapePreset === "brand" ? "(brand)" : shapePreset}"
+          </code>
         </div>
       </Demo>
 

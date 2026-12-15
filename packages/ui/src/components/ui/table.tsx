@@ -31,9 +31,9 @@ import { Skeleton } from "./skeleton"
  * Здесь три режима, и высота задаётся один раз на таблицу, а не в каждой
  * ячейке:
  *
- *   compact  32px — длинные списки, дашборды
+ *   compact  36px — плотные списки, дашборды
  *   normal   44px — по умолчанию, формы и справочники
- *   relaxed  56px — карточки-строки, где в ячейке две строки
+ *   relaxed  56px — свободный ритм и строки с несколькими значениями
  *
  * Залипающая шапка. `stickyHeader` держит заголовок при прокрутке: на
  * длинной таблице без него к пятой строке непонятно, что в колонке.
@@ -49,10 +49,12 @@ const DensityContext = React.createContext<TableDensity>("normal")
 
 /** Высоты и вертикальные паддинги для трёх режимов. */
 const densityStyles: Record<TableDensity, { head: string; cell: string }> = {
-  // Разница в 8px на глаз не читается — нужен шаг около 16px.
-  compact: { head: "h-8 px-2.5", cell: "px-2.5 py-1" },
-  normal: { head: "h-11 px-3", cell: "px-3 py-3" },
-  relaxed: { head: "h-14 px-4", cell: "px-4 py-5" },
+  // Шапка и содержимое строки одной плотности имеют одну высоту.
+  // У строки 1px hairline учитывается отдельно, не как вертикальный padding.
+  // Раньше normal/relaxed были на 4/8px выше своих заголовков.
+  compact: { head: "h-9 px-2.5", cell: "px-2.5 py-1.5" },
+  normal: { head: "h-11 px-3", cell: "px-3 py-2.5" },
+  relaxed: { head: "h-14 px-4", cell: "px-4 py-4" },
 }
 function Table({
   className,
@@ -62,7 +64,7 @@ function Table({
   ...props
 }: React.ComponentProps<"table"> & {
   containerClassName?: string
-  /** Плотность строк: compact 32 / normal 44 / relaxed 56. */
+  /** Плотность строк: compact 36 / normal 44 / relaxed 56. */
   density?: TableDensity
   /** Держать шапку при прокрутке (нужен ограниченный max-height контейнера). */
   stickyHeader?: boolean

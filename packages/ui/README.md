@@ -1,6 +1,6 @@
 # @trikern/ui
 
-Дизайн-система Trikern: **71 компонент и 9 блоков** на React + Tailwind v4,
+Дизайн-система Trikern: **73 компонента** на React + Tailwind v4,
 токены бренда, логотип-сквиркл и градиентный фон.
 
 Машинный контракт токенов для агентов — [`DESIGN.md`](../../DESIGN.md) в корне
@@ -86,21 +86,34 @@ npm i /путь/до/trikern-ui-0.1.0.tgz
 import { Button, Card, CardHeader, CardTitle, BrandShader } from "@trikern/ui";
 ```
 
-Тема — класс `.dark` или `data-theme="dark"` на `<html>`.
+Тема — класс `.dark` или `data-theme="dark"` на `<html>`. Опциональные
+пресеты — `data-accent="violet|forest"` для primary-палитры и
+`data-shape="sharp|soft"` для радиусов. Например:
+
+```html
+<html data-theme="dark" data-accent="violet" data-shape="soft">
+```
+
+Атрибуты меняют только семантические CSS-токены: компоненты и JSX остаются
+теми же. Без них используется базовый бренд Trikern.
 
 ## Что внутри
 
 | Группа | Экспорты |
 |---|---|
-| База | `Button`, `Input`, `Label`, `Field`, `Card` (+`CardHeader/Title/Description/Content/Footer/Media/Action`), `Badge`, `Typography`, `ColorPalette` |
+| База | `Button`, `Input`, `InputGroup`, `Label`, `Field`, `Card` (+`CardHeader/Title/Description/Content/Footer/Media/Action`), `Badge`, `Typography`, `ColorPalette` |
 | Бренд | `BrandMark`, `BrandShader`, `BrandSection` |
 | Оверлеи | `Dialog`, `Sheet` (4 стороны × 4 размера), `Popover`, `DropdownMenu`, `Tooltip`, `Toast`, `Toaster` + `toast` |
 | Данные | `Table` (+`TableHeader/Row/Head/Cell/Caption/Footer/Loading/Empty`), `Progress`, `Skeleton`, `SkeletonGroup`, `Separator`, `Avatar` |
-| Формы | `Select`, `Checkbox`, `Switch`, `RadioGroup`, `Textarea`, `Accordion` |
+| Формы | `Select` (Radix), `NativeSelect`, `Checkbox`, `Switch`, `RadioGroup`, `Textarea`, `Accordion` |
 | Разное | `Tabs`, `Alert` |
 | Утилиты | `cn`, токены в `@trikern/ui/tokens` |
 
-**333 экспорта** в сумме.
+`InputGroup` соединяет поле с текстом, кнопкой или block-addon; addon ставьте
+после контрола в DOM. `NativeSelect` сохраняет браузерный `<select>` и системный
+мобильный picker. Для поиска и составных меню используйте Radix `Select`.
+
+**326 экспортов** в сумме.
 
 ## Брендовые токены
 

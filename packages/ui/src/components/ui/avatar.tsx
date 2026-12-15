@@ -49,7 +49,7 @@ function AvatarImage({ className, alt = "", ...props }: React.ComponentProps<"im
 }
 
 const FALLBACK_TINTS = [
-  "bg-primary/15 text-primary",
+  "bg-muted text-muted-foreground",
   "bg-info/20 text-info",
   "bg-success/20 text-success",
   "bg-warning/20 text-warning",

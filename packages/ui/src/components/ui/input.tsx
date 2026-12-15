@@ -60,7 +60,7 @@ const inputVariants = cva(
         underline:
           "rounded-none border-0 border-b border-input bg-transparent px-0 " +
           "hover:border-[color-mix(in_oklab,var(--input)_78%,var(--foreground))] " +
-          "focus-visible:border-primary focus-visible:ring-0 " +
+          "focus-visible:border-ring focus-visible:ring-0 " +
           "[&:focus-visible]:[border-bottom-width:2px] " +
           "transition-[color,border-color,border-bottom-width] duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
       },

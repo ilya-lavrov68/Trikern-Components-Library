@@ -6,8 +6,9 @@ import { cn } from "../../lib/utils"
 /**
  * Badge — компактная метка статуса или категории.
  *
- * Тона взяты из трёх сигнальных цветов бренда: фон — 15% цвета, текст —
- * полный цвет. Контраст текста к подложке проверен в обеих темах.
+ * default, secondary и outline остаются нейтральными; `brand` — явный
+ * залитый primary. Семантические тона используют 15% подложку и полный цвет
+ * текста, контраст которого проверен в обеих темах.
  *
  * Движения нет намеренно: метка — статичный факт, а не элемент действия.
  *
@@ -22,7 +23,8 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: "border-transparent bg-primary text-primary-foreground",
+        default: "border-transparent bg-secondary text-secondary-foreground",
+        brand: "border-transparent bg-primary text-primary-foreground",
         secondary: "border-transparent bg-secondary text-secondary-foreground",
         outline: "border-border text-foreground",
         success: "border-transparent bg-success/15 text-success",

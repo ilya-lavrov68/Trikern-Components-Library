@@ -20,7 +20,7 @@ const typographyVariants = cva("text-foreground", {
       /* display — роль витринного шрифта (Sora у Trikern): hero, крупные титулы.
          h1–h4 — заголовки секций; при отдельном display-шрифте сознательно
          остаются на heading, иначе крупный текст «съезжает» по характеру. */
-      // Шкала одна на всю систему (--text-*): та же, что у Card, Hero и
+      // Шкала одна на всю систему (--text-*): та же, что у Card, Dialog и
       // Section. До этого Typography шла на дефолтных размерах Tailwind со
       // своим трекингом и интерлиньяжем — ровно тот дрейф, когда «заголовок
       // из Typography» и «заголовок секции» живут по разным правилам.
@@ -38,7 +38,7 @@ const typographyVariants = cva("text-foreground", {
       muted: "text-base text-muted-foreground",
       caption: "text-micro text-muted-foreground font-ui",
       code: "font-mono text-base rounded-[var(--radius-micro)] bg-muted px-1.5 py-0.5",
-      blockquote: "border-l-4 border-primary pl-4 italic text-muted-foreground",
+      blockquote: "border-l-4 border-muted-foreground pl-4 italic text-muted-foreground",
     },
   },
   defaultVariants: { variant: "body" },

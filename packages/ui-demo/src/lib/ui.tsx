@@ -61,7 +61,7 @@ export function Demo({
   return (
     <section
       className={cn(
-        "overflow-hidden rounded-[var(--radius-item)] border border-border bg-card",
+        "flex flex-col overflow-hidden rounded-[var(--radius-item)] border border-border bg-card",
         className,
       )}
     >
@@ -72,8 +72,10 @@ export function Demo({
         {note && <span className="text-micro text-muted-foreground">{note}</span>}
       </div>
       {/* Поле примеров. Рамка сверху и снизу отделяет «сцену» от текста —
-          компонент живёт внутри своего пространства, как в документации. */}
-      <div className="border-y border-border/70 bg-[color-mix(in_oklab,var(--muted)_45%,var(--card))] px-6 py-8">
+          компонент живёт внутри своего пространства, как в документации.
+          Сцена растягивается на всю высоту карточки: в парных демо пустота
+          уходит в неё, а не остаётся белым пятном под кодом. */}
+      <div className="flex-1 border-y border-border/70 bg-[color-mix(in_oklab,var(--muted)_45%,var(--card))] px-6 py-8">
         {children}
       </div>
       {code && (

@@ -49,7 +49,15 @@ function ButtonGroup({
 
 /** ButtonGroupSeparator — вертикальная черта между группами действий. */
 function ButtonGroupSeparator({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="button-group-separator" role="separator" className={cn("mx-1 h-5 w-px bg-border", className)} {...props} />
+  return (
+    <div
+      data-slot="button-group-separator"
+      role="separator"
+      aria-orientation="vertical"
+      className={cn("mx-1 h-5 w-px bg-border", className)}
+      {...props}
+    />
+  )
 }
 
 export { ButtonGroup, ButtonGroupSeparator }

@@ -205,6 +205,10 @@ export function ThemeToggle() {
 
 ---
 
+Для готовых цветовых и радиусных вариантов меняйте только атрибуты `<html>`:
+`data-accent="violet|forest"` и `data-shape="sharp|soft"`. Это CSS-пресеты:
+они переопределяют семантические токены, а JSX компонентов не копируют.
+
 ## 5. Свой бренд: что можно менять
 
 Токены переопределяются CSS-переменными. Переопределяйте **после** импорта
@@ -253,7 +257,7 @@ export function ThemeToggle() {
 
 ## 7. Куда дальше
 
-- **Витрина** — все 71 компонент и 9 блоков живьём, с тёмной темой:
+- **Витрина** — все 73 компонента живьём, с тёмной темой:
   [ilya-lavrov68.github.io/Trikern-Components-Library](https://ilya-lavrov68.github.io/Trikern-Components-Library/)
 - **Справочник** — [README пакета](README.md): таблица всех экспортов
 - **Бренд** — [brand/trikern.json](brand/trikern.json): решения по цвету,
@@ -265,7 +269,7 @@ export function ThemeToggle() {
 | Страница | Что там |
 |---|---|
 | Кнопки и метки | Button, Badge |
-| Формы | Field, Input, Select, Checkbox, Switch, Toggle |
+| Формы | Field, Input, InputGroup, Select, NativeSelect, Checkbox, Switch, Toggle |
 | Навигация | Breadcrumb, Pagination, NavigationMenu, Kbd |
 | Компоновка | Sidebar, Item, Resizable, ScrollArea, Collapsible |
 | Продвинутое | Command, Combobox, DataTable, Calendar, OTP, Slider |

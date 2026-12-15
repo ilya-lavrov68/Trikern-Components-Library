@@ -212,7 +212,7 @@ npm view @trikern/ui version
 ```bash
 cd /tmp && mkdir smoke && cd smoke && npm init -y
 npm i @trikern/ui
-node --input-type=module -e "import('@trikern/ui').then(m => console.log(Object.keys(m).length))"   # 333
+node --input-type=module -e "import('@trikern/ui').then(m => console.log(Object.keys(m).length))"   # 326
 ```
 
 И на сайте `npmjs.com/package/@trikern/ui` — README отрисован, лицензия MIT,

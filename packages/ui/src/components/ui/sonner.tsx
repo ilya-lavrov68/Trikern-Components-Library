@@ -22,9 +22,9 @@ import { cn } from "../../lib/utils"
  * Тема — «system» по умолчанию (повторяет класс .dark на <html>).
  * Ставится через `theme`, чтобы не тянуть next-themes.
  *
- * Поверхность — стекло: уведомление висит над контентом, и размытие
- * показывает, что под ним что-то есть, не перекрывая это полностью.
- * Кромка — внутренняя подсветка 1px, без линии и без тени.
+ * Поверхность — то же стекло, что у меню и поповеров: полупрозрачная
+ * заливка, размытие и внутренняя 1px-кромка. Дефолтную внешнюю тень и
+ * линию Sonner снимает scoped-правило в styles.css; кромка остаётся.
  * Стекло не используют карточки и поля: там нужна читаемость, а не
  * глубина. Чем реже приём, тем сильнее эффект.
  */
@@ -77,23 +77,16 @@ function Toaster({ className, toastOptions, theme, ...props }: ToasterProps) {
         // У X уведомление висит над лентой: содержимое под ним размыто,
         // а кромка не нарисована линией — её видно по перепаду светлоты.
         //
-        // sonner рисует радиус, границу и тень из своих CSS-переменных,
-        // поэтому недостаточно classNames: --border-radius и --shadow
-        // перебивают классы утилит. Тень обнуляем здесь же — иначе
-        // возвращается дефолтная rgba(0,0,0,0.1) 4px 12px, которую
-        // запрещают правила системы.
+        // Радиус sonner читает из CSS-переменной. Его CSS рисует border и
+        // drop-shadow литералами, поэтому styles.css задаёт поверх них
+        // scoped-правило: прозрачная заливка и та же inset-кромка, что у меню.
         style: {
           "--border-radius": "var(--radius-panel)",
-          "--border-width": "0px",
-          "--shadow": "none",
-          background: "transparent",
         } as React.CSSProperties,
         classNames: {
-          // sonner задаёт border и box-shadow литералами в своей таблице,
-          // не через переменные, — переменные ниже их не перебивают.
-          // !border-0 и !shadow-none — единственный способ, иначе
-          // возвращается rgba(0,0,0,0.1) 4px 12px и серая рамка.
-          toast: cn("group toast", "surface-glass-soft", "!border-0 !shadow-none", "text-foreground"),
+          // surface-glass-soft задаёт blur, а scoped-правило в styles.css
+          // перебивает селектор Sonner и оставляет только inset-кромку.
+          toast: cn("group toast", "surface-glass-soft", "text-foreground"),
           title: "text-base font-bold",
           description: "text-base text-muted-foreground",
           actionButton: "rounded-full bg-primary px-3 text-micro font-bold text-primary-foreground",

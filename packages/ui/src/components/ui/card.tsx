@@ -35,7 +35,7 @@ const cardVariants = cva(
           "hover:border-[color-mix(in_oklab,var(--border)_55%,var(--foreground))]",
           "outline-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
         ].join(" "),
-        featured: "border-2 border-primary bg-card ring-4 ring-primary/10",
+        featured: "border-2 border-foreground/45 bg-card ring-4 ring-foreground/10",
         media: "overflow-hidden border border-border bg-card p-0 gap-0",
       },
       padding: {

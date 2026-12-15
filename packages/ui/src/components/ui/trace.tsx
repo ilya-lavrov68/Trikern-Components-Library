@@ -71,7 +71,7 @@ function TraceHeader({ className, children, ...props }: React.ComponentProps<"bu
 
 const stepStyles = {
   done: { dot: "bg-success", label: "Готово" },
-  running: { dot: "bg-primary animate-trace-pulse motion-reduce:animate-none", label: "Выполняется" },
+  running: { dot: "bg-foreground animate-trace-pulse motion-reduce:animate-none", label: "Выполняется" },
   error: { dot: "bg-destructive", label: "Ошибка" },
   pending: { dot: "bg-muted-foreground", label: "Ожидает" },
 } as const

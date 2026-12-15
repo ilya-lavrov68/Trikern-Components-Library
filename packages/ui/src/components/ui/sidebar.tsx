@@ -239,7 +239,7 @@ function SidebarGroupLabel({ className, ...props }: React.ComponentProps<"div">)
   return (
     <div
       data-slot="sidebar-group-label"
-      className={cn("px-2 py-1 text-micro font-medium text-muted-foreground", !open && !isMobile && "sr-only", className)}
+      className={cn("px-2 py-1.5 text-micro font-medium text-muted-foreground", !open && !isMobile && "sr-only", className)}
       {...props}
     />
   )
@@ -308,7 +308,7 @@ function SidebarMenuBadge({ className, ...props }: React.ComponentProps<"span">)
     <span
       data-slot="sidebar-menu-badge"
       className={cn(
-        "ml-auto rounded-full bg-primary px-1.5 text-nano font-medium text-primary-foreground tabular-nums",
+        "ml-auto rounded-full bg-secondary px-1.5 text-nano font-medium text-secondary-foreground tabular-nums",
         !open && !isMobile && "sr-only",
         className,
       )}

@@ -6,10 +6,9 @@ import { navigate } from "../lib/ui"
 
 // Не «90%+ довольны»: только то, что можно пересчитать в репозитории.
 const STATS = [
-  { value: "70", label: "компонентов" },
-  { value: "9", label: "блоков" },
-  { value: "333", label: "экспорта" },
-  { value: "94", label: "тестов" },
+  { value: "71", label: "компонентов" },
+  { value: "326", label: "экспортов" },
+  { value: "83", label: "тестов" },
 ]
 
 const FEATURES = [
@@ -122,10 +121,10 @@ import { Button, Card, BrandMark } from "@trikern/ui";`}</code>
             <button
               key={n.id}
               onClick={() => navigate(n.id)}
-              className="group rounded-[var(--radius-item)] border border-border bg-card p-4 text-left motion-safe:transition-all hover:border-primary/60 hover:bg-accent/40"
+              className="group rounded-[var(--radius-item)] border border-border bg-card p-4 text-left motion-safe:transition-all hover:border-[color-mix(in_oklab,var(--border)_55%,var(--foreground))] hover:bg-accent/40"
             >
               <div className="flex items-center justify-between">
-                <span className="font-semibold group-hover:text-primary">{n.title}</span>
+                <span className="font-semibold group-hover:text-foreground">{n.title}</span>
                 <AltArrowRightIcon
                   aria-hidden
                   className="size-4 text-muted-foreground motion-safe:transition-transform group-hover:translate-x-0.5"

@@ -24,6 +24,14 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
@@ -33,6 +41,9 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger,
   Field,
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
   Input,
   Popover,
   PopoverContent,
@@ -247,6 +258,35 @@ export default function OverlaysPage() {
         <FiltersSheetDemo />
       </Demo>
 
+      <Demo
+        title="Drawer"
+        note="нижняя панель со свайпом; для десктопных настроек — Sheet"
+        code={`<Drawer>\n  <DrawerTrigger asChild><Button>Открыть</Button></DrawerTrigger>\n  <DrawerContent>…</DrawerContent>\n</Drawer>`}
+      >
+        <Drawer>
+          <DrawerTrigger asChild>
+            <Button variant="outline">Открыть нижнюю панель</Button>
+          </DrawerTrigger>
+          <DrawerContent>
+            <DrawerHeader>
+              <DrawerTitle>Новый проект</DrawerTitle>
+              <DrawerDescription>Панель выезжает снизу и закрывается свайпом.</DrawerDescription>
+            </DrawerHeader>
+            <div className="px-4 pb-4">
+              <Field label="Название проекта">
+                <Input placeholder="Line Launcher" />
+              </Field>
+            </div>
+            <DrawerFooter>
+              <Button>Создать проект</Button>
+              <DrawerClose asChild>
+                <Button variant="outline">Отмена</Button>
+              </DrawerClose>
+            </DrawerFooter>
+          </DrawerContent>
+        </Drawer>
+      </Demo>
+
       <div className="grid gap-6 md:grid-cols-2">
         <Demo
           title="DropdownMenu"
@@ -325,7 +365,26 @@ export default function OverlaysPage() {
           </TooltipProvider>
         </Demo>
 
-        <Demo title="Toast" note="sonner, только на клиенте" code={`toast.success("Сохранено", { description: "…" })`}>
+        <Demo
+          title="HoverCard"
+          note="подробная карточка по наведению и клавиатурному фокусу"
+          code={`<HoverCard>\n  <HoverCardTrigger asChild><Button variant="link">@maria</Button></HoverCardTrigger>\n  <HoverCardContent>Профиль участника</HoverCardContent>\n</HoverCard>`}
+        >
+          <HoverCard>
+            <HoverCardTrigger asChild>
+              <Button variant="link" className="h-auto px-0 py-1">@maria</Button>
+            </HoverCardTrigger>
+            <HoverCardContent>
+              <div className="grid gap-1.5">
+                <span className="font-semibold">Мария Соколова</span>
+                <span className="text-micro text-muted-foreground">Дизайнер, в команде с 2023 года</span>
+                <p className="text-base text-muted-foreground">Карточка даёт контекст, не пряча его в tooltip.</p>
+              </div>
+            </HoverCardContent>
+          </HoverCard>
+        </Demo>
+
+        <Demo title="Toast" note="sonner; Toaster уже смонтирован в корне" code={`toast.success("Сохранено", { description: "…" })`}>
           <div className="flex flex-wrap gap-2">
             <Button size="sm" onClick={() => toast("Обычное уведомление")}>
               toast()
@@ -485,7 +544,7 @@ function FiltersSheetDemo() {
                   <label key={f} className="flex cursor-pointer items-center gap-2 text-base">
                     <input
                       type="checkbox"
-                      className="size-4 accent-[var(--primary)]"
+                      className="size-4 accent-[var(--foreground)]"
                       checked={picked.includes(f)}
                       onChange={(e) =>
                         setPicked((prev) => (e.target.checked ? [...prev, f] : prev.filter((x) => x !== f)))

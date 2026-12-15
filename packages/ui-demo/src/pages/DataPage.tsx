@@ -50,7 +50,7 @@ export default function DataPage() {
 
       <Demo
         title="Table"
-        note="три плотности: 32 / 44 / 56 px"
+        note="три плотности: 36 / 44 / 56 px"
         code={`<Table density="compact">\n<Table stickyHeader>  {/* шапка держится */}`}
       >
         <div className="grid gap-6">
@@ -220,11 +220,11 @@ export default function DataPage() {
           <Accordion type="single" collapsible defaultValue="a1">
             <AccordionItem value="a1">
               <AccordionTrigger>Что внутри пакета?</AccordionTrigger>
-              <AccordionContent>71 компонент, 9 блоков, токены, логотип и градиентный фон на hazeglow.</AccordionContent>
+              <AccordionContent>73 компонента, токены, логотип и градиентный фон на hazeglow.</AccordionContent>
             </AccordionItem>
             <AccordionItem value="a2">
               <AccordionTrigger>Какие форматы сборки?</AccordionTrigger>
-              <AccordionContent>Двойной ESM + CJS, свои .d.ts для каждого, отдельный styles.css.</AccordionContent>
+              <AccordionContent>Только ESM, свои .d.ts и отдельный styles.css.</AccordionContent>
             </AccordionItem>
             <AccordionItem value="a3">
               <AccordionTrigger>Нужен ли Tailwind?</AccordionTrigger>

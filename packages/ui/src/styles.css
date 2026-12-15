@@ -246,7 +246,7 @@
 
   /* Плотная версия — для шапок и навбаров. Там стекло темнее, чем у
      уведомлений: под шапкой прокручивается контент целой страницы,
-     и 72% белого не удерживают текст навигации читаемым. */
+     и 72% белого не уде2% белого не удерживают текст навигации читаемым. */
   --glass-fill-strong: oklch(0.955 0.004 264 / 82%);
 
 }
@@ -340,6 +340,120 @@
   --surface-error: oklch(0.28 0.05 25.5);
 }
 
+/* Акцентные палитры — CSS-пресеты, не копии компонентов. Атрибуты можно
+   поставить на <html>; отсутствие атрибутов сохраняет базовый бренд Trikern.
+   Меняется primary без переписывания JSX; accent и ring отдельно отвечают
+   за подсветку выбранных элементов и клавиатурный фокус. */
+:root[data-accent="violet"] {
+  --primary: oklch(0.45 0.19 296);
+  --primary-foreground: oklch(0.985 0 0);
+}
+
+:root:is(.dark, [data-theme="dark"])[data-accent="violet"] {
+  --primary: oklch(0.76 0.15 296);
+  --primary-foreground: oklch(0.16 0 0);
+}
+
+:root[data-accent="forest"] {
+  --primary: oklch(0.43 0.14 155);
+  --primary-foreground: oklch(0.985 0 0);
+}
+
+:root:is(.dark, [data-theme="dark"])[data-accent="forest"] {
+  --primary: oklch(0.76 0.14 155);
+  --primary-foreground: oklch(0.16 0 0);
+}
+
+/* Те же компоненты, другая форма: кнопки в sharp перестают быть-pill,
+   soft увеличивает радиусы поверхностей, не меняя цветовой контракт. */
+:root[data-shape="sharp"] {
+  --radius-control: 4px;
+  --radius-item: 8px;
+  --radius-inner: 4px;
+  --radius-panel: 12px;
+  --radius-button: var(--radius-control);
+}
+
+:root[data-shape="soft"] {
+  --radius-control: 12px;
+  --radius-item: 20px;
+  --radius-inner: 24px;
+  --radius-panel: 32px;
+  --radius-button: var(--radius-control);
+}
+
+/* InputGroup располагает добавки сеткой, чтобы ширина текста/кнопки
+   учитывалась автоматически. В DOM добавка остаётся после поля. */
+@layer components {
+  [data-slot="input-group"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(2.5rem, auto) auto;
+  }
+
+  [data-slot="input-group"] > [data-slot="input-group-control"] {
+    grid-column: 1;
+    grid-row: 2;
+    min-width: 0;
+  }
+
+  [data-slot="input-group"]:has(> [data-slot="input-group-control"][aria-invalid="true"]) {
+    border-color: var(--destructive);
+    --focus-ring-color: color-mix(in oklab, var(--destructive) 25%, transparent);
+  }
+
+  [data-slot="input-group"] > [data-slot="input-group-addon"][data-align^="inline-"] {
+    grid-row: 2;
+    align-self: stretch;
+  }
+
+  [data-slot="input-group"]:has(> [data-slot="input-group-addon"][data-align="inline-start"]) {
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+
+  [data-slot="input-group"]:has(> [data-slot="input-group-addon"][data-align="inline-end"]) {
+    grid-template-columns: minmax(0, 1fr) max-content;
+  }
+
+  [data-slot="input-group"]:has(> [data-slot="input-group-addon"][data-align="inline-start"]):has(> [data-slot="input-group-addon"][data-align="inline-end"]) {
+    grid-template-columns: max-content minmax(0, 1fr) max-content;
+  }
+
+  [data-slot="input-group"]:has(> [data-slot="input-group-addon"][data-align="inline-start"]) > [data-slot="input-group-control"] {
+    grid-column: 2;
+  }
+
+  [data-slot="input-group"]:has(> [data-slot="input-group-addon"][data-align="inline-end"]) > [data-slot="input-group-control"] {
+    grid-column: 1;
+  }
+
+  [data-slot="input-group"]:has(> [data-slot="input-group-addon"][data-align="inline-start"]):has(> [data-slot="input-group-addon"][data-align="inline-end"]) > [data-slot="input-group-control"] {
+    grid-column: 2;
+  }
+
+  [data-slot="input-group"] > [data-slot="input-group-addon"][data-align="inline-start"] {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  [data-slot="input-group"] > [data-slot="input-group-addon"][data-align="inline-end"] {
+    grid-column: 2;
+    justify-self: end;
+  }
+
+  [data-slot="input-group"]:has(> [data-slot="input-group-addon"][data-align="inline-start"]):has(> [data-slot="input-group-addon"][data-align="inline-end"]) > [data-slot="input-group-addon"][data-align="inline-end"] {
+    grid-column: 3;
+  }
+
+  [data-slot="input-group"] > [data-slot="input-group-addon"][data-align="block-start"] {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  [data-slot="input-group"] > [data-slot="input-group-addon"][data-align="block-end"] {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+}
 
 /* Mapping в Tailwind-утилиты: bg-primary, text-muted-foreground, bg-brand-100 …
    ВАЖНО: радиусы НЕ маппим через var(--radius-*) — в Tailwind v4 это создаёт
@@ -783,6 +897,22 @@ html body[data-scroll-locked] {
   box-shadow: inset 0 -1px 0 0 var(--glass-edge);
 }
 
+/* Селектор встроенных стилей Sonner специфичнее одной утилиты.
+   Возвращаем ту же стеклянную заливку и inset-кромку без внешней тени.
+   Фокус показываем контуром, чтобы он не заменял кромку материала. */
+.toaster [data-sonner-toast][data-styled="true"] {
+  background: var(--glass-fill);
+  border: 0;
+  box-shadow:
+    inset 0 0 0 1px var(--glass-edge),
+    inset 0 1px 0 0 var(--glass-highlight);
+}
+
+.toaster [data-sonner-toast][data-styled="true"]:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: 2px;
+}
+
 /* Браузер без поддержки backdrop-filter: полупрозрачная поверхность
    без размытия выглядит грязной — даём плотную подложку. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -790,6 +920,11 @@ html body[data-scroll-locked] {
   .surface-glass-soft,
   .surface-glass-bar {
     background-color: var(--surface-container);
+    box-shadow: none;
+  }
+
+  .toaster [data-sonner-toast][data-styled="true"] {
+    background: var(--surface-container);
     box-shadow: none;
   }
 }
@@ -815,6 +950,16 @@ html body[data-scroll-locked] {
     backdrop-filter: none;
     border: 1px solid CanvasText;
     box-shadow: none;
+  }
+
+  .toaster [data-sonner-toast][data-styled="true"] {
+    background: Canvas;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .toaster [data-sonner-toast][data-styled="true"]:focus-visible {
+    outline-color: Highlight;
   }
 
   /* Статусы и бейджи: рамка вместо тона */
@@ -865,6 +1010,12 @@ html body[data-scroll-locked] {
     background: white;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  .toaster [data-sonner-toast][data-styled="true"] {
+    background: white;
+    border: 1px solid var(--border);
     box-shadow: none;
   }
 

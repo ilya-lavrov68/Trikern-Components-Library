@@ -1,7 +1,7 @@
 {
   "name": "@trikern/ui",
   "version": "0.1.0",
-  "description": "Дизайн-система Trikern: 71 компонент и 9 блоков страниц на React + Tailwind v4, токены двух тем, логотип и живой градиент на hazeglow.",
+  "description": "Дизайн-система Trikern: 73 компонента на React + Tailwind v4, токены двух тем, логотип и живой градиент на hazeglow.",
   "license": "MIT",
   "author": "Trikern",
   "type": "module",
@@ -32,7 +32,7 @@
     "*.css"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.esm.json && node ../../scripts/finalize-dist.js",
+    "build": "node ../../scripts/clean-dist.js && tsc -p tsconfig.esm.json && node ../../scripts/finalize-dist.js",
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "npm run build"
   },

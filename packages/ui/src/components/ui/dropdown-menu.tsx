@@ -38,11 +38,10 @@ const DropdownMenuRadioGroup = DropdownMenuPrimitive.RadioGroup
  * в меню двигается быстро и запаздывание читается как «залипание».
  */
 const itemBase = [
-  // Высота 28px = 6+20+6, а не 36: text-base у нас 14px с интерлиньяжем 24px
-  // (в shadcn это 16px/20px, откуда и брался py-1.5). Пункт меню — компактный
-  // контрол: он должен вставать в один ряд с кнопками размера sm, а не
-  // возвышаться над ними на 4px.
-  "relative flex cursor-pointer items-center gap-2 rounded-[var(--radius-inner)] px-2 py-1",
+  // Высота 32px: 20px line box + 6px сверху и снизу. Пункт остаётся
+  // компактным, но вертикальный ритм больше не выглядит сжатым рядом с
+  // горизонтальными 8px; высота совпадает с кнопкой sm.
+  "relative flex cursor-pointer items-center gap-2 rounded-[var(--radius-inner)] px-2 py-1.5",
   "text-base leading-5 outline-none select-none",
   "transition-colors duration-[var(--motion-instant)] ease-[var(--ease-brand)]",
   "focus:bg-accent focus:text-accent-foreground",

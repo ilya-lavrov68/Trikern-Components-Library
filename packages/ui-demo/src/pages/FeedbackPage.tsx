@@ -19,7 +19,7 @@ export default function FeedbackPage() {
           </Alert>
           <Alert variant="success">
             <AlertTitle>Готово</AlertTitle>
-            <AlertDescription>Пакет установлен: 333 экспорта в ESM и CJS.</AlertDescription>
+            <AlertDescription>Пакет установлен: 326 экспортов в ESM.</AlertDescription>
           </Alert>
           <Alert variant="warning">
             <AlertTitle>Внимание</AlertTitle>
@@ -79,8 +79,8 @@ export default function FeedbackPage() {
 
       <Demo
         title="Toast"
-        note="sonner: четыре вида и promise"
-        code={`toast.success("Сохранено")\ntoast.promise(p, { loading, success, error })`}
+        note="sonner: четыре вида и promise; Toaster смонтирован один раз в App"
+        code={`// App.tsx\n<Toaster />\n\n// действие\ntoast.success("Сохранено")\ntoast.promise(p, { loading, success, error })`}
       >
         <div className="flex flex-wrap gap-2">
           <Button size="sm" onClick={() => toast("Обычное уведомление", { description: "Без статуса" })}>
