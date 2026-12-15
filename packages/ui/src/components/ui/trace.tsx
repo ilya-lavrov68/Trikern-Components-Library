@@ -70,10 +70,10 @@ function TraceHeader({ className, children, ...props }: React.ComponentProps<"bu
 }
 
 const stepStyles = {
-  done: { dot: "bg-success", label: "Готово" },
-  running: { dot: "bg-foreground animate-trace-pulse motion-reduce:animate-none", label: "Выполняется" },
-  error: { dot: "bg-destructive", label: "Ошибка" },
-  pending: { dot: "bg-muted-foreground", label: "Ожидает" },
+  done: { label: "Готово", color: "text-success" },
+  running: { label: "Выполняется", color: "text-muted-foreground" },
+  error: { label: "Ошибка", color: "text-destructive" },
+  pending: { label: "Ожидает", color: "text-muted-foreground" },
 } as const
 
 function TraceStep({
@@ -94,13 +94,12 @@ function TraceStep({
   const style = stepStyles[status]
 
   return (
-    <div data-slot="trace-step" className={cn("flex items-start gap-2.5 border-t border-border px-3 py-2 text-base", className)} {...props}>
-      <span className={cn("mt-1.5 size-1.5 shrink-0 rounded-full", style.dot)} aria-hidden />
-      <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="flex items-center gap-2">
-          {title}
-          <span className="sr-only">{style.label}</span>
-          {duration && <span className="text-micro text-muted-foreground">{duration}</span>}
+    <div data-slot="trace-step" className={cn("flex items-start border-t border-border px-3 py-2 text-base", className)} {...props}>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+          <span className="min-w-0 flex-1">{title}</span>
+          <span className={cn("shrink-0 text-micro font-medium", style.color)}>{style.label}</span>
+          {duration && <span className="shrink-0 text-micro text-muted-foreground">{duration}</span>}
         </span>
         {detail && <span className="font-mono text-micro break-words text-muted-foreground">{detail}</span>}
       </span>

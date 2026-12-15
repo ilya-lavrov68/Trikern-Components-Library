@@ -39,27 +39,40 @@ function CodeBlock({ code, language, filename, children, className, ...props }: 
     }
   }, [code])
 
+  const hasHeader = Boolean(filename || language)
+
+  const copyButton = (className?: string) => (
+    <button
+      type="button"
+      onClick={copy}
+      aria-label={copied ? "Скопировано" : "Скопировать код"}
+      className={cn(
+        "inline-flex size-7 shrink-0 items-center justify-center rounded-[var(--radius-item)] text-muted-foreground outline-none",
+        "transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)] hover:bg-muted hover:text-foreground",
+        "focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color) focus-visible:outline-none",
+        className,
+      )}
+    >
+      {copied ? <CheckIcon className="size-4" aria-hidden /> : <CopyIcon className="size-4" aria-hidden />}
+    </button>
+  )
+
   return (
     <div
       data-slot="code-block"
       className={cn("relative overflow-hidden rounded-[var(--radius-card)] border border-border bg-[var(--surface-container)]", className)}
       {...props}
     >
-      {(filename || language) && (
-        <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-1.5 text-micro text-muted-foreground">
-          <span className="truncate font-mono">{filename ?? language}</span>
+      {hasHeader ? (
+        <div className="flex min-h-8 shrink-0 items-center gap-2 border-b border-border px-3 py-0.5 text-micro text-muted-foreground">
+          <span className="min-w-0 flex-1 truncate font-mono">{filename ?? language}</span>
           {filename && language && <span className="shrink-0">{language}</span>}
+          {copyButton("ml-1")}
         </div>
+      ) : (
+        copyButton("absolute top-2 right-2")
       )}
-      <button
-        type="button"
-        onClick={copy}
-        aria-label={copied ? "Скопировано" : "Скопировать код"}
-        className="absolute top-1.5 right-1.5 rounded-[var(--radius-item)] p-1.5 text-muted-foreground transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)] hover:bg-muted hover:text-foreground focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color) focus-visible:outline-none"
-      >
-        {copied ? <CheckIcon className="size-3.5" /> : <CopyIcon className="size-3.5" />}
-      </button>
-      <pre className="overflow-x-auto p-4 text-small leading-relaxed">
+      <pre className={cn("overflow-x-auto p-4 text-small leading-relaxed", !hasHeader && "pt-12")}>
         <code className="font-mono">{children ?? code}</code>
       </pre>
       <span aria-live="polite" className="sr-only">

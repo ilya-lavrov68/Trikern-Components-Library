@@ -72,6 +72,15 @@ const MOBILE_TABS = [
   { id: "all", label: "Все" },
 ] as const
 
+const DESKTOP_LINKS = [
+  { id: "home", label: "Главная" },
+  { id: "buttons", label: "Компоненты" },
+  { id: "showcase", label: "Блоки" },
+  { id: "tokens", label: "Токены" },
+  { id: "typography", label: "Типографика" },
+  { id: "ai", label: "AI" },
+] as const satisfies ReadonlyArray<{ id: PageId; label: string }>
+
 function useTheme() {
   const [dark, setDark] = React.useState(() =>
     typeof document !== "undefined" ? document.documentElement.classList.contains("dark") : false,
@@ -123,121 +132,208 @@ export default function App() {
   return (
     <div className="min-h-dvh bg-background text-foreground">
       <header className="demo-topbar surface-glass-bar sticky top-0 z-40 border-b border-border/70">
-        <div className="mx-auto flex h-14 w-full max-w-[1440px] items-center gap-3 px-4 sm:px-6 lg:px-8">
-          <a
-            href="#/home"
-            onClick={(event) => {
-              event.preventDefault()
-              openPage("home")
-            }}
-            className="flex min-w-0 shrink-0 items-center gap-2.5 rounded-[var(--radius-control)] outline-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)"
-          >
-            <BrandMark size={30} />
-            <span className="font-heading text-h3 font-bold tracking-tight">Trikern UI</span>
-          </a>
-          <Badge variant="outline" className="hidden font-mono text-nano xl:inline-flex">v0.1.0</Badge>
-
-          <span className="hidden border-l border-border pl-3 text-small text-muted-foreground lg:inline">
-            {NAV_BY_ID[pageId].title}
-          </span>
-
-          <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-2">
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              className="hidden h-9 w-full max-w-sm items-center gap-2.5 rounded-[var(--radius-control)] border border-input bg-background/70 px-3 text-left text-small text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color) md:flex"
-              aria-label="Поиск по компонентам и разделам"
-            >
-              <MagnifierIcon aria-hidden="true" className="size-4 shrink-0" />
-              <span className="min-w-0 flex-1 truncate">Поиск компонентов и разделов</span>
-              <kbd className="shrink-0 rounded-[var(--radius-micro)] border border-border bg-muted px-1.5 py-0.5 font-mono text-nano text-muted-foreground">
-                Ctrl K
-              </kbd>
-            </button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="md:hidden"
-              aria-label="Открыть поиск"
-              onClick={() => setSearchOpen(true)}
-            >
-              <MagnifierIcon aria-hidden="true" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={dark ? "Включить светлую тему" : "Включить тёмную тему"}
-              onClick={() => setDark(!dark)}
-            >
-              {dark ? <SunIcon aria-hidden="true" /> : <MoonIcon aria-hidden="true" />}
-            </Button>
+        {pageId === "home" ? (
+          <div className="mx-auto flex h-14 w-full max-w-[1600px] items-center gap-3 px-4 sm:gap-5 sm:px-6 lg:px-8">
             <a
-              href="https://github.com/ilya-lavrov68/Trikern-Components-Library"
-              target="_blank"
-              rel="noreferrer"
-              className="hidden lg:inline-flex"
+              href="#/home"
+              onClick={(event) => {
+                event.preventDefault()
+                openPage("home")
+              }}
+              className="flex shrink-0 items-center gap-2 rounded-[var(--radius-control)] outline-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)"
             >
-              <Button variant="outline" size="sm">GitHub</Button>
+              <BrandMark size={26} />
+              <span className="font-heading text-small font-bold tracking-tight">Trikern UI</span>
             </a>
+
+            <nav aria-label="Главная навигация" className="hidden min-w-0 flex-1 items-center gap-0 lg:flex">
+              {DESKTOP_LINKS.map((item) => (
+                <a
+                  key={item.id}
+                  href={`#/${item.id}`}
+                  onClick={(event) => {
+                    event.preventDefault()
+                    openPage(item.id)
+                  }}
+                  aria-current={pageId === item.id ? "page" : undefined}
+                  className={cn(
+                    "whitespace-nowrap rounded-[var(--radius-pill)] px-2.5 py-2 text-micro font-medium outline-none transition-colors focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
+                    pageId === item.id
+                      ? "text-brand-700 dark:text-brand-300"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+
+            <div className="ml-auto flex min-w-0 items-center gap-1 sm:gap-1.5">
+              <button
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                className="hidden h-9 w-full max-w-[18rem] items-center gap-2.5 rounded-[var(--radius-pill)] border border-input bg-background/70 px-3 text-left text-small text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color) xl:flex"
+                aria-label="Поиск по компонентам и разделам"
+              >
+                <MagnifierIcon aria-hidden="true" className="size-4 shrink-0" />
+                <span className="min-w-0 flex-1 truncate">Поиск по библиотеке</span>
+                <kbd className="shrink-0 rounded-[var(--radius-pill)] border border-border px-2 py-0.5 font-mono text-nano text-muted-foreground">
+                  Ctrl K
+                </kbd>
+              </button>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="xl:hidden"
+                aria-label="Открыть поиск"
+                onClick={() => setSearchOpen(true)}
+              >
+                <MagnifierIcon aria-hidden="true" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={dark ? "Включить светлую тему" : "Включить тёмную тему"}
+                onClick={() => setDark(!dark)}
+              >
+                {dark ? <SunIcon aria-hidden="true" /> : <MoonIcon aria-hidden="true" />}
+              </Button>
+              <a
+                href="https://github.com/ilya-lavrov68/Trikern-Components-Library"
+                target="_blank"
+                rel="noreferrer"
+                className="hidden sm:inline-flex"
+              >
+                <Button variant="ghost" size="sm">GitHub</Button>
+              </a>
+              <Button size="sm" className="hidden sm:inline-flex" onClick={() => openPage("buttons")}>
+                Начать
+              </Button>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="mx-auto flex h-14 w-full max-w-[1440px] items-center gap-3 px-4 sm:px-6 lg:px-8">
+            <a
+              href="#/home"
+              onClick={(event) => {
+                event.preventDefault()
+                openPage("home")
+              }}
+              className="flex min-w-0 shrink-0 items-center gap-2.5 rounded-[var(--radius-control)] outline-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)"
+            >
+              <BrandMark size={30} />
+              <span className="font-heading text-h3 font-bold tracking-tight">Trikern UI</span>
+            </a>
+            <Badge variant="outline" className="hidden font-mono text-nano xl:inline-flex">v0.1.0</Badge>
+            <span className="hidden border-l border-border pl-3 text-small text-muted-foreground lg:inline">
+              {NAV_BY_ID[pageId].title}
+            </span>
+
+            <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-2">
+              <button
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                className="hidden h-9 w-full max-w-sm items-center gap-2.5 rounded-[var(--radius-control)] border border-input bg-background/70 px-3 text-left text-small text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color) md:flex"
+                aria-label="Поиск по компонентам и разделам"
+              >
+                <MagnifierIcon aria-hidden="true" className="size-4 shrink-0" />
+                <span className="min-w-0 flex-1 truncate">Поиск компонентов и разделов</span>
+                <kbd className="shrink-0 rounded-[var(--radius-micro)] border border-border bg-muted px-1.5 py-0.5 font-mono text-nano text-muted-foreground">
+                  Ctrl K
+                </kbd>
+              </button>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="md:hidden"
+                aria-label="Открыть поиск"
+                onClick={() => setSearchOpen(true)}
+              >
+                <MagnifierIcon aria-hidden="true" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={dark ? "Включить светлую тему" : "Включить тёмную тему"}
+                onClick={() => setDark(!dark)}
+              >
+                {dark ? <SunIcon aria-hidden="true" /> : <MoonIcon aria-hidden="true" />}
+              </Button>
+              <a
+                href="https://github.com/ilya-lavrov68/Trikern-Components-Library"
+                target="_blank"
+                rel="noreferrer"
+                className="hidden lg:inline-flex"
+              >
+                <Button variant="outline" size="sm">GitHub</Button>
+              </a>
+            </div>
+          </div>
+        )}
       </header>
 
-      <div className="mx-auto flex w-full max-w-[1440px] gap-8 px-4 sm:px-6 lg:px-8">
-        <aside className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-56 shrink-0 flex-col border-r border-border/70 py-6 pr-4 lg:flex">
-          <nav aria-label="Разделы документации" className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain pr-1">
-            {NAV_SECTIONS.map((section) => (
-              <div key={section.title}>
-                <p className="px-2 text-nano font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-                  {section.title}
-                </p>
-                <div className="mt-2 grid gap-0.5">
-                  {section.items.map((id) => {
-                    const item = NAV_BY_ID[id]
-                    return (
-                      <a
-                        key={item.id}
-                        href={`#/${item.id}`}
-                        onClick={(event) => {
-                          event.preventDefault()
-                          openPage(item.id)
-                        }}
-                        aria-current={pageId === item.id ? "page" : undefined}
-                        className={cn(
-                          "flex min-w-0 items-center gap-2.5 rounded-[var(--radius-control)] px-2.5 py-2 text-small outline-none transition-colors focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
-                          pageId === item.id
-                            ? "bg-accent font-medium text-accent-foreground"
-                            : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                        )}
-                      >
-                        <PageIcon pageId={item.id} className="size-4 shrink-0" />
-                        <span className="min-w-0 flex-1 truncate">{item.title}</span>
-                        {pageId === item.id && <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-primary" />}
-                      </a>
-                    )
-                  })}
+      <div className={cn(
+        "mx-auto flex w-full px-4 sm:px-6 lg:px-8",
+        pageId === "home" ? "max-w-[1600px]" : "max-w-[1440px] gap-8",
+      )}>
+        {pageId !== "home" && (
+          <aside className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-56 shrink-0 flex-col border-r border-border/70 py-6 pr-4 lg:flex">
+            <nav aria-label="Разделы документации" className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain pr-1">
+              {NAV_SECTIONS.map((section) => (
+                <div key={section.title}>
+                  <p className="px-2 text-nano font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                    {section.title}
+                  </p>
+                  <div className="mt-2 grid gap-0.5">
+                    {section.items.map((id) => {
+                      const item = NAV_BY_ID[id]
+                      return (
+                        <a
+                          key={item.id}
+                          href={`#/${item.id}`}
+                          onClick={(event) => {
+                            event.preventDefault()
+                            openPage(item.id)
+                          }}
+                          aria-current={pageId === item.id ? "page" : undefined}
+                          className={cn(
+                            "flex min-w-0 items-center gap-2.5 rounded-[var(--radius-control)] px-2.5 py-2 text-small outline-none transition-colors focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
+                            pageId === item.id
+                              ? "bg-accent font-medium text-accent-foreground"
+                              : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                          )}
+                        >
+                          <PageIcon
+                            pageId={item.id}
+                            className={cn("size-4 shrink-0", pageId === item.id && "text-brand-700 dark:text-brand-300")}
+                          />
+                          <span className="min-w-0 flex-1 truncate">{item.title}</span>
+                        </a>
+                      )
+                    })}
+                  </div>
                 </div>
-              </div>
-            ))}
-          </nav>
+              ))}
+            </nav>
 
-          <div className="mt-5 border-t border-border pt-4">
-            <p className="text-nano leading-relaxed text-muted-foreground">
-              Живая витрина компонентов <code className="font-mono">@trikern/ui</code>.
-            </p>
-            <a
-              href="https://github.com/ilya-lavrov68/Trikern-Components-Library"
-              target="_blank"
-              rel="noreferrer"
-              className="mt-2 inline-flex text-nano font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
-            >
-              Исходный код
-            </a>
-          </div>
-        </aside>
+            <div className="mt-5 border-t border-border pt-4">
+              <p className="text-nano leading-relaxed text-muted-foreground">
+                Живая витрина компонентов <code className="font-mono">@trikern/ui</code>.
+              </p>
+              <a
+                href="https://github.com/ilya-lavrov68/Trikern-Components-Library"
+                target="_blank"
+                rel="noreferrer"
+                className="mt-2 inline-flex text-nano font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+              >
+                Исходный код
+              </a>
+            </div>
+          </aside>
+        )}
 
-        <main className="min-w-0 flex-1 py-8 pb-32 sm:py-10 sm:pb-32 lg:pb-10">
-          <div className="mx-auto min-w-0 w-full max-w-5xl">
+        <main className={cn("min-w-0 flex-1 pb-32 lg:pb-10", pageId === "home" ? "pt-0" : "py-8 sm:py-10")}>
+          <div className={cn("mx-auto min-w-0 w-full", pageId === "home" ? "max-w-none" : "max-w-5xl")}>
             <div key={pageId} className="min-w-0 max-w-full animate-[var(--animate-page-in)] motion-reduce:animate-none">
               <Page />
             </div>
@@ -258,9 +354,9 @@ export default function App() {
 
       <nav
         aria-label="Основная мобильная навигация"
-        className="mobile-bottom-nav surface-glass-bar fixed inset-x-0 bottom-0 z-50 border-t border-border/80 lg:hidden"
+        className="mobile-bottom-nav surface-glass fixed left-1/2 z-50 -translate-x-1/2 rounded-[var(--radius-pill)] p-1.5 lg:hidden"
       >
-        <div className="mx-auto grid h-14 max-w-xl grid-cols-5 gap-1 px-2">
+        <div className="grid h-12 w-full grid-cols-5 gap-1">
           {MOBILE_TABS.map((tab) => {
             const isAll = tab.id === "all"
             const isActive = isAll
@@ -275,8 +371,10 @@ export default function App() {
                 aria-expanded={isAll ? sectionsOpen : undefined}
                 aria-haspopup={isAll ? "dialog" : undefined}
                 className={cn(
-                  "flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-[var(--radius-control)] px-1 py-1 text-nano outline-none transition-colors focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
-                  isActive ? "font-semibold text-primary" : "text-muted-foreground hover:text-foreground",
+                  "flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-[var(--radius-pill)] px-1 text-nano outline-none transition-colors focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
+                  isActive
+                    ? "bg-accent font-semibold text-brand-700 dark:text-brand-300"
+                    : "text-muted-foreground hover:bg-muted/70 hover:text-foreground",
                 )}
               >
                 {isAll ? <MenuDotsIcon aria-hidden="true" className="size-5" /> : <PageIcon pageId={tab.id} className="size-5" />}

@@ -1,179 +1,315 @@
-import { AltArrowRightIcon } from "@solar-icons/react/linear"
-import { Badge, BrandMark, Button } from "@trikern/ui"
+import { Area, AreaChart, CartesianGrid, XAxis } from "recharts"
+import { AltArrowRightIcon, CheckCircleIcon, LinkIcon } from "@solar-icons/react/linear"
 
-import { ALL_COMPONENTS, NAV, NAV_SECTIONS, type PageId } from "../lib/nav"
-import { PageIcon } from "../lib/nav-icons"
-import { navigate } from "../lib/ui"
+import {
+  Avatar,
+  AvatarFallback,
+  Badge,
+  BrandMark,
+  BrandShader,
+  Button,
+  ButtonGroup,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  ChartContainer,
+  CodeBlock,
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  Field,
+  Input,
+  Progress,
+  Separator,
+  Switch,
+  Toggle,
+  type ChartConfig,
+} from "@trikern/ui"
 
-const NAV_BY_ID = Object.fromEntries(NAV.map((item) => [item.id, item])) as Record<PageId, (typeof NAV)[number]>
+import { ResizableCodePreview, navigate } from "../lib/ui"
 
-const STATS = [
-  { value: String(ALL_COMPONENTS.length), label: "компонентов" },
-  { value: "326", label: "экспортов" },
-  { value: "83", label: "теста" },
+const ACTIVITY = [
+  { month: "Дек", changes: 18 },
+  { month: "Янв", changes: 31 },
+  { month: "Фев", changes: 24 },
+  { month: "Мар", changes: 38 },
+  { month: "Апр", changes: 27 },
+  { month: "Май", changes: 42 },
 ]
+
+const ACTIVITY_CONFIG = {
+  changes: { label: "Изменения", color: "var(--muted-foreground)" },
+} satisfies ChartConfig
+
+const GRADIENT_CODE = `import { BrandShader, BrandMark } from "@trikern/ui"
+
+<div className="relative overflow-hidden">
+  <BrandShader />
+  <BrandMark variant="white" size={32} />
+</div>`
+
+const INSTALL_CODE = `npm pack -w @trikern/ui
+npm i /path/to/trikern-ui-0.1.0.tgz
+
+import "@trikern/ui/styles.css"
+import { Button, Card } from "@trikern/ui"`
 
 export default function Home() {
   return (
-    <div className="grid min-w-0 gap-10 sm:gap-12">
-      <section className="min-w-0 overflow-hidden rounded-[var(--radius-panel)] border border-border bg-card">
-        <div className="h-1 w-full bg-primary" />
-        <div className="grid min-w-0 gap-8 p-5 sm:p-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(17rem,0.85fr)] lg:items-center lg:gap-10 lg:p-10">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <BrandMark size={34} />
-              <span className="font-mono text-micro font-medium text-muted-foreground">
-                Design system
-              </span>
-              <Badge variant="outline" className="font-mono text-nano">v0.1.0</Badge>
-            </div>
-            <h1 className="mt-5 max-w-2xl font-heading text-h1 font-extrabold tracking-tight sm:text-display lg:text-[2.75rem] lg:leading-[1.08]">
-              Компоненты для цельных интерфейсов
-            </h1>
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lead">
-              Изучайте живые примеры Trikern UI: состояния, поведение, токены и код — в одном месте.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-2.5">
-              <Button onClick={() => navigate("buttons")} rightIcon={<AltArrowRightIcon aria-hidden="true" />}>
-                Смотреть компоненты
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => document.getElementById("installation")?.scrollIntoView({ behavior: "smooth", block: "start" })}
-              >
-                Установка
-              </Button>
-            </div>
+    <div className="home-page grid min-w-0 gap-10 sm:gap-12 lg:gap-14">
+      <section className="home-hero mx-auto flex w-full max-w-5xl flex-col items-center text-center">
+        <Badge variant="outline" className="rounded-full px-3 py-1 text-micro font-medium">
+          React components for product interfaces
+        </Badge>
+        {/* avoid-ai-design-ignore: L1 — the supplied reference explicitly uses this centered hero */}
+        <h1 className="mt-6 max-w-5xl font-heading text-h1 font-bold tracking-tight sm:text-display">
+          Фундамент для вашей дизайн-системы
+        </h1>
+        <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lead">
+          Доступные компоненты с рабочими состояниями, токенами и кодом. Соберите интерфейс Trikern под свой продукт — без повторной сборки базовых паттернов.
+        </p>
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+          <Button rightIcon={<AltArrowRightIcon aria-hidden="true" />} onClick={() => navigate("buttons")}>
+            Смотреть компоненты
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => document.getElementById("installation")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+          >
+            Установка
+          </Button>
+        </div>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-micro text-muted-foreground">
+          <span>73 компонента</span>
+          <Separator orientation="vertical" className="h-4" />
+          <span>React 18 / 19</span>
+          <Separator orientation="vertical" className="h-4" />
+          <span>Tailwind v4</span>
+        </div>
+      </section>
 
-            <dl className="mt-8 grid grid-cols-3 gap-3 border-t border-border pt-5 sm:gap-5">
-              {STATS.map((stat) => (
-                <div key={stat.label} className="min-w-0">
-                  <dt className="font-heading text-h2 font-bold tracking-tight tabular-nums">{stat.value}</dt>
-                  <dd className="mt-0.5 text-nano text-muted-foreground sm:text-micro">{stat.label}</dd>
+      <section aria-label="Примеры компонентов Trikern UI" className="home-mosaic grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-5">
+        <Card padding="compact" className="home-mosaic-card home-card--controls rounded-[var(--radius-panel)] gap-4 xl:row-span-2">
+          <CardHeader className="gap-1">
+            <CardTitle className="text-small">Интерфейсные элементы</CardTitle>
+            <p className="text-micro text-muted-foreground">Собраны из компонентов библиотеки</p>
+          </CardHeader>
+          <CardContent className="grid gap-4">
+            <ButtonGroup className="max-w-full">
+              <Button size="sm" className="min-w-0">Button</Button>
+              <Button size="sm" variant="secondary" className="min-w-0">Secondary</Button>
+              <Button size="sm" variant="outline" className="min-w-0">Outline</Button>
+            </ButtonGroup>
+            <Field label="Имя">
+              <Input variant="filled" inputSize="sm" placeholder="Название проекта" />
+            </Field>
+            <Field label="Сообщение">
+              <Input variant="filled" inputSize="sm" placeholder="Напишите заметку" />
+            </Field>
+            <Separator />
+            <div className="flex items-center justify-between gap-3">
+              <Badge variant="outline">Badge</Badge>
+              <div className="flex items-center gap-3">
+                <Toggle aria-label="Переключить режим" className="size-8 rounded-full px-0 text-micro font-bold">B</Toggle>
+                <Switch defaultChecked aria-label="Включить уведомления" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card padding="compact" className="home-mosaic-card home-card--chart rounded-[var(--radius-panel)] gap-4 xl:row-span-2">
+          <CardHeader className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <CardTitle className="text-small">История изменений</CardTitle>
+              <p className="mt-1 text-micro text-muted-foreground">Активность за последние 6 месяцев</p>
+            </div>
+            <Badge variant="secondary">2026</Badge>
+          </CardHeader>
+          <CardContent className="grid min-h-0 min-w-0 flex-1 content-between gap-4 grid-cols-[minmax(0,1fr)]">
+            <div className="min-w-0 overflow-hidden">
+              <ChartContainer config={ACTIVITY_CONFIG} className="h-44 min-w-0 w-full">
+                <AreaChart data={ACTIVITY} margin={{ left: 0, right: 4, top: 8, bottom: 0 }}>
+                  <CartesianGrid vertical={false} />
+                  <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
+                  <Area
+                    dataKey="changes"
+                    type="monotone"
+                    stroke="var(--color-changes)"
+                    strokeWidth={2}
+                    fill="var(--color-changes)"
+                    fillOpacity={0.12}
+                  />
+                </AreaChart>
+              </ChartContainer>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="rounded-[var(--radius-item)] bg-muted/70 p-3">
+                <p className="text-nano text-muted-foreground">За месяц</p>
+                <p className="mt-1 text-small font-semibold tabular-nums">42 изменения</p>
+              </div>
+              <div className="rounded-[var(--radius-item)] bg-muted/70 p-3">
+                <p className="text-nano text-muted-foreground">Компонентов</p>
+                <p className="mt-1 text-small font-semibold tabular-nums">73 в пакете</p>
+              </div>
+            </div>
+            <Button variant="outline" size="sm" fullWidth onClick={() => navigate("showcase")}>
+              Открыть витрину
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card padding="compact" className="home-mosaic-card home-card--form rounded-[var(--radius-panel)] gap-4 xl:row-span-2">
+          <CardHeader className="gap-1">
+            <CardTitle className="text-small">Новая цель</CardTitle>
+            <p className="text-micro text-muted-foreground">Форма на тех же полях и кнопках</p>
+          </CardHeader>
+          <CardContent className="grid content-start gap-4">
+            <Field label="Название цели">
+              <Input variant="filled" placeholder="Например, новый запуск" />
+            </Field>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Field label="Сумма">
+                <Input variant="filled" inputSize="sm" type="number" defaultValue="15000" />
+              </Field>
+              <Field label="Дата">
+                <Input variant="filled" inputSize="sm" type="date" defaultValue="2026-12-20" />
+              </Field>
+            </div>
+            <div className="mt-1 grid gap-2">
+              <Button fullWidth>Создать цель</Button>
+              <Button variant="outline" fullWidth>Отмена</Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card variant="media" className="home-mosaic-card home-card--shader rounded-[var(--radius-panel)] md:col-span-2 xl:col-span-2 xl:row-span-2">
+          <div className="flex items-center justify-between gap-3 px-5 py-4">
+            <div className="min-w-0">
+              <CardTitle className="text-small">Фирменный фон</CardTitle>
+              <p className="mt-1 text-micro text-muted-foreground">Перетащите разделитель между превью и кодом</p>
+            </div>
+            <Badge variant="outline" className="shrink-0">BrandShader</Badge>
+          </div>
+          <div className="min-w-0 px-3 pb-3 sm:px-4 sm:pb-4">
+            <ResizableCodePreview
+              className="h-[22rem]"
+              filename="BrandShader.tsx"
+              code={GRADIENT_CODE}
+              preview={(
+                <div className="relative flex h-full min-h-40 flex-col justify-between overflow-hidden rounded-[var(--radius-item)] bg-black p-5">
+                  <BrandShader className="z-0" />
+                  <div className="relative z-10 flex items-center justify-between gap-3">
+                    <BrandMark variant="white" size={30} />
+                    <Badge variant="on-strong">Hazeglow</Badge>
+                  </div>
+                  <div className="relative z-10">
+                    <h3 className="font-heading text-h3 font-bold text-white">Форма и цвет</h3>
+                    <p className="mt-1 max-w-xs text-micro text-white/80">
+                      Настоящий брендовый шейдер, а не статичная картинка.
+                    </p>
+                  </div>
                 </div>
-              ))}
-            </dl>
+              )}
+            />
           </div>
-
-          <div className="min-w-0 rounded-[var(--radius-item)] border border-border bg-background p-4 sm:p-5">
-            <div className="flex min-w-0 items-center gap-3 border-b border-border pb-4">
-              <span className="grid size-9 shrink-0 place-items-center rounded-[var(--radius-control)] bg-primary/10 text-primary">
-                <PageIcon pageId="buttons" className="size-4" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-small font-semibold">Button</p>
-                <p className="truncate text-nano text-muted-foreground">Action / default</p>
-              </div>
-              <span className="shrink-0 font-mono text-nano text-muted-foreground">UI</span>
-            </div>
-
-            <div className="grid gap-4 py-4">
-              <div className="flex flex-wrap gap-2">
-                <Button size="sm" onClick={() => navigate("buttons")}>Продолжить</Button>
-                <Button size="sm" variant="outline" onClick={() => navigate("buttons")}>Отмена</Button>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <Badge variant="success">Готово</Badge>
-                <Badge variant="outline">Accessible</Badge>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 font-mono text-nano text-muted-foreground">
-              <span>tokens / states / tests</span>
-              <span className="inline-flex items-center gap-1.5">
-                <span aria-hidden="true" className="size-1.5 rounded-full bg-success" />
-                Live preview
-              </span>
-            </div>
-          </div>
-        </div>
+        </Card>
       </section>
 
-      <section className="grid min-w-0 gap-5" aria-labelledby="catalog-heading">
-        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-4">
-          <div>
-            <p className="text-nano font-semibold text-muted-foreground">Каталог компонентов</p>
-            <h2 id="catalog-heading" className="mt-1 font-heading text-h2 font-semibold tracking-tight">
-              Все разделы
-            </h2>
-          </div>
-          <p className="text-micro text-muted-foreground">
-            {NAV.length - 1} страниц — {ALL_COMPONENTS.length} компонентов
-          </p>
-        </div>
-
-        <div className="grid min-w-0 gap-x-10 gap-y-8 md:grid-cols-2">
-          {NAV_SECTIONS.filter((section) => section.items.some((id) => id !== "home")).map((section) => (
-            <section key={section.title} className="min-w-0">
-              <h3 className="mb-2 text-small font-semibold">{section.title}</h3>
-              <div className="grid gap-0.5">
-                {section.items.filter((id) => id !== "home").map((id) => {
-                  const item = NAV_BY_ID[id]
-                  return (
-                    <a
-                      key={item.id}
-                      href={`#/${item.id}`}
-                      onClick={(event) => {
-                        event.preventDefault()
-                        navigate(item.id)
-                      }}
-                      className="group flex min-w-0 items-start gap-3 rounded-[var(--radius-control)] px-2 py-2.5 outline-none transition-colors hover:bg-muted/70 focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)"
-                    >
-                      <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-[var(--radius-control)] border border-border bg-card text-muted-foreground transition-colors group-hover:border-primary/30 group-hover:text-primary">
-                        <PageIcon pageId={item.id} className="size-4" />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="flex min-w-0 items-center gap-2">
-                          <span className="min-w-0 flex-1 truncate text-small font-medium text-foreground">{item.title}</span>
-                          <span className="shrink-0 font-mono text-nano text-muted-foreground">{item.components.length}</span>
-                        </span>
-                        <span className="mt-0.5 block text-nano leading-relaxed text-muted-foreground">{item.description}</span>
-                        <span className="mt-1 block truncate font-mono text-nano text-muted-foreground/75" title={item.components.join(", ")}>
-                          {item.components.slice(0, 4).join(", ")}
-                        </span>
-                      </span>
-                      <AltArrowRightIcon aria-hidden="true" className="mt-1 size-4 shrink-0 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
-                    </a>
-                  )
-                })}
+      <section aria-label="Блоки и состояния" className="grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-5">
+        <Card padding="compact" className="rounded-[var(--radius-panel)] gap-4 xl:col-span-2">
+          <CardHeader className="flex items-start justify-between gap-2">
+            <div>
+              <CardTitle className="text-small">Состояние проекта</CardTitle>
+              <p className="mt-1 text-micro text-muted-foreground">Прогресс — часть интерфейса, не украшение</p>
+            </div>
+            <Badge variant="success">В работе</Badge>
+          </CardHeader>
+          <CardContent className="grid gap-5">
+            <div className="flex items-end justify-between gap-3">
+              <span className="font-heading text-h2 font-bold tabular-nums">68%</span>
+              <span className="text-micro text-muted-foreground">Следующий релиз через 4 дня</span>
+            </div>
+            <Progress value={68} aria-label="Готовность проекта" />
+            <div className="flex items-center justify-between gap-3 border-t border-border pt-4">
+              <div className="flex -space-x-2">
+                {(["AL", "MK", "ST"] as const).map((name) => (
+                  <Avatar key={name} size="sm" className="border-2 border-card">
+                    <AvatarFallback name={name} />
+                  </Avatar>
+                ))}
               </div>
-            </section>
-          ))}
-        </div>
+              <Button variant="outline" size="sm" onClick={() => navigate("data")}>
+                Участники
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card padding="compact" className="rounded-[var(--radius-panel)] xl:col-span-1">
+          <CardHeader className="gap-1">
+            <CardTitle className="text-small">Пустое состояние</CardTitle>
+            <p className="text-micro text-muted-foreground">Причина и следующее действие</p>
+          </CardHeader>
+          <CardContent>
+            <div className="rounded-[var(--radius-item)] border border-border">
+              <Empty className="gap-3 px-3 py-5">
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <LinkIcon aria-hidden="true" />
+                  </EmptyMedia>
+                  <EmptyTitle className="text-small">Нет связей</EmptyTitle>
+                  <EmptyDescription className="text-micro">Добавьте первый проект.</EmptyDescription>
+                </EmptyHeader>
+                <EmptyContent>
+                  <Button size="sm" variant="outline">Добавить</Button>
+                </EmptyContent>
+              </Empty>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card padding="compact" className="rounded-[var(--radius-panel)] xl:col-span-2">
+          <CardHeader className="flex items-start justify-between gap-2">
+            <div>
+              <CardTitle className="text-small">Настройки и завершение</CardTitle>
+              <p className="mt-1 text-micro text-muted-foreground">Выбор, статус и действие в одной панели</p>
+            </div>
+            <CheckCircleIcon className="size-5 text-muted-foreground" aria-hidden="true" />
+          </CardHeader>
+          <CardContent className="grid gap-4">
+            <div className="flex items-center justify-between gap-3 rounded-[var(--radius-item)] bg-muted/60 p-3">
+              <div>
+                <p className="text-small font-medium">Еженедельный отчёт</p>
+                <p className="text-micro text-muted-foreground">Каждый понедельник</p>
+              </div>
+              <Switch defaultChecked aria-label="Включить еженедельный отчёт" />
+            </div>
+            <div className="flex items-center gap-3">
+              <Button className="flex-1">Сохранить настройки</Button>
+              <Button variant="ghost" size="icon" aria-label="Открыть компоненты" onClick={() => navigate("buttons")}>
+                <AltArrowRightIcon aria-hidden="true" />
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       </section>
 
-      <section id="installation" className="grid min-w-0 scroll-mt-20 gap-5 border-t border-border pt-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-10">
+      <section id="installation" className="grid min-w-0 scroll-mt-20 gap-6 border-t border-border pt-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-10">
         <div className="min-w-0">
-          <p className="text-nano font-semibold text-muted-foreground">Начало работы</p>
+          <p className="text-micro font-medium text-muted-foreground">Начало работы</p>
           <h2 className="mt-1 font-heading text-h2 font-semibold tracking-tight">Установка</h2>
           <p className="mt-2 max-w-md text-base leading-relaxed text-muted-foreground">
-            Пакет пока не опубликован в npm: соберите tarball из репозитория и подключите его к приложению.
+            Пакет пока не опубликован в npm. Соберите архив из репозитория и подключите его к приложению.
           </p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Badge variant="outline">React 18 / 19</Badge>
-            <Badge variant="outline">Tailwind v4</Badge>
-            <Badge variant="outline">MIT</Badge>
-          </div>
+          <Button className="mt-5" variant="outline" onClick={() => navigate("tokens")}>
+            Сначала изучить токены
+          </Button>
         </div>
-
-        <div className="min-w-0 overflow-hidden rounded-[var(--radius-item)] border border-border bg-muted/40">
-          <div className="flex min-w-0 items-center justify-between gap-3 border-b border-border px-4 py-3">
-            <span className="font-mono text-nano text-muted-foreground">terminal</span>
-            <span className="truncate font-mono text-nano text-muted-foreground">@trikern/ui</span>
-          </div>
-          <pre className="min-w-0 max-w-full overflow-x-auto px-4 py-4 font-mono text-micro leading-relaxed text-muted-foreground"><code>{`# в корне репозитория библиотеки
-npm pack -w @trikern/ui
-
-# в приложении
-npm i /path/to/trikern-ui-0.1.0.tgz
-
-# styles.css
-@import "tailwindcss";
-@import "@trikern/ui/styles.css";
-
-# в коде
-import { Button, Card } from "@trikern/ui";`}</code></pre>
-        </div>
+        <CodeBlock code={INSTALL_CODE} language="bash" filename="installation" className="min-w-0" />
       </section>
     </div>
   )

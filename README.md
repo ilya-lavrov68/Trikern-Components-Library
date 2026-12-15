@@ -5,8 +5,8 @@
 
 **Дизайн-система на React + Tailwind. Написана руками, под один бренд.**
 
-[![Компоненты](https://img.shields.io/badge/компонентов-71-1957FB?style=flat-square)](packages/ui)
-[![Тесты](https://img.shields.io/badge/тесты-83%2F83-4ADE80?style=flat-square)](packages/ui/tests/run.js)
+[![Компоненты](https://img.shields.io/badge/компонентов-73-1957FB?style=flat-square)](packages/ui)
+[![Тесты](https://img.shields.io/badge/тесты-91%2F91-4ADE80?style=flat-square)](packages/ui/tests/run.js)
 [![Лицензия](https://img.shields.io/badge/лицензия-MIT-8EADFF?style=flat-square)](LICENSE)
 
 [**Витрина компонентов**](https://ilya-lavrov68.github.io/Trikern-Components-Library/),
@@ -232,7 +232,7 @@ CSS-переменные. Тёмная тема включается класс�
 
 ```bash
 npm run build        # packages/ui: tsc (esm) + dist/styles.css
-npm test             # 83 инварианта исходников
+npm test             # 91 инвариант исходников
 npm run scan         # сканер признаков ИИ (avoid-ai-design, вендорен)
 npm run demo         # витрина на :5173 — требует npm run build до запуска
 npm run typecheck    # ui + ui-demo
@@ -278,7 +278,7 @@ packages/
 │  ├─ src/components/ui/        73 компонента, исходник правится руками
 │  ├─ src/styles.css            токены: цвет, радиусы, движение, прокрутка
 │  ├─ brand/trikern.json        справка по бренду (не конфиг генератора)
-│  ├─ tests/run.js              86 тестов инвариантов
+│  ├─ tests/run.js              91 тест инвариантов
 │  └─ dist/                     сборка, НЕ коммитится (npm run build)
 ├─ ui-demo/                     витрина → GitHub Pages
 DESIGN.md                       контракт токенов для агентов (lint: @google/design.md)

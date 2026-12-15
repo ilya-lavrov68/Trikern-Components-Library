@@ -10,11 +10,9 @@ import { cn } from "../../lib/utils"
  *   <Marker variant="success">Проверено</Marker>
  *   <Marker variant="warning" icon={<Clock />}>В обработке</Marker>
  *
- * Отличие от Badge: Badge — для счётчиков и категорий (цветной фон,
- * заметный), Marker — служебная метка в строке текста (точка + подпись,
- * тише). Не ставьте больше двух Marker в одной строке — смысл теряется.
- *
- * Цвет не единственный сигнал: текст внутри должен называть статус.
+ * Отличие от Badge: Badge — для счётчиков и категорий с подложкой;
+ * Marker — компактная текстовая метка без декоративной точки. Иконка
+ * необязательна, а сам текст всегда называет статус.
  */
 const markerVariants = cva("inline-flex items-center gap-1.5 text-micro font-medium", {
   variants: {
@@ -29,19 +27,6 @@ const markerVariants = cva("inline-flex items-center gap-1.5 text-micro font-med
   defaultVariants: { variant: "default" },
 })
 
-const dotVariants = cva("size-1.5 rounded-full", {
-  variants: {
-    variant: {
-      default: "bg-muted-foreground",
-      success: "bg-success",
-      warning: "bg-warning",
-      danger: "bg-destructive",
-      info: "bg-info",
-    },
-  },
-  defaultVariants: { variant: "default" },
-})
-
 function Marker({
   className,
   variant,
@@ -51,7 +36,7 @@ function Marker({
 }: React.ComponentProps<"span"> & VariantProps<typeof markerVariants> & { icon?: React.ReactNode }) {
   return (
     <span data-slot="marker" data-variant={variant} className={cn(markerVariants({ variant }), className)} {...props}>
-      {icon ?? <span className={cn(dotVariants({ variant }))} aria-hidden />}
+      {icon && <span className="inline-flex shrink-0 [&_svg]:size-3.5">{icon}</span>}
       {children}
     </span>
   )

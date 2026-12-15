@@ -1,6 +1,6 @@
 import * as React from "react"
 
-import { cn } from "@trikern/ui"
+import { CodeBlock, ResizableHandle, ResizablePanel, ResizablePanelGroup, cn } from "@trikern/ui"
 
 /** Хук: текущая страница из hash. Работает на GitHub Pages без сервера. */
 export function useHashRoute(): string {
@@ -42,8 +42,9 @@ export function PageHeader({
 }
 
 /**
- * Карточка-пример: подпись + живой компонент + (опционально) код.
- * Единый вид для всех страниц — так витрина читается как каталог.
+ * Единый пример для витрины: заголовок, рабочий компонент и (по желанию) код.
+ * Все зоны остаются на одной поверхности; отступы принадлежат оболочке,
+ * поэтому Typography и другие примитивы можно использовать без скрытого padding.
  */
 export function Demo({
   title,
@@ -65,22 +66,67 @@ export function Demo({
         className,
       )}
     >
-      {/* Шапка: имя компонента моноширинным — так оно читается как код,
-          а подпись рядом поясняет, что именно демонстрируется. */}
-      <div className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-1 px-4 pb-4 pt-5 sm:px-6">
-        <h2 className="max-w-full break-words font-mono text-small font-semibold text-foreground">{title}</h2>
+      <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-5 pb-4 pt-5 sm:px-6">
+        <h2 className="max-w-full break-words font-ui text-small font-semibold text-foreground">{title}</h2>
         {note && <span className="min-w-0 text-micro text-muted-foreground">{note}</span>}
       </div>
-      {/* Поле примеров может содержать широкие таблицы или строки: на телефоне
-          они прокручиваются внутри карточки, а не расширяют всю страницу. */}
-      <div className="min-w-0 max-w-full flex-1 overflow-x-auto border-y border-border/70 bg-[color-mix(in_oklab,var(--muted)_45%,var(--card))] px-4 py-6 sm:px-6 sm:py-8">
+      <div className="min-w-0 max-w-full flex-1 overflow-x-auto px-5 py-6 sm:px-6 sm:py-8">
         {children}
       </div>
       {code && (
-        <pre className="min-w-0 max-w-full overflow-x-auto bg-muted/90 px-4 py-4 font-mono text-micro leading-relaxed text-muted-foreground sm:px-6">
+        <pre className="min-w-0 max-w-full overflow-x-auto border-t border-border px-5 py-4 font-mono text-micro leading-relaxed text-muted-foreground sm:px-6">
           <code>{code}</code>
         </pre>
       )}
     </section>
+  )
+}
+
+/**
+ * Live preview and source in one resizable workspace. Desktop uses a vertical
+ * split; narrow screens stack the same panels so the code remains readable.
+ */
+export function ResizableCodePreview({
+  preview,
+  code,
+  filename = "example.tsx",
+  language = "tsx",
+  className,
+}: {
+  preview: React.ReactNode
+  code: string
+  filename?: string
+  language?: string
+  className?: string
+}) {
+  const [stacked, setStacked] = React.useState(() =>
+    typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches,
+  )
+
+  React.useEffect(() => {
+    const query = window.matchMedia("(max-width: 767px)")
+    const update = () => setStacked(query.matches)
+    update()
+    query.addEventListener("change", update)
+    return () => query.removeEventListener("change", update)
+  }, [])
+
+  return (
+    <div className={cn("min-w-0 overflow-hidden rounded-[var(--radius-panel)] border border-border bg-card", className)}>
+      <ResizablePanelGroup direction={stacked ? "vertical" : "horizontal"} className="h-full min-h-0 w-full">
+        <ResizablePanel defaultSize={58} minSize={34} className="min-w-0">
+          <div className="h-full min-h-0 overflow-auto p-3 sm:p-4">{preview}</div>
+        </ResizablePanel>
+        <ResizableHandle withHandle />
+        <ResizablePanel defaultSize={42} minSize={24} className="min-w-0">
+          <CodeBlock
+            code={code}
+            filename={filename}
+            language={language}
+            className="flex h-full min-h-0 flex-col rounded-none border-0 bg-transparent [&>pre]:min-h-0 [&>pre]:flex-1 [&>pre]:overflow-auto [&>pre]:whitespace-pre-wrap"
+          />
+        </ResizablePanel>
+      </ResizablePanelGroup>
+    </div>
   )
 }

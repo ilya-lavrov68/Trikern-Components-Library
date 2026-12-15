@@ -223,8 +223,8 @@ test('текст × поверхность ≥ 4.5 в обеих темах', ()
   // живёт на muted/secondary, а secondary-foreground — на secondary:
   // именно там 0.639 в тёмной теме давало 4.29 на muted (ниже AA).
   // Проверяем матрицу: каждый «текстовый» токен на каждой поверхности.
-  const surfaces = ['background', 'card', 'popover', 'muted', 'secondary']
-  const texts = ['foreground', 'card-foreground', 'popover-foreground', 'muted-foreground', 'secondary-foreground']
+  const surfaces = ['background', 'card', 'popover', 'muted', 'secondary', 'accent']
+  const texts = ['foreground', 'card-foreground', 'popover-foreground', 'muted-foreground', 'secondary-foreground', 'accent-foreground']
   for (const [theme, sel] of [['светлая', ':root {'], ['тёмная', '[data-theme="dark"] {']]) {
     const t = tokensIn(sel)
     for (const tx of texts) {
@@ -925,9 +925,33 @@ test('Card умеет скелетон и не съезжает при наве�
   assert(/CardSkeleton/.test(card), 'нет скелетона')
   assert(!/hover:-translate-y/.test(card), 'карточка поднимается при наведении')
   assert(!/motion-safe:hover:-translate/.test(card), 'карточка поднимается при наведении')
+  assert(/featured: "border-2 border-border bg-card"/.test(card), 'featured добавляет лишнюю цветную рамку/кольцо')
+  assert(!/featured: [^\n]*ring-/.test(card), 'featured рисует декоративное кольцо')
   // interactive обязан быть кнопкой для клавиатуры
   assert(/role=\{?\s*clickable\s*\?\s*"button"/.test(card) || /role=\{clickable/.test(card), 'нет role=button')
   assert(/Enter/.test(card) && /" "/.test(card), 'Enter/Space не обрабатываются')
+})
+
+test('Крестики, копирование и разделители выровнены по своим строкам', () => {
+  const command = fs.readFileSync(path.join(UI, 'command.tsx'), 'utf8')
+  assert(/<DialogContent className="overflow-hidden p-0 \[&_\[data-slot=dialog-close\]\]:top-2 \[&_\[data-slot=dialog-close\]\]:right-2 \[&_\[data-slot=command-input-wrapper\]\]:pr-14">/.test(command), 'крестик CommandDialog не привязан к углу или перекрывает строку поиска')
+
+  // Обычные Dialog и Sheet имеют внутренний padding: их крестик должен
+  // оставаться привязан к верхней строке контента, в отличие от CommandDialog.
+  for (const file of ['dialog.tsx', 'sheet.tsx']) {
+    const source = fs.readFileSync(path.join(UI, file), 'utf8')
+    assert(/absolute top-5 right-5 inline-flex size-8 items-center justify-center/.test(source), `${file}: кнопка закрытия потеряла свою сетку`)
+    assert(/\[&_svg\]:size-4/.test(source), `${file}: иконка закрытия не центрируется в кнопке`)
+  }
+  const toast = fs.readFileSync(path.join(UI, 'toast.tsx'), 'utf8')
+  assert(/absolute top-3 right-3 inline-flex size-6 items-center justify-center/.test(toast), 'крестик Toast не центрирован в hit-area')
+  const breadcrumb = fs.readFileSync(path.join(UI, 'breadcrumb.tsx'), 'utf8')
+  assert(/className=\{cn\("flex items-center \[&>svg\]:size-3\.5"/.test(breadcrumb), 'иконка-разделитель Breadcrumb смещается по baseline текста')
+
+  const codeBlock = fs.readFileSync(path.join(UI, 'code-block.tsx'), 'utf8')
+  assert(/min-h-8 shrink-0 items-center/.test(codeBlock) && /copyButton\("ml-1"\)/.test(codeBlock), 'копирование перекрывает имя/язык в шапке CodeBlock')
+  assert(/size-7 shrink-0 items-center justify-center/.test(codeBlock), 'иконка копирования не выровнена по центру hit-area')
+  assert(/copyButton\("absolute top-2 right-2"\)/.test(codeBlock) && /!hasHeader && "pt-12"/.test(codeBlock), 'в CodeBlock без шапки кнопка перекрывает первые строки кода')
 })
 
 test('Table знает плотность и залипающую шапку', () => {
@@ -1149,38 +1173,106 @@ test('Tooltip: контраст через тему, а не фиксирова�
   assert(/arrow\?:\s*boolean/.test(tt) && /TooltipArrow/.test(tt), 'нет стрелки')
 })
 
-test('AlertDialog: полоса тона и кнопка действия не спорят', () => {
+test('AlertDialog: тон задаёт кнопку, поверхность остаётся нейтральной', () => {
   const ad = fs.readFileSync(path.join(UI, 'alert-dialog.tsx'), 'utf8')
 
-  // Три степени риска. Тон — единственное, что отличает подтверждение
-  // удаления от подтверждения отправки: текст у них часто одинаковый.
+  // Публичные тона сохранены, но ни один из них не рисует декоративную полосу.
   for (const tone of ['info', 'warning', 'destructive']) {
     assert(ad.includes(tone + ':'), `нет тона ${tone}`)
   }
-  // Полоса — псевдоэлемент сверху, а не отдельный div: не ломает дочерние селекторы
-  assert(/before:absolute before:inset-x-0 before:top-0/.test(ad), 'полоса тона не сверху')
+  assert(!/before:absolute|before:bg-(info|warning|destructive)/.test(ad), 'вернулась цветная полоса')
+  assert(/surface-glass p-6 font-ui text-foreground/.test(ad), 'сверху остался лишний отступ под полосу')
 
-  // Красная полоса при синей кнопке «Удалить» — две разные оценки одного риска
+  // Тон идёт в действие: удаление красное, обычное подтверждение — primary.
   assert(/TONE_TO_ACTION/.test(ad), 'кнопка действия не следует тону')
   assert(/destructive: "destructive"/.test(ad), 'у destructive нет красной кнопки')
   assert(/AlertDialogToneContext/.test(ad), 'тон не доходит до кнопки')
-  // Строка TONE_TO_ACTION есть, но кнопка должна ей пользоваться, а не
-  // падать обратно на default — иначе красное подтверждение снова станет синим.
   assert(/TONE_TO_ACTION\[tone/.test(ad), 'кнопка не читает тон из контекста')
 
-  // Заголовок — та же шкала, что у Dialog: две шкалы в одной библиотеке = баг
+  // Заголовок — та же шкала, что у Dialog.
   assert(!/text-lg font-semibold/.test(ad), 'старая шкала заголовка')
   assert(/text-h3/.test(ad), 'заголовок не на text-h3')
 
-  // busy: Esc не закрывает во время операции
+  // busy: Esc не закрывает во время операции.
   assert(/busy\?:\s*boolean/.test(ad), 'нет пропа busy')
   assert(/if \(busy\) event\.preventDefault\(\)/.test(ad), 'Esc закрывает во время операции')
-
-  // Клик мимо у подтверждения не работает по природе Radix — проверяем,
-  // что мы его не включили снова
   assert(!/onPointerDownOutside/.test(ad), 'клик мимо снова закрывает подтверждение')
-
   assert(!/shadow-/.test(ad), 'у подтверждения появилась тень')
+
+  const dialog = fs.readFileSync(path.join(UI, 'dialog.tsx'), 'utf8')
+  assert(/bg-muted text-muted-foreground/.test(dialog), 'иконка Dialog не нейтральная')
+  assert(!/bg-(info|success|warning|destructive)\/15/.test(dialog), 'tone Dialog рисует лишнюю цветную плашку')
+})
+
+test('Статусы не зависят от цветных декоративных точек', () => {
+  const avatar = fs.readFileSync(path.join(UI, 'avatar.tsx'), 'utf8')
+  assert(/bg-muted text-muted-foreground/.test(avatar), 'AvatarFallback не нейтральный')
+  assert(!/FALLBACK_TINTS|bg-(info|success|warning)\/20/.test(avatar), 'AvatarFallback раздаёт случайные цвета')
+
+  const marker = fs.readFileSync(path.join(UI, 'marker.tsx'), 'utf8')
+  assert(/children/.test(marker), 'Marker не показывает текст статуса')
+  assert(!/dotVariants|rounded-full bg-(success|warning|destructive|info)/.test(marker), 'Marker рисует цветную точку')
+
+  const trace = fs.readFileSync(path.join(UI, 'trace.tsx'), 'utf8')
+  assert(/style\.label/.test(trace), 'Trace не показывает текстовое состояние')
+  assert(/style\.color/.test(trace), 'Trace потерял семантическую окраску реального состояния')
+  assert(!/style\.dot|rounded-full bg-(success|destructive)/.test(trace), 'Trace использует цветную точку вместо статуса')
+})
+
+test('Примеры и Typography имеют отступы в оболочке, не в текстовом примитиве', () => {
+  const demo = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'lib', 'ui.tsx'), 'utf8')
+  assert(/px-5 py-6 sm:px-6 sm:py-8/.test(demo), 'у поля примера нет внутренних отступов')
+  assert(/border-t border-border px-5 py-4/.test(demo), 'код в Demo прижат к границе')
+  assert(!/bg-\[color-mix|bg-muted\/90/.test(demo), 'Demo снова собирается из нескольких фоновых слоёв')
+
+  assert(/ResizablePanelGroup/.test(demo) && /ResizableHandle withHandle/.test(demo), 'нет draggable-разделителя preview/code')
+  assert(/<CodeBlock/.test(demo) && /filename=\{filename\}/.test(demo), 'splitter не показывает код с именем файла')
+
+  const typography = fs.readFileSync(path.join(UI, 'typography.tsx'), 'utf8')
+  assert(!/px-5|py-6/.test(typography), 'padding витринной оболочки попал в Typography')
+})
+
+test('Мобильная навигация — плавающая pill, вкладки сохранены', () => {
+  const app = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'App.tsx'), 'utf8')
+  const css = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'styles.css'), 'utf8')
+  const nav = app.slice(app.indexOf('const MOBILE_TABS'), app.indexOf('] as const', app.indexOf('const MOBILE_TABS')))
+  assert(/pageId === "home" \? \(/.test(app) && /aria-label="Главная навигация"/.test(app) && /DESKTOP_LINKS/.test(app), 'нет верхней desktop-навигации на главной')
+  assert(/pageId !== "home" && \([\s\S]*?<aside\b/.test(app), 'боковая навигация документации скрыта или показана на главной')
+  assert((nav.match(/\{ id:/g) || []).length === 5, 'набор мобильных вкладок изменился')
+  for (const label of ['Обзор', 'Кнопки', 'Формы', 'Токены', 'Все']) {
+    assert(nav.includes(`label: "${label}"`), `нет вкладки ${label}`)
+  }
+  assert(/mobile-bottom-nav surface-glass fixed left-1\/2/.test(app), 'панель не плавает по центру')
+  assert(/rounded-\[var\(--radius-pill\)\]/.test(app), 'панель не pill-формы')
+  assert(/bg-accent font-semibold text-brand-700 dark:text-brand-300/.test(app), 'выбранная вкладка не имеет контрастного синего сигнала в обеих темах')
+  assert(/width: min\(28rem/.test(css) && /bottom: calc\(env\(safe-area-inset-bottom/.test(css), 'не учтены ширина и safe area')
+  assert(!/mobile-bottom-nav surface-glass-bar fixed inset-x-0/.test(app), 'панель растянута квадратной полосой на весь экран')
+  assert(/isAll \? setSectionsOpen\(true\)/.test(app), 'вкладка «Все» больше не открывает список разделов')
+})
+
+test('Главная — hero и мозаика собраны из компонентов библиотеки', () => {
+  const home = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'pages', 'Home.tsx'), 'utf8')
+  const css = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'styles.css'), 'utf8')
+  assert(/Фундамент для вашей дизайн-системы/.test(home), 'пропал hero-заголовок')
+  assert(/<Card/.test(home) && /<Button/.test(home) && /ChartContainer/.test(home), 'мозаика не использует @trikern/ui')
+  assert(/BrandShader/.test(home) && /ResizableCodePreview/.test(home), 'градиент не показан в live preview/code панели')
+  const chart = fs.readFileSync(path.join(UI, 'chart.tsx'), 'utf8')
+  assert(/flex min-w-0 aspect-video/.test(chart), 'ChartContainer не сжимается в узкой сетке')
+  assert(/min-w-0 overflow-hidden/.test(home) && /grid-cols-\[minmax\(0,1fr\)\]/.test(home), 'график может вытолкнуть соседнюю карточку')
+  assert(/\.home-mosaic > \[data-slot="card"\]\s*\{\s*min-width:\s*0/.test(css), 'карточки мозаики сохраняют автоматическую min-content ширину')
+  assert(!/h-1 w-full bg-primary/.test(home), 'на hero появилась декоративная цветная полоса')
+  assert(!/Live preview|rounded-full bg-success/.test(home), 'на главной появился фиктивный цветной статус')
+})
+
+test('Страница бренда нейтральна; градиент показан на главной', () => {
+  const brand = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'pages', 'BrandPage.tsx'), 'utf8')
+  const home = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'pages', 'Home.tsx'), 'utf8')
+  assert(/BrandMark/.test(brand), 'страница бренда потеряла логотип')
+  const jsx = brand.replace(/`[\s\S]*?`/g, '``')
+  assert(!/<BrandShader\b|<BrandSection\b/.test(jsx), 'страница бренда начала рендерить градиент')
+  assert(/BrandShader.*BrandSection/s.test(brand), 'описание API BrandShader / BrandSection пропало')
+  assert(/не отображается/.test(brand), 'не указано, почему нет визуального превью градиента')
+  assert(/BrandShader/.test(home) && /ResizableCodePreview/.test(home), 'градиент отсутствует в hero-демо с разделителем')
 })
 
 test('Sheet скругляет только внутреннюю кромку и держит фокус', () => {
@@ -1435,13 +1527,25 @@ test('обычная link-кнопка нейтральна, выбранные 
     ['checkbox.tsx', 'data-[state=checked]:bg-primary'],
     ['switch.tsx', 'data-[state=checked]:bg-primary'],
     ['tabs.tsx', 'data-[state=active]:bg-primary'],
-    ['sidebar.tsx', 'data-[active=true]:text-primary'],
+    ['sidebar.tsx', 'data-[active=true]:text-brand-700 dark:data-[active=true]:text-brand-300'],
     ['calendar.tsx', 'modifiers.selected && "bg-primary'],
+    ['radio-group.tsx', 'data-[state=checked]:border-brand-700'],
+    ['toggle.tsx', 'data-[state=on]:bg-primary/10 data-[state=on]:text-brand-700 dark:data-[state=on]:text-brand-300'],
+    ['table.tsx', 'data-[state=selected]:bg-primary/10'],
+    ['command.tsx', 'data-[selected=true]:bg-primary/10 data-[selected=true]:text-brand-700 dark:data-[selected=true]:text-brand-300'],
+    ['navigation-menu.tsx', 'data-[active=true]:bg-primary/10 data-[active=true]:text-brand-700 dark:data-[active=true]:text-brand-300'],
   ]
   for (const [file, state] of selectedStates) {
     const source = fs.readFileSync(path.join(UI, file), 'utf8')
     assert(source.includes(state), `${file}: синий пропал у выбранного состояния`)
   }
+
+  const light = tokensIn(':root {')
+  const dark = tokensIn('[data-theme="dark"] {')
+  const blend = (overlay, surface, alpha) => overlay.map((channel, i) => channel * alpha + surface[i] * (1 - alpha))
+  assert(contrast(light['brand-700'], blend(light.primary, light.card, 0.1)) >= 4.5, 'light: selected blue text falls below AA')
+  assert(contrast(light['brand-300'], blend(dark.primary, dark.card, 0.1)) >= 4.5, 'dark: selected blue text falls below AA')
+  assert(contrast(light['brand-300'], dark.accent) >= 4.5, 'dark: selected mobile tab text falls below AA')
 })
 
 test('каждый компонент в src экспортируется из index.ts', () => {
@@ -1907,6 +2011,7 @@ test('JS-токены совпадают со styles.css', () => {
   const light = styles.slice(0, styles.indexOf('.dark,'))
   const lightVal = (name) => (light.match(new RegExp(`--${name}:\\s*([^;]+);`)) || [])[1]?.trim()
   assert(val(/secondary:\s*"([^"]+)"/) === lightVal('secondary'), `tokens.color.secondary ≠ --secondary (${lightVal('secondary')})`)
+  assert(val(/accent:\s*"([^"]+)"/) === lightVal('accent'), `tokens.color.accent ≠ --accent (${lightVal('accent')})`)
   for (const n of ['success', 'warning', 'destructive', 'info']) {
     const inTs = val(new RegExp(`${n}:\\s*"(oklch\\([^)]+\\))"`))
     assert(inTs === lightVal(n), `tokens.color.semantic.${n} = ${inTs}, в styles.css ${lightVal(n)}`)

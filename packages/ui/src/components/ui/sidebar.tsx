@@ -279,7 +279,7 @@ function SidebarMenuButton({
         "flex h-8 w-full items-center gap-2 overflow-hidden rounded-[var(--radius-item)] px-2 text-base transition-colors duration-[var(--motion-fast)] ease-[var(--ease-brand)]",
         "hover:bg-accent hover:text-accent-foreground",
         "focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color) focus-visible:outline-none",
-        "data-[active=true]:bg-primary/10 data-[active=true]:font-medium data-[active=true]:text-primary",
+        "data-[active=true]:bg-primary/10 data-[active=true]:font-medium data-[active=true]:text-brand-700 dark:data-[active=true]:text-brand-300",
         "disabled:pointer-events-none disabled:opacity-50",
         "[&_svg]:size-4 [&_svg]:shrink-0",
         // Свёрнутый пункт: подпись (обёрнутая в <span>) уходит в sr-only —

@@ -13,14 +13,14 @@
     <meta property="og:type" content="website" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <script>
-      // Тема до первой отрисовки — без вспышки светлого фона
+      // Тёмная витрина по умолчанию; явный выбор пользователя сохраняется.
       (function () {
         try {
           var t = localStorage.getItem("trikern-theme");
-          if (t === "dark" || (!t && matchMedia("(prefers-color-scheme: dark)").matches)) {
-            document.documentElement.classList.add("dark");
-          }
-        } catch (e) {}
+          if (t !== "light") document.documentElement.classList.add("dark");
+        } catch (e) {
+          document.documentElement.classList.add("dark");
+        }
       })();
     </script>
   </head>

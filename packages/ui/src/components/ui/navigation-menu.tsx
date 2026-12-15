@@ -61,7 +61,7 @@ function NavigationMenuItem({ ...props }: React.ComponentProps<typeof Navigation
 }
 
 const navigationMenuTriggerStyle = cva(
-  "group inline-flex h-9 w-max items-center justify-center gap-1 rounded-[var(--radius-control)] px-3 text-base font-medium outline-none transition-[color,background-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)] hover:bg-accent hover:text-accent-foreground focus:bg-accent focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color) disabled:pointer-events-none disabled:opacity-50 data-[state=open]:bg-accent/50 data-[active=true]:bg-accent/50",
+  "group inline-flex h-9 w-max items-center justify-center gap-1 rounded-[var(--radius-control)] px-3 text-base font-medium outline-none transition-[color,background-color] duration-[var(--motion-fast)] ease-[var(--ease-brand)] hover:bg-accent hover:text-accent-foreground focus:bg-accent focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color) disabled:pointer-events-none disabled:opacity-50 data-[state=open]:bg-primary/10 data-[state=open]:text-brand-700 dark:data-[state=open]:text-brand-300 data-[active=true]:bg-primary/10 data-[active=true]:text-brand-700 dark:data-[active=true]:text-brand-300",
 )
 
 function NavigationMenuTrigger({ className, children, ...props }: React.ComponentProps<typeof NavigationMenuPrimitive.Trigger>) {
@@ -94,7 +94,7 @@ function NavigationMenuLink({ className, ...props }: React.ComponentProps<typeof
       className={cn(
         "flex flex-col gap-1 rounded-[var(--radius-item)] p-2 text-base outline-none transition-colors duration-[var(--motion-fast)]",
         "hover:bg-accent focus:bg-accent focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
-        "data-[active=true]:bg-accent/50",
+        "data-[active=true]:bg-primary/10 data-[active=true]:text-brand-700 dark:data-[active=true]:text-brand-300",
         className,
       )}
       {...props}

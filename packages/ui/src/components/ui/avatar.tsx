@@ -5,10 +5,10 @@ import * as React from "react"
 import { cn } from "../../lib/utils"
 
 /**
- * Avatar — изображение пользователя с детерминированным фолбэком.
+ * Avatar — изображение пользователя с нейтральным фолбэком.
  * Порядок: src -> onError -> инициалы (или слот AvatarFallback).
- * Без изображения цвет подложки стабилен для одного и того же имени,
- * поэтому аватар не «мигает» между рендерами и SSR/CSR.
+ * Цвет фолбэка не зависит от имени: идентичность передают фото или инициалы,
+ * а случайный набор оттенков не добавляет статуса, которого здесь нет.
  */
 function Avatar({
   className,
@@ -48,20 +48,6 @@ function AvatarImage({ className, alt = "", ...props }: React.ComponentProps<"im
   )
 }
 
-const FALLBACK_TINTS = [
-  "bg-muted text-muted-foreground",
-  "bg-info/20 text-info",
-  "bg-success/20 text-success",
-  "bg-warning/20 text-warning",
-  "bg-accent/20 text-accent-foreground",
-]
-
-function hashToIndex(text: string, mod: number) {
-  let h = 0
-  for (let i = 0; i < text.length; i += 1) h = (h * 31 + text.charCodeAt(i)) % 997
-  return h % mod
-}
-
 function initialsOf(name: string) {
   return name
     .trim()
@@ -73,8 +59,8 @@ function initialsOf(name: string) {
 }
 
 /**
- * AvatarFallback: если задан `name` — показывает инициалы на стабильном тинте,
- * иначе рендерит переданных детей.
+ * AvatarFallback: если задан `name` — показывает инициалы на нейтральной
+ * подложке, иначе рендерит переданных детей.
  */
 function AvatarFallback({
   className,
@@ -82,13 +68,11 @@ function AvatarFallback({
   children,
   ...props
 }: React.ComponentProps<"span"> & { name?: string }) {
-  const tint = name ? FALLBACK_TINTS[hashToIndex(name, FALLBACK_TINTS.length)] : null
   return (
     <span
       data-slot="avatar-fallback"
       className={cn(
-        "flex size-full items-center justify-center rounded-full",
-        tint,
+        "flex size-full items-center justify-center rounded-full bg-muted text-muted-foreground",
         className,
       )}
       {...props}

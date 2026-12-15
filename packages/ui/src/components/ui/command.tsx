@@ -60,7 +60,7 @@ function CommandDialog({
 }: React.ComponentProps<typeof Dialog> & { title?: string; description?: string }) {
   return (
     <Dialog {...props}>
-      <DialogContent className="overflow-hidden p-0">
+      <DialogContent className="overflow-hidden p-0 [&_[data-slot=dialog-close]]:top-2 [&_[data-slot=dialog-close]]:right-2 [&_[data-slot=command-input-wrapper]]:pr-14">
         <DialogHeader className="sr-only">
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
@@ -132,7 +132,7 @@ function CommandItem({ className, ...props }: React.ComponentProps<typeof Comman
         // В палитре команд курсор прыгает по списку стрелками — подсветка
         // обязана быть мгновенной, иначе непонятно, что выбрано сейчас.
         "transition-colors duration-[var(--motion-instant)] ease-[var(--ease-brand)]",
-        "data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground",
+        "data-[selected=true]:bg-primary/10 data-[selected=true]:text-brand-700 dark:data-[selected=true]:text-brand-300",
         "data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50",
         "[&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0",
         className,

@@ -13,7 +13,7 @@ export const tokens = {
   color: {
     primary: "#1957FB",
     secondary: "oklch(0.951 0.005 264)",
-    accent: "#1957FB",
+    accent: "oklch(0.951 0.005 264)",
     scales: {
       primary: {
         50: "oklch(0.971 0.0136 263.82)",

@@ -13,7 +13,7 @@ import { cn } from "../../lib/utils"
  *   <Dialog>
  *     <DialogTrigger asChild><Button>Удалить</Button></DialogTrigger>
  *     <DialogContent size="sm" busy={deleting}>
- *       <DialogHeader icon={<Trash2 />} tone="destructive">
+ *       <DialogHeader icon={<Trash2 />}>
  *         <DialogTitle>Удалить проект?</DialogTitle>
  *         <DialogDescription>Восстановить не получится.</DialogDescription>
  *       </DialogHeader>
@@ -152,20 +152,29 @@ function DialogContent({
 }
 
 const dialogIconVariants = cva(
-  "inline-flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-item)] [&_svg]:size-5",
+  "inline-flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-item)] bg-muted text-muted-foreground [&_svg]:size-5",
   {
     variants: {
+      // Сохраняем tone в публичных пропсах, но не дублируем смысл кнопки цветной плашкой.
       tone: {
-        default: "bg-accent text-foreground",
-        info: "bg-info/15 text-info",
-        success: "bg-success/15 text-success",
-        warning: "bg-warning/15 text-warning",
-        destructive: "bg-destructive/15 text-destructive",
+        default: "",
+        info: "",
+        success: "",
+        warning: "",
+        destructive: "",
       },
     },
     defaultVariants: { tone: "default" },
   },
 )
+
+type DialogHeaderProps = React.ComponentProps<"div"> &
+  Omit<VariantProps<typeof dialogIconVariants>, "tone"> & {
+    /** @deprecated Сохранён для совместимости; смысл действия задаёт кнопка, не цвет иконки. */
+    tone?: VariantProps<typeof dialogIconVariants>["tone"]
+    /** Иконка над заголовком. */
+    icon?: React.ReactNode
+  }
 
 function DialogHeader({
   className,
@@ -173,11 +182,7 @@ function DialogHeader({
   tone,
   children,
   ...props
-}: React.ComponentProps<"div"> &
-  VariantProps<typeof dialogIconVariants> & {
-    /** Иконка над заголовком: удаление, предупреждение, подтверждение. */
-    icon?: React.ReactNode
-  }) {
+}: DialogHeaderProps) {
   return (
     <div
       data-slot="dialog-header"

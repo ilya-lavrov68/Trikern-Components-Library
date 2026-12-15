@@ -85,7 +85,7 @@ function ToastClose({ className, ...props }: React.ComponentProps<typeof ToastPr
     <ToastPrimitive.Close
       data-slot="toast-close"
       className={cn(
-        "absolute top-3 right-3 rounded-full p-1 opacity-60 transition-opacity",
+        "absolute top-3 right-3 inline-flex size-6 items-center justify-center rounded-full opacity-60 transition-opacity",
         "hover:opacity-100 focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color) focus-visible:outline-none",
         "[&_svg]:size-4",
         className,
