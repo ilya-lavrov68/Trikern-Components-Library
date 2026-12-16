@@ -1238,7 +1238,9 @@ test('Примеры и Typography имеют отступы в оболочке
   assert(/border-t border-border px-5 py-4/.test(demo), 'код в Demo прижат к границе')
   assert(!/bg-\[color-mix|bg-muted\/90/.test(demo), 'Demo снова собирается из нескольких фоновых слоёв')
 
-  assert(/ResizablePanelGroup/.test(demo) && /ResizableHandle withHandle/.test(demo), 'нет draggable-разделителя preview/code')
+  assert(/ResizablePanelGroup direction="horizontal"/.test(demo) && /ResizableHandle withHandle/.test(demo), 'нет desktop-разделителя preview/code')
+  assert(/<Tabs\b/.test(demo) && /<TabsTrigger value="preview"/.test(demo) && /<TabsTrigger value="code"/.test(demo), 'на мобильном нет переключателя превью и кода')
+  assert(/<TabsContent value="preview" forceMount/.test(demo) && /<TabsContent value="code" forceMount/.test(demo) && /data-\[state=inactive\]:hidden/.test(demo), 'переключение вкладок теряет состояние демо или показывает обе панели')
   assert(/<CodeBlock/.test(demo) && /filename=\{filename\}/.test(demo), 'splitter не показывает код с именем файла')
 
   const typography = fs.readFileSync(path.join(UI, 'typography.tsx'), 'utf8')
@@ -1264,7 +1266,8 @@ test('Мобильная навигация — плавающая pill, вкл�
   assert(/bg-accent font-semibold text-brand-700 dark:text-brand-300/.test(app), 'выбранная вкладка не имеет контрастного синего сигнала в обеих темах')
   assert(/width: min\(28rem/.test(css) && /bottom: calc\(env\(safe-area-inset-bottom/.test(css), 'не учтены ширина и safe area')
   assert(!/mobile-bottom-nav surface-glass-bar fixed inset-x-0/.test(app), 'панель растянута квадратной полосой на весь экран')
-  assert(/isAll \? setSectionsOpen\(true\)/.test(app), 'вкладка «Все» больше не открывает список разделов')
+  assert(/isAll \? openSections\(\)/.test(app) && /const openSections = \(\) => \{\s*setSectionsQuery\(""\)\s*setSectionsOpen\(true\)/.test(app), 'вкладка «Все» больше не открывает список разделов')
+  assert(/aria-label="Найти раздел или компонент"/.test(app) && /visibleComponentGroups/.test(app), 'в мобильном списке нельзя отфильтровать разделы и компоненты')
 })
 
 test('Главная — hero и мозаика собраны из компонентов библиотеки', () => {

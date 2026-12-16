@@ -1,18 +1,54 @@
 import * as React from "react"
 
-import { CodeBlock, ResizableHandle, ResizablePanel, ResizablePanelGroup, cn } from "@trikern/ui"
+import {
+  CodeBlock,
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  cn,
+} from "@trikern/ui"
+
+function readHashLocation() {
+  if (typeof window === "undefined") return { route: "home", anchor: "" }
+
+  const [route, rawAnchor = ""] = window.location.hash.replace(/^#\/?/, "").split("#", 2)
+  let anchor = rawAnchor
+  try {
+    anchor = decodeURIComponent(rawAnchor)
+  } catch {
+    /* Некорректный внешний fragment не должен ломать маршрутизацию. */
+  }
+  return { route: route || "home", anchor }
+}
 
 /** Хук: текущая страница из hash. Работает на GitHub Pages без сервера. */
 export function useHashRoute(): string {
-  const read = () => (typeof location === "undefined" ? "home" : location.hash.replace(/^#\/?/, "") || "home")
-  const [route, setRoute] = React.useState(read)
+  const [hashLocation, setHashLocation] = React.useState(readHashLocation)
+
   React.useEffect(() => {
-    const onHash = () => setRoute(read())
+    const onHash = () => setHashLocation(readHashLocation())
     window.addEventListener("hashchange", onHash)
-    if (!location.hash) location.hash = "#/home"
+    if (!window.location.hash) window.location.hash = "#/home"
     return () => window.removeEventListener("hashchange", onHash)
   }, [])
-  return route
+
+  React.useEffect(() => {
+    if (!hashLocation.anchor) return
+    const frame = window.requestAnimationFrame(() => {
+      const target = document.getElementById(hashLocation.anchor)
+      target?.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        block: "start",
+      })
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [hashLocation.route, hashLocation.anchor])
+
+  return hashLocation.route
 }
 
 export function navigate(id: string) {
@@ -83,8 +119,8 @@ export function Demo({
 }
 
 /**
- * Live preview and source in one resizable workspace. Desktop uses a vertical
- * split; narrow screens stack the same panels so the code remains readable.
+ * Live preview and source in one workspace. Desktop keeps both panels visible
+ * in a resizable split; mobile replaces the split with accessible tabs.
  */
 export function ResizableCodePreview({
   preview,
@@ -99,34 +135,63 @@ export function ResizableCodePreview({
   language?: string
   className?: string
 }) {
-  const [stacked, setStacked] = React.useState(() =>
+  const [isMobile, setIsMobile] = React.useState(() =>
     typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches,
   )
+  const [mobilePanel, setMobilePanel] = React.useState<"preview" | "code">("preview")
 
   React.useEffect(() => {
     const query = window.matchMedia("(max-width: 767px)")
-    const update = () => setStacked(query.matches)
+    const update = () => setIsMobile(query.matches)
     update()
     query.addEventListener("change", update)
     return () => query.removeEventListener("change", update)
   }, [])
 
+  const codeBlock = (
+    <CodeBlock
+      code={code}
+      filename={filename}
+      language={language}
+      className="flex h-full min-h-0 flex-col rounded-none border-0 bg-transparent [&>pre]:min-h-0 [&>pre]:flex-1 [&>pre]:overflow-auto [&>pre]:whitespace-pre-wrap"
+    />
+  )
+
   return (
     <div className={cn("min-w-0 overflow-hidden rounded-[var(--radius-panel)] border border-border bg-card", className)}>
-      <ResizablePanelGroup direction={stacked ? "vertical" : "horizontal"} className="h-full min-h-0 w-full">
-        <ResizablePanel defaultSize={58} minSize={34} className="min-w-0">
-          <div className="h-full min-h-0 overflow-auto p-3 sm:p-4">{preview}</div>
-        </ResizablePanel>
-        <ResizableHandle withHandle />
-        <ResizablePanel defaultSize={42} minSize={24} className="min-w-0">
-          <CodeBlock
-            code={code}
-            filename={filename}
-            language={language}
-            className="flex h-full min-h-0 flex-col rounded-none border-0 bg-transparent [&>pre]:min-h-0 [&>pre]:flex-1 [&>pre]:overflow-auto [&>pre]:whitespace-pre-wrap"
-          />
-        </ResizablePanel>
-      </ResizablePanelGroup>
+      {isMobile ? (
+        <Tabs
+          value={mobilePanel}
+          onValueChange={(value) => {
+            if (value === "preview" || value === "code") setMobilePanel(value)
+          }}
+          className="flex h-full min-h-0 flex-col"
+        >
+          <TabsList
+            aria-label="Содержимое примера"
+            className="mx-3 mt-3 grid h-10 w-auto shrink-0 grid-cols-2 rounded-[var(--radius-item)] bg-muted/70 p-1"
+          >
+            <TabsTrigger value="preview" className="h-8 px-3 text-micro font-semibold">Предпросмотр</TabsTrigger>
+            <TabsTrigger value="code" className="h-8 px-3 text-micro font-semibold">Код</TabsTrigger>
+          </TabsList>
+          <TabsContent value="preview" forceMount className="m-0 min-h-0 flex-1 overflow-auto data-[state=inactive]:hidden focus-visible:ring-0">
+            <div className="h-full min-h-0 p-3 sm:p-4">{preview}</div>
+          </TabsContent>
+          <TabsContent value="code" forceMount className="m-0 min-h-0 flex-1 overflow-hidden data-[state=inactive]:hidden focus-visible:ring-0">
+            {codeBlock}
+          </TabsContent>
+        </Tabs>
+      ) : (
+        <ResizablePanelGroup direction="horizontal" className="h-full min-h-0 w-full">
+          <ResizablePanel defaultSize={58} minSize={34} className="min-w-0">
+            <div className="h-full min-h-0 overflow-auto p-3 sm:p-4">{preview}</div>
+          </ResizablePanel>
+          <ResizableHandle withHandle />
+          <ResizablePanel defaultSize={42} minSize={24} className="min-w-0">
+            {codeBlock}
+          </ResizablePanel>
+        </ResizablePanelGroup>
+      )}
     </div>
   )
 }
