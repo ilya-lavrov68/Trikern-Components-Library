@@ -1,0 +1,57 @@
+---
+slug: pagination
+title: "Pagination"
+category: "Навигация"
+summary: "Переключает страницы длинного списка и сообщает пользователю текущую позицию."
+exports: "Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious"
+related: "data-table, table"
+---
+<Preview slug="pagination" />
+
+## Установка
+
+<Installation />
+
+## Использование
+
+```tsx
+import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@trikern/ui"
+
+export function PaginationExample() {
+  return (
+    <Pagination><PaginationContent><PaginationItem><PaginationPrevious href="#" /></PaginationItem><PaginationItem><PaginationLink href="#">1</PaginationLink></PaginationItem><PaginationItem><PaginationLink href="#" isActive>2</PaginationLink></PaginationItem><PaginationItem><PaginationNext href="#" /></PaginationItem></PaginationContent></Pagination>
+  )
+}
+```
+
+## Варианты
+
+Собственных props `variant` и `size` у модуля нет; настраивайте поведение через API, перечисленный ниже.
+
+## API
+
+- Экспорты модуля: `Pagination`, `PaginationContent`, `PaginationEllipsis`, `PaginationItem`, `PaginationLink`, `PaginationNext`, `PaginationPrevious`.
+
+### Props компонентов
+
+- `PaginationLink.isActive?`: `boolean`.
+- `PaginationNext.isActive?`: `boolean`.
+- `PaginationPrevious.isActive?`: `boolean`.
+
+### Экспорты модуля
+
+- `Pagination` — корневой компонент.
+- `PaginationContent` — контент.
+- `PaginationEllipsis` — сокращённое представление.
+- `PaginationItem` — элемент группы.
+- `PaginationLink` — ссылка.
+- `PaginationNext` — переход вперёд.
+- `PaginationPrevious` — переход назад.
+
+## Доступность
+
+Сохраняйте семантическую роль элемента, видимый фокус и достаточный текстовый контраст. Иконкам без текста задавайте доступное имя.
+
+## Связанные компоненты
+
+<RelatedComponents />

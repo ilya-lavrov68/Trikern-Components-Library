@@ -518,7 +518,7 @@ function ComponentSidebar({ componentSlug, onNavigate }: { componentSlug?: strin
           <span>Компоненты</span>
           <span className="font-mono text-nano text-muted-foreground">{visibleCount}/{COMPONENT_DOCS.length}</span>
         </a>
-        <p className="px-2 text-nano leading-relaxed text-muted-foreground">Живые примеры, варианты и API</p>
+        <p className="px-2 text-nano leading-relaxed text-muted-foreground">Превью, установка, API и связанные страницы</p>
       </div>
       <div className="mb-3">
         <Input

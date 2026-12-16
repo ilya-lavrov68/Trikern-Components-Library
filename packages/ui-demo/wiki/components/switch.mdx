@@ -1,0 +1,51 @@
+---
+slug: switch
+title: "Switch"
+category: "Формы"
+summary: "Мгновенно включает или отключает настройку с двоичным состоянием."
+exports: "Switch"
+related: "choice, checkbox"
+---
+<Preview slug="switch" />
+
+## Установка
+
+<Installation />
+
+## Использование
+
+```tsx
+import { Switch } from "@trikern/ui"
+
+export function SwitchExample() {
+  return <Switch defaultChecked aria-label="Еженедельный отчёт" />
+}
+```
+
+## Варианты
+
+Собственных props `variant` и `size` у модуля нет; настраивайте поведение через API, перечисленный ниже.
+
+## API
+
+- Экспорты модуля: `Switch`.
+
+### Props компонентов
+
+- `Switch.checked?`: `boolean`.
+- `Switch.defaultChecked?`: `boolean`.
+- `Switch.required?`: `boolean`.
+- `Switch.onCheckedChange?`: `callback`.
+- `Switch.asChild?`: `boolean`.
+
+### Экспорты модуля
+
+- `Switch` — корневой компонент.
+
+## Доступность
+
+Связывайте каждый контрол с видимой подписью (`Label`/`Field`) или осмысленным `aria-label`. Ошибку и подсказку сообщайте через связанные описания, не только цветом.
+
+## Связанные компоненты
+
+<RelatedComponents />

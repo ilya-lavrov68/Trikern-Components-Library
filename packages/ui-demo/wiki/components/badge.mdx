@@ -1,0 +1,53 @@
+---
+slug: badge
+title: "Badge"
+category: "Действия"
+summary: "Добавляет короткую метку категории, статуса или количества рядом с объектом."
+exports: "Badge"
+related: "button, marker"
+---
+<Preview slug="badge" />
+
+## Установка
+
+<Installation />
+
+## Использование
+
+```tsx
+import { Badge } from "@trikern/ui"
+
+export function BadgeExample() {
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Badge>Новый</Badge>
+      <Badge variant="outline">Черновик</Badge>
+      <Badge variant="success">Готово</Badge>
+    </div>
+  )
+}
+```
+
+## Варианты
+
+Варианты описывают роль метки: нейтральный, outline, успех, предупреждение и другие реальные статусы.
+
+## API
+
+- Экспорты модуля: `Badge`.
+
+### Props компонентов
+
+- `Badge.variant?`: `"default" | "destructive" | "info" | "warning" | "success" | "brand" | "secondary" | "outline" | "on-strong"`.
+
+### Экспорты модуля
+
+- `Badge` — корневой компонент.
+
+## Доступность
+
+Сохраняйте семантическую роль элемента, видимый фокус и достаточный текстовый контраст. Иконкам без текста задавайте доступное имя.
+
+## Связанные компоненты
+
+<RelatedComponents />

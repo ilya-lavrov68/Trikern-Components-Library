@@ -1,0 +1,47 @@
+---
+slug: label
+title: "Label"
+category: "Формы"
+summary: "Даёт доступное имя полю и поддерживает состояние или размер подписи."
+exports: "Label"
+related: "field, checkbox"
+---
+<Preview slug="label" />
+
+## Установка
+
+<Installation />
+
+## Использование
+
+```tsx
+import { Input, Label } from "@trikern/ui"
+
+export function LabelExample() {
+  return (<div className="grid gap-2"><Label htmlFor="project-name">Название проекта</Label><Input id="project-name" placeholder="Например, Trikern" /></div>)
+}
+```
+
+## Варианты
+
+Собственных props `variant` и `size` у модуля нет; настраивайте поведение через API, перечисленный ниже.
+
+## API
+
+- Экспорты модуля: `Label`.
+
+### Props компонентов
+
+- `Label.asChild?`: `boolean`.
+
+### Экспорты модуля
+
+- `Label` — корневой компонент.
+
+## Доступность
+
+Сохраняйте семантическую роль элемента, видимый фокус и достаточный текстовый контраст. Иконкам без текста задавайте доступное имя.
+
+## Связанные компоненты
+
+<RelatedComponents />

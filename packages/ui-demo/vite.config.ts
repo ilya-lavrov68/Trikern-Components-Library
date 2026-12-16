@@ -1,6 +1,9 @@
 import { defineConfig } from "vite"
+import mdx from "@mdx-js/rollup"
 import react from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
+import remarkFrontmatter from "remark-frontmatter"
+import remarkGfm from "remark-gfm"
 
 // base — подпуть GitHub Pages: https://<owner>.github.io/<repo>/
 // Переопределяется через BASE_PATH=/ для локального превью и кастомного домена.
@@ -8,7 +11,11 @@ const base = process.env.BASE_PATH ?? "/Trikern-Components-Library/"
 
 export default defineConfig({
   base,
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    mdx({ remarkPlugins: [remarkFrontmatter, remarkGfm] }),
+    react(),
+    tailwindcss(),
+  ],
   server: {
     host: "0.0.0.0",
     port: 5173,

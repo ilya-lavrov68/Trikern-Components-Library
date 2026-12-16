@@ -2,7 +2,7 @@ import * as React from "react"
 import { MagnifierIcon } from "@solar-icons/react/linear"
 import { Badge, Card, Input } from "@trikern/ui"
 
-import { COMPONENT_CATEGORIES, COMPONENT_DOCS } from "../lib/component-doc-index"
+import { COMPONENT_CATEGORIES, COMPONENT_DOCS, componentCountLabel } from "../lib/component-doc-index"
 import { PageHeader } from "../lib/ui"
 import { navigate } from "../lib/routing"
 
@@ -19,7 +19,7 @@ export default function ComponentsPage() {
     <div className="grid gap-8">
       <PageHeader
         title="Компоненты"
-        hint="Рабочие примеры из @trikern/ui, код установки и использования, варианты и публичный API. Каждый компонент имеет собственную ссылку и страницу в Wiki."
+        hint="Выберите компонент по категории или поиску. Его MDX-страница содержит живой пример, установку, рабочий TSX-код, варианты, API и ссылки на смежные компоненты."
         right={(
           <label className="relative block min-w-0 w-full sm:w-72">
             <MagnifierIcon aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -35,7 +35,7 @@ export default function ComponentsPage() {
       />
 
       <div className="flex flex-wrap items-center gap-2" aria-label="Категории компонентов">
-        <Badge variant="secondary">{COMPONENT_DOCS.length} компонентов</Badge>
+        <Badge variant="secondary">{componentCountLabel(COMPONENT_DOCS.length)}</Badge>
         <Badge variant="outline">{filtered.length} найдено</Badge>
         {COMPONENT_CATEGORIES.map((category) => (
           <button

@@ -1,0 +1,61 @@
+---
+slug: scroll-area
+title: "ScrollArea"
+category: "Компоновка"
+summary: "Добавляет стилизованную область прокрутки, сохраняя нативную семантику."
+exports: "ScrollArea, ScrollBar"
+related: "resizable, navigation-menu"
+---
+<Preview slug="scroll-area" />
+
+## Установка
+
+<Installation />
+
+## Использование
+
+```tsx
+import { ScrollArea } from "@trikern/ui"
+
+export function ScrollAreaExample() {
+  return (
+    <ScrollArea className="h-48 rounded-xl border p-4">
+      {Array.from({ length: 8 }, (_, index) => <p key={index} className="border-b py-2">Событие команды {index + 1}</p>)}
+    </ScrollArea>
+  )
+}
+```
+
+## Варианты
+
+Вариации и режимы задаются props экспортируемых частей:
+
+- `ScrollArea.type?`: `"auto" | "hover" | "always" | "scroll"`.
+- `ScrollBar.orientation?`: `"vertical" | "horizontal"`.
+
+## API
+
+- Экспорты модуля: `ScrollArea`, `ScrollBar`.
+
+### Props компонентов
+
+- `ScrollArea.type?`: `"auto" | "hover" | "always" | "scroll"`.
+- `ScrollArea.dir?`: `"ltr" | "rtl"`.
+- `ScrollArea.scrollHideDelay?`: `number`.
+- `ScrollArea.asChild?`: `boolean`.
+- `ScrollBar.forceMount?`: `true`.
+- `ScrollBar.orientation?`: `"vertical" | "horizontal"`.
+- `ScrollBar.asChild?`: `boolean`.
+
+### Экспорты модуля
+
+- `ScrollArea` — корневой компонент.
+- `ScrollBar` — дополнительный публичный экспорт этого модуля.
+
+## Доступность
+
+Сохраняйте семантическую роль элемента, видимый фокус и достаточный текстовый контраст. Иконкам без текста задавайте доступное имя.
+
+## Связанные компоненты
+
+<RelatedComponents />

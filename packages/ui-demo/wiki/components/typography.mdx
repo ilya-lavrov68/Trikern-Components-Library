@@ -1,0 +1,49 @@
+---
+slug: typography
+title: "Typography"
+category: "Бренд и типографика"
+summary: "Показывает типографические роли и их семантическое применение в интерфейсе."
+exports: "Typography"
+related: "color-palette, brand-mark"
+---
+<Preview slug="typography" />
+
+## Установка
+
+<Installation />
+
+## Использование
+
+```tsx
+import { Typography } from "@trikern/ui"
+
+export function TypographyExample() {
+  return <Typography variant="lead">Текст с ролью и ритмом Trikern.</Typography>
+}
+```
+
+## Варианты
+
+Вариант `Typography` определяет типографическую роль и семантический тег. Внешние отступы задаёт оболочка, не сам примитив.
+
+## API
+
+- Экспорты модуля: `Typography`.
+
+### Props компонентов
+
+- `Typography.as?`: `React.ElementType<any, keyof React.JSX.IntrinsicElements>`.
+- `Typography.asChild?`: `boolean`.
+- `Typography.variant?`: `"h2" | "h3" | "blockquote" | "body" | "caption" | "code" | "h1" | "h4" | "small" | "display" | "muted" | "lead"`.
+
+### Экспорты модуля
+
+- `Typography` — корневой компонент.
+
+## Доступность
+
+Сохраняйте семантическую роль элемента, видимый фокус и достаточный текстовый контраст. Иконкам без текста задавайте доступное имя.
+
+## Связанные компоненты
+
+<RelatedComponents />

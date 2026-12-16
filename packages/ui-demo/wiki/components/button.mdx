@@ -1,0 +1,54 @@
+---
+slug: button
+title: "Button"
+category: "Действия"
+summary: "Запускает основное действие и различает главный, вторичный и разрушительный сценарии."
+exports: "Button, ButtonProps"
+related: "button-group, badge"
+---
+<Preview slug="button" />
+
+## Установка
+
+<Installation />
+
+## Использование
+
+```tsx
+import { Button } from "@trikern/ui"
+
+export function ButtonExample() {
+  return (
+    <div className="flex flex-wrap gap-3">
+      <Button>Сохранить</Button>
+      <Button variant="outline">Отмена</Button>
+      <Button variant="destructive">Удалить</Button>
+    </div>
+  )
+}
+```
+
+## Варианты
+
+Варианты задаются `variant` и `size`. Синий используйте для главного действия, красный — только для удаления; фирменная pill-форма сохраняется.
+
+## API
+
+- `variant?`: `"default" | "secondary" | "outline" | "ghost" | "destructive" | "link"`; по умолчанию `default`.
+- `size?`: `"sm" | "md" | "lg" | "icon"`; по умолчанию `md`. `fullWidth?` растягивает кнопку на ширину контейнера.
+- `loading?` показывает спиннер и блокирует повторное действие; `success?` временно показывает подтверждение, длительность задаёт `successDuration?` (мс).
+- `disabledReason?` отключает действие с поясняющей подсказкой; `leftIcon?` и `rightIcon?` принимают `ReactNode`. `asChild?` передаёт разметку дочернему элементу.
+- `ButtonProps` объединяет эти props со стандартными атрибутами `<button>`.
+
+### Экспорты модуля
+
+- `Button` — корневой компонент.
+- `ButtonProps` — TypeScript-тип публичных props.
+
+## Доступность
+
+Сохраняйте семантическую роль элемента, видимый фокус и достаточный текстовый контраст. Иконкам без текста задавайте доступное имя.
+
+## Связанные компоненты
+
+<RelatedComponents />

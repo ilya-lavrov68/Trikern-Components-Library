@@ -1,7 +1,7 @@
 import { ArrowRightIcon, DocumentTextIcon, Widget4Icon } from "@solar-icons/react/linear"
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from "@trikern/ui"
 
-import { COMPONENT_DOCS } from "../lib/component-doc-index"
+import { COMPONENT_DOCS, componentCountLabel } from "../lib/component-doc-index"
 import { NAV, NAV_SECTIONS } from "../lib/nav"
 import { PageHeader } from "../lib/ui"
 import { navigate } from "../lib/routing"
@@ -28,11 +28,11 @@ export default function DocsPage() {
           <Card className="h-full transition-colors hover:border-foreground/25">
             <CardHeader className="flex flex-row items-start justify-between gap-4">
               <span className="grid size-10 shrink-0 place-items-center rounded-[var(--radius-item)] bg-muted text-foreground"><Widget4Icon aria-hidden="true" className="size-5" /></span>
-              <Badge variant="secondary">{COMPONENT_DOCS.length} компонентов</Badge>
+              <Badge variant="secondary">{componentCountLabel(COMPONENT_DOCS.length)}</Badge>
             </CardHeader>
             <CardContent>
               <CardTitle className="text-h3">Каталог компонентов</CardTitle>
-              <p className="mt-2 max-w-md text-small leading-relaxed text-muted-foreground">Отдельная страница для каждого модуля: живое превью, перемещаемая граница Preview / Code, установка, варианты и API.</p>
+              <p className="mt-2 max-w-md text-small leading-relaxed text-muted-foreground">Отдельная MDX-страница для каждого модуля: живое превью, пример использования, установка, варианты, API и ссылки на связанные компоненты.</p>
               <span className="mt-4 inline-flex items-center gap-2 text-small font-medium">Перейти в каталог <ArrowRightIcon className="size-4" aria-hidden="true" /></span>
             </CardContent>
           </Card>
