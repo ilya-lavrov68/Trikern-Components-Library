@@ -3,11 +3,9 @@ import {
   BrandMark,
   Button,
   Input,
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
   Toaster,
   cn,
 } from "@trikern/ui"
@@ -20,28 +18,36 @@ import {
 import { COMPONENT_CATEGORIES, COMPONENT_DOCS } from "./lib/component-doc-index"
 import { NAV, NAV_SECTIONS, type PageId } from "./lib/nav"
 import { PageIcon } from "./lib/nav-icons"
+import { DemoOverlayOpenContext } from "./lib/overlay-context"
 import { navigate, useHashRoute } from "./lib/routing"
 
-const Home = React.lazy(() => import("./pages/Home"))
-const DocsPage = React.lazy(() => import("./pages/DocsPage"))
-const ComponentsPage = React.lazy(() => import("./pages/ComponentsPage"))
-const ComponentDocsPage = React.lazy(() => import("./pages/ComponentDocsPage"))
-const BrandPage = React.lazy(() => import("./pages/BrandPage"))
-const ButtonsPage = React.lazy(() => import("./pages/ButtonsPage"))
-const FormsPage = React.lazy(() => import("./pages/FormsPage"))
-const DataPage = React.lazy(() => import("./pages/DataPage"))
-const OverlaysPage = React.lazy(() => import("./pages/OverlaysPage"))
-const FeedbackPage = React.lazy(() => import("./pages/FeedbackPage"))
-const TokensPage = React.lazy(() => import("./pages/TokensPage"))
-const TypographyPage = React.lazy(() => import("./pages/TypographyPage"))
-const NavigationPage = React.lazy(() => import("./pages/NavigationPage"))
-const LayoutPage = React.lazy(() => import("./pages/LayoutPage"))
-const AdvancedPage = React.lazy(() => import("./pages/AdvancedPage"))
-const AIPage = React.lazy(() => import("./pages/AIPage"))
-const ShowcasePage = React.lazy(() => import("./pages/ShowcasePage"))
-const ComponentSearchDialog = React.lazy(() => import("./components/ComponentSearchDialog"))
+// Shell state (menu, search, theme) should not rerender every large docs page.
+// Context consumers inside a page still update independently when an overlay opens.
+const Home = React.memo(React.lazy(() => import("./pages/Home")))
+const DocsPage = React.memo(React.lazy(() => import("./pages/DocsPage")))
+const ComponentsPage = React.memo(React.lazy(() => import("./pages/ComponentsPage")))
+const ComponentDocsPage = React.memo(React.lazy(() => import("./pages/ComponentDocsPage")))
+const BrandPage = React.memo(React.lazy(() => import("./pages/BrandPage")))
+const ButtonsPage = React.memo(React.lazy(() => import("./pages/ButtonsPage")))
+const FormsPage = React.memo(React.lazy(() => import("./pages/FormsPage")))
+const DataPage = React.memo(React.lazy(() => import("./pages/DataPage")))
+const OverlaysPage = React.memo(React.lazy(() => import("./pages/OverlaysPage")))
+const FeedbackPage = React.memo(React.lazy(() => import("./pages/FeedbackPage")))
+const TokensPage = React.memo(React.lazy(() => import("./pages/TokensPage")))
+const TypographyPage = React.memo(React.lazy(() => import("./pages/TypographyPage")))
+const NavigationPage = React.memo(React.lazy(() => import("./pages/NavigationPage")))
+const LayoutPage = React.memo(React.lazy(() => import("./pages/LayoutPage")))
+const AdvancedPage = React.memo(React.lazy(() => import("./pages/AdvancedPage")))
+const AIPage = React.memo(React.lazy(() => import("./pages/AIPage")))
+const ShowcasePage = React.memo(React.lazy(() => import("./pages/ShowcasePage")))
+const loadComponentSearchDialog = () => import("./components/ComponentSearchDialog")
+const ComponentSearchDialog = React.lazy(loadComponentSearchDialog)
 
-const PAGES: Record<PageId, React.LazyExoticComponent<React.ComponentType>> = {
+function preloadComponentSearchDialog() {
+  void loadComponentSearchDialog().catch(() => undefined)
+}
+
+const PAGES: Record<PageId, React.ElementType> = {
   home: Home,
   docs: DocsPage,
   components: ComponentsPage,
@@ -133,91 +139,86 @@ function MobileNavigationContent({
   const topLinkIsActive = (id: PageId) => isTopLinkActive(id, pageId, componentArea)
 
   return (
-    <>
-      <SheetHeader className="sr-only">
-        <SheetTitle>Мобильная навигация Trikern UI</SheetTitle>
-      </SheetHeader>
-      <div className="h-full min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-[calc(env(safe-area-inset-top,0px)+1.5rem)] pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] sm:px-8">
-        <div className="flex flex-col gap-10 sm:gap-12">
-          <section className="flex flex-col gap-4">
-            <h2 className="text-small font-medium text-muted-foreground">Меню</h2>
-            <nav aria-label="Основные ссылки" className="flex flex-col gap-3">
-              {TOP_LINKS.map((item) => (
-                <a
-                  key={item.id}
-                  href={`#/${item.id}`}
-                  onClick={(event) => handleNavigationLink(event, () => onNavigate(item.id))}
-                  aria-current={topLinkIsActive(item.id) ? "page" : undefined}
-                  className={cn(
-                    "flex min-h-9 items-center text-h2 font-medium tracking-tight outline-none transition-colors focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
-                    topLinkIsActive(item.id) ? "font-semibold text-brand-700 dark:text-brand-300" : "text-foreground hover:text-muted-foreground",
-                  )}
-                >
-                  {item.label}
-                </a>
-              ))}
-            </nav>
-          </section>
-
-          <section className="flex flex-col gap-8">
-            <h2 className="text-small font-medium text-muted-foreground">Разделы</h2>
-            {MOBILE_SECTIONS.map((section) => (
-              <div key={section.title} className="flex flex-col gap-4">
-                <h3 className="text-small font-medium text-muted-foreground">{section.title}</h3>
-                <nav aria-label={`Разделы: ${section.title}`} className="flex flex-col gap-3">
-                  {section.items.map((id) => {
-                    const item = NAV_BY_ID[id]
-                    const isActive = pageId === item.id
-                    return (
-                      <a
-                        key={item.id}
-                        href={`#/${item.id}`}
-                        onClick={(event) => handleNavigationLink(event, () => onNavigate(item.id))}
-                        aria-current={isActive ? "page" : undefined}
-                        className={cn(
-                          "flex min-h-9 items-center text-h3 font-medium tracking-tight outline-none transition-colors focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
-                          isActive ? "font-semibold text-brand-700 dark:text-brand-300" : "text-foreground hover:text-muted-foreground",
-                        )}
-                      >
-                        {item.title}
-                      </a>
-                    )
-                  })}
-                </nav>
-              </div>
+    <div className="min-h-full px-6 pt-6 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] sm:px-8">
+      <div className="flex flex-col gap-10 sm:gap-12">
+        <section className="flex flex-col gap-4">
+          <h2 className="text-small font-medium text-muted-foreground">Меню</h2>
+          <nav aria-label="Основные ссылки" className="flex flex-col gap-3">
+            {TOP_LINKS.map((item) => (
+              <a
+                key={item.id}
+                href={`#/${item.id}`}
+                onClick={(event) => handleNavigationLink(event, () => onNavigate(item.id))}
+                aria-current={topLinkIsActive(item.id) ? "page" : undefined}
+                className={cn(
+                  "flex min-h-9 items-center text-h2 font-medium tracking-tight outline-none transition-colors focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
+                  topLinkIsActive(item.id) ? "font-semibold text-brand-700 dark:text-brand-300" : "text-foreground hover:text-muted-foreground",
+                )}
+              >
+                {item.label}
+              </a>
             ))}
-          </section>
+          </nav>
+        </section>
 
-          <section className="flex flex-col gap-6">
-            <h2 className="text-small font-medium text-muted-foreground">Компоненты</h2>
-            {componentGroups.map((group) => (
-              <div key={group.category} className="flex flex-col gap-3">
-                <h3 className="text-small font-medium text-muted-foreground">{group.category}</h3>
-                <nav aria-label={`Компоненты: ${group.category}`} className="grid grid-cols-2 gap-x-5 gap-y-2 sm:grid-cols-3">
-                  {group.items.map((doc) => {
-                    const isActive = componentArea && componentSlug === doc.slug
-                    return (
-                      <a
-                        key={doc.slug}
-                        href={`#/components/${doc.slug}`}
-                        onClick={(event) => handleNavigationLink(event, () => onNavigate(`components/${doc.slug}`))}
-                        aria-current={isActive ? "page" : undefined}
-                        className={cn(
-                          "min-w-0 truncate py-1 text-small outline-none transition-colors focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
-                          isActive ? "font-semibold text-brand-700 dark:text-brand-300" : "text-foreground hover:text-muted-foreground",
-                        )}
-                      >
-                        {doc.title}
-                      </a>
-                    )
-                  })}
-                </nav>
-              </div>
-            ))}
-          </section>
-        </div>
+        <section className="flex flex-col gap-8">
+          <h2 className="text-small font-medium text-muted-foreground">Разделы</h2>
+          {MOBILE_SECTIONS.map((section) => (
+            <div key={section.title} className="flex flex-col gap-4">
+              <h3 className="text-small font-medium text-muted-foreground">{section.title}</h3>
+              <nav aria-label={`Разделы: ${section.title}`} className="flex flex-col gap-3">
+                {section.items.map((id) => {
+                  const item = NAV_BY_ID[id]
+                  const isActive = pageId === item.id
+                  return (
+                    <a
+                      key={item.id}
+                      href={`#/${item.id}`}
+                      onClick={(event) => handleNavigationLink(event, () => onNavigate(item.id))}
+                      aria-current={isActive ? "page" : undefined}
+                      className={cn(
+                        "flex min-h-9 items-center text-h3 font-medium tracking-tight outline-none transition-colors focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
+                        isActive ? "font-semibold text-brand-700 dark:text-brand-300" : "text-foreground hover:text-muted-foreground",
+                      )}
+                    >
+                      {item.title}
+                    </a>
+                  )
+                })}
+              </nav>
+            </div>
+          ))}
+        </section>
+
+        <section className="flex flex-col gap-6">
+          <h2 className="text-small font-medium text-muted-foreground">Компоненты</h2>
+          {componentGroups.map((group) => (
+            <div key={group.category} className="flex flex-col gap-3">
+              <h3 className="text-small font-medium text-muted-foreground">{group.category}</h3>
+              <nav aria-label={`Компоненты: ${group.category}`} className="grid grid-cols-2 gap-x-5 gap-y-2 sm:grid-cols-3">
+                {group.items.map((doc) => {
+                  const isActive = componentArea && componentSlug === doc.slug
+                  return (
+                    <a
+                      key={doc.slug}
+                      href={`#/components/${doc.slug}`}
+                      onClick={(event) => handleNavigationLink(event, () => onNavigate(`components/${doc.slug}`))}
+                      aria-current={isActive ? "page" : undefined}
+                      className={cn(
+                        "min-w-0 truncate py-1 text-small outline-none transition-colors focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
+                        isActive ? "font-semibold text-brand-700 dark:text-brand-300" : "text-foreground hover:text-muted-foreground",
+                      )}
+                    >
+                      {doc.title}
+                    </a>
+                  )
+                })}
+              </nav>
+            </div>
+          ))}
+        </section>
       </div>
-    </>
+    </div>
   )
 }
 
@@ -252,6 +253,17 @@ export default function App() {
   }, [route])
 
   React.useEffect(() => {
+    const desktopQuery = window.matchMedia("(min-width: 64rem)")
+    const closeOnDesktop = () => {
+      if (desktopQuery.matches) setMobileMenuOpen(false)
+    }
+
+    closeOnDesktop()
+    desktopQuery.addEventListener("change", closeOnDesktop)
+    return () => desktopQuery.removeEventListener("change", closeOnDesktop)
+  }, [])
+
+  React.useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k") return
       const target = event.target as HTMLElement | null
@@ -283,30 +295,41 @@ export default function App() {
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
-      <header className="demo-topbar surface-glass-bar sticky top-0 z-40 border-b border-border/70 dark:border-b-0">
+      <header className="demo-topbar surface-glass-bar sticky top-0 z-50 border-b border-border/70 dark:border-b-0">
         <div className="mx-auto flex h-14 w-full max-w-[1600px] items-center gap-3 px-4 sm:gap-5 sm:px-6 lg:px-8">
-          <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-            <SheetTrigger asChild>
+          <Popover open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+            <PopoverTrigger asChild>
               <button
                 type="button"
-                aria-label="Открыть меню"
+                aria-label={mobileMenuOpen ? "Закрыть меню" : "Открыть меню"}
                 aria-expanded={mobileMenuOpen}
                 aria-haspopup="dialog"
                 className="inline-flex h-9 shrink-0 items-center gap-2 rounded-[var(--radius-control)] px-2 text-small font-medium outline-none transition-colors hover:bg-muted focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color) lg:hidden"
               >
                 <span className="relative grid size-4 shrink-0 place-items-center" aria-hidden="true">
-                  <span className="absolute h-0.5 w-4 -translate-y-1.5 rounded-full bg-current" />
-                  <span className="absolute h-0.5 w-4 rounded-full bg-current" />
-                  <span className="absolute h-0.5 w-4 translate-y-1.5 rounded-full bg-current" />
+                  <span
+                    className={cn(
+                      "absolute left-0 block h-0.5 w-4 rounded-full bg-current motion-safe:transition-[top,transform] motion-safe:duration-[var(--motion-instant)]",
+                      mobileMenuOpen ? "top-1/2 -translate-y-1/2 -rotate-45" : "top-1",
+                    )}
+                  />
+                  <span
+                    className={cn(
+                      "absolute left-0 block h-0.5 w-4 rounded-full bg-current motion-safe:transition-[top,transform] motion-safe:duration-[var(--motion-instant)]",
+                      mobileMenuOpen ? "top-1/2 -translate-y-1/2 rotate-45" : "top-2.5",
+                    )}
+                  />
                 </span>
                 <span>Меню</span>
               </button>
-            </SheetTrigger>
-            <SheetContent
-              side="left"
-              size="default"
-              overlayClassName="mobile-nav-overlay"
-              className="mobile-nav-panel overflow-hidden p-0 text-foreground lg:hidden"
+            </PopoverTrigger>
+            <PopoverContent
+              aria-label="Мобильная навигация Trikern UI"
+              align="start"
+              alignOffset={-16}
+              side="bottom"
+              sideOffset={10}
+              className="mobile-nav-popover scrollbar-none h-(--radix-popper-available-height) w-(--radix-popper-available-width) max-w-none overflow-y-auto overscroll-contain rounded-none border-0 p-0 shadow-none lg:hidden"
             >
               <MobileNavigationContent
                 pageId={pageId}
@@ -314,8 +337,8 @@ export default function App() {
                 componentArea={componentArea}
                 onNavigate={openRoute}
               />
-            </SheetContent>
-          </Sheet>
+            </PopoverContent>
+          </Popover>
 
           <a
             href="#/home"
@@ -351,6 +374,8 @@ export default function App() {
           <div className="ml-auto flex min-w-0 items-center gap-1 sm:gap-1.5">
             <button
               type="button"
+              onPointerEnter={preloadComponentSearchDialog}
+              onFocus={preloadComponentSearchDialog}
               onClick={openSearch}
               className="hidden h-9 w-full max-w-[17rem] items-center gap-2.5 rounded-[var(--radius-pill)] border border-input bg-background/70 px-3 text-left text-small text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color) xl:flex"
               aria-label="Поиск по компонентам и разделам"
@@ -359,7 +384,15 @@ export default function App() {
               <span className="min-w-0 flex-1 truncate">Поиск по библиотеке</span>
               <kbd className="shrink-0 rounded-[var(--radius-pill)] border border-border px-2 py-0.5 font-mono text-nano text-muted-foreground">Ctrl K</kbd>
             </button>
-            <Button variant="ghost" size="icon" className="xl:hidden" aria-label="Открыть поиск" onClick={openSearch}>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="xl:hidden"
+              aria-label="Открыть поиск"
+              onPointerEnter={preloadComponentSearchDialog}
+              onFocus={preloadComponentSearchDialog}
+              onClick={openSearch}
+            >
               <MagnifierIcon aria-hidden="true" />
             </Button>
             <Button variant="ghost" size="icon" aria-label={dark ? "Включить светлую тему" : "Включить тёмную тему"} onClick={() => setDark(!dark)}>
@@ -386,9 +419,11 @@ export default function App() {
         <main className={cn("min-w-0 flex-1 pb-8 lg:pb-10", isHome ? "pt-0" : "py-7 sm:py-9")}>
           <div className={cn("mx-auto min-w-0 w-full", isHome ? "max-w-none" : componentPage ? "max-w-[92rem]" : "max-w-6xl")}>
             <div key={route} className="min-w-0 max-w-full animate-[var(--animate-page-in)] motion-reduce:animate-none">
-              <React.Suspense fallback={<PageLoading />}>
-                {componentPage ? <ComponentDocsPage slug={componentSlug} /> : <Page />}
-              </React.Suspense>
+              <DemoOverlayOpenContext.Provider value={mobileMenuOpen || searchOpen}>
+                <React.Suspense fallback={<PageLoading />}>
+                  {componentPage ? <ComponentDocsPage slug={componentSlug} /> : <Page />}
+                </React.Suspense>
+              </DemoOverlayOpenContext.Provider>
             </div>
 
             <footer className="mt-14 flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-border pt-6 text-small text-muted-foreground">

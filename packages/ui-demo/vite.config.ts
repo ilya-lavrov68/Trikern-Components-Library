@@ -14,7 +14,7 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     allowedHosts: true,
-    hmr: { clientPort: 443 },
+    // Let Vite infer the public HMR port: 5173 locally, 443 behind the preview proxy.
   },
   preview: { host: "0.0.0.0", port: 5173, allowedHosts: true },
   build: {

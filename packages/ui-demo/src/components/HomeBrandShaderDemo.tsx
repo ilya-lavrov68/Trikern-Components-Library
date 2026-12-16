@@ -1,3 +1,4 @@
+import * as React from "react"
 import {
   Badge,
   BrandMark,
@@ -5,6 +6,7 @@ import {
   CardTitle,
 } from "@trikern/ui"
 
+import { DemoOverlayOpenContext } from "../lib/overlay-context"
 import { ResizableCodePreview } from "../lib/ui"
 
 const GRADIENT_CODE = `import { BrandShader, BrandMark } from "@trikern/ui"
@@ -15,6 +17,8 @@ const GRADIENT_CODE = `import { BrandShader, BrandMark } from "@trikern/ui"
 </div>`
 
 export default function HomeBrandShaderDemo() {
+  const isOverlayOpen = React.useContext(DemoOverlayOpenContext)
+
   return (
     <>
       <div className="flex items-center justify-between gap-3 px-5 py-4">
@@ -33,7 +37,7 @@ export default function HomeBrandShaderDemo() {
           code={GRADIENT_CODE}
           preview={(
             <div className="relative flex h-full min-h-40 flex-col justify-between overflow-hidden rounded-[var(--radius-item)] bg-black p-5">
-              <BrandShader className="z-0" />
+              <BrandShader paused={isOverlayOpen} className="z-0" />
               <div className="relative z-10 flex items-center justify-between gap-3">
                 <BrandMark variant="white" size={30} />
                 <Badge variant="on-strong">Hazeglow</Badge>

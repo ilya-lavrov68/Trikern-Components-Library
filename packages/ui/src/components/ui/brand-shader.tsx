@@ -24,10 +24,10 @@ import { cn } from "../../lib/utils"
  * Размер канваса, DPR, пауза вне экрана и `prefers-reduced-motion` — забота
  * hazeglow (ResizeObserver + DPR ≤ 2 внутри пакета); обёртка в это не лезет.
  *
- * Если WebGL2 недоступен — рисуем приближение обычным CSS из токенов
- * `--shader-*`; при `themeBackground` фон и в CSS, и в WebGL берётся из
- * текущего `--background`. Палитра совпадает с конфигом, что проверяет тест.
- * Контент никогда не оказывается на пустом фоне.
+ * Если WebGL2 недоступен или его запуск падает — рисуем приближение обычным
+ * CSS из токенов `--shader-*`; при `themeBackground` фон и в CSS, и в WebGL
+ * берётся из текущего `--background`. Палитра совпадает с конфигом, что
+ * проверяет тест. Контент никогда не оказывается на пустом фоне.
  */
 
 export interface BrandShaderHandle {
@@ -73,6 +73,25 @@ const LazyHazeglow = React.lazy(() =>
   import("hazeglow").then(({ Hazeglow }) => ({ default: Hazeglow })),
 )
 
+class ShaderFallbackBoundary extends React.Component<
+  { onError: () => void; children: React.ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  componentDidCatch() {
+    this.props.onError()
+  }
+
+  render() {
+    return this.state.hasError ? null : this.props.children
+  }
+}
+
 const BrandShader = React.forwardRef<BrandShaderHandle, BrandShaderProps>(function BrandShader(
   {
     grain = BRAND_CONFIG.grain,
@@ -105,6 +124,8 @@ const BrandShader = React.forwardRef<BrandShaderHandle, BrandShaderProps>(functi
   )
 
   const fallbackBackground = themeBackground ? "var(--background)" : "var(--shader-bg)"
+
+  const handleUnsupported = React.useCallback(() => setUnsupported(true), [])
 
   React.useImperativeHandle(ref, () => ({
     intro() {
@@ -146,18 +167,19 @@ const BrandShader = React.forwardRef<BrandShaderHandle, BrandShaderProps>(functi
       />
       {!paused && !unsupported && hasMounted ? (
         <React.Suspense fallback={null}>
-          <LazyHazeglow
-            key={runId}
-            config={config}
-            onUnsupported={() => setUnsupported(true)}
-            className={cn(
-              "h-full w-full",
-              // Появление: фон проявляется, а не «включается» рывком
-              "animate-in fade-in duration-[var(--motion-slow)] ease-[var(--ease-brand)]",
-              "motion-reduce:animate-none",
-            )}
-            style={style}
-          />
+          <ShaderFallbackBoundary key={runId} onError={handleUnsupported}>
+            <LazyHazeglow
+              config={config}
+              onUnsupported={handleUnsupported}
+              className={cn(
+                "h-full w-full",
+                // Появление: фон проявляется, а не «включается» рывком
+                "animate-in fade-in duration-[var(--motion-slow)] ease-[var(--ease-brand)]",
+                "motion-reduce:animate-none",
+              )}
+              style={style}
+            />
+          </ShaderFallbackBoundary>
         </React.Suspense>
       ) : null}
     </div>

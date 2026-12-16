@@ -28,26 +28,36 @@
   box-shadow: none;
 }
 
-/* Мобильная панель занимает большую часть экрана: непрозрачные токены
-   сохраняют контраст без постоянного пересчёта blur под оверлеем. */
-.mobile-nav-overlay {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+/* avoid-ai-design-ignore: K3 — пользователь прямо запросил blur для мобильной
+   навигации поверх прокручиваемого содержимого. Одна полупрозрачная поверхность,
+   без дополнительного оверлея и тяжёлой анимации размера. */
+.mobile-nav-popover {
+  border: 0;
+  border-radius: 0;
+  background-color: color-mix(in oklab, var(--background) 90%, transparent);
+  -webkit-backdrop-filter: blur(8px); /* avoid-ai-design-ignore: K3 */
+  backdrop-filter: blur(8px); /* avoid-ai-design-ignore: K3 */
+  box-shadow: none;
 }
 
-.mobile-nav-panel {
-  background-color: var(--surface-container);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+.mobile-nav-popover[data-state="open"],
+.mobile-nav-popover[data-state="closed"] {
+  animation: none;
 }
 
-.mobile-nav-panel [data-slot="sheet-close"] {
-  top: calc(env(safe-area-inset-top, 0px) + 1.25rem);
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { /* avoid-ai-design-ignore: K3 */
+  .mobile-nav-popover {
+    background-color: var(--background);
+  }
 }
 
 @media (forced-colors: active) {
-  .mobile-nav-panel {
+  .mobile-nav-popover {
     background-color: Canvas;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
   }
 }
 
