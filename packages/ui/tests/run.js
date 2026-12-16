@@ -530,6 +530,19 @@ test('градиент бренда — конфиг владельца из г�
   )
 })
 
+test('BrandShader подхватывает фон активной темы', () => {
+  const shader = fs.readFileSync(path.join(UI, 'brand-shader.tsx'), 'utf8')
+  const home = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'pages', 'Home.tsx'), 'utf8')
+  const demoStyles = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'styles.css'), 'utf8')
+  assert(/themeBackground\?: boolean/.test(shader), 'нет опции themeBackground')
+  assert(/background: themeBackground \? "var\(--background\)" : BRAND_CONFIG\.background/.test(shader), 'WebGL-градиент не использует токен фона темы')
+  assert(/const fallbackBackground = themeBackground \? "var\(--background\)" : "var\(--shader-bg\)"/.test(shader), 'CSS-фолбэк не следует фону темы')
+  const hero = home.slice(home.indexOf('className="home-hero'), home.indexOf('</section>', home.indexOf('className="home-hero')))
+  assert(/<BrandShader themeBackground/.test(hero), 'главный hero не использует адаптивный фирменный градиент')
+  assert(/\.home-hero-shader\s*\{\s*opacity:\s*0\.38/.test(demoStyles), 'hero-градиент не смягчён для контрастного текста')
+  assert(/text-foreground\/80/.test(hero), 'текст hero не настроен для контраста поверх градиента')
+})
+
 test('шейдер не переписывает буфер канваса — размером владеет hazeglow', () => {
   // В hazeglow 0.6.1 ResizeObserver и DPR (≤2) внутри компонента: он сам
   // выставляет canvas.width/height по контейнеру. Ручная подгонка поверх

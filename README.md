@@ -222,6 +222,7 @@ CSS-переменные. Тёмная тема включается класс�
 
 ```tsx
 <BrandShader />                       {/* абсолютный фон в родителе */}
+<BrandShader themeBackground />       {/* фон следует --background активной темы */}
 <BrandShader background />            {/* фиксированный фон приложения */}
 <BrandShader grain={0.3} speed={0.4} />
 ```

@@ -41,6 +41,11 @@
   padding-block: 4.25rem 3.5rem;
 }
 
+/* Смягчаем подложку, чтобы foreground-текст читался поверх градиента в обеих темах. */
+.home-hero-shader {
+  opacity: 0.38;
+}
+
 .home-mosaic {
   grid-auto-rows: minmax(11rem, auto);
 }
