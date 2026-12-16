@@ -1,112 +1,53 @@
-# AGENTS.md — указатель для ИИ-агентов
+# Инструкции для агентов Trikern UI
 
-Один продукт: **дизайн-система `@trikern/ui`** и её витрина. Генератора больше
-нет (`packages/brandbook` удалён), шаблонов нет — компоненты написаны руками.
+## Проект
 
-| Задача | Читать |
-|---|---|
-| Собрать интерфейс на готовых компонентах Trikern | [`packages/ui/SKILL.md`](packages/ui/SKILL.md) |
-| Взять токены и правила дизайн-системы машинно (для агента) | [`DESIGN.md`](DESIGN.md) — YAML-токены и прозаические причины |
-| Понять устройство библиотеки и сборку | [`packages/ui/README.md`](packages/ui/README.md) |
-| Поменять саму библиотеку (компоненты, токены, градиент) | правится напрямую: `packages/ui/src` — обычный исходник |
-| Посмотреть, как выглядит дизайн-система | `npm run demo` → `:5173` |
-| Обновить Wiki и страницы компонентов | [`packages/ui-demo/wiki`](packages/ui-demo/wiki/README.md); шаблон витрины — `src/pages/ComponentDocsPage.tsx` |
-| Опубликовать пакет | [`packages/ui/PUBLISHING.md`](packages/ui/PUBLISHING.md) |
+Trikern UI — монорепозиторий с React-компонентами и русскоязычным сайтом-документацией.
 
-**Публичная витрина:** https://ilya-lavrov68.github.io/Trikern-Components-Library/
-(деплой — `.github/workflows/deploy-pages.yml`, из `main`).
+- `apps/web/` — Vite, React 19, React Router, Tailwind CSS v4; главная, документация, каталог компонентов, Blocks, Charts и темы.
+- `packages/ui/src/components/` — исходники общих UI-компонентов на ui-sdk.
+- `packages/ui/src/styles/globals.css` — CSS-слои, базовые переменные и imports; `style-maia.css` содержит Maia-компонентные стили.
+- `apps/web/src/lib/catalog.ts` — каталог, описания, категории и команды установки для сайта.
+- `apps/web/src/components/component-showcase.tsx` — интерактивные примеры компонентов.
+- `.github/workflows/deploy-pages.yml` — сборка и публикация на GitHub Pages.
 
----
+## Команды
 
-## Обязательный процесс
-
-Любая **крупная** правка начинается с допроса по протоколу
-[`skills/grill-me`](skills/grill-me/SKILL.md) и
-[`skills/grilling`](skills/grilling/SKILL.md). Крупная — это:
-
-- публичный API компонента (новый проп, вариант, переименование);
-- токены: цвет, радиусы, шкала движения, типографика;
-- структура пакета и точка входа (`src/index.ts`);
-- визуальный язык в целом (палитра, референсы, характер анимаций).
-
-Компоненты, тесты и документация — рутина, для них допрос не нужен.
-
-Правила допроса: **факты ищет агент, решения принимает владелец.** Вопрос
-задаётся с рекомендацией и причиной, раунд — не больше 6 вопросов, ответы
-фиксируются дословно. Не начинай переписывать, пока владелец не выбрал.
-
----
-
-## Версионируемая Wiki компонентов
-
-Страницы компонентов — настоящие MDX-файлы в
-`packages/ui-demo/wiki/components/<module>.mdx`, собранные Vite через
-`@mdx-js/rollup`; каталог и страницы доступны по `#/components` и
-`#/components/<module>`. На каждой странице должны быть frontmatter
-`slug/title/category/summary/exports/related`, живое `<Preview />` и разделы
-`Установка`, `Использование`, `Варианты`, `API`, `Доступность` и
-`Связанные компоненты` в формате из
-[`packages/ui-demo/wiki/README.md`](packages/ui-demo/wiki/README.md).
-
-Добавление, удаление или изменение публичного API/поведения компонента требует
-обновить MDX-страницу в том же изменении. Использование и живое превью должны
-быть согласованы, а API — соответствовать фактическим экспортам и типам.
-`npm run docs:check` сопоставляет MDX со всеми публичными модулями, проверяет
-frontmatter, связи, разделы, live preview, установку, экспортируемые имена и
-строго типизирует TSX-примеры против `packages/ui/src/index.ts`. Запускай
-`npm run docs:check` перед завершением правок документации/витрины; CI также
-проверяет покрытие, типизацию и production-сборку перед деплоем.
-
----
-
-## Три вещи, на которых спотыкаются чаще всего
-
-1. **Без `import "@trikern/ui/styles.css"` компоненты отрисуются без стилей.**
-   Порядок: `@import "tailwindcss"` → `@import "tw-animate-css"` →
-   `@import "@trikern/ui/styles.css"`.
-2. **`packages/ui/src` — обычный исходник.** Правка руками, генерации нет.
-   После правок в `src` пересобирай `dist`: `npm run build` (он НЕ коммитится —
-   артефакт в `.gitignore`, витрина резолвит `@trikern/ui` в него).
-3. **За шейдеры отвечает `hazeglow`.** Свой GLSL не пишем. Конфиг градиента
-   собирает владелец в https://hazeglow.dev/generator, а в `brand-shader.tsx`
-   лежит share-строка `#c=…` (разворачивается `decodeConfig`). Поля руками не
-   пишутся: другой градиент — новая строка из генератора, а не свой шейдер.
-
----
-
-## Проверки перед ответом «готово»
+Требуется Node.js `>=20.19.0` и Corepack. В корневом `package.json` зафиксирован pnpm.
 
 ```bash
-npm test            # инварианты: токены, контраст, движение, чистота
-npm run build       # packages/ui: tsc → dist + styles.css
-npm run typecheck   # ui + ui-demo
-npm run demo:build  # если трогал витрину
-npm run scan        # сканер признаков ИИ (avoid-ai-design, 0 findings, exit 2 на P0/P1)
-npm run design:lint # DESIGN.md: токены, ссылки, контраст WCAG (@google/design.md)
-npm run docs:check  # полнота Wiki компонентов относительно публичных модулей
+corepack pnpm install
+corepack pnpm dev
+corepack pnpm --filter @trikern/ui lint
+corepack pnpm --filter @trikern/web lint
+corepack pnpm --filter @trikern/ui typecheck
+corepack pnpm --filter @trikern/web typecheck
+corepack pnpm --filter @trikern/web build
 ```
 
-Менял только демо или документацию — запусти `typecheck` и `docs:check`.
+`apps/web` разрешает пакет `@trikern/ui` из workspace-исходников. Сборка создаёт артефакты в `apps/web/dist`; не коммитьте build-выход.
 
----
+## Обязательные соглашения
 
-## Структура
+- Веб-приложение использует **HashRouter**: GitHub Pages не поддерживает серверный rewrite для вложенных путей. Сохраняйте маршрутизацию вида `https://ilya-lavrov68.github.io/Trikern-Components-Library/#/components/button`.
+- Сохраняйте Pages base `/Trikern-Components-Library/` в CI и публичный адрес `https://ilya-lavrov68.github.io/Trikern-Components-Library/`.
+- Не заменяйте `@trikern/ui` на alias к демо-копиям: общие компоненты живут в `packages/ui/src`.
+- Корень приложения обёрнут в `.style-maia`; при переносе компонентов убедитесь, что Maia-селекторы остаются внутри этого scope.
+- Стили UI SDK импортируются из `@trikern/ui/globals.css`; сайт-стили — из `apps/web/src/site.css`.
+- Не удаляйте, не переименовывайте и не перемещайте уже существующие проектные assets без необходимости. Статические логотипы лежат в `apps/web/public/logos/`.
+- Не добавляйте в Git `node_modules`, build-выходы или крупные сгенерированные артефакты.
 
-```
-DESIGN.md                 контракт токенов для агентов (@google/design.md)
-scripts/avoid-ai-design/  сканер признаков ИИ (detect.mjs + каталог, MIT)
-packages/ui/              @trikern/ui — библиотека
-  src/                    исходник: правится руками
-    components/ui/        73 компонента
-    styles.css            токены: цвет, радиусы, движение, прокрутка
-  brand/trikern.json      справка по бренду (не конфиг генератора)
-  tests/run.js            тесты инвариантов
-  dist/                   сборка (tsc), НЕ коммитится
-  SKILL.md                скилл использования компонентов
-packages/ui-demo/         витрина (Vite + React 19 + Tailwind v4) → GitHub Pages
-  wiki/components/         версионируемые MDX-страницы каталога компонентов
-scripts/                  import-logo.js, finalize-dist.js, check-component-wiki.mjs
-skills/grill-me/          обязательный скилл допроса
-skills/grilling/          протокол допроса
-site/assets/              логотип и фавикон для README
-```
+## Изменения компонентов
+
+При добавлении или изменении компонента:
+
+1. Обновите исходник в `packages/ui/src/components/` и при необходимости CSS в `packages/ui/src/styles/`.
+2. Сверьте экспорты и реальные типы компонента; пример для сайта держите в `apps/web/src/components/component-showcase.tsx`.
+3. Обновите `apps/web/src/lib/catalog.ts`, если компонент должен отображаться в документации.
+4. Запустите typecheck пакета и сайта, затем production build.
+
+`Form` в каталоге — руководство по нативным HTML-формам и `Field`, а не отдельный компонент ui-sdk.
+
+## GitHub Pages
+
+Публикуемый адрес фиксирован: `https://ilya-lavrov68.github.io/Trikern-Components-Library/`. Vite использует `/Trikern-Components-Library/` при `GITHUB_ACTIONS`, локально — `/`. Workflow собирает `apps/web`, создаёт `404.html` fallback и загружает `apps/web/dist`.

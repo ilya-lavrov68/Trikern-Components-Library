@@ -1,0 +1,322 @@
+import { Link, NavLink, useLocation, useParams } from "react-router-dom"
+import {
+  RiArrowRightLine,
+  RiBookOpenLine,
+  RiCheckLine,
+  RiExternalLinkLine,
+} from "@remixicon/react"
+import { Badge } from "@trikern/ui/components/badge"
+import { Button } from "@trikern/ui/components/button"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@trikern/ui/components/card"
+import { Separator } from "@trikern/ui/components/separator"
+import { CodePanel } from "@/components/code-panel"
+
+const pages = [
+  {
+    slug: "start",
+    title: "Начало работы",
+    to: "/docs",
+    eyebrow: "Документация",
+  },
+  {
+    slug: "installation",
+    title: "Установка",
+    to: "/installation",
+    eyebrow: "Документация",
+  },
+  {
+    slug: "migration",
+    title: "Переход с shadcn/ui",
+    to: "/docs/migration",
+    eyebrow: "Руководство",
+  },
+  {
+    slug: "theming",
+    title: "Темизация",
+    to: "/docs/theming",
+    eyebrow: "Руководство",
+  },
+  {
+    slug: "accessibility",
+    title: "Доступность",
+    to: "/docs/accessibility",
+    eyebrow: "Руководство",
+  },
+]
+
+const commands = {
+  start: `pnpm dlx shadcn@latest add button --base ui-sdk\n\nimport { Button } from "@/components/ui/button"`,
+  installation: `pnpm dlx shadcn@latest add button input field --base ui-sdk\n\n# Для проекта с Remix Icon\npnpm add @remixicon/react`,
+  migration: `// components.json\n{\n  "style": "maia",\n  "iconLibrary": "remixicon",\n  "aliases": {\n    "components": "@/components",\n    "ui": "@/components/ui"\n  }\n}`,
+  theming: `@import "tailwindcss";\n@import "tw-animate-css";\n@import "shadcn/tailwind.css";\n\n@custom-variant dark (&:is(.dark *));\n\n:root {\n  --primary: oklch(0.48 0.12 185);\n  --radius: 0.625rem;\n}`,
+  accessibility: `// Use a visible label and an accessible name\n<Field>\n  <FieldLabel htmlFor="email">Email</FieldLabel>\n  <Input id="email" type="email" autoComplete="email" />\n  <FieldDescription>We will only use this to contact you.</FieldDescription>\n</Field>`,
+}
+
+const copy = {
+  start: {
+    lead: "Trikern UI помогает быстро собрать интерфейс из доступных компонентов, сохраняя контроль над кодом, стилями и поведением.",
+    sections: [
+      {
+        id: "what-is",
+        title: "Как это работает",
+        text: "Компоненты добавляются в ваш проект как исходный код. Используйте их по отдельности, меняйте разметку или подстраивайте дизайн-токены под свой продукт.",
+      },
+      {
+        id: "requirements",
+        title: "Перед началом",
+        text: "Понадобится приложение на React, Tailwind CSS v4 и Node.js 20.19 или новее. Для готовых иконок проект использует Remix Icon.",
+      },
+      {
+        id: "first-component",
+        title: "Добавьте первый компонент",
+        text: "Запустите shadcn CLI из корня приложения, затем импортируйте компонент из созданного файла. Например, кнопку можно сразу поставить на страницу и проверить её варианты.",
+      },
+      {
+        id: "next",
+        title: "Что дальше",
+        text: "Откройте каталог, выберите нужный компонент и посмотрите живой пример, API и команду установки. Для готовых композиций загляните в Blocks.",
+      },
+    ],
+  },
+  installation: {
+    lead: "Добавляйте только те файлы, которые нужны приложению. shadcn CLI создаст компонент в вашем проекте, где его можно свободно редактировать.",
+    sections: [
+      {
+        id: "prepare",
+        title: "Подготовьте проект",
+        text: "Установите Tailwind CSS v4 и настройте алиасы TypeScript. В components.json выберите базу ui-sdk, стиль Maia и свою библиотеку иконок.",
+      },
+      {
+        id: "cli",
+        title: "Добавьте компоненты",
+        text: "Передайте CLI имена одного или нескольких компонентов. Команда ниже добавит button, input и field в приложение.",
+      },
+      {
+        id: "icons",
+        title: "Иконки",
+        text: "В пресете Trikern UI используется Remix Icon. Если в вашем проекте уже подключена другая библиотека, замените iconLibrary в components.json и используйте соответствующие имена иконок.",
+      },
+      {
+        id: "verify",
+        title: "Проверьте результат",
+        text: "Запустите приложение и проверьте состояния фокуса, disabled и responsive в контексте своего дизайна. Устанавливайте дополнительные зависимости только если их требует конкретный компонент.",
+      },
+    ],
+  },
+  migration: {
+    lead: "Переходите постепенно: текущие shadcn/ui компоненты могут остаться рядом, а новые можно добавлять на базе ui-sdk.",
+    sections: [
+      {
+        id: "config",
+        title: "1. Проверьте конфигурацию",
+        text: "Укажите base ui-sdk и выберите стиль. Компоненты генерируются через CLI в те же папки проекта, что и привычные файлы shadcn/ui.",
+      },
+      {
+        id: "imports",
+        title: "2. Сверьте импорты",
+        text: "Обычно меняется путь до модуля и некоторые API-пропсы. Пройдитесь по используемым trigger/render, value и событиям; руководствуйтесь типами конкретного компонента.",
+      },
+      {
+        id: "styles",
+        title: "3. Сохраните токены",
+        text: "Скопируйте нужные значения CSS-переменных и подключите тему Maia. Если приложение уже использует свою палитру, перенесите только структурные стили и настройте переменные в globals.css.",
+      },
+      {
+        id: "incremental",
+        title: "Переход частями",
+        text: "Не требуется мигрировать всё приложение за один раз. Сначала переведите один маршрут или новый UI-поток, затем сравните поведение и визуальные токены.",
+      },
+    ],
+  },
+  theming: {
+    lead: "Maia — отправная точка, а не ограничение. Цвета, радиусы, типографика и стили компонентов остаются в исходниках вашего приложения.",
+    sections: [
+      {
+        id: "css",
+        title: "Подключите тему",
+        text: "Сначала импортируйте слои UI SDK, Tailwind и shadcn. Для компонентных стилей Maia оберните приложение в контейнер с классом style-maia.",
+      },
+      {
+        id: "tokens",
+        title: "Настройте CSS-переменные",
+        text: "Переопределите базовые значения в :root и .dark. Все визуальные варианты компонентов используют общие токены — поэтому палитру можно поменять централизованно.",
+      },
+      {
+        id: "dark-mode",
+        title: "Светлая и тёмная темы",
+        text: "Тема сайта переключается между light, dark и system, а выбор хранится локально в браузере. Для своего приложения используйте класс dark на корневом элементе и настройте prefers-color-scheme по требованиям продукта.",
+      },
+    ],
+  },
+  accessibility: {
+    lead: "Доступность — часть компонента, но итоговый интерфейс зависит и от контента, композиции и проверок в самом приложении.",
+    sections: [
+      {
+        id: "keyboard",
+        title: "Клавиатура и фокус",
+        text: "Проверьте порядок Tab, видимость фокуса и работу стрелок в меню, списках и диалогах. Для модальных окон пользователь должен иметь очевидный способ закрыть окно и вернуться к исходному действию.",
+      },
+      {
+        id: "labels",
+        title: "Имя и описание",
+        text: "Связывайте FieldLabel с контролом, добавляйте понятное описание, а ошибки показывайте рядом с соответствующим полем. Не полагайтесь только на цвет для передачи состояния.",
+      },
+      {
+        id: "motion",
+        title: "Движение и контраст",
+        text: "Учитывайте prefers-reduced-motion. Проверяйте контраст текста, границ и состояний в светлой и тёмной темах, особенно после изменения токенов.",
+      },
+      {
+        id: "test",
+        title: "Проверяйте сценарий целиком",
+        text: "Используйте скринридер и клавиатуру на реальном маршруте. Живой пример — начало проверки, а не замена тестирования вашего продукта.",
+      },
+    ],
+  },
+} as const
+
+type DocSlug = keyof typeof copy
+
+export function DocsPage() {
+  const params = useParams()
+  const location = useLocation()
+  const slug = (params.slug ??
+    (location.pathname === "/installation"
+      ? "installation"
+      : "start")) as DocSlug
+  const page = pages.find((item) => item.slug === slug) ?? pages[0]
+  const content = copy[page.slug as DocSlug]
+  const code = commands[page.slug as DocSlug]
+
+  return (
+    <div className="site-container py-8 sm:py-12">
+      <div className="mb-7 flex items-center gap-2 text-xs text-muted-foreground">
+        <RiBookOpenLine className="size-4" />
+        <span>{page.eyebrow}</span>
+        <span aria-hidden="true">/</span>
+        <span className="text-foreground">{page.title}</span>
+      </div>
+      <div className="grid min-w-0 gap-10 lg:grid-cols-[220px_minmax(0,1fr)] xl:gap-16">
+        <aside className="min-w-0">
+          <nav
+            aria-label="Разделы документации"
+            className="sticky top-24 flex gap-1 overflow-x-auto pb-2 lg:grid lg:gap-1.5 lg:overflow-visible lg:pb-0"
+          >
+            <p className="hidden px-3 pb-2 text-[11px] font-semibold tracking-[0.13em] text-muted-foreground uppercase lg:block">
+              Руководства
+            </p>
+            {pages.map((item) => (
+              <NavLink
+                key={item.slug}
+                to={item.to}
+                end={item.to === "/docs"}
+                className={({ isActive }) =>
+                  `shrink-0 rounded-lg px-3 py-2.5 text-sm transition-colors ${isActive ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`
+                }
+              >
+                {item.title}
+              </NavLink>
+            ))}
+            <Separator className="my-3 hidden lg:block" />
+            <p className="hidden px-3 pb-2 text-[11px] font-semibold tracking-[0.13em] text-muted-foreground uppercase lg:block">
+              Библиотека
+            </p>
+            <NavLink
+              to="/components"
+              className="hidden rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground lg:block"
+            >
+              Каталог компонентов
+            </NavLink>
+            <NavLink
+              to="/blocks"
+              className="hidden rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground lg:block"
+            >
+              Blocks
+            </NavLink>
+          </nav>
+        </aside>
+
+        <article className="grid min-w-0 content-start gap-8">
+          <header className="border-b pb-8">
+            <Badge variant="outline" className="mb-4">
+              {page.eyebrow}
+            </Badge>
+            <h1 className="font-heading text-4xl font-semibold tracking-tight sm:text-5xl">
+              {page.title}
+            </h1>
+            <p className="mt-4 max-w-3xl text-base leading-7 text-muted-foreground">
+              {content.lead}
+            </p>
+          </header>
+          <section id={content.sections[0].id} className="grid gap-4">
+            <h2 className="font-heading text-xl font-semibold">
+              {content.sections[0].title}
+            </h2>
+            <p className="docs-copy">{content.sections[0].text}</p>
+            <CodePanel
+              code={code}
+              title={
+                page.slug === "start"
+                  ? "Быстрый старт"
+                  : page.slug === "installation"
+                    ? "Установка компонентов"
+                    : page.title
+              }
+            />
+          </section>
+          <div className="grid gap-8">
+            {content.sections.slice(1).map((section) => (
+              <section
+                key={section.id}
+                id={section.id}
+                className="grid scroll-mt-24 gap-3"
+              >
+                <h2 className="font-heading text-xl font-semibold tracking-tight">
+                  {section.title}
+                </h2>
+                <p className="docs-copy">{section.text}</p>
+              </section>
+            ))}
+          </div>
+          {page.slug === "start" && (
+            <Card className="border-teal-700/15 bg-teal-50/45 dark:border-teal-300/15 dark:bg-teal-950/15">
+              <CardHeader className="gap-2">
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <RiCheckLine className="size-4 text-teal-700 dark:text-teal-300" />
+                  Готовы посмотреть примеры?
+                </CardTitle>
+                <CardDescription>
+                  У каждого компонента есть живая демонстрация и инструкция.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Button render={<Link to="/components" />} size="sm">
+                  Открыть каталог <RiArrowRightLine />
+                </Button>
+              </CardContent>
+            </Card>
+          )}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-5">
+            <span className="text-xs text-muted-foreground">
+              Не нашли ответ? Посмотрите исходники проекта.
+            </span>
+            <a
+              href="https://github.com/ilya-lavrov68/Trikern-Components-Library"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-medium underline underline-offset-4"
+            >
+              GitHub <RiExternalLinkLine className="size-3.5" />
+            </a>
+          </div>
+        </article>
+      </div>
+    </div>
+  )
+}

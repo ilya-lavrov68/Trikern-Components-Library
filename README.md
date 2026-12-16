@@ -1,126 +1,65 @@
-<div align="center">
-
-<img src="site/assets/LinkPreview.jpg" alt="Trikern UI" width="1280" height="640" />
-
 # Trikern UI
 
-**Библиотека React-компонентов для продуктовых интерфейсов.**
+Открытая библиотека React-компонентов и документация на русском языке. Компоненты можно изучать в живых примерах, добавлять в свой проект и адаптировать под собственную дизайн-систему.
 
-[![Компоненты](https://img.shields.io/badge/компонентов-73-1957FB?style=flat-square)](packages/ui)
-[![Тесты](https://img.shields.io/badge/тесты-95%2F95-4ADE80?style=flat-square)](packages/ui/tests/run.js)
-[![Лицензия](https://img.shields.io/badge/лицензия-MIT-8EADFF?style=flat-square)](LICENSE)
+**Сайт:** [ilya-lavrov68.github.io/Trikern-Components-Library](https://ilya-lavrov68.github.io/Trikern-Components-Library/)
 
-[Витрина](https://ilya-lavrov68.github.io/Trikern-Components-Library/) | [Каталог](https://ilya-lavrov68.github.io/Trikern-Components-Library/#/components) | [Wiki](packages/ui-demo/wiki/README.md) | [Установка и API](packages/ui/README.md)
+## Возможности
 
-</div>
-
----
-
-## О библиотеке
-
-`@trikern/ui` объединяет 73 компонента, общие токены оформления и примеры, собранные в живую витрину. Компоненты написаны на React и TypeScript; стили используют Tailwind CSS v4 и CSS-переменные Trikern.
-
-Исходники находятся в `packages/ui/src`. Витрина показывает компоненты в работе, предоставляет отдельные страницы Wiki и позволяет посмотреть пример кода. Откройте поиск кнопкой в шапке или нажмите `Ctrl/Cmd+K`.
-
-## Запустить витрину
-
-Команды выполняются из корня репозитория:
-
-```bash
-npm install
-npm run build
-npm run demo
-```
-
-После запуска откройте `http://localhost:5173`. Сначала соберите `@trikern/ui`: витрина подключает workspace-пакет через `dist`, и без сборки Vite не найдёт его экспорты. После изменений в `packages/ui/src` повторите `npm run build`.
-
-Собрать production-версию витрины можно командой:
-
-```bash
-npm run demo:build
-```
-
-## Использовать `@trikern/ui`
-
-Пакет пока не опубликован в npm. Соберите его и упакуйте из корня монорепозитория:
-
-```bash
-npm install
-npm run build
-npm pack -w @trikern/ui
-```
-
-Затем установите созданный архив в приложение. Путь к `.tgz` зависит от того, куда npm сохранил файл:
-
-```bash
-npm install /path/to/trikern-ui-0.1.0.tgz
-```
-
-Потребителю нужны React 18 или 19 и Tailwind CSS v4. Импортируйте стили после Tailwind:
-
-```css
-@import "tailwindcss";
-@import "tw-animate-css";
-@import "@trikern/ui/styles.css";
-```
-
-```tsx
-import { Button, Card } from "@trikern/ui"
-
-export function Example() {
-  return <Card><Button>Продолжить</Button></Card>
-}
-```
-
-`tw-animate-css` добавляет анимации оверлеев. Без него компоненты продолжают работать, но переходы не воспроизводятся.
-
-## Токены и темы
-
-Светлая тема использует холодные нейтральные поверхности, тёмная — чёрную палитру без синего оттенка. Основной цвет действия — `#1957FB`. Радиусы, типографика и длительности анимаций заданы токенами; в компонентах их не нужно дублировать произвольными значениями.
-
-На корневом элементе включайте тёмную тему классом `.dark` или атрибутом `data-theme="dark"`. Для парящих поверхностей используется `surface-glass`, а не тени.
-
-## Каталог и Wiki
-
-Каталог содержит страницы всех 73 компонентов. Документация хранится рядом с витриной в `packages/ui-demo/wiki/components` как настоящие `.mdx`-файлы: каждая страница связывает живое превью с установкой, примером использования, вариантами, API, доступностью и релевантными ссылками. Метаданные и оглавление каталога генерируются из frontmatter и заголовков; тело выбранной страницы компилируется и загружается по требованию.
-
-Если изменились frontmatter или список экспортов, обновите индекс и запустите проверки:
-
-```bash
-npm run docs:index
-npm run docs:check
-```
-
-`docs:check` проверяет соответствие MDX-страниц публичным экспортам библиотеки, ссылки на связанные компоненты и типизирует TypeScript-примеры.
-
-## Проверки и сборка
-
-```bash
-npm test             # тесты инвариантов библиотеки и витрины
-npm run typecheck    # TypeScript для библиотеки и демо
-npm run docs:check   # полнота Wiki и проверка примеров
-npm run build        # сборка пакета @trikern/ui
-npm run demo:build   # production-сборка витрины
-npm run scan         # поиск нарушений дизайн-системы
-npm run design:lint  # проверка DESIGN.md
-```
-
-`packages/ui/dist` и `packages/ui-demo/dist` — результаты сборки, они не коммитятся. Публичная витрина собирается для GitHub Pages из ветки `main` workflow-файлом `.github/workflows/deploy-pages.yml`. Для технических текстов проекта используйте [правила human-writing](skills/human-writing/SKILL.md).
+- Каталог компонентов, сгруппированный по назначению, с поиском и примерами.
+- Документация по установке, темизации и доступности.
+- Blocks — композиции из нескольких компонентов.
+- Charts — графики с токенами темы.
+- Maia, Tailwind CSS v4, Figtree, Outfit и Remix Icon.
+- Светлая/тёмная тема, командный поиск и copy-to-clipboard.
 
 ## Структура репозитория
 
 ```text
-packages/ui/                 библиотека @trikern/ui
-  src/components/ui/          компоненты
-  src/styles.css              темы и токены
-  tests/run.js                инварианты и проверки витрины
-packages/ui-demo/            витрина на Vite и React
-  src/pages/                  страницы разделов
-  src/lib/                    навигация, метаданные и загрузка Wiki
-  wiki/components/             документация 73 компонентов
-scripts/                      сборка и проверки документации
-skills/                       инструкции для рабочих процессов
-DESIGN.md                     контракт токенов и дизайн-решений
+apps/web/                 Vite-приложение: сайт и документация
+packages/ui/              @trikern/ui: компоненты, хуки и стили
+.github/workflows/        GitHub Pages deployment workflow
+pnpm-workspace.yaml       Конфигурация pnpm monorepo
 ```
 
-Лицензия — MIT. См. [`LICENSE`](LICENSE).
+Приложение использует `HashRouter`, чтобы внутренние страницы работали на GitHub Pages без серверного rewrite. Не меняйте это на `BrowserRouter`, если одновременно не добавляете надёжный fallback для Pages.
+
+## Локальная разработка
+
+Требуется Node.js `>=20.19.0` и Corepack.
+
+```bash
+corepack enable
+corepack pnpm install
+corepack pnpm dev
+```
+
+Vite поднимет сайт на `http://localhost:5173`.
+
+## Проверки и production build
+
+```bash
+corepack pnpm --filter @trikern/ui lint
+corepack pnpm --filter @trikern/web lint
+corepack pnpm --filter @trikern/ui typecheck
+corepack pnpm --filter @trikern/web typecheck
+corepack pnpm --filter @trikern/web build
+```
+
+Или запустите build всех workspace-пакетов командой `corepack pnpm build`.
+
+## Добавление компонента
+
+Компоненты хранятся в `packages/ui/src/components/`, а список и описания для сайта — в `apps/web/src/lib/catalog.ts`. После добавления обновите каталог и пример в `apps/web/src/components/component-showcase.tsx`, если он нужен.
+
+Готовый компонент из ui-sdk можно добавить через shadcn CLI из корня проекта:
+
+```bash
+corepack pnpm dlx shadcn@latest add button --base ui-sdk -c apps/web
+```
+
+Настройки генератора находятся в `apps/web/components.json`; приложение импортирует исходники пакета через workspace `@trikern/ui`.
+
+## Публикация
+
+GitHub Actions собирает `apps/web` и публикует содержимое `apps/web/dist` в GitHub Pages. Для Pages Vite получает базовый URL `/Trikern-Components-Library/`; локальная разработка использует `/`.
