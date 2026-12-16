@@ -1,0 +1,914 @@
+[
+  {
+    "slug": "accordion",
+    "title": "Accordion",
+    "category": "Данные",
+    "summary": "Сворачиваемые разделы для компактного раскрытия связанных сведений.",
+    "exports": [
+      "Accordion",
+      "AccordionContent",
+      "AccordionItem",
+      "AccordionTrigger"
+    ]
+  },
+  {
+    "slug": "alert-dialog",
+    "title": "AlertDialog",
+    "category": "Оверлеи",
+    "summary": "Подтверждение действия, которое нельзя отменить случайным кликом.",
+    "exports": [
+      "AlertDialog",
+      "AlertDialogAction",
+      "AlertDialogCancel",
+      "AlertDialogContent",
+      "AlertDialogDescription",
+      "AlertDialogFooter",
+      "AlertDialogHeader",
+      "AlertDialogOverlay",
+      "AlertDialogPortal",
+      "AlertDialogTitle",
+      "AlertDialogTrigger"
+    ]
+  },
+  {
+    "slug": "alert",
+    "title": "Alert",
+    "category": "Обратная связь",
+    "summary": "Короткое сообщение о статусе или важном контексте рядом с содержимым.",
+    "exports": [
+      "Alert",
+      "AlertDescription",
+      "AlertTitle"
+    ]
+  },
+  {
+    "slug": "aspect-ratio",
+    "title": "AspectRatio",
+    "category": "Компоновка",
+    "summary": "Контейнер, удерживающий заданное соотношение сторон.",
+    "exports": [
+      "AspectRatio"
+    ]
+  },
+  {
+    "slug": "attachment",
+    "title": "Attachment",
+    "category": "Формы",
+    "summary": "Прикреплённый файл с именем, размером и действием удаления.",
+    "exports": [
+      "Attachment",
+      "AttachmentGroup",
+      "AttachmentProps"
+    ]
+  },
+  {
+    "slug": "avatar",
+    "title": "Avatar",
+    "category": "Данные",
+    "summary": "Представление человека или команды с безопасным текстовым fallback.",
+    "exports": [
+      "Avatar",
+      "AvatarFallback",
+      "AvatarImage"
+    ]
+  },
+  {
+    "slug": "badge",
+    "title": "Badge",
+    "category": "Действия",
+    "summary": "Компактная метка для категории, состояния или количества.",
+    "exports": [
+      "Badge"
+    ]
+  },
+  {
+    "slug": "brand-mark",
+    "title": "BrandMark",
+    "category": "Бренд и типографика",
+    "summary": "Логотип Trikern в адаптивном графическом или текстовом варианте.",
+    "exports": [
+      "BrandMark",
+      "BRAND_MARK_SURFACES",
+      "BRAND_MARK_VARIANTS",
+      "BrandMarkVariant"
+    ]
+  },
+  {
+    "slug": "brand-section",
+    "title": "BrandSection",
+    "category": "Бренд и типографика",
+    "summary": "Секция с фирменным фоном и контрастной подложкой для текста.",
+    "exports": [
+      "BrandSection"
+    ]
+  },
+  {
+    "slug": "brand-shader",
+    "title": "BrandShader",
+    "category": "Бренд и типографика",
+    "summary": "Интерактивный фирменный градиент, собранный через HazeGlow.",
+    "exports": [
+      "BrandShader",
+      "BRAND_SHADER_CONFIG",
+      "BrandShaderConfig",
+      "BrandShaderHandle"
+    ]
+  },
+  {
+    "slug": "breadcrumb",
+    "title": "Breadcrumb",
+    "category": "Навигация",
+    "summary": "Иерархический путь к текущей странице.",
+    "exports": [
+      "Breadcrumb",
+      "BreadcrumbList",
+      "BreadcrumbItem",
+      "BreadcrumbLink",
+      "BreadcrumbPage",
+      "BreadcrumbSeparator",
+      "BreadcrumbEllipsis"
+    ]
+  },
+  {
+    "slug": "bubble",
+    "title": "Bubble",
+    "category": "AI и сообщения",
+    "summary": "Одно сообщение в разговоре с телом и метаданными.",
+    "exports": [
+      "Bubble",
+      "BubbleContent",
+      "BubbleMeta"
+    ]
+  },
+  {
+    "slug": "button-group",
+    "title": "ButtonGroup",
+    "category": "Действия",
+    "summary": "Связанные действия, собранные в одну pill-группу.",
+    "exports": [
+      "ButtonGroup",
+      "ButtonGroupSeparator"
+    ]
+  },
+  {
+    "slug": "button",
+    "title": "Button",
+    "category": "Действия",
+    "summary": "Основное действие с фирменной pill-формой и нейтральными вариантами.",
+    "exports": [
+      "Button",
+      "ButtonProps"
+    ]
+  },
+  {
+    "slug": "calendar",
+    "title": "Calendar",
+    "category": "Формы",
+    "summary": "Календарная сетка с клавиатурной навигацией и доступными состояниями.",
+    "exports": [
+      "Calendar"
+    ]
+  },
+  {
+    "slug": "card",
+    "title": "Card",
+    "category": "Компоновка",
+    "summary": "Панель для связанных данных, заголовка и действий.",
+    "exports": [
+      "Card",
+      "CardMedia",
+      "CardHeader",
+      "CardTitle",
+      "CardDescription",
+      "CardAction",
+      "CardContent",
+      "CardFooter"
+    ]
+  },
+  {
+    "slug": "carousel",
+    "title": "Carousel",
+    "category": "Данные",
+    "summary": "Свайп-лента с клавиатурной и кнопочной навигацией.",
+    "exports": [
+      "Carousel",
+      "CarouselContent",
+      "CarouselItem",
+      "CarouselPrevious",
+      "CarouselNext",
+      "CarouselApi"
+    ]
+  },
+  {
+    "slug": "chart",
+    "title": "Chart",
+    "category": "Данные",
+    "summary": "Контейнер графика с централизованными цветами, подсказками и легендой.",
+    "exports": [
+      "ChartContainer",
+      "ChartTooltip",
+      "ChartTooltipContent",
+      "ChartLegend",
+      "ChartLegendContent",
+      "ChartStyle",
+      "ChartConfig"
+    ]
+  },
+  {
+    "slug": "checkbox",
+    "title": "Checkbox",
+    "category": "Формы",
+    "summary": "Бинарный выбор, встроенный в форму.",
+    "exports": [
+      "Checkbox"
+    ]
+  },
+  {
+    "slug": "choice",
+    "title": "Choice",
+    "category": "Формы",
+    "summary": "Контрол вместе с подписью и описанием: checkbox, switch или radio.",
+    "exports": [
+      "Choice",
+      "ChoiceGroup",
+      "ChoiceProps",
+      "ChoiceGroupProps",
+      "ChoiceKind"
+    ]
+  },
+  {
+    "slug": "code-block",
+    "title": "CodeBlock",
+    "category": "AI и сообщения",
+    "summary": "Фрагмент исходного кода с языком, именем файла и копированием.",
+    "exports": [
+      "CodeBlock",
+      "CodeBlockProps"
+    ]
+  },
+  {
+    "slug": "collapsible",
+    "title": "Collapsible",
+    "category": "Компоновка",
+    "summary": "Раскрываемая область с управляемым состоянием.",
+    "exports": [
+      "Collapsible",
+      "CollapsibleTrigger",
+      "CollapsibleContent"
+    ]
+  },
+  {
+    "slug": "color-palette",
+    "title": "ColorPalette",
+    "category": "Бренд и типографика",
+    "summary": "Просмотр цветовых токенов и их значений.",
+    "exports": [
+      "ColorPalette",
+      "Swatch"
+    ]
+  },
+  {
+    "slug": "combobox",
+    "title": "Combobox",
+    "category": "Формы",
+    "summary": "Выбор из длинного списка с поиском по вариантам.",
+    "exports": [
+      "Combobox",
+      "ComboboxOption",
+      "ComboboxProps"
+    ]
+  },
+  {
+    "slug": "command",
+    "title": "Command",
+    "category": "Оверлеи",
+    "summary": "Палитра команд с группами и быстрым фильтром.",
+    "exports": [
+      "Command",
+      "CommandDialog",
+      "CommandEmpty",
+      "CommandGroup",
+      "CommandInput",
+      "CommandItem",
+      "CommandList",
+      "CommandSeparator",
+      "CommandShortcut"
+    ]
+  },
+  {
+    "slug": "context-menu",
+    "title": "ContextMenu",
+    "category": "Оверлеи",
+    "summary": "Меню действий, открываемое контекстным нажатием.",
+    "exports": [
+      "ContextMenu",
+      "ContextMenuCheckboxItem",
+      "ContextMenuContent",
+      "ContextMenuGroup",
+      "ContextMenuItem",
+      "ContextMenuLabel",
+      "ContextMenuPortal",
+      "ContextMenuRadioGroup",
+      "ContextMenuRadioItem",
+      "ContextMenuSeparator",
+      "ContextMenuShortcut",
+      "ContextMenuSub",
+      "ContextMenuSubContent",
+      "ContextMenuSubTrigger",
+      "ContextMenuTrigger"
+    ]
+  },
+  {
+    "slug": "data-table",
+    "title": "DataTable",
+    "category": "Данные",
+    "summary": "Таблица с поиском, сортировкой и постраничной навигацией.",
+    "exports": [
+      "DataTable",
+      "DataTableProps"
+    ]
+  },
+  {
+    "slug": "date-picker",
+    "title": "DatePicker",
+    "category": "Формы",
+    "summary": "Выбор даты или периода через встроенный календарь Trikern.",
+    "exports": [
+      "DatePicker",
+      "DateRangePicker",
+      "DatePickerProps",
+      "DateRangePickerProps"
+    ]
+  },
+  {
+    "slug": "dialog",
+    "title": "Dialog",
+    "category": "Оверлеи",
+    "summary": "Модальное окно для задачи, требующей временного фокуса.",
+    "exports": [
+      "Dialog",
+      "DialogBody",
+      "DialogClose",
+      "DialogContent",
+      "DialogDescription",
+      "DialogFooter",
+      "DialogHeader",
+      "DialogOverlay",
+      "DialogPortal",
+      "DialogTitle",
+      "DialogTrigger"
+    ]
+  },
+  {
+    "slug": "direction",
+    "title": "Direction",
+    "category": "Формы",
+    "summary": "Контекст направления текста для интерфейсов LTR и RTL.",
+    "exports": [
+      "DirectionProvider"
+    ]
+  },
+  {
+    "slug": "drawer",
+    "title": "Drawer",
+    "category": "Оверлеи",
+    "summary": "Выдвижная панель для мобильного потока и вторичных действий.",
+    "exports": [
+      "Drawer",
+      "DrawerClose",
+      "DrawerContent",
+      "DrawerDescription",
+      "DrawerFooter",
+      "DrawerHeader",
+      "DrawerOverlay",
+      "DrawerPortal",
+      "DrawerTitle",
+      "DrawerTrigger"
+    ]
+  },
+  {
+    "slug": "dropdown-menu",
+    "title": "DropdownMenu",
+    "category": "Оверлеи",
+    "summary": "Меню действий с клавиатурной навигацией и вложенными пунктами.",
+    "exports": [
+      "DropdownMenu",
+      "DropdownMenuCheckboxItem",
+      "DropdownMenuContent",
+      "DropdownMenuGroup",
+      "DropdownMenuItem",
+      "DropdownMenuLabel",
+      "DropdownMenuPortal",
+      "DropdownMenuRadioGroup",
+      "DropdownMenuRadioItem",
+      "DropdownMenuSeparator",
+      "DropdownMenuShortcut",
+      "DropdownMenuSub",
+      "DropdownMenuSubContent",
+      "DropdownMenuSubTrigger",
+      "DropdownMenuTrigger"
+    ]
+  },
+  {
+    "slug": "empty",
+    "title": "Empty",
+    "category": "Обратная связь",
+    "summary": "Пустое состояние, объясняющее причину и следующий шаг.",
+    "exports": [
+      "Empty",
+      "EmptyHeader",
+      "EmptyMedia",
+      "EmptyTitle",
+      "EmptyDescription",
+      "EmptyContent"
+    ]
+  },
+  {
+    "slug": "error-state",
+    "title": "ErrorState",
+    "category": "Обратная связь",
+    "summary": "Ошибка с конкретным объяснением и восстановительным действием.",
+    "exports": [
+      "ErrorState",
+      "ErrorStateProps"
+    ]
+  },
+  {
+    "slug": "field",
+    "title": "Field",
+    "category": "Формы",
+    "summary": "Обёртка поля, связывающая подпись, подсказку и ошибку.",
+    "exports": [
+      "Field"
+    ]
+  },
+  {
+    "slug": "hover-card",
+    "title": "HoverCard",
+    "category": "Оверлеи",
+    "summary": "Дополнительная справка, доступная наведением и фокусом.",
+    "exports": [
+      "HoverCard",
+      "HoverCardTrigger",
+      "HoverCardContent"
+    ]
+  },
+  {
+    "slug": "input-group",
+    "title": "InputGroup",
+    "category": "Формы",
+    "summary": "Поле ввода с префиксом, суффиксом или связанным действием.",
+    "exports": [
+      "InputGroup",
+      "InputGroupAddon",
+      "InputGroupButton",
+      "InputGroupInput",
+      "InputGroupText",
+      "InputGroupTextarea",
+      "InputGroupAddonAlign"
+    ]
+  },
+  {
+    "slug": "input-otp",
+    "title": "InputOTP",
+    "category": "Формы",
+    "summary": "Ввод одноразового кода по автоматически переключаемым ячейкам.",
+    "exports": [
+      "InputOTP",
+      "InputOTPGroup",
+      "InputOTPSlot",
+      "InputOTPSeparator"
+    ]
+  },
+  {
+    "slug": "input",
+    "title": "Input",
+    "category": "Формы",
+    "summary": "Поле ввода в вариантах filled, outline и underline.",
+    "exports": [
+      "Input",
+      "InputProps"
+    ]
+  },
+  {
+    "slug": "item",
+    "title": "Item",
+    "category": "Компоновка",
+    "summary": "Семейство компонуемых элементов для повторяющихся списков и настроек.",
+    "exports": [
+      "Item",
+      "ItemGroup",
+      "ItemMedia",
+      "ItemContent",
+      "ItemTitle",
+      "ItemDescription",
+      "ItemActions",
+      "ItemSeparator"
+    ]
+  },
+  {
+    "slug": "kbd",
+    "title": "Kbd",
+    "category": "Навигация",
+    "summary": "Семантическое и визуальное представление клавиши или сочетания.",
+    "exports": [
+      "Kbd",
+      "KbdGroup"
+    ]
+  },
+  {
+    "slug": "label",
+    "title": "Label",
+    "category": "Формы",
+    "summary": "Доступная подпись поля с контролируемыми размером и состоянием.",
+    "exports": [
+      "Label"
+    ]
+  },
+  {
+    "slug": "marker",
+    "title": "Marker",
+    "category": "AI и сообщения",
+    "summary": "Небольшая статусная метка, встроенная в текстовый контекст.",
+    "exports": [
+      "Marker"
+    ]
+  },
+  {
+    "slug": "menubar",
+    "title": "Menubar",
+    "category": "Навигация",
+    "summary": "Постоянная строка меню с группами и вложенными действиями.",
+    "exports": [
+      "Menubar",
+      "MenubarCheckboxItem",
+      "MenubarContent",
+      "MenubarGroup",
+      "MenubarItem",
+      "MenubarLabel",
+      "MenubarMenu",
+      "MenubarPortal",
+      "MenubarRadioGroup",
+      "MenubarRadioItem",
+      "MenubarSeparator",
+      "MenubarShortcut",
+      "MenubarSub",
+      "MenubarSubContent",
+      "MenubarSubTrigger",
+      "MenubarTrigger"
+    ]
+  },
+  {
+    "slug": "message-scroller",
+    "title": "MessageScroller",
+    "category": "AI и сообщения",
+    "summary": "Лента сообщений, которая управляет прокруткой к новым данным.",
+    "exports": [
+      "MessageScroller",
+      "MessageScrollerProps"
+    ]
+  },
+  {
+    "slug": "message",
+    "title": "Message",
+    "category": "AI и сообщения",
+    "summary": "Структурированное сообщение с автором, временем и содержимым.",
+    "exports": [
+      "Message",
+      "MessageGroup",
+      "MessageAvatar",
+      "MessageBody",
+      "MessageHeader",
+      "MessageAuthor",
+      "MessageTime",
+      "Bubble",
+      "BubbleContent",
+      "BubbleMeta"
+    ]
+  },
+  {
+    "slug": "native-select",
+    "title": "NativeSelect",
+    "category": "Формы",
+    "summary": "Нативный select для короткого списка без поиска и сложной логики.",
+    "exports": [
+      "NativeSelect",
+      "NativeSelectOptGroup",
+      "NativeSelectOption"
+    ]
+  },
+  {
+    "slug": "navigation-menu",
+    "title": "NavigationMenu",
+    "category": "Навигация",
+    "summary": "Навигационный список с раскрываемым содержимым.",
+    "exports": [
+      "NavigationMenu",
+      "NavigationMenuContent",
+      "NavigationMenuIndicator",
+      "NavigationMenuItem",
+      "NavigationMenuLink",
+      "NavigationMenuList",
+      "NavigationMenuTrigger",
+      "NavigationMenuViewport"
+    ]
+  },
+  {
+    "slug": "pagination",
+    "title": "Pagination",
+    "category": "Навигация",
+    "summary": "Навигация по страницам для длинного набора данных.",
+    "exports": [
+      "Pagination",
+      "PaginationContent",
+      "PaginationEllipsis",
+      "PaginationItem",
+      "PaginationLink",
+      "PaginationNext",
+      "PaginationPrevious"
+    ]
+  },
+  {
+    "slug": "popover",
+    "title": "Popover",
+    "category": "Оверлеи",
+    "summary": "Всплывающая поверхность, привязанная к триггеру.",
+    "exports": [
+      "Popover",
+      "PopoverAnchor",
+      "PopoverContent",
+      "PopoverTrigger"
+    ]
+  },
+  {
+    "slug": "progress",
+    "title": "Progress",
+    "category": "Данные",
+    "summary": "Индикатор доли завершённой задачи.",
+    "exports": [
+      "Progress"
+    ]
+  },
+  {
+    "slug": "questionnaire",
+    "title": "Questionnaire",
+    "category": "AI и сообщения",
+    "summary": "Пошаговый опрос с сохранением ответов и завершением.",
+    "exports": [
+      "Questionnaire",
+      "QuestionnaireStep",
+      "QuestionnaireProps"
+    ]
+  },
+  {
+    "slug": "radio-group",
+    "title": "RadioGroup",
+    "category": "Формы",
+    "summary": "Выбор одного значения из нескольких.",
+    "exports": [
+      "RadioGroup",
+      "RadioGroupItem"
+    ]
+  },
+  {
+    "slug": "resizable",
+    "title": "Resizable",
+    "category": "Компоновка",
+    "summary": "Группа панелей с перемещаемым разделителем.",
+    "exports": [
+      "ResizablePanelGroup",
+      "ResizablePanel",
+      "ResizableHandle"
+    ]
+  },
+  {
+    "slug": "scroll-area",
+    "title": "ScrollArea",
+    "category": "Компоновка",
+    "summary": "Прокручиваемая область с доступной нативной семантикой.",
+    "exports": [
+      "ScrollArea",
+      "ScrollBar"
+    ]
+  },
+  {
+    "slug": "select",
+    "title": "Select",
+    "category": "Формы",
+    "summary": "Выбор значения из списка на базе Radix.",
+    "exports": [
+      "Select",
+      "SelectContent",
+      "SelectGroup",
+      "SelectItem",
+      "SelectLabel",
+      "SelectSeparator",
+      "SelectTrigger",
+      "SelectValue"
+    ]
+  },
+  {
+    "slug": "separator",
+    "title": "Separator",
+    "category": "Компоновка",
+    "summary": "Семантический разделитель между группами содержимого.",
+    "exports": [
+      "Separator"
+    ]
+  },
+  {
+    "slug": "sheet",
+    "title": "Sheet",
+    "category": "Оверлеи",
+    "summary": "Боковая или нижняя панель поверх текущего контекста.",
+    "exports": [
+      "Sheet",
+      "SheetBody",
+      "SheetClose",
+      "SheetContent",
+      "SheetDescription",
+      "SheetFooter",
+      "SheetHeader",
+      "SheetOverlay",
+      "SheetPortal",
+      "SheetTitle",
+      "SheetTrigger"
+    ]
+  },
+  {
+    "slug": "sidebar",
+    "title": "Sidebar",
+    "category": "Навигация",
+    "summary": "Адаптивный каркас навигационной боковой панели.",
+    "exports": [
+      "Sidebar",
+      "SidebarContent",
+      "SidebarContext",
+      "SidebarFooter",
+      "SidebarGroup",
+      "SidebarGroupLabel",
+      "SidebarHeader",
+      "SidebarInset",
+      "SidebarMenu",
+      "SidebarMenuBadge",
+      "SidebarMenuButton",
+      "SidebarMenuItem",
+      "SidebarProvider",
+      "SidebarSeparator",
+      "SidebarTrigger"
+    ]
+  },
+  {
+    "slug": "skeleton",
+    "title": "Skeleton",
+    "category": "Компоновка",
+    "summary": "Нейтральная заглушка на время загрузки содержимого.",
+    "exports": [
+      "Skeleton",
+      "SkeletonGroup"
+    ]
+  },
+  {
+    "slug": "slider",
+    "title": "Slider",
+    "category": "Формы",
+    "summary": "Настройка приблизительного значения или числового диапазона.",
+    "exports": [
+      "Slider"
+    ]
+  },
+  {
+    "slug": "sonner",
+    "title": "Sonner",
+    "category": "Обратная связь",
+    "summary": "Ненавязчивые кратковременные уведомления.",
+    "exports": [
+      "Toaster"
+    ]
+  },
+  {
+    "slug": "spinner",
+    "title": "Spinner",
+    "category": "Компоновка",
+    "summary": "Индикатор процесса неизвестной длительности.",
+    "exports": [
+      "Spinner"
+    ]
+  },
+  {
+    "slug": "switch",
+    "title": "Switch",
+    "category": "Формы",
+    "summary": "Переключатель настройки, которая применяется сразу.",
+    "exports": [
+      "Switch"
+    ]
+  },
+  {
+    "slug": "table",
+    "title": "Table",
+    "category": "Данные",
+    "summary": "Семантическая таблица без встроенной логики сортировки.",
+    "exports": [
+      "Table",
+      "TableBody",
+      "TableCaption",
+      "TableCell",
+      "TableEmpty",
+      "TableFooter",
+      "TableHead",
+      "TableHeader",
+      "TableLoading",
+      "TableRow",
+      "TableDensity"
+    ]
+  },
+  {
+    "slug": "tabs",
+    "title": "Tabs",
+    "category": "Навигация",
+    "summary": "Переключение между равнозначными представлениями.",
+    "exports": [
+      "Tabs",
+      "TabsContent",
+      "TabsList",
+      "TabsTrigger"
+    ]
+  },
+  {
+    "slug": "textarea",
+    "title": "Textarea",
+    "category": "Формы",
+    "summary": "Многострочное поле для свободного текста.",
+    "exports": [
+      "Textarea"
+    ]
+  },
+  {
+    "slug": "toast",
+    "title": "Toast",
+    "category": "Оверлеи",
+    "summary": "Составные примитивы для короткого уведомления.",
+    "exports": [
+      "Toast",
+      "ToastAction",
+      "ToastClose",
+      "ToastDescription",
+      "ToastProvider",
+      "ToastTitle",
+      "ToastViewport"
+    ]
+  },
+  {
+    "slug": "toggle-group",
+    "title": "ToggleGroup",
+    "category": "Действия",
+    "summary": "Группа переключаемых действий с выбором одного или нескольких.",
+    "exports": [
+      "ToggleGroup",
+      "ToggleGroupItem"
+    ]
+  },
+  {
+    "slug": "toggle",
+    "title": "Toggle",
+    "category": "Действия",
+    "summary": "Кнопка-переключатель с доступным состоянием pressed.",
+    "exports": [
+      "Toggle"
+    ]
+  },
+  {
+    "slug": "tooltip",
+    "title": "Tooltip",
+    "category": "Оверлеи",
+    "summary": "Короткая подсказка при наведении и клавиатурном фокусе.",
+    "exports": [
+      "Tooltip",
+      "TooltipArrow",
+      "TooltipContent",
+      "TooltipProvider",
+      "TooltipTrigger"
+    ]
+  },
+  {
+    "slug": "trace",
+    "title": "Trace",
+    "category": "AI и сообщения",
+    "summary": "Сворачиваемая трассировка шагов и вызовов инструментов.",
+    "exports": [
+      "Trace",
+      "TraceHeader",
+      "TraceStep"
+    ]
+  },
+  {
+    "slug": "typography",
+    "title": "Typography",
+    "category": "Бренд и типографика",
+    "summary": "Типографические стили с контролируемой семантикой.",
+    "exports": [
+      "Typography"
+    ]
+  }
+]

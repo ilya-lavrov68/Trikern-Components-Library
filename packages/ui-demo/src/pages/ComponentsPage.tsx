@@ -2,8 +2,9 @@ import * as React from "react"
 import { MagnifierIcon } from "@solar-icons/react/linear"
 import { Badge, Card, Input } from "@trikern/ui"
 
-import { COMPONENT_CATEGORIES, COMPONENT_DOCS } from "../lib/component-docs"
-import { navigate, PageHeader } from "../lib/ui"
+import { COMPONENT_CATEGORIES, COMPONENT_DOCS } from "../lib/component-doc-index"
+import { PageHeader } from "../lib/ui"
+import { navigate } from "../lib/routing"
 
 export default function ComponentsPage() {
   const [query, setQuery] = React.useState("")

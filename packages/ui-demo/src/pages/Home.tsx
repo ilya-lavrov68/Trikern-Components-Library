@@ -1,5 +1,4 @@
 import * as React from "react"
-import { Area, AreaChart, CartesianGrid, XAxis } from "recharts"
 import { AltArrowRightIcon, CheckCircleIcon, LinkIcon } from "@solar-icons/react/linear"
 
 import {
@@ -14,7 +13,6 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  ChartContainer,
   CodeBlock,
   DatePicker,
   Empty,
@@ -29,23 +27,47 @@ import {
   Separator,
   Switch,
   Toggle,
-  type ChartConfig,
 } from "@trikern/ui"
 
-import { ResizableCodePreview, navigate } from "../lib/ui"
+import { ResizableCodePreview } from "../lib/ui"
+import { navigate } from "../lib/routing"
 
-const ACTIVITY = [
-  { month: "Дек", changes: 18 },
-  { month: "Янв", changes: 31 },
-  { month: "Фев", changes: 24 },
-  { month: "Мар", changes: 38 },
-  { month: "Апр", changes: 27 },
-  { month: "Май", changes: 42 },
-]
+const HomeActivityChart = React.lazy(() => import("../components/HomeActivityChart"))
 
-const ACTIVITY_CONFIG = {
-  changes: { label: "Изменения", color: "var(--muted-foreground)" },
-} satisfies ChartConfig
+function ActivityChartSlot() {
+  const containerRef = React.useRef<HTMLDivElement>(null)
+  const [isNearViewport, setIsNearViewport] = React.useState(false)
+
+  React.useEffect(() => {
+    const container = containerRef.current
+    if (!container) return
+    if (!("IntersectionObserver" in window)) {
+      setIsNearViewport(true)
+      return
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setIsNearViewport(true)
+        observer.disconnect()
+      }
+    }, { rootMargin: "160px" })
+    observer.observe(container)
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <div ref={containerRef} className="h-44 min-w-0 overflow-hidden">
+      {isNearViewport ? (
+        <React.Suspense fallback={<div aria-hidden="true" className="h-full rounded-[var(--radius-item)] bg-muted/40" />}>
+          <HomeActivityChart />
+        </React.Suspense>
+      ) : (
+        <div aria-hidden="true" className="h-full rounded-[var(--radius-item)] bg-muted/40" />
+      )}
+    </div>
+  )
+}
 
 const GRADIENT_CODE = `import { BrandShader, BrandMark } from "@trikern/ui"
 
@@ -137,22 +159,7 @@ export default function Home() {
             <Badge variant="secondary">2026</Badge>
           </CardHeader>
           <CardContent className="grid min-h-0 min-w-0 flex-1 content-between gap-4 grid-cols-[minmax(0,1fr)]">
-            <div className="min-w-0 overflow-hidden">
-              <ChartContainer config={ACTIVITY_CONFIG} className="h-44 min-w-0 w-full">
-                <AreaChart data={ACTIVITY} margin={{ left: 0, right: 4, top: 8, bottom: 0 }}>
-                  <CartesianGrid vertical={false} />
-                  <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
-                  <Area
-                    dataKey="changes"
-                    type="monotone"
-                    stroke="var(--color-changes)"
-                    strokeWidth={2}
-                    fill="var(--color-changes)"
-                    fillOpacity={0.12}
-                  />
-                </AreaChart>
-              </ChartContainer>
-            </div>
+            <ActivityChartSlot />
             <div className="grid grid-cols-2 gap-2">
               <div className="rounded-[var(--radius-item)] bg-muted/70 p-3">
                 <p className="text-nano text-muted-foreground">За месяц</p>
