@@ -44,11 +44,30 @@ export default function ComponentDocsPage({ slug }: { slug: string }) {
           right={<Badge variant="outline" className="font-mono text-nano">@trikern/ui</Badge>}
         />
 
+        {docSections.length > 0 && (
+          <details className="rounded-[var(--radius-item)] border border-border bg-card xl:hidden">
+            <summary className="cursor-pointer px-4 py-3 text-small font-medium marker:text-muted-foreground">
+              На этой странице
+            </summary>
+            <nav aria-label="На этой странице" className="grid gap-1 border-t border-border px-3 py-2">
+              {docSections.map((section) => (
+                <a
+                  key={`mobile-${section.id}-${section.label}`}
+                  href={`#/components/${doc.slug}#${section.id}`}
+                  className="rounded-[var(--radius-control)] px-2 py-2 text-small text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                >
+                  {section.label}
+                </a>
+              ))}
+            </nav>
+          </details>
+        )}
+
         <section id="example" className="scroll-mt-24 grid min-w-0 gap-3">
           <div>
             <p className="text-micro font-medium text-muted-foreground">Живой пример</p>
             <h2 className="mt-1 font-heading text-h2 font-semibold tracking-tight">Пример</h2>
-            <p className="mt-1 text-micro text-muted-foreground">Перетащите разделитель, чтобы изменить ширину превью и исходного кода.</p>
+            <p className="mt-1 text-micro text-muted-foreground">На широком экране оба блока видны рядом; на телефоне переключайтесь между вкладками.</p>
           </div>
           <ResizableCodePreview
             className="h-[25rem] sm:h-[28rem]"
@@ -81,7 +100,7 @@ export default function ComponentDocsPage({ slug }: { slug: string }) {
         <nav aria-label="На этой странице" className="sticky top-24 grid gap-2 border-l border-border pl-4">
           <p className="mb-1 text-nano font-semibold text-muted-foreground">На странице</p>
           {docSections.map((section) => (
-            <a key={`${section.id}-${section.label}`} href={`#${section.id}`} className="text-micro text-muted-foreground transition-colors hover:text-foreground">
+            <a key={`${section.id}-${section.label}`} href={`#/components/${doc.slug}#${section.id}`} className="text-micro text-muted-foreground transition-colors hover:text-foreground">
               {section.label}
             </a>
           ))}

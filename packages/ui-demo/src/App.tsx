@@ -14,6 +14,7 @@ import {
   DrawerDescription,
   DrawerHeader,
   DrawerTitle,
+  Input,
   Toaster,
   cn,
 } from "@trikern/ui"
@@ -110,11 +111,18 @@ function routeParts(route: string) {
   return route.split("/").filter(Boolean)
 }
 
+function handleNavigationLink(event: React.MouseEvent<HTMLAnchorElement>, navigateTo: () => void) {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  event.preventDefault()
+  navigateTo()
+}
+
 export default function App() {
   const route = useHashRoute()
   const [dark, setDark] = useTheme()
   const [searchOpen, setSearchOpen] = React.useState(false)
   const [sectionsOpen, setSectionsOpen] = React.useState(false)
+  const [sectionsQuery, setSectionsQuery] = React.useState("")
 
   const [rootRoute, componentSlug] = routeParts(route)
   const componentArea = rootRoute === "components"
@@ -128,7 +136,10 @@ export default function App() {
     if (!isKnownRoute && !componentArea) navigate("home")
   }, [componentArea, isKnownRoute])
 
-  React.useEffect(() => setSectionsOpen(false), [route])
+  React.useEffect(() => {
+    setSectionsOpen(false)
+    setSectionsQuery("")
+  }, [route])
 
   React.useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -146,6 +157,12 @@ export default function App() {
     navigate(id)
     setSearchOpen(false)
     setSectionsOpen(false)
+    setSectionsQuery("")
+  }
+
+  const openSections = () => {
+    setSectionsQuery("")
+    setSectionsOpen(true)
   }
 
   const topLinkIsActive = (id: PageId) => {
@@ -159,6 +176,24 @@ export default function App() {
     if (id === "buttons") return pageId === "buttons"
     return pageId === id
   }
+
+  const normalizedSectionsQuery = sectionsQuery.trim().toLocaleLowerCase("ru")
+  const matchesSectionsQuery = (...values: string[]) =>
+    !normalizedSectionsQuery || values.some((value) => value.toLocaleLowerCase("ru").includes(normalizedSectionsQuery))
+  const visibleNavSections = NAV_SECTIONS.map((section) => ({
+    ...section,
+    items: section.items.filter((id) => {
+      const item = NAV_BY_ID[id]
+      return matchesSectionsQuery(item.title, item.description, item.id, ...item.components)
+    }),
+  })).filter((section) => section.items.length > 0)
+  const visibleComponentGroups = COMPONENT_CATEGORIES.map((category) => ({
+    category,
+    items: COMPONENT_DOCS.filter((doc) =>
+      doc.category === category && matchesSectionsQuery(doc.title, doc.slug, doc.category, doc.summary, ...doc.exports),
+    ),
+  })).filter((group) => group.items.length > 0)
+  const hasSectionMatches = visibleNavSections.length > 0 || visibleComponentGroups.length > 0
 
   const pageTitle = componentPage
     ? COMPONENT_DOCS.find((doc) => doc.slug === componentSlug)?.title ?? "Компонент"
@@ -266,7 +301,7 @@ export default function App() {
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => (isAll ? setSectionsOpen(true) : openRoute(tab.id))}
+                onClick={() => (isAll ? openSections() : openRoute(tab.id))}
                 aria-current={isActive ? "page" : undefined}
                 aria-expanded={isAll ? sectionsOpen : undefined}
                 aria-haspopup={isAll ? "dialog" : undefined}
@@ -298,9 +333,21 @@ export default function App() {
               </button>
             </DrawerClose>
           </DrawerHeader>
-          <div className="min-h-0 overflow-y-auto overscroll-contain px-4 pb-5">
+          <div className="px-4 pb-3">
+            <Input
+              type="search"
+              inputSize="md"
+              startIcon={<MagnifierIcon aria-hidden="true" />}
+              aria-label="Найти раздел или компонент"
+              autoComplete="off"
+              placeholder="Раздел или компонент…"
+              value={sectionsQuery}
+              onChange={(event) => setSectionsQuery(event.currentTarget.value)}
+            />
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5">
             <div className="grid gap-5 sm:grid-cols-2">
-              {NAV_SECTIONS.map((section) => (
+              {visibleNavSections.map((section) => (
                 <section key={section.title} className="min-w-0">
                   <h3 className="border-b border-border pb-2 text-micro font-semibold text-muted-foreground">{section.title}</h3>
                   <div className="mt-2 grid gap-1">
@@ -329,16 +376,40 @@ export default function App() {
                 </section>
               ))}
             </div>
-            <section className="mt-6 border-t border-border pt-4">
-              <h3 className="text-micro font-semibold text-muted-foreground">Компоненты</h3>
-              <div className="mt-2 grid gap-1 sm:grid-cols-2">
-                {COMPONENT_DOCS.map((doc) => (
-                  <button key={doc.slug} type="button" onClick={() => openRoute(`components/${doc.slug}`)} className="rounded-[var(--radius-control)] px-3 py-2 text-left text-small text-muted-foreground hover:bg-muted hover:text-foreground">
-                    {doc.title}
-                  </button>
+            {visibleComponentGroups.length > 0 && (
+              <section className="mt-6 border-t border-border pt-4">
+                <h3 className="text-micro font-semibold text-muted-foreground">Компоненты</h3>
+                {visibleComponentGroups.map((group) => (
+                  <div key={group.category} className="mt-3">
+                    <p className="px-1 text-nano font-medium text-muted-foreground">{group.category}</p>
+                    <div className="mt-1 grid gap-1 sm:grid-cols-2">
+                      {group.items.map((doc) => {
+                        const isActive = componentArea && componentSlug === doc.slug
+                        return (
+                          <button
+                            key={doc.slug}
+                            type="button"
+                            onClick={() => openRoute(`components/${doc.slug}`)}
+                            aria-current={isActive ? "page" : undefined}
+                            className={cn(
+                              "rounded-[var(--radius-control)] px-3 py-2 text-left text-small outline-none transition-colors focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
+                              isActive ? "bg-accent font-medium text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                            )}
+                          >
+                            {doc.title}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
                 ))}
-              </div>
-            </section>
+              </section>
+            )}
+            {!hasSectionMatches && (
+              <p role="status" className="py-8 text-center text-small text-muted-foreground">
+                Ничего не найдено. Попробуйте другое название.
+              </p>
+            )}
           </div>
         </DrawerContent>
       </Drawer>
@@ -404,10 +475,10 @@ function DocsSidebar({ pageId, onNavigate }: { pageId: PageId; onNavigate: (id: 
               {section.items.map((id) => {
                 const item = NAV_BY_ID[id]
                 return (
-                  <button
+                  <a
                     key={item.id}
-                    type="button"
-                    onClick={() => onNavigate(item.id)}
+                    href={`#/${item.id}`}
+                    onClick={(event) => handleNavigationLink(event, () => onNavigate(item.id))}
                     aria-current={pageId === item.id ? "page" : undefined}
                     className={cn(
                       "flex min-w-0 items-center gap-2.5 rounded-[var(--radius-control)] px-2.5 py-2 text-left text-small outline-none transition-colors focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
@@ -416,7 +487,7 @@ function DocsSidebar({ pageId, onNavigate }: { pageId: PageId; onNavigate: (id: 
                   >
                     <PageIcon pageId={item.id} className={cn("size-4 shrink-0", pageId === item.id && "text-brand-700 dark:text-brand-300")} />
                     <span className="min-w-0 flex-1 truncate">{item.title}</span>
-                  </button>
+                  </a>
                 )
               })}
             </div>
@@ -434,25 +505,57 @@ function DocsSidebar({ pageId, onNavigate }: { pageId: PageId; onNavigate: (id: 
 }
 
 function ComponentSidebar({ componentSlug, onNavigate }: { componentSlug?: string; onNavigate: (id: string) => void }) {
+  const [query, setQuery] = React.useState("")
+  const normalizedQuery = query.trim().toLocaleLowerCase("ru")
+  const visibleGroups = COMPONENT_CATEGORIES.map((category) => ({
+    category,
+    items: COMPONENT_DOCS.filter((doc) => {
+      const matchesCategory = doc.category === category
+      const matchesQuery =
+        !normalizedQuery ||
+        [doc.title, doc.slug, doc.category, doc.summary, ...doc.exports]
+          .some((value) => value.toLocaleLowerCase("ru").includes(normalizedQuery))
+      return matchesCategory && matchesQuery
+    }),
+  })).filter((group) => group.items.length > 0)
+  const visibleCount = visibleGroups.reduce((count, group) => count + group.items.length, 0)
+
   return (
     <>
       <div className="mb-4 border-b border-border pb-4">
-        <button type="button" onClick={() => onNavigate("components")} className="flex w-full items-center justify-between gap-2 rounded-[var(--radius-control)] px-2 py-2 text-left text-small font-semibold outline-none hover:bg-muted focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)">
+        <a
+          href="#/components"
+          onClick={(event) => handleNavigationLink(event, () => onNavigate("components"))}
+          className="flex w-full items-center justify-between gap-2 rounded-[var(--radius-control)] px-2 py-2 text-left text-small font-semibold outline-none hover:bg-muted focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)"
+        >
           <span>Компоненты</span>
-          <span className="font-mono text-nano text-muted-foreground">{COMPONENT_DOCS.length}</span>
-        </button>
+          <span className="font-mono text-nano text-muted-foreground">{visibleCount}/{COMPONENT_DOCS.length}</span>
+        </a>
         <p className="px-2 text-nano leading-relaxed text-muted-foreground">Живые примеры, варианты и API</p>
       </div>
+      <div className="mb-3">
+        <Input
+          type="search"
+          inputSize="sm"
+          startIcon={<MagnifierIcon aria-hidden="true" />}
+          aria-label="Поиск по каталогу компонентов"
+          autoComplete="off"
+          placeholder="Найти компонент"
+          value={query}
+          onChange={(event) => setQuery(event.currentTarget.value)}
+          className="text-micro"
+        />
+      </div>
       <nav aria-label="Каталог компонентов" className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain pr-2">
-        {COMPONENT_CATEGORIES.map((category) => (
-          <section key={category}>
-            <p className="px-2 text-micro font-semibold text-muted-foreground">{category}</p>
+        {visibleGroups.map((group) => (
+          <section key={group.category}>
+            <p className="px-2 text-micro font-semibold text-muted-foreground">{group.category}</p>
             <div className="mt-1 grid gap-0.5">
-              {COMPONENT_DOCS.filter((doc) => doc.category === category).map((doc) => (
-                <button
+              {group.items.map((doc) => (
+                <a
                   key={doc.slug}
-                  type="button"
-                  onClick={() => onNavigate(`components/${doc.slug}`)}
+                  href={`#/components/${doc.slug}`}
+                  onClick={(event) => handleNavigationLink(event, () => onNavigate(`components/${doc.slug}`))}
                   aria-current={componentSlug === doc.slug ? "page" : undefined}
                   className={cn(
                     "flex min-w-0 items-center rounded-[var(--radius-control)] px-2.5 py-1.5 text-left text-small outline-none transition-colors focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
@@ -460,14 +563,23 @@ function ComponentSidebar({ componentSlug, onNavigate }: { componentSlug?: strin
                   )}
                 >
                   <span className="min-w-0 truncate">{doc.title}</span>
-                </button>
+                </a>
               ))}
             </div>
           </section>
         ))}
+        {visibleCount === 0 && (
+          <p role="status" className="px-2 py-4 text-small text-muted-foreground">Ничего не найдено.</p>
+        )}
       </nav>
       <div className="mt-4 border-t border-border pt-3">
-        <button type="button" onClick={() => onNavigate("docs")} className="text-nano font-medium text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground hover:decoration-foreground">Вернуться к документации</button>
+        <a
+          href="#/docs"
+          onClick={(event) => handleNavigationLink(event, () => onNavigate("docs"))}
+          className="text-nano font-medium text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground hover:decoration-foreground"
+        >
+          Вернуться к документации
+        </a>
       </div>
     </>
   )

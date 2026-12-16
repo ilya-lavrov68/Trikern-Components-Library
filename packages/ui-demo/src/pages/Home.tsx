@@ -202,7 +202,7 @@ export default function Home() {
           <div className="flex items-center justify-between gap-3 px-5 py-4">
             <div className="min-w-0">
               <CardTitle className="text-small">Фирменный фон</CardTitle>
-              <p className="mt-1 text-micro text-muted-foreground">Перетащите разделитель между превью и кодом</p>
+              <p className="mt-1 text-micro text-muted-foreground">На широком экране оба блока видны рядом; на телефоне переключайтесь между вкладками</p>
             </div>
             <Badge variant="outline" className="shrink-0">BrandShader</Badge>
           </div>
