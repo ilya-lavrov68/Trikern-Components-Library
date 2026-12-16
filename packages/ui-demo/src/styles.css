@@ -28,15 +28,6 @@
   box-shadow: none;
 }
 
-.mobile-bottom-nav {
-  width: min(28rem, calc(100% - 2rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
-}
-
-.mobile-drawer-content {
-  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem);
-}
-
 .home-hero {
   padding-block: 4.25rem 3.5rem;
 }

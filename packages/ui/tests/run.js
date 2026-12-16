@@ -1247,34 +1247,80 @@ test('Примеры и Typography имеют отступы в оболочке
   assert(!/px-5|py-6/.test(typography), 'padding витринной оболочки попал в Typography')
 })
 
-test('Мобильная навигация — плавающая pill, вкладки сохранены', () => {
+test('Мобильная навигация следует паттерну shadcn', () => {
   const app = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'App.tsx'), 'utf8')
   const css = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'styles.css'), 'utf8')
-  const nav = app.slice(app.indexOf('const MOBILE_TABS'), app.indexOf('] as const', app.indexOf('const MOBILE_TABS')))
   const topNav = app.slice(app.indexOf('const TOP_LINKS'), app.indexOf('] as const', app.indexOf('const TOP_LINKS')))
+
   assert(/const TOP_LINKS =/.test(app) && /aria-label="Главная навигация"/.test(app) && /TOP_LINKS\.map/.test(app), 'нет общей верхней навигации для всех страниц')
   for (const label of ['Обзор', 'Документация', 'Компоненты', 'Блоки', 'Токены', 'Типографика', 'ИИ']) {
     assert(topNav.includes(`label: "${label}"`), `нет ссылки верхней навигации ${label}`)
   }
   assert(/!isHome && \([\s\S]*?<aside\b/.test(app), 'боковая навигация документации скрыта или показана на главной')
-  assert((nav.match(/\{ id:/g) || []).length === 5, 'набор мобильных вкладок изменился')
-  for (const label of ['Обзор', 'Кнопки', 'Формы', 'Токены', 'Все']) {
-    assert(nav.includes(`label: "${label}"`), `нет вкладки ${label}`)
+
+  assert(/<Popover open=\{mobileMenuOpen\} onOpenChange=\{setMobileMenuOpen\}>/.test(app), 'мобильное меню не управляется Popover')
+  assert(/<PopoverTrigger asChild>/.test(app) && /<PopoverContent/.test(app), 'у мобильного меню нет триггера или панели')
+  assert(/<span>Меню<\/span>/.test(app) && /mobileMenuOpen \? "rotate-45"/.test(app), 'нет текстового триггера и анимации гамбургера')
+  assert(/aria-expanded=\{mobileMenuOpen\}/.test(app) && /aria-haspopup="dialog"/.test(app), 'состояние меню не объявлено доступно')
+  assert(/h-\(--radix-popper-available-height\)/.test(app) && /w-\[calc\(100vw-2rem\)\]/.test(app), 'Popover не занимает доступную высоту и ширину экрана')
+  assert(/surface-glass/.test(app) && /safe-area-inset-bottom/.test(app), 'панель не использует поверхности Trikern или не учитывает safe area')
+  for (const title of ['Меню', 'Разделы', 'Компоненты']) {
+    assert(app.includes(`>${title}</h2>`), `в мобильном меню нет группы ${title}`)
   }
-  assert(/mobile-bottom-nav surface-glass fixed left-1\/2/.test(app), 'панель не плавает по центру')
-  assert(/rounded-\[var\(--radius-pill\)\]/.test(app), 'панель не pill-формы')
-  assert(/bg-accent font-semibold text-brand-700 dark:text-brand-300/.test(app), 'выбранная вкладка не имеет контрастного синего сигнала в обеих темах')
-  assert(/width: min\(28rem/.test(css) && /bottom: calc\(env\(safe-area-inset-bottom/.test(css), 'не учтены ширина и safe area')
-  assert(!/mobile-bottom-nav surface-glass-bar fixed inset-x-0/.test(app), 'панель растянута квадратной полосой на весь экран')
-  assert(/isAll \? openSections\(\)/.test(app) && /const openSections = \(\) => \{\s*setSectionsQuery\(""\)\s*setSectionsOpen\(true\)/.test(app), 'вкладка «Все» больше не открывает список разделов')
-  assert(/aria-label="Найти раздел или компонент"/.test(app) && /visibleComponentGroups/.test(app), 'в мобильном списке нельзя отфильтровать разделы и компоненты')
+  assert(/MOBILE_SECTIONS = NAV_SECTIONS/.test(app) && /MOBILE_SECTIONS\.map/.test(app), 'разделы не сгруппированы по текущей навигации')
+  assert(/componentGroups\.map/.test(app) && /COMPONENT_CATEGORIES\.map/.test(app), 'страницы Wiki не сгруппированы по категориям')
+  assert(/text-h2 font-medium tracking-tight/.test(app) && /aria-current=\{isActive \? "page" : undefined\}/.test(app), 'ссылки не получили шрифт и состояние текущей страницы')
+  assert(/const openRoute = \(id: string\) => \{[\s\S]*?setMobileMenuOpen\(false\)/.test(app), 'переход из меню не закрывает Popover')
+  assert(!/MOBILE_TABS|mobile-bottom-nav|sectionsQuery|Найти раздел или компонент|<Drawer\b/.test(app), 'осталась старая нижняя навигация или встроенный фильтр')
+  assert(!/mobile-bottom-nav|mobile-drawer-content/.test(css), 'CSS оставил стили удалённого нижнего меню')
+})
+
+test('Индекс каталога отделяет метаданные от Markdown Wiki', () => {
+  const app = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'App.tsx'), 'utf8')
+  const index = JSON.parse(fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'lib', 'component-doc-index.json'), 'utf8'))
+  const indexSource = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'lib', 'component-doc-index.ts'), 'utf8')
+  const docs = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'lib', 'component-docs.ts'), 'utf8')
+  const generator = fs.readFileSync(path.join(ROOT, '..', '..', 'scripts', 'generate-component-doc-index.mjs'), 'utf8')
+  const packageJson = JSON.parse(fs.readFileSync(path.join(ROOT, '..', '..', 'package.json'), 'utf8'))
+
+  assert(index.length === 73 && index.every((doc) => doc.slug && doc.title && doc.category && doc.summary), 'индекс не содержит метаданные всех 73 компонентов')
+  assert(/component-doc-index/.test(app) && !/from "\.\/lib\/component-docs"/.test(app), 'оболочка загружает Markdown Wiki вместо компактного каталога')
+  assert(/COMPONENT_DOCS_BY_SLUG/.test(indexSource) && /componentDocIndex/.test(indexSource), 'каталог не строится из сгенерированных метаданных')
+  assert(/import\.meta\.glob\("\.\.\/\.\.\/wiki\/components\/\*\.md"/.test(docs) && !/eager:\s*true/.test(docs), 'Markdown Wiki снова попадает в стартовый чанк')
+  assert(/export async function loadComponentDoc/.test(docs) && /await loadSource\(\)/.test(docs), 'Markdown страницы не загружается по запросу')
+  assert(/--check/.test(generator) && packageJson.scripts['docs:index'] && /generate-component-doc-index\.mjs --check/.test(packageJson.scripts['docs:check']), 'индекс нельзя проверить и обновить командами документации')
+})
+
+test('Страницы, поиск и график загружаются по мере необходимости', () => {
+  const app = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'App.tsx'), 'utf8')
+  const home = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'pages', 'Home.tsx'), 'utf8')
+  const chart = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'components', 'HomeActivityChart.tsx'), 'utf8')
+  const search = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'components', 'ComponentSearchDialog.tsx'), 'utf8')
+  const docsPage = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'pages', 'ComponentDocsPage.tsx'), 'utf8')
+  const routing = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'lib', 'routing.ts'), 'utf8')
+  const vite = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'vite.config.ts'), 'utf8')
+
+  assert(/React\.lazy\(\(\) => import\("\.\/pages\/Home"\)\)/.test(app), 'главная страница попала в стартовый модуль')
+  assert((app.match(/React\.lazy\(\(\) => import\("\.\/pages\//g) || []).length === 17, 'не все страницы разделены по маршрутам')
+  assert(/<React\.Suspense fallback=\{<PageLoading \/>\}>/.test(app) && /role="status" aria-live="polite"[^>]*min-h-28/.test(app), 'для маршрута нет компактного статуса загрузки')
+  assert(/from "\.\/lib\/routing"/.test(app) && !/from "\.\/lib\/ui"/.test(app) && /export function useHashRoute/.test(routing), 'оболочка маршрутов всё ещё тянет тяжёлую библиотеку примеров')
+  assert(/loadComponentDoc\(slug\)/.test(docsPage) && /role="status"/.test(docsPage) && /setRetryCount/.test(docsPage), 'страница Wiki не показывает загрузку и возможность повтора')
+  assert(/React\.lazy\(\(\) => import\("\.\.\/components\/HomeActivityChart"\)\)/.test(home), 'график главной не вынесен в отдельный чанк')
+  assert(/new IntersectionObserver/.test(home) && /rootMargin: "160px"/.test(home), 'график не ждёт приближения к экрану')
+  assert(/className="h-44 min-w-0 overflow-hidden"/.test(home) && /bg-muted\/40/.test(home), 'для графика нет заглушки фиксированной высоты')
+  assert(!/from "recharts"/.test(home) && /from "recharts"/.test(chart), 'Recharts попал в чанк главной')
+  assert(/manualChunks\(id\)/.test(vite) && /id\.includes\("@tanstack"\)/.test(vite) && /id\.includes\("react-day-picker"\)/.test(vite) && !/id\.includes\("recharts"\)/.test(vite), 'ручные группы чанков удалены или Recharts привязан к стартовой оболочке')
+  assert(/React\.lazy\(\(\) => import\("\.\/components\/ComponentSearchDialog"\)\)/.test(app) && /searchOpen && \([\s\S]*?<ComponentSearchDialog/.test(app), 'палитра поиска загружается вместе со стартовой оболочкой')
+  assert(/<CommandDialog/.test(search) && /<CommandInput/.test(search) && /onNavigate\(`components\/\$\{doc\.slug\}`\)/.test(search), 'глобальный поиск разделов и компонентов потерян')
+  assert(/onClick=\{openSearch\}/.test(app) && /event\.key\.toLowerCase\(\) !== "k"/.test(app), 'поиск или горячая клавиша Ctrl/Cmd+K пропали')
 })
 
 test('Главная — hero и мозаика собраны из компонентов библиотеки', () => {
   const home = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'pages', 'Home.tsx'), 'utf8')
+  const homeChart = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'components', 'HomeActivityChart.tsx'), 'utf8')
   const css = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'styles.css'), 'utf8')
   assert(/Фундамент для вашей дизайн-системы/.test(home), 'пропал hero-заголовок')
-  assert(/<Card/.test(home) && /<Button/.test(home) && /ChartContainer/.test(home), 'мозаика не использует @trikern/ui')
+  assert(/<Card/.test(home) && /<Button/.test(home) && /ChartContainer/.test(homeChart), 'мозаика не использует @trikern/ui')
   assert(/BrandShader/.test(home) && /ResizableCodePreview/.test(home), 'градиент не показан в live preview/code панели')
   const chart = fs.readFileSync(path.join(UI, 'chart.tsx'), 'utf8')
   assert(/flex min-w-0 aspect-video/.test(chart), 'ChartContainer не сжимается в узкой сетке')

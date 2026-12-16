@@ -2,7 +2,8 @@ import * as React from "react"
 
 import { BrandMark, Button, CodeBlock, Separator, type BrandMarkVariant } from "@trikern/ui"
 
-import { Demo, PageHeader, navigate } from "../lib/ui"
+import { Demo, PageHeader } from "../lib/ui"
+import { navigate } from "../lib/routing"
 
 /** Только исходники дизайнера: фолбэки не подменяют фирменную графику. */
 const VARIANTS: BrandMarkVariant[] = ["original", "black", "white"]

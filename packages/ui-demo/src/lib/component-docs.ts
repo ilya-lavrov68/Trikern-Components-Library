@@ -1,19 +1,19 @@
-export interface ComponentDoc {
-  slug: string
-  title: string
-  category: string
-  summary: string
-  exports: string[]
+import {
+  COMPONENT_DOCS_BY_SLUG,
+  type ComponentDocMetadata,
+} from "./component-doc-index"
+
+export interface ComponentDoc extends ComponentDocMetadata {
   body: string
   exampleCode: string
   installCode: string
 }
 
+/** Keep Wiki source out of the app shell; only the selected page is imported. */
 const sources = import.meta.glob("../../wiki/components/*.md", {
-  eager: true,
   query: "?raw",
   import: "default",
-}) as Record<string, string>
+}) as Record<string, () => Promise<string>>
 
 function parseFrontmatter(source: string) {
   const match = source.match(/^---\s*\r?\n([\s\S]*?)\r?\n---\s*\r?\n/)
@@ -24,7 +24,12 @@ function parseFrontmatter(source: string) {
       .split(/\r?\n/)
       .map((line) => line.match(/^([a-z][a-z0-9_-]*):\s*(.*?)\s*$/))
       .filter((entry): entry is RegExpMatchArray => Boolean(entry))
-      .map(([, key, rawValue]) => [key, rawValue.replace(/^\"|\"$/g, "").replaceAll('\\"', '"')]),
+      .map(([, key, rawValue]) => {
+        const value = rawValue.trim()
+        if (value.startsWith('"') && value.endsWith('"')) return [key, JSON.parse(value)]
+        if (value.startsWith("'") && value.endsWith("'")) return [key, value.slice(1, -1).replaceAll("''", "'")]
+        return [key, value]
+      }),
   )
 
   return { values, body: source.slice(match[0].length).trim() }
@@ -40,36 +45,37 @@ function firstFence(markdown: string) {
   return markdown.match(/^```[a-z0-9_-]*\s*\r?\n([\s\S]*?)\r?\n```/im)?.[1]?.trim() ?? ""
 }
 
-function readDoc(path: string, source: string): ComponentDoc {
+function readDoc(metadata: ComponentDocMetadata, source: string): ComponentDoc {
   const { values, body } = parseFrontmatter(source)
-  const slug = path.split("/").at(-1)?.replace(/\.md$/, "") ?? ""
   const exampleCode = firstFence(sectionBody(body, "Пример"))
   const installCode = firstFence(sectionBody(body, "Установка"))
+  const documentedExports = typeof values.exports === "string" ? values.exports : ""
+  const exports = documentedExports.split(",").map((name: string) => name.trim()).filter(Boolean)
 
-  if (!values.title || !values.category || !values.summary || !values.exports || !exampleCode || !installCode) {
-    throw new Error(`Incomplete component wiki page: ${path}`)
+  const hasStaleMetadata =
+    values.slug !== metadata.slug ||
+    values.title !== metadata.title ||
+    values.category !== metadata.category ||
+    values.summary !== metadata.summary ||
+    exports.join("\0") !== metadata.exports.join("\0")
+
+  if (hasStaleMetadata || !exampleCode || !installCode) {
+    throw new Error(`Component wiki metadata is incomplete or stale: ${metadata.slug}`)
   }
 
-  return {
-    slug,
-    title: values.title,
-    category: values.category,
-    summary: values.summary,
-    exports: values.exports.split(",").map((name) => name.trim()).filter(Boolean),
-    body,
-    exampleCode,
-    installCode,
-  }
+  return { ...metadata, body, exampleCode, installCode }
 }
 
-export const COMPONENT_DOCS = Object.entries(sources)
-  .map(([path, source]) => readDoc(path, source))
-  .sort((a, b) => a.title.localeCompare(b.title, "ru"))
+export async function loadComponentDoc(slug: string): Promise<ComponentDoc | undefined> {
+  const metadata = COMPONENT_DOCS_BY_SLUG.get(slug)
+  if (!metadata) return undefined
 
-export const COMPONENT_DOCS_BY_SLUG = new Map(COMPONENT_DOCS.map((doc) => [doc.slug, doc]))
+  const sourcePath = `../../wiki/components/${slug}.md`
+  const loadSource = sources[sourcePath]
+  if (!loadSource) throw new Error(`Missing component wiki source: ${slug}.md`)
 
-export const COMPONENT_CATEGORIES = [...new Set(COMPONENT_DOCS.map((doc) => doc.category))]
-  .sort((a, b) => a.localeCompare(b, "ru"))
+  return readDoc(metadata, await loadSource())
+}
 
 export const COMPONENT_DOC_SECTIONS = [
   { id: "example", label: "Пример" },

@@ -1,24 +1,67 @@
+import * as React from "react"
 import { AltArrowLeftIcon, AltArrowRightIcon } from "@solar-icons/react/linear"
 import { Badge, Button, CodeBlock, cn } from "@trikern/ui"
 
 import ComponentPreview from "../components/ComponentPreview"
+import { COMPONENT_DOCS, COMPONENT_DOCS_BY_SLUG, type ComponentDocMetadata } from "../lib/component-doc-index"
 import {
-  COMPONENT_DOCS,
-  COMPONENT_DOCS_BY_SLUG,
   getComponentDocSections,
+  loadComponentDoc,
   markdownWithoutSections,
   type ComponentDoc,
 } from "../lib/component-docs"
-import { navigate, PageHeader, ResizableCodePreview } from "../lib/ui"
+import { PageHeader, ResizableCodePreview } from "../lib/ui"
+import { navigate } from "../lib/routing"
 import { WikiMarkdown } from "../lib/wiki-markdown"
 
 export default function ComponentDocsPage({ slug }: { slug: string }) {
-  const doc = COMPONENT_DOCS_BY_SLUG.get(slug)
-  if (!doc) {
+  const [loaded, setLoaded] = React.useState<{ slug: string; doc: ComponentDoc } | null>(null)
+  const [failedSlug, setFailedSlug] = React.useState<string | null>(null)
+  const [retryCount, setRetryCount] = React.useState(0)
+  const metadata = COMPONENT_DOCS_BY_SLUG.get(slug)
+  const doc = loaded?.slug === slug ? loaded.doc : undefined
+  const loadFailed = failedSlug === slug
+
+  React.useEffect(() => {
+    let active = true
+    setLoaded(null)
+    setFailedSlug(null)
+
+    if (!COMPONENT_DOCS_BY_SLUG.has(slug)) return () => { active = false }
+
+    void loadComponentDoc(slug).then((loadedDoc) => {
+      if (!loadedDoc) throw new Error(`Missing component wiki page: ${slug}`)
+      if (active) setLoaded({ slug, doc: loadedDoc })
+    }).catch(() => {
+      if (active) setFailedSlug(slug)
+    })
+
+    return () => {
+      active = false
+    }
+  }, [slug, retryCount])
+
+  if (!metadata) {
     return (
       <div className="grid gap-8">
         <PageHeader title="Компонент не найден" hint="Такой страницы нет в каталоге Trikern UI." />
         <Button className="w-fit" onClick={() => navigate("components")}>Вернуться к каталогу</Button>
+      </div>
+    )
+  }
+
+  if (!doc) {
+    return (
+      <div className="grid min-h-40 content-start gap-4 py-6">
+        <PageHeader
+          title={metadata.title}
+          hint={loadFailed ? "Не удалось загрузить страницу. Проверьте соединение и попробуйте ещё раз." : "Загружаем пример, код и описание компонента…"}
+        />
+        {loadFailed ? (
+          <Button className="w-fit" onClick={() => setRetryCount((attempt) => attempt + 1)}>Повторить</Button>
+        ) : (
+          <p role="status" className="text-micro text-muted-foreground">Загружаем документацию…</p>
+        )}
       </div>
     )
   }
@@ -110,7 +153,7 @@ export default function ComponentDocsPage({ slug }: { slug: string }) {
   )
 }
 
-function ComponentNeighbor({ doc, direction }: { doc: ComponentDoc; direction: "previous" | "next" }) {
+function ComponentNeighbor({ doc, direction }: { doc: ComponentDocMetadata; direction: "previous" | "next" }) {
   const isPrevious = direction === "previous"
   return (
     <button

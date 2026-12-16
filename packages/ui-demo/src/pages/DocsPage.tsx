@@ -1,9 +1,10 @@
 import { ArrowRightIcon, DocumentTextIcon, Widget4Icon } from "@solar-icons/react/linear"
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from "@trikern/ui"
 
-import { COMPONENT_DOCS } from "../lib/component-docs"
+import { COMPONENT_DOCS } from "../lib/component-doc-index"
 import { NAV, NAV_SECTIONS } from "../lib/nav"
-import { navigate, PageHeader } from "../lib/ui"
+import { PageHeader } from "../lib/ui"
+import { navigate } from "../lib/routing"
 
 const DOC_PAGES = NAV.filter((item) => !["home", "docs", "components"].includes(item.id))
 
