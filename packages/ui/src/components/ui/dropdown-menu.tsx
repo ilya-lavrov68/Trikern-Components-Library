@@ -41,7 +41,7 @@ const itemBase = [
   // Высота 32px: 20px line box + 6px сверху и снизу. Пункт остаётся
   // компактным, но вертикальный ритм больше не выглядит сжатым рядом с
   // горизонтальными 8px; высота совпадает с кнопкой sm.
-  "relative flex cursor-pointer items-center gap-2 rounded-[var(--radius-inner)] px-2 py-1.5",
+  "relative flex min-w-0 cursor-pointer items-center gap-2 rounded-[var(--radius-inner)] px-2 py-1.5",
   "text-base leading-5 outline-none select-none",
   "transition-colors duration-[var(--motion-instant)] ease-[var(--ease-brand)]",
   "focus:bg-accent focus:text-accent-foreground",
@@ -61,7 +61,7 @@ function DropdownMenuContent({
         data-slot="dropdown-menu-content"
         sideOffset={sideOffset}
         className={cn(
-          "z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[10rem] overflow-y-auto overflow-x-hidden scrollbar-thin",
+          "z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[10rem] max-w-[calc(100vw-2rem)] overflow-y-auto overflow-x-hidden scrollbar-thin",
           "font-ui",
           // Радиус панели: меню, диалог и панель — одна поверхность одного
           // уровня. 12px у меню рядом с 20px у диалога читались как

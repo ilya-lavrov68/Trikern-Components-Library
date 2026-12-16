@@ -24,10 +24,11 @@ import { cn } from "../../lib/utils"
  * Размер канваса, DPR, пауза вне экрана и `prefers-reduced-motion` — забота
  * hazeglow (ResizeObserver + DPR ≤ 2 внутри пакета); обёртка в это не лезет.
  *
- * Если WebGL2 недоступен или его запуск падает — рисуем приближение обычным
- * CSS из токенов `--shader-*`; при `themeBackground` фон и в CSS, и в WebGL
- * берётся из текущего `--background`. Палитра совпадает с конфигом, что
- * проверяет тест. Контент никогда не оказывается на пустом фоне.
+ * Если WebGL2 недоступен или его запуск падает — CSS-приближение из токенов
+ * `--shader-*` продолжает медленно дрейфовать, если пользователь не отключил
+ * движение и шейдер не поставлен на паузу. При `themeBackground` фон и в CSS,
+ * и в WebGL берётся из текущего `--background`. Палитра совпадает с конфигом,
+ * что проверяет тест. Контент никогда не оказывается на пустом фоне.
  */
 
 export interface BrandShaderHandle {
@@ -154,16 +155,24 @@ const BrandShader = React.forwardRef<BrandShaderHandle, BrandShaderProps>(functi
       {...props}
     >
       {/*
-       * CSS-градиент остаётся под канвасом: он виден во время загрузки WebGL,
-       * при paused и на устройствах без WebGL2. Пользователь не ждёт
-       * компиляции шейдера и не видит пустую поверхность.
+       * CSS-градиент остаётся под канвасом и не замирает на устройствах без
+       * WebGL2: медленный drift реализован только transform-анимацией. Пауза
+       * и prefers-reduced-motion оставляют тот же градиент неподвижным.
        */}
       <div
-        className="absolute inset-0"
+        data-slot="brand-shader-fallback"
+        data-animated={unsupported && !paused && safeSpeed > 0 ? "true" : undefined}
+        className="brand-shader-fallback absolute -inset-[18%]"
         style={{
-          background: `linear-gradient(to top, ${fallbackBackground} 0%, var(--shader-1) 10%, var(--shader-2) 26%, var(--shader-3) 46%, var(--shader-4) 64%, var(--shader-5) 82%, var(--shader-6) 100%)`,
+          backgroundColor: fallbackBackground,
+          backgroundImage: [
+            "radial-gradient(ellipse at 24% 68%, var(--shader-1) 0%, transparent 48%)",
+            "radial-gradient(ellipse at 76% 30%, var(--shader-6) 0%, transparent 46%)",
+            "radial-gradient(ellipse at 54% 52%, var(--shader-3) 0%, transparent 62%)",
+            `linear-gradient(135deg, ${fallbackBackground} 0%, var(--shader-2) 54%, var(--shader-5) 100%)`,
+          ].join(", "),
         }}
-        aria-hidden
+        aria-hidden="true"
       />
       {!paused && !unsupported && hasMounted ? (
         <React.Suspense fallback={null}>

@@ -91,7 +91,7 @@ function Calendar({
               // Движение дня приходит из buttonVariants: ячейка календаря —
               // это кнопка, отдельной шкалы для сетки не заводим.
               buttonVariants({ variant: "ghost" }),
-              "size-9 p-0 font-normal",
+              "size-7 p-0 font-normal sm:size-9",
               modifiers.selected && "bg-primary text-primary-foreground hover:bg-primary",
               modifiers.today && !modifiers.selected && "bg-accent",
               dayClassName,

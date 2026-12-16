@@ -1,6 +1,5 @@
 import * as React from "react"
 import {
-  BrandMark,
   Button,
   Input,
   Popover,
@@ -344,10 +343,16 @@ export default function App() {
             href="#/home"
             onClick={(event) => handleNavigationLink(event, () => openRoute("home"))}
             aria-label="Trikern UI — обзор"
-            className="flex shrink-0 items-center gap-2 rounded-[var(--radius-control)] outline-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)"
+            className="flex shrink-0 items-center rounded-[var(--radius-control)] outline-none focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)"
           >
-            <BrandMark size={28} />
-            <span className="font-heading text-small font-bold tracking-tight">Trikern UI</span>
+            <img
+              src={`${import.meta.env.BASE_URL}logos/WebsiteHeaderLogo.svg`}
+              alt=""
+              aria-hidden="true"
+              width={745}
+              height={280}
+              className="h-8 w-auto"
+            />
           </a>
 
           <nav aria-label="Главная навигация" className="hidden min-w-0 flex-1 items-center gap-0.5 lg:flex">
@@ -428,8 +433,14 @@ export default function App() {
 
             <footer className="mt-14 flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-border pt-6 text-small text-muted-foreground">
               <div className="flex items-center gap-2">
-                <BrandMark size={20} variant="white" />
-                <span>© {new Date().getFullYear()} Trikern</span>
+                <img
+                  src={`${import.meta.env.BASE_URL}logos/${dark ? "WhiteTextTrikern.svg" : "BlackTextTrikern.svg"}`}
+                  alt="Trikern"
+                  width={180}
+                  height={56}
+                  className="h-5 w-auto"
+                />
+                <span>© {new Date().getFullYear()}</span>
               </div>
               <a className="underline decoration-border underline-offset-4 hover:text-foreground hover:decoration-foreground" href="https://github.com/ilya-lavrov68/Trikern-Components-Library">
                 Репозиторий
