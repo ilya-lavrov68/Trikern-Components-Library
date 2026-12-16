@@ -123,6 +123,7 @@ function SheetContent({
   size,
   showCloseButton = true,
   busy = false,
+  overlayClassName,
   onOpenAutoFocus,
   onEscapeKeyDown,
   onPointerDownOutside,
@@ -130,12 +131,14 @@ function SheetContent({
 }: React.ComponentProps<typeof SheetPrimitive.Content> &
   VariantProps<typeof sheetVariants> & {
     showCloseButton?: boolean
+    /** Дополнительные стили подложки оверлея. */
+    overlayClassName?: string
     /** Идёт операция: панель не закрывается ни одним из способов. */
     busy?: boolean
   }) {
   return (
     <SheetPortal>
-      <SheetOverlay />
+      <SheetOverlay className={overlayClassName} />
       <SheetPrimitive.Content
         data-slot="sheet-content"
         data-side={side}

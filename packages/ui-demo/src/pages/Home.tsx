@@ -5,7 +5,6 @@ import {
   Avatar,
   AvatarFallback,
   Badge,
-  BrandMark,
   BrandShader,
   Button,
   ButtonGroup,
@@ -14,7 +13,6 @@ import {
   CardHeader,
   CardTitle,
   CodeBlock,
-  DatePicker,
   Empty,
   EmptyContent,
   EmptyDescription,
@@ -29,13 +27,29 @@ import {
   Toggle,
 } from "@trikern/ui"
 
-import { ResizableCodePreview } from "../lib/ui"
 import { navigate } from "../lib/routing"
 
 const HomeActivityChart = React.lazy(() => import("../components/HomeActivityChart"))
+const HomeDatePicker = React.lazy(() => import("../components/HomeDatePicker"))
+const HomeBrandShaderDemo = React.lazy(() => import("../components/HomeBrandShaderDemo"))
 
-function ActivityChartSlot() {
-  const containerRef = React.useRef<HTMLDivElement>(null)
+function scheduleWhenIdle(callback: () => void) {
+  const idleWindow = window as Window & {
+    requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number
+    cancelIdleCallback?: (handle: number) => void
+  }
+
+  if (idleWindow.requestIdleCallback) {
+    const handle = idleWindow.requestIdleCallback(callback, { timeout: 1000 })
+    return () => idleWindow.cancelIdleCallback?.(handle)
+  }
+
+  const handle = window.setTimeout(callback, 120)
+  return () => window.clearTimeout(handle)
+}
+
+function useNearViewport<T extends HTMLElement>(rootMargin: string) {
+  const containerRef = React.useRef<T>(null)
   const [isNearViewport, setIsNearViewport] = React.useState(false)
 
   React.useEffect(() => {
@@ -46,15 +60,27 @@ function ActivityChartSlot() {
       return
     }
 
+    let cancelIdle: (() => void) | undefined
     const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        setIsNearViewport(true)
-        observer.disconnect()
-      }
-    }, { rootMargin: "160px" })
+      if (!entry?.isIntersecting) return
+      observer.disconnect()
+      cancelIdle = scheduleWhenIdle(() => setIsNearViewport(true))
+    }, { rootMargin })
     observer.observe(container)
-    return () => observer.disconnect()
-  }, [])
+
+    return () => {
+      observer.disconnect()
+      cancelIdle?.()
+    }
+  }, [rootMargin])
+
+  return [containerRef, isNearViewport] as const
+}
+
+function ActivityChartSlot() {
+  // Recharts is a large optional dependency. Load it only after the chart is
+  // actually visible, and wait for an idle slice before mounting its SVG tree.
+  const [containerRef, isNearViewport] = useNearViewport<HTMLDivElement>("0px")
 
   return (
     <div ref={containerRef} className="h-44 min-w-0 overflow-hidden">
@@ -69,12 +95,51 @@ function ActivityChartSlot() {
   )
 }
 
-const GRADIENT_CODE = `import { BrandShader, BrandMark } from "@trikern/ui"
+function DatePickerSlot({
+  value,
+  onChange,
+}: {
+  value: Date | undefined
+  onChange: (date: Date | undefined) => void
+}) {
+  const [containerRef, isNearViewport] = useNearViewport<HTMLDivElement>("160px")
+  const placeholder = <div aria-hidden="true" className="h-8 w-full rounded-[var(--radius-control)] border border-input bg-muted/40" />
 
-<div className="relative overflow-hidden">
-  <BrandShader />
-  <BrandMark variant="white" size={32} />
-</div>`
+  return (
+    <div ref={containerRef} className="min-w-0">
+      {isNearViewport ? (
+        <React.Suspense fallback={placeholder}>
+          <HomeDatePicker value={value} onChange={onChange} />
+        </React.Suspense>
+      ) : placeholder}
+    </div>
+  )
+}
+
+function HomeBrandShaderDemoSlot() {
+  const [containerRef, isNearViewport] = useNearViewport<HTMLDivElement>("160px")
+  const fallback = (
+    <div aria-hidden="true" className="min-w-0">
+      <div className="flex min-h-[4.5rem] items-center gap-3 px-5 py-4">
+        <div className="h-4 w-36 rounded-[var(--radius-micro)] bg-muted/40" />
+        <div className="ml-auto size-6 rounded-full bg-muted/40" />
+      </div>
+      <div className="min-w-0 px-3 pb-3 sm:px-4 sm:pb-4">
+        <div className="h-[22rem] rounded-[var(--radius-panel)] border border-border bg-muted/40" />
+      </div>
+    </div>
+  )
+
+  return (
+    <div ref={containerRef} className="min-w-0">
+      {isNearViewport ? (
+        <React.Suspense fallback={fallback}>
+          <HomeBrandShaderDemo />
+        </React.Suspense>
+      ) : fallback}
+    </div>
+  )
+}
 
 const INSTALL_CODE = `npm pack -w @trikern/ui
 npm i /path/to/trikern-ui-0.1.0.tgz
@@ -88,7 +153,7 @@ export default function Home() {
   return (
     <div className="home-page grid min-w-0 gap-10 sm:gap-12 lg:gap-14">
       <section className="home-hero relative isolate mx-auto w-full max-w-5xl overflow-hidden rounded-[var(--radius-panel)]">
-        <BrandShader themeBackground className="home-hero-shader z-0" />
+        <BrandShader themeBackground paused className="home-hero-shader z-0" />
         <div className="relative z-10 flex flex-col items-center text-center">
           <Badge variant="outline" className="rounded-full px-3 py-1 text-micro font-medium">
             React components for product interfaces
@@ -190,12 +255,7 @@ export default function Home() {
                 <Input variant="filled" inputSize="sm" type="number" defaultValue="15000" />
               </Field>
               <Field label="Дата">
-                <DatePicker
-                  value={targetDate}
-                  onChange={setTargetDate}
-                  placeholder="Выберите дату"
-                  className="h-8 min-w-0 px-2 text-micro"
-                />
+                <DatePickerSlot value={targetDate} onChange={setTargetDate} />
               </Field>
             </div>
             <div className="mt-1 grid gap-2">
@@ -206,35 +266,7 @@ export default function Home() {
         </Card>
 
         <Card variant="media" className="home-mosaic-card home-card--shader rounded-[var(--radius-panel)] md:col-span-2 xl:col-span-2 xl:row-span-2">
-          <div className="flex items-center justify-between gap-3 px-5 py-4">
-            <div className="min-w-0">
-              <CardTitle className="text-small">Фирменный фон</CardTitle>
-              <p className="mt-1 text-micro text-muted-foreground">На широком экране оба блока видны рядом; на телефоне переключайтесь между вкладками</p>
-            </div>
-            <Badge variant="outline" className="shrink-0">BrandShader</Badge>
-          </div>
-          <div className="min-w-0 px-3 pb-3 sm:px-4 sm:pb-4">
-            <ResizableCodePreview
-              className="h-[22rem]"
-              filename="BrandShader.tsx"
-              code={GRADIENT_CODE}
-              preview={(
-                <div className="relative flex h-full min-h-40 flex-col justify-between overflow-hidden rounded-[var(--radius-item)] bg-black p-5">
-                  <BrandShader className="z-0" />
-                  <div className="relative z-10 flex items-center justify-between gap-3">
-                    <BrandMark variant="white" size={30} />
-                    <Badge variant="on-strong">Hazeglow</Badge>
-                  </div>
-                  <div className="relative z-10">
-                    <h3 className="font-heading text-h3 font-bold text-white">Форма и цвет</h3>
-                    <p className="mt-1 max-w-xs text-micro text-white/80">
-                      Настоящий брендовый шейдер, а не статичная картинка.
-                    </p>
-                  </div>
-                </div>
-              )}
-            />
-          </div>
+          <HomeBrandShaderDemoSlot />
         </Card>
       </section>
 

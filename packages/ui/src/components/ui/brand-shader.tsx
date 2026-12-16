@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Hazeglow, decodeConfig, parseConfig, type GradientConfig } from "hazeglow"
+import type { GradientConfig } from "hazeglow"
 
 import { cn } from "../../lib/utils"
 
@@ -15,11 +15,11 @@ import { cn } from "../../lib/utils"
  * чтобы страницы не зависели от деталей библиотеки.
  *
  * **Конфиг задаёт владелец в [генераторе hazeglow](https://hazeglow.dev/generator).**
- * В коде он лежит как есть — share-строкой из ссылки `#c=…`, и
- * разворачивается `decodeConfig` из самого пакета. Поля руками не пишутся
- * (hazeglow: «pick a config, don't write one field by field»): нужен другой
- * градиент — собрать в генераторе и заменить строку. Так же его можно
- * открыть в генераторе обратно: `encodeConfig(конфиг)` возвращает ту же строку.
+ * В коде он лежит как есть — share-строкой из ссылки `#c=…`. Это единственный
+ * источник конфига: поля руками не пишутся (hazeglow: «pick a config, don't
+ * write one field by field»). Строка декодируется как JSON, а WebGL-движок
+ * загружается отдельно — статичный CSS-фолбэк не тянет код шейдера в стартовый
+ * модуль. Нужен другой градиент — собрать его в генераторе и заменить строку.
  *
  * Размер канваса, DPR, пауза вне экрана и `prefers-reduced-motion` — забота
  * hazeglow (ResizeObserver + DPR ≤ 2 внутри пакета); обёртка в это не лезет.
@@ -48,7 +48,7 @@ interface BrandShaderProps extends React.HTMLAttributes<HTMLDivElement> {
   themeBackground?: boolean
   /** Стартовать с появления. */
   introOnMount?: boolean
-  /** Не рендерить (для SSR-снапшотов и тестов). */
+  /** Не создавать WebGL-канвас: показать статичный CSS-фолбэк. */
   paused?: boolean
 }
 
@@ -61,8 +61,17 @@ interface BrandShaderProps extends React.HTMLAttributes<HTMLDivElement> {
 const HAZEGLOW_SHARE =
   "eyJ2ZXJzaW9uIjoxLCJzZWVkIjoxMDUwNzgxMDcwLCJzaGFwZSI6ImJsb2IiLCJjZW50ZXIiOlswLjQ5LDAuNTY1XSwic2l6ZSI6WzAuOTU1LDAuOTI4XSwicm91bmRuZXNzIjowLjM3OCwic29mdG5lc3MiOjAuNTU1LCJyb3RhdGlvbiI6MCwicmFtcERpcmVjdGlvbiI6MC45NzMsImFuZ2xlIjoyNzIsIndhcnAiOjAuMDI1LCJ3YXJwU2NhbGUiOjEuNTg4LCJwYWxldHRlIjpbIiMwNTBlN2EiLCIjMTIzMmUwIiwiIzJhNTJmMCIsIiM4ZjljZjQiLCIjNDc1NGZmIiwiI2U1OWNmNCJdLCJiYWNrZ3JvdW5kIjoiIzAwMDAwMCIsIm1lc2giOltdLCJncmFpbiI6MC4zMTIsIm1vdGlvbiI6ImRyaWZ0Iiwic3BlZWQiOjEsImxvb3AiOjAsImhvdmVyIjowLCJob3Zlck1vZGUiOiJwdXNoIiwiZWZmZWN0Ijoibm9uZSIsImVmZmVjdFNpemUiOjI0LCJlZmZlY3RBbW91bnQiOjAuNX0"
 
-/** Базовый конфиг: то, что развернулось из share-строки (parseConfig не бросает). */
-const BRAND_CONFIG: GradientConfig = parseConfig(decodeConfig(HAZEGLOW_SHARE))
+/** Декодируем URL-safe Base64 без импорта WebGL-пакета на статичных фонах. */
+function decodeShareConfig(encoded: string): GradientConfig {
+  const base64 = encoded.replace(/-/g, "+").replace(/_/g, "/")
+  const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, "=")
+  return JSON.parse(atob(padded)) as GradientConfig
+}
+
+const BRAND_CONFIG: GradientConfig = decodeShareConfig(HAZEGLOW_SHARE)
+const LazyHazeglow = React.lazy(() =>
+  import("hazeglow").then(({ Hazeglow }) => ({ default: Hazeglow })),
+)
 
 const BrandShader = React.forwardRef<BrandShaderHandle, BrandShaderProps>(function BrandShader(
   {
@@ -82,16 +91,17 @@ const BrandShader = React.forwardRef<BrandShaderHandle, BrandShaderProps>(functi
   const [runId, setRunId] = React.useState(0)
   const [unsupported, setUnsupported] = React.useState(false)
 
-  const config = React.useMemo(
-    () =>
-      parseConfig({
-        ...BRAND_CONFIG,
-        background: themeBackground ? "var(--background)" : BRAND_CONFIG.background,
-        grain,
-        speed: paused ? 0 : speed,
-        motion: paused || speed === 0 ? "none" : BRAND_CONFIG.motion,
-      }),
-    [grain, speed, paused, themeBackground],
+  const safeGrain = Number.isFinite(grain) ? Math.min(1, Math.max(0, grain)) : BRAND_CONFIG.grain
+  const safeSpeed = Number.isFinite(speed) ? Math.min(2, Math.max(0, speed)) : BRAND_CONFIG.speed
+  const config = React.useMemo<GradientConfig>(
+    () => ({
+      ...BRAND_CONFIG,
+      background: themeBackground ? "var(--background)" : BRAND_CONFIG.background,
+      grain: safeGrain,
+      speed: paused ? 0 : safeSpeed,
+      motion: paused || safeSpeed === 0 ? "none" : BRAND_CONFIG.motion,
+    }),
+    [safeGrain, safeSpeed, paused, themeBackground],
   )
 
   const fallbackBackground = themeBackground ? "var(--background)" : "var(--shader-bg)"
@@ -122,33 +132,33 @@ const BrandShader = React.forwardRef<BrandShaderHandle, BrandShaderProps>(functi
       aria-hidden="true"
       {...props}
     >
-      {unsupported || paused ? (
-        // Приближение градиента генератора: рампа почти линейная
-        // (rampDirection 0.973) вдоль угла 272°, от чёрного фона через
-        // палитру конфига к розовому блику. Форму blob и зерно CSS не
-        // повторяет — это только подстраховка без WebGL2.
-        <div
-          className="absolute inset-0"
-          style={{
-            background: `linear-gradient(to top, ${fallbackBackground} 0%, var(--shader-1) 10%, var(--shader-2) 26%, var(--shader-3) 46%, var(--shader-4) 64%, var(--shader-5) 82%, var(--shader-6) 100%)`,
-          }}
-          aria-hidden
-        />
-      ) : null}
-      {!paused && hasMounted ? (
-        <Hazeglow
-          key={runId}
-          config={config}
-          onUnsupported={() => setUnsupported(true)}
-          className={cn(
-            "h-full w-full",
-            // Появление: фон проявляется, а не «включается» рывком
-            "animate-in fade-in duration-[var(--motion-slow)] ease-[var(--ease-brand)]",
-            "motion-reduce:animate-none",
-            unsupported && "hidden",
-          )}
-          style={style}
-        />
+      {/*
+       * CSS-градиент остаётся под канвасом: он виден во время загрузки WebGL,
+       * при paused и на устройствах без WebGL2. Пользователь не ждёт
+       * компиляции шейдера и не видит пустую поверхность.
+       */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background: `linear-gradient(to top, ${fallbackBackground} 0%, var(--shader-1) 10%, var(--shader-2) 26%, var(--shader-3) 46%, var(--shader-4) 64%, var(--shader-5) 82%, var(--shader-6) 100%)`,
+        }}
+        aria-hidden
+      />
+      {!paused && !unsupported && hasMounted ? (
+        <React.Suspense fallback={null}>
+          <LazyHazeglow
+            key={runId}
+            config={config}
+            onUnsupported={() => setUnsupported(true)}
+            className={cn(
+              "h-full w-full",
+              // Появление: фон проявляется, а не «включается» рывком
+              "animate-in fade-in duration-[var(--motion-slow)] ease-[var(--ease-brand)]",
+              "motion-reduce:animate-none",
+            )}
+            style={style}
+          />
+        </React.Suspense>
       ) : null}
     </div>
   )
