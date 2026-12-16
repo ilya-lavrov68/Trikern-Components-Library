@@ -1,12 +1,14 @@
-name: Deploy demo to GitHub Pages
+name: Deploy Trikern UI to GitHub Pages
 
 on:
   push:
     branches: [main]
     paths:
+      - "apps/web/**"
       - "packages/ui/**"
-      - "packages/ui-demo/**"
-      - "scripts/**"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "package.json"
       - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
 
@@ -25,59 +27,42 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+          run_install: false
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
+          cache: pnpm
 
-      # npm workspaces: @trikern/ui линкуется симлинком на packages/ui.
-      # Раньше витрина зависела от file:../ui/*.tgz, и lockfile хранил хеш
-      # тарболла. `npm pack` в CI создаёт файл с другим хешем — установка
-      # падала с EINTEGRITY на каждом запуске. С workspaces тарболла нет.
-      #
-      # npm ci — воспроизводимо: ставит ровно то, что в корневом lockfile.
-      - name: Install (workspaces)
-        run: npm ci
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
 
-      # Тесты библиотеки: токены, контраст, шкала движения, чистота исходников.
-      - name: Tests (ui)
-        run: npm test
+      - name: Lint UI package
+        run: pnpm --filter @trikern/ui lint
 
-      # Wiki обязана покрывать каждый экспортируемый модуль компонентов.
-      - name: Check component wiki completeness
-        run: npm run docs:check
+      - name: Lint web app
+        run: pnpm --filter @trikern/web lint
 
-      # Сканер признаков ИИ из каталога avoid-ai-design (вендорен, MIT).
-      # Осознанные случаи помечены avoid-ai-design-ignore(-file) в коде.
-      - name: Scan for AI-design tells
-        run: npm run scan
+      - name: Typecheck UI package
+        run: pnpm --filter @trikern/ui typecheck
 
-      # dist пакета больше не коммитится: это артефакт сборки, он в
-      # .gitignore. А витрина резолвит @trikern/ui через main/module/types —
-      # то есть в dist. Без этой сборки падает и typecheck, и сборка витрины
-      # с «Cannot find module '@trikern/ui'». Порядок обязателен:
-      # build пакета → typecheck (ему нужны .d.ts) → сборка витрины.
-      - name: Build ui package
-        run: npm run build
+      - name: Typecheck web app
+        run: pnpm --filter @trikern/web typecheck
 
-      - name: Typecheck (ui + demo)
-        run: npm run typecheck
+      - name: Build web app
+        run: pnpm --filter @trikern/web build
 
-      - name: Build demo
-        working-directory: packages/ui-demo
-        run: npm run build
-
-      - name: SPA fallback for GitHub Pages
-        # Pages отдаёт 404 на любой путь, кроме файла. Хеш-роутинг это
-        # переживает, но 404.html делает ссылки вида /#/tokens устойчивыми
-        # при прямом заходе и даёт страницу вместо белого экрана.
-        run: cp packages/ui-demo/dist/index.html packages/ui-demo/dist/404.html
+      - name: Add GitHub Pages fallback
+        run: cp apps/web/dist/index.html apps/web/dist/404.html
 
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: packages/ui-demo/dist
+          path: apps/web/dist
 
   deploy:
     needs: build

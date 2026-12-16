@@ -1,22 +1,33 @@
-node_modules/
-.arena/
-*.tgz
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# env files (can opt-in for committing if needed)
+.env*
+
+# turbo
+.turbo
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
 .DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
 
-# Локальный результат генерации (у пользователя — свой)
-/.brandbook/
-/.brandbook/backup/
-/src/
-/docs/
-
-# Промежуточные данные импорта логотипа. Сами SVG — brand/logo/*.svg — в Git.
-# После выноса генератора логотипы живут в packages/brandbook.
-/brand/logo.json
-/packages/brandbook/brand/logo.json
-
-# Сборки. dist — артефакт: он собран из src и отстаёт от него после каждой
-# правки. Коммитить его значит держать вторую копию исходника, которая
-# расходится с первой: в dist лежал старый стекл без блика, пока в src уже
-# был новый. Собирается через npm run build, публикуется через prepublishOnly.
-/packages/ui-demo/dist
-/packages/ui/dist
+# typescript
+*.tsbuildinfo

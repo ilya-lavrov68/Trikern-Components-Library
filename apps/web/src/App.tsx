@@ -1,0 +1,120 @@
+import { lazy, Suspense, useEffect } from "react"
+import { HashRouter, Route, Routes, useLocation } from "react-router-dom"
+import { Toaster } from "@trikern/ui/components/toast"
+import { SiteFooter } from "@/components/site-footer"
+import { SiteHeader } from "@/components/site-header"
+
+const HomePage = lazy(() =>
+  import("@/pages/home-page").then((module) => ({ default: module.HomePage }))
+)
+const DocsPage = lazy(() =>
+  import("@/pages/docs-page").then((module) => ({ default: module.DocsPage }))
+)
+const ComponentsPage = lazy(() =>
+  import("@/pages/components-page").then((module) => ({
+    default: module.ComponentsPage,
+  }))
+)
+const ComponentPage = lazy(() =>
+  import("@/pages/component-page").then((module) => ({
+    default: module.ComponentPage,
+  }))
+)
+const BlocksPage = lazy(() =>
+  import("@/pages/blocks-page").then((module) => ({
+    default: module.BlocksPage,
+  }))
+)
+const ChartsPage = lazy(() =>
+  import("@/pages/charts-page").then((module) => ({
+    default: module.ChartsPage,
+  }))
+)
+const ThemesPage = lazy(() =>
+  import("@/pages/themes-page").then((module) => ({
+    default: module.ThemesPage,
+  }))
+)
+const NotFoundPage = lazy(() =>
+  import("@/pages/not-found-page").then((module) => ({
+    default: module.NotFoundPage,
+  }))
+)
+
+function RouteEffects() {
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" })
+    const sections: Record<string, string> = {
+      "/": "Главная",
+      "/docs": "Документация",
+      "/installation": "Установка",
+      "/components": "Компоненты",
+      "/blocks": "Blocks",
+      "/charts": "Charts",
+      "/themes": "Темы",
+    }
+    const page =
+      sections[pathname] ??
+      (pathname.startsWith("/components/")
+        ? "Компонент"
+        : pathname.startsWith("/docs/")
+          ? "Документация"
+          : "Страница не найдена")
+    document.title = `${page} · Trikern UI`
+  }, [pathname])
+
+  return null
+}
+
+function PageLoading() {
+  return (
+    <div
+      role="status"
+      className="site-container flex min-h-[58vh] items-center justify-center py-16 text-sm text-muted-foreground"
+    >
+      Загружаем страницу…
+    </div>
+  )
+}
+
+export function App() {
+  return (
+    <HashRouter>
+      <div className="style-maia site-shell">
+        <button
+          type="button"
+          onClick={() => document.getElementById("main-content")?.focus()}
+          className="sr-only z-[100] rounded-md bg-background px-3 py-2 text-sm text-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:ring-2 focus:ring-ring"
+        >
+          Перейти к содержимому
+        </button>
+        <RouteEffects />
+        <SiteHeader />
+        <main
+          id="main-content"
+          className="min-h-[58vh] outline-none"
+          tabIndex={-1}
+        >
+          <Suspense fallback={<PageLoading />}>
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/docs" element={<DocsPage />} />
+              <Route path="/docs/:slug" element={<DocsPage />} />
+              <Route path="/installation" element={<DocsPage />} />
+              <Route path="/components" element={<ComponentsPage />} />
+              <Route path="/components/:slug" element={<ComponentPage />} />
+              <Route path="/blocks" element={<BlocksPage />} />
+              <Route path="/charts" element={<ChartsPage />} />
+              <Route path="/themes" element={<ThemesPage />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+          </Suspense>
+        </main>
+        <SiteFooter />
+        <Toaster />
+      </div>
+    </HashRouter>
+  )
+}

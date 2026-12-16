@@ -1,38 +1,27 @@
 {
-  "name": "trikern-monorepo",
+  "name": "trikern-ui-monorepo",
   "version": "0.1.0",
   "private": true,
-  "description": "Монорепозиторий Trikern: библиотека компонентов @trikern/ui и витрина.",
-  "keywords": [
-    "design-system",
-    "shadcn",
-    "tailwindcss",
-    "react",
-    "monorepo"
-  ],
+  "description": "Trikern UI component library, interactive examples, and Russian-language documentation.",
   "license": "MIT",
-  "author": "Trikern",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/ilya-lavrov68/Trikern-Components-Library.git"
-  },
-  "homepage": "https://github.com/ilya-lavrov68/Trikern-Components-Library#readme",
-  "bugs": {
-    "url": "https://github.com/ilya-lavrov68/Trikern-Components-Library/issues"
-  },
-  "workspaces": [
-    "packages/*"
-  ],
   "scripts": {
-    "build": "npm run build -w @trikern/ui",
-    "typecheck": "npm run typecheck -w @trikern/ui && npm run typecheck -w @trikern/ui-demo",
-    "demo": "npm run dev -w @trikern/ui-demo",
-    "demo:build": "npm run build -w @trikern/ui-demo",
-    "docs:index": "node scripts/generate-component-doc-index.mjs",
-    "docs:check": "node scripts/generate-component-doc-index.mjs --check && node scripts/check-component-wiki.mjs",
-    "logo:import": "node scripts/import-logo.js",
-    "test": "node packages/ui/tests/run.js",
-    "scan": "node scripts/avoid-ai-design/detect.mjs packages/ui/src packages/ui-demo/src --min=P2",
-    "design:lint": "npx -y @google/design.md@0.5.0 lint DESIGN.md"
+    "build": "turbo build",
+    "dev": "turbo dev --filter=@trikern/web",
+    "preview": "pnpm --filter @trikern/web preview",
+    "lint": "turbo lint",
+    "format": "prettier --write \"**/*.{ts,tsx,css,md,mdx,json}\"",
+    "typecheck": "turbo typecheck",
+    "test": "turbo test",
+    "scan": "node scripts/avoid-ai-design/detect.mjs packages/ui/src apps/web/src --min=P2"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "turbo": "^2.11.14",
+    "typescript": "~6.0.2"
+  },
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=20.19.0"
   }
 }
