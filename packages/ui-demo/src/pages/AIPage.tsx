@@ -297,10 +297,7 @@ export default function AIPage() {
         </CardHeader>
         <CardContent className="grid gap-2 text-base text-muted-foreground">
           <p>
-            <BubbleContent variant="muted" className="inline p-0">
-              Bubble
-            </BubbleContent>{" "}
-            — форма реплики. <strong className="text-foreground">Message</strong> — реплика с автором и временем.
+            <strong className="text-foreground">Bubble</strong> — форма реплики. <strong className="text-foreground">Message</strong> — реплика с автором и временем.
           </p>
           <p>
             <strong className="text-foreground">Trace</strong> — что делал процесс. <strong className="text-foreground">Toast</strong> — короткое
