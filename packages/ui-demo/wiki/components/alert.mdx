@@ -1,0 +1,57 @@
+---
+slug: alert
+title: "Alert"
+category: "Обратная связь"
+summary: "Показывает важный статус или контекст рядом с содержимым, к которому он относится."
+exports: "Alert, AlertDescription, AlertTitle"
+related: "error-state, toast"
+---
+<Preview slug="alert" />
+
+## Установка
+
+<Installation />
+
+## Использование
+
+```tsx
+import { Alert, AlertDescription, AlertTitle } from "@trikern/ui"
+
+export function AlertExample() {
+  return (
+    <Alert>
+      <AlertTitle>Изменения сохранены</AlertTitle>
+      <AlertDescription>Проект обновлён и доступен команде.</AlertDescription>
+    </Alert>
+  )
+}
+```
+
+## Варианты
+
+Вариации и режимы задаются props экспортируемых частей:
+
+- `Alert.variant?`: `"default" | "destructive" | "info" | "warning" | "success"`.
+
+## API
+
+- Экспорты модуля: `Alert`, `AlertDescription`, `AlertTitle`.
+
+### Props компонентов
+
+- `Alert.variant?`: `"default" | "destructive" | "info" | "warning" | "success"`.
+- `Alert.icon?`: `ReactNode`.
+
+### Экспорты модуля
+
+- `Alert` — корневой компонент.
+- `AlertDescription` — описание.
+- `AlertTitle` — заголовок.
+
+## Доступность
+
+Сохраняйте семантическую роль элемента, видимый фокус и достаточный текстовый контраст. Иконкам без текста задавайте доступное имя.
+
+## Связанные компоненты
+
+<RelatedComponents />

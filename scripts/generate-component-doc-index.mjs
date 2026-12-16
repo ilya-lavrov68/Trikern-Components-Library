@@ -14,7 +14,27 @@ function parseValue(rawValue) {
   return value
 }
 
-function readMetadata(fileName) {
+function headingId(label) {
+  const knownIds = {
+    Установка: "installation",
+    Пример: "example",
+    Использование: "usage",
+    Варианты: "variants",
+    API: "api",
+    Доступность: "accessibility",
+    "Экспорты модуля": "exports",
+    "Связанные компоненты": "related",
+  }
+  if (knownIds[label]) return knownIds[label]
+
+  return label
+    .normalize("NFC")
+    .toLocaleLowerCase("ru")
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/^-|-$/g, "")
+}
+
+function readPage(fileName) {
   const source = fs.readFileSync(path.join(docsDir, fileName), "utf8")
   const match = source.match(/^---\s*\r?\n([\s\S]*?)\r?\n---\s*\r?\n/)
   if (!match) throw new Error(`${fileName}: missing YAML frontmatter`)
@@ -26,14 +46,20 @@ function readMetadata(fileName) {
       .filter(Boolean)
       .map(([, key, rawValue]) => [key, parseValue(rawValue)]),
   )
-  const slug = fileName.replace(/\.md$/, "")
+  const slug = fileName.replace(/\.mdx$/, "")
   if (fields.slug !== slug) throw new Error(`${fileName}: expected slug '${slug}', got '${fields.slug ?? "(missing)"}'`)
 
-  for (const field of ["title", "category", "summary", "exports"]) {
+  for (const field of ["title", "category", "summary", "exports", "related"]) {
     if (typeof fields[field] !== "string" || !fields[field].trim()) {
       throw new Error(`${fileName}: missing frontmatter field '${field}'`)
     }
   }
+
+  const body = source.slice(match[0].length)
+  const labels = [...body.matchAll(/^##\s+(.+?)\s*#*\s*$/gm)].map((heading) => heading[1].trim())
+  const sections = labels.map((label) => ({ id: headingId(label), label }))
+  const duplicateIds = sections.filter((section, index) => sections.findIndex((item) => item.id === section.id) !== index)
+  if (duplicateIds.length) throw new Error(`${fileName}: duplicate section headings: ${[...new Set(duplicateIds.map(({ label }) => label))].join(", ")}`)
 
   return {
     slug,
@@ -41,11 +67,13 @@ function readMetadata(fileName) {
     category: fields.category,
     summary: fields.summary,
     exports: fields.exports.split(",").map((name) => name.trim()).filter(Boolean),
+    related: fields.related.split(",").map((name) => name.trim()).filter(Boolean),
+    sections,
   }
 }
 
-const fileNames = fs.readdirSync(docsDir).filter((fileName) => fileName.endsWith(".md")).sort()
-const index = fileNames.map(readMetadata)
+const fileNames = fs.readdirSync(docsDir).filter((fileName) => fileName.endsWith(".mdx")).sort()
+const index = fileNames.map(readPage)
 const generated = `${JSON.stringify(index, null, 2)}\n`
 
 if (checkOnly) {

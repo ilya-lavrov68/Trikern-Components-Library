@@ -46,7 +46,7 @@ export const NAV: NavItem[] = [
   {
     id: "components",
     title: "Каталог компонентов",
-    description: "Отдельные страницы, живые примеры и API",
+    description: "MDX-страницы с превью, установкой, примерами и API",
     components: [],
   },
   {

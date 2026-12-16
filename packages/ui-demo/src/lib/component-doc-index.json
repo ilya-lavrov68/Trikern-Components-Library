@@ -3,19 +3,49 @@
     "slug": "accordion",
     "title": "Accordion",
     "category": "Данные",
-    "summary": "Сворачиваемые разделы для компактного раскрытия связанных сведений.",
+    "summary": "Показывает связанные сведения по запросу, сохраняя длинную страницу компактной.",
     "exports": [
       "Accordion",
       "AccordionContent",
       "AccordionItem",
       "AccordionTrigger"
+    ],
+    "related": [
+      "collapsible",
+      "tabs"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "alert-dialog",
     "title": "AlertDialog",
     "category": "Оверлеи",
-    "summary": "Подтверждение действия, которое нельзя отменить случайным кликом.",
+    "summary": "Запрашивает явное подтверждение перед удалением и другими необратимыми действиями.",
     "exports": [
       "AlertDialog",
       "AlertDialogAction",
@@ -28,97 +58,367 @@
       "AlertDialogPortal",
       "AlertDialogTitle",
       "AlertDialogTrigger"
+    ],
+    "related": [
+      "dialog",
+      "button"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "alert",
     "title": "Alert",
     "category": "Обратная связь",
-    "summary": "Короткое сообщение о статусе или важном контексте рядом с содержимым.",
+    "summary": "Показывает важный статус или контекст рядом с содержимым, к которому он относится.",
     "exports": [
       "Alert",
       "AlertDescription",
       "AlertTitle"
+    ],
+    "related": [
+      "error-state",
+      "toast"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "aspect-ratio",
     "title": "AspectRatio",
     "category": "Компоновка",
-    "summary": "Контейнер, удерживающий заданное соотношение сторон.",
+    "summary": "Сохраняет заданные пропорции медиаобласти при изменении ширины контейнера.",
     "exports": [
       "AspectRatio"
+    ],
+    "related": [
+      "card",
+      "carousel"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "attachment",
     "title": "Attachment",
     "category": "Формы",
-    "summary": "Прикреплённый файл с именем, размером и действием удаления.",
+    "summary": "Представляет прикреплённый файл с именем, размером и доступным действием удаления.",
     "exports": [
       "Attachment",
       "AttachmentGroup",
       "AttachmentProps"
+    ],
+    "related": [
+      "message",
+      "input"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "avatar",
     "title": "Avatar",
     "category": "Данные",
-    "summary": "Представление человека или команды с безопасным текстовым fallback.",
+    "summary": "Обозначает автора или участника изображением либо устойчивым текстовым fallback.",
     "exports": [
       "Avatar",
       "AvatarFallback",
       "AvatarImage"
+    ],
+    "related": [
+      "item",
+      "message"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "badge",
     "title": "Badge",
     "category": "Действия",
-    "summary": "Компактная метка для категории, состояния или количества.",
+    "summary": "Добавляет короткую метку категории, статуса или количества рядом с объектом.",
     "exports": [
       "Badge"
+    ],
+    "related": [
+      "button",
+      "marker"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "brand-mark",
     "title": "BrandMark",
     "category": "Бренд и типографика",
-    "summary": "Логотип Trikern в адаптивном графическом или текстовом варианте.",
+    "summary": "Показывает логотип Trikern в компактном графическом или текстовом представлении.",
     "exports": [
       "BrandMark",
       "BRAND_MARK_SURFACES",
       "BRAND_MARK_VARIANTS",
       "BrandMarkVariant"
+    ],
+    "related": [
+      "brand-section",
+      "brand-shader"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "brand-section",
     "title": "BrandSection",
     "category": "Бренд и типографика",
-    "summary": "Секция с фирменным фоном и контрастной подложкой для текста.",
+    "summary": "Создаёт фирменную секцию с контрастной поверхностью для читаемого контента.",
     "exports": [
       "BrandSection"
+    ],
+    "related": [
+      "brand-mark",
+      "brand-shader"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "brand-shader",
     "title": "BrandShader",
     "category": "Бренд и типографика",
-    "summary": "Интерактивный фирменный градиент, собранный через HazeGlow.",
+    "summary": "Добавляет интерактивный градиент Trikern для выразительных брендовых секций.",
     "exports": [
       "BrandShader",
       "BRAND_SHADER_CONFIG",
       "BrandShaderConfig",
       "BrandShaderHandle"
+    ],
+    "related": [
+      "brand-mark",
+      "brand-section"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "breadcrumb",
     "title": "Breadcrumb",
     "category": "Навигация",
-    "summary": "Иерархический путь к текущей странице.",
+    "summary": "Показывает иерархию разделов и помогает вернуться к родительской странице.",
     "exports": [
       "Breadcrumb",
       "BreadcrumbList",
@@ -127,53 +427,203 @@
       "BreadcrumbPage",
       "BreadcrumbSeparator",
       "BreadcrumbEllipsis"
+    ],
+    "related": [
+      "navigation-menu",
+      "pagination"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "bubble",
     "title": "Bubble",
     "category": "AI и сообщения",
-    "summary": "Одно сообщение в разговоре с телом и метаданными.",
+    "summary": "Оформляет отдельную реплику переписки вместе с направлением и метаданными.",
     "exports": [
       "Bubble",
       "BubbleContent",
       "BubbleMeta"
+    ],
+    "related": [
+      "message",
+      "message-scroller"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "button-group",
     "title": "ButtonGroup",
     "category": "Действия",
-    "summary": "Связанные действия, собранные в одну pill-группу.",
+    "summary": "Объединяет связанные действия и разделители в компактную группу кнопок.",
     "exports": [
       "ButtonGroup",
       "ButtonGroupSeparator"
+    ],
+    "related": [
+      "button",
+      "toggle-group"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "button",
     "title": "Button",
     "category": "Действия",
-    "summary": "Основное действие с фирменной pill-формой и нейтральными вариантами.",
+    "summary": "Запускает основное действие и различает главный, вторичный и разрушительный сценарии.",
     "exports": [
       "Button",
       "ButtonProps"
+    ],
+    "related": [
+      "button-group",
+      "badge"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "calendar",
     "title": "Calendar",
     "category": "Формы",
-    "summary": "Календарная сетка с клавиатурной навигацией и доступными состояниями.",
+    "summary": "Предоставляет календарную сетку для выбора даты с клавиатурной навигацией.",
     "exports": [
       "Calendar"
+    ],
+    "related": [
+      "date-picker",
+      "field"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "card",
     "title": "Card",
     "category": "Компоновка",
-    "summary": "Панель для связанных данных, заголовка и действий.",
+    "summary": "Группирует связанные заголовок, описание, данные и действия на одной поверхности.",
     "exports": [
       "Card",
       "CardMedia",
@@ -183,13 +633,43 @@
       "CardAction",
       "CardContent",
       "CardFooter"
+    ],
+    "related": [
+      "item",
+      "empty"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "carousel",
     "title": "Carousel",
     "category": "Данные",
-    "summary": "Свайп-лента с клавиатурной и кнопочной навигацией.",
+    "summary": "Показывает элементы последовательной лентой с жестами, клавиатурой и кнопками навигации.",
     "exports": [
       "Carousel",
       "CarouselContent",
@@ -197,13 +677,43 @@
       "CarouselPrevious",
       "CarouselNext",
       "CarouselApi"
+    ],
+    "related": [
+      "card",
+      "pagination"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "chart",
     "title": "Chart",
     "category": "Данные",
-    "summary": "Контейнер графика с централизованными цветами, подсказками и легендой.",
+    "summary": "Оформляет графики общими цветами, подсказками и легендой дизайн-системы.",
     "exports": [
       "ChartContainer",
       "ChartTooltip",
@@ -212,77 +722,288 @@
       "ChartLegendContent",
       "ChartStyle",
       "ChartConfig"
+    ],
+    "related": [
+      "data-table",
+      "progress"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "checkbox",
     "title": "Checkbox",
     "category": "Формы",
-    "summary": "Бинарный выбор, встроенный в форму.",
+    "summary": "Позволяет независимо включать один или несколько параметров формы.",
     "exports": [
       "Checkbox"
+    ],
+    "related": [
+      "choice",
+      "field"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "choice",
     "title": "Choice",
     "category": "Формы",
-    "summary": "Контрол вместе с подписью и описанием: checkbox, switch или radio.",
+    "summary": "Связывает контрол выбора с подписью и пояснением в цельный элемент формы.",
     "exports": [
       "Choice",
       "ChoiceGroup",
       "ChoiceProps",
       "ChoiceGroupProps",
       "ChoiceKind"
+    ],
+    "related": [
+      "checkbox",
+      "radio-group",
+      "switch"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "code-block",
     "title": "CodeBlock",
     "category": "AI и сообщения",
-    "summary": "Фрагмент исходного кода с языком, именем файла и копированием.",
+    "summary": "Показывает исходный код с языком, именем файла и действием копирования.",
     "exports": [
       "CodeBlock",
       "CodeBlockProps"
+    ],
+    "related": [
+      "message",
+      "trace"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "collapsible",
     "title": "Collapsible",
     "category": "Компоновка",
-    "summary": "Раскрываемая область с управляемым состоянием.",
+    "summary": "Скрывает второстепенное содержимое до явного раскрытия пользователем.",
     "exports": [
       "Collapsible",
       "CollapsibleTrigger",
       "CollapsibleContent"
+    ],
+    "related": [
+      "accordion",
+      "sidebar"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "color-palette",
     "title": "ColorPalette",
     "category": "Бренд и типографика",
-    "summary": "Просмотр цветовых токенов и их значений.",
+    "summary": "Показывает цветовые токены Trikern, их значения и визуальные образцы.",
     "exports": [
       "ColorPalette",
       "Swatch"
+    ],
+    "related": [
+      "typography",
+      "brand-mark"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "combobox",
     "title": "Combobox",
     "category": "Формы",
-    "summary": "Выбор из длинного списка с поиском по вариантам.",
+    "summary": "Помогает найти и выбрать значение из длинного списка через поиск.",
     "exports": [
       "Combobox",
       "ComboboxOption",
       "ComboboxProps"
+    ],
+    "related": [
+      "select",
+      "command"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "command",
     "title": "Command",
     "category": "Оверлеи",
-    "summary": "Палитра команд с группами и быстрым фильтром.",
+    "summary": "Открывает фильтруемую палитру команд для быстрого доступа к действиям.",
     "exports": [
       "Command",
       "CommandDialog",
@@ -293,13 +1014,43 @@
       "CommandList",
       "CommandSeparator",
       "CommandShortcut"
+    ],
+    "related": [
+      "combobox",
+      "dialog"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "context-menu",
     "title": "ContextMenu",
     "category": "Оверлеи",
-    "summary": "Меню действий, открываемое контекстным нажатием.",
+    "summary": "Показывает действия, связанные с объектом, по контекстному нажатию.",
     "exports": [
       "ContextMenu",
       "ContextMenuCheckboxItem",
@@ -316,35 +1067,125 @@
       "ContextMenuSubContent",
       "ContextMenuSubTrigger",
       "ContextMenuTrigger"
+    ],
+    "related": [
+      "dropdown-menu",
+      "menubar"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "data-table",
     "title": "DataTable",
     "category": "Данные",
-    "summary": "Таблица с поиском, сортировкой и постраничной навигацией.",
+    "summary": "Предоставляет таблицу данных с поиском, сортировкой и постраничной навигацией.",
     "exports": [
       "DataTable",
       "DataTableProps"
+    ],
+    "related": [
+      "table",
+      "pagination"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "date-picker",
     "title": "DatePicker",
     "category": "Формы",
-    "summary": "Выбор даты или периода через встроенный календарь Trikern.",
+    "summary": "Позволяет выбрать дату или период в поле с календарным интерфейсом.",
     "exports": [
       "DatePicker",
       "DateRangePicker",
       "DatePickerProps",
       "DateRangePickerProps"
+    ],
+    "related": [
+      "calendar",
+      "field"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "dialog",
     "title": "Dialog",
     "category": "Оверлеи",
-    "summary": "Модальное окно для задачи, требующей временного фокуса.",
+    "summary": "Фокусирует внимание на задаче, которую нужно завершить до возврата к экрану.",
     "exports": [
       "Dialog",
       "DialogBody",
@@ -357,22 +1198,82 @@
       "DialogPortal",
       "DialogTitle",
       "DialogTrigger"
+    ],
+    "related": [
+      "alert-dialog",
+      "sheet"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "direction",
     "title": "Direction",
     "category": "Формы",
-    "summary": "Контекст направления текста для интерфейсов LTR и RTL.",
+    "summary": "Задаёт направление текста для корректного отображения интерфейсов LTR и RTL.",
     "exports": [
       "DirectionProvider"
+    ],
+    "related": [
+      "select",
+      "navigation-menu"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "drawer",
     "title": "Drawer",
     "category": "Оверлеи",
-    "summary": "Выдвижная панель для мобильного потока и вторичных действий.",
+    "summary": "Выдвигает дополнительный поток или набор действий поверх текущего экрана.",
     "exports": [
       "Drawer",
       "DrawerClose",
@@ -384,13 +1285,43 @@
       "DrawerPortal",
       "DrawerTitle",
       "DrawerTrigger"
+    ],
+    "related": [
+      "sheet",
+      "dialog"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "dropdown-menu",
     "title": "DropdownMenu",
     "category": "Оверлеи",
-    "summary": "Меню действий с клавиатурной навигацией и вложенными пунктами.",
+    "summary": "Открывает меню действий с клавиатурной навигацией и вложенными пунктами.",
     "exports": [
       "DropdownMenu",
       "DropdownMenuCheckboxItem",
@@ -407,13 +1338,43 @@
       "DropdownMenuSubContent",
       "DropdownMenuSubTrigger",
       "DropdownMenuTrigger"
+    ],
+    "related": [
+      "context-menu",
+      "menubar"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "empty",
     "title": "Empty",
     "category": "Обратная связь",
-    "summary": "Пустое состояние, объясняющее причину и следующий шаг.",
+    "summary": "Объясняет, почему список пуст, и предлагает понятный следующий шаг.",
     "exports": [
       "Empty",
       "EmptyHeader",
@@ -421,43 +1382,164 @@
       "EmptyTitle",
       "EmptyDescription",
       "EmptyContent"
+    ],
+    "related": [
+      "error-state",
+      "card"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "error-state",
     "title": "ErrorState",
     "category": "Обратная связь",
-    "summary": "Ошибка с конкретным объяснением и восстановительным действием.",
+    "summary": "Объясняет, что не удалось выполнить, и предлагает способ восстановить работу.",
     "exports": [
       "ErrorState",
       "ErrorStateProps"
+    ],
+    "related": [
+      "alert",
+      "empty"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "field",
     "title": "Field",
     "category": "Формы",
-    "summary": "Обёртка поля, связывающая подпись, подсказку и ошибку.",
+    "summary": "Объединяет контрол, подпись, подсказку и ошибку в доступное поле формы.",
     "exports": [
       "Field"
+    ],
+    "related": [
+      "input",
+      "input-group",
+      "label"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "hover-card",
     "title": "HoverCard",
     "category": "Оверлеи",
-    "summary": "Дополнительная справка, доступная наведением и фокусом.",
+    "summary": "Показывает справочную информацию при наведении или клавиатурном фокусе.",
     "exports": [
       "HoverCard",
       "HoverCardTrigger",
       "HoverCardContent"
+    ],
+    "related": [
+      "tooltip",
+      "popover"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "input-group",
     "title": "InputGroup",
     "category": "Формы",
-    "summary": "Поле ввода с префиксом, суффиксом или связанным действием.",
+    "summary": "Дополняет поле ввода префиксом, суффиксом или связанным действием.",
     "exports": [
       "InputGroup",
       "InputGroupAddon",
@@ -466,35 +1548,126 @@
       "InputGroupText",
       "InputGroupTextarea",
       "InputGroupAddonAlign"
+    ],
+    "related": [
+      "input",
+      "field"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "input-otp",
     "title": "InputOTP",
     "category": "Формы",
-    "summary": "Ввод одноразового кода по автоматически переключаемым ячейкам.",
+    "summary": "Собирает одноразовый код по отдельным ячейкам с автоматическим переходом фокуса.",
     "exports": [
       "InputOTP",
       "InputOTPGroup",
       "InputOTPSlot",
       "InputOTPSeparator"
+    ],
+    "related": [
+      "input",
+      "field"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "input",
     "title": "Input",
     "category": "Формы",
-    "summary": "Поле ввода в вариантах filled, outline и underline.",
+    "summary": "Принимает однострочный текст в вариантах filled, outline и underline.",
     "exports": [
       "Input",
       "InputProps"
+    ],
+    "related": [
+      "field",
+      "input-group",
+      "textarea"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "item",
     "title": "Item",
     "category": "Компоновка",
-    "summary": "Семейство компонуемых элементов для повторяющихся списков и настроек.",
+    "summary": "Собирает строку списка из заголовка, описания, метаданных и действий.",
     "exports": [
       "Item",
       "ItemGroup",
@@ -504,41 +1677,161 @@
       "ItemDescription",
       "ItemActions",
       "ItemSeparator"
+    ],
+    "related": [
+      "card",
+      "avatar"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "kbd",
     "title": "Kbd",
     "category": "Навигация",
-    "summary": "Семантическое и визуальное представление клавиши или сочетания.",
+    "summary": "Показывает клавишу или сочетание в интерфейсных подсказках и палитрах команд.",
     "exports": [
       "Kbd",
       "KbdGroup"
+    ],
+    "related": [
+      "command",
+      "menubar"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "label",
     "title": "Label",
     "category": "Формы",
-    "summary": "Доступная подпись поля с контролируемыми размером и состоянием.",
+    "summary": "Даёт доступное имя полю и поддерживает состояние или размер подписи.",
     "exports": [
       "Label"
+    ],
+    "related": [
+      "field",
+      "checkbox"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "marker",
     "title": "Marker",
     "category": "AI и сообщения",
-    "summary": "Небольшая статусная метка, встроенная в текстовый контекст.",
+    "summary": "Добавляет небольшую статусную метку непосредственно в текстовый контекст.",
     "exports": [
       "Marker"
+    ],
+    "related": [
+      "badge",
+      "message"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "menubar",
     "title": "Menubar",
     "category": "Навигация",
-    "summary": "Постоянная строка меню с группами и вложенными действиями.",
+    "summary": "Организует постоянные команды в строку меню с группами и вложенными пунктами.",
     "exports": [
       "Menubar",
       "MenubarCheckboxItem",
@@ -556,23 +1849,83 @@
       "MenubarSubContent",
       "MenubarSubTrigger",
       "MenubarTrigger"
+    ],
+    "related": [
+      "dropdown-menu",
+      "navigation-menu"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "message-scroller",
     "title": "MessageScroller",
     "category": "AI и сообщения",
-    "summary": "Лента сообщений, которая управляет прокруткой к новым данным.",
+    "summary": "Управляет прокруткой ленты сообщений при появлении новых элементов.",
     "exports": [
       "MessageScroller",
       "MessageScrollerProps"
+    ],
+    "related": [
+      "message",
+      "bubble"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "message",
     "title": "Message",
     "category": "AI и сообщения",
-    "summary": "Структурированное сообщение с автором, временем и содержимым.",
+    "summary": "Показывает сообщение с автором, временем и содержимым в структурированном виде.",
     "exports": [
       "Message",
       "MessageGroup",
@@ -584,24 +1937,85 @@
       "Bubble",
       "BubbleContent",
       "BubbleMeta"
+    ],
+    "related": [
+      "bubble",
+      "attachment",
+      "message-scroller"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "native-select",
     "title": "NativeSelect",
     "category": "Формы",
-    "summary": "Нативный select для короткого списка без поиска и сложной логики.",
+    "summary": "Использует системный список выбора для коротких вариантов без поиска.",
     "exports": [
       "NativeSelect",
       "NativeSelectOptGroup",
       "NativeSelectOption"
+    ],
+    "related": [
+      "select",
+      "combobox"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "navigation-menu",
     "title": "NavigationMenu",
     "category": "Навигация",
-    "summary": "Навигационный список с раскрываемым содержимым.",
+    "summary": "Создаёт навигационный список с раскрываемым содержимым разделов.",
     "exports": [
       "NavigationMenu",
       "NavigationMenuContent",
@@ -611,13 +2025,43 @@
       "NavigationMenuList",
       "NavigationMenuTrigger",
       "NavigationMenuViewport"
+    ],
+    "related": [
+      "breadcrumb",
+      "menubar"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "pagination",
     "title": "Pagination",
     "category": "Навигация",
-    "summary": "Навигация по страницам для длинного набора данных.",
+    "summary": "Переключает страницы длинного списка и сообщает пользователю текущую позицию.",
     "exports": [
       "Pagination",
       "PaginationContent",
@@ -626,76 +2070,287 @@
       "PaginationLink",
       "PaginationNext",
       "PaginationPrevious"
+    ],
+    "related": [
+      "data-table",
+      "table"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "popover",
     "title": "Popover",
     "category": "Оверлеи",
-    "summary": "Всплывающая поверхность, привязанная к триггеру.",
+    "summary": "Показывает дополнительное содержимое у триггера, не покидая текущий контекст.",
     "exports": [
       "Popover",
       "PopoverAnchor",
       "PopoverContent",
       "PopoverTrigger"
+    ],
+    "related": [
+      "tooltip",
+      "dialog"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "progress",
     "title": "Progress",
     "category": "Данные",
-    "summary": "Индикатор доли завершённой задачи.",
+    "summary": "Показывает долю выполненной задачи с понятной семантической меткой.",
     "exports": [
       "Progress"
+    ],
+    "related": [
+      "spinner",
+      "skeleton"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "questionnaire",
     "title": "Questionnaire",
     "category": "AI и сообщения",
-    "summary": "Пошаговый опрос с сохранением ответов и завершением.",
+    "summary": "Проводит пользователя через последовательные вопросы и сохраняет ответы.",
     "exports": [
       "Questionnaire",
       "QuestionnaireStep",
       "QuestionnaireProps"
+    ],
+    "related": [
+      "field",
+      "radio-group",
+      "choice"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "radio-group",
     "title": "RadioGroup",
     "category": "Формы",
-    "summary": "Выбор одного значения из нескольких.",
+    "summary": "Позволяет выбрать ровно одно значение из видимой группы вариантов.",
     "exports": [
       "RadioGroup",
       "RadioGroupItem"
+    ],
+    "related": [
+      "choice",
+      "select"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "resizable",
     "title": "Resizable",
     "category": "Компоновка",
-    "summary": "Группа панелей с перемещаемым разделителем.",
+    "summary": "Разделяет интерфейс на панели с изменяемой пользователем шириной.",
     "exports": [
       "ResizablePanelGroup",
       "ResizablePanel",
       "ResizableHandle"
+    ],
+    "related": [
+      "sidebar",
+      "scroll-area"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "scroll-area",
     "title": "ScrollArea",
     "category": "Компоновка",
-    "summary": "Прокручиваемая область с доступной нативной семантикой.",
+    "summary": "Добавляет стилизованную область прокрутки, сохраняя нативную семантику.",
     "exports": [
       "ScrollArea",
       "ScrollBar"
+    ],
+    "related": [
+      "resizable",
+      "navigation-menu"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "select",
     "title": "Select",
     "category": "Формы",
-    "summary": "Выбор значения из списка на базе Radix.",
+    "summary": "Открывает список для выбора одного значения с управляемым состоянием.",
     "exports": [
       "Select",
       "SelectContent",
@@ -705,22 +2360,82 @@
       "SelectSeparator",
       "SelectTrigger",
       "SelectValue"
+    ],
+    "related": [
+      "combobox",
+      "native-select"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "separator",
     "title": "Separator",
     "category": "Компоновка",
-    "summary": "Семантический разделитель между группами содержимого.",
+    "summary": "Визуально и семантически разделяет соседние группы содержимого.",
     "exports": [
       "Separator"
+    ],
+    "related": [
+      "button-group",
+      "card"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "sheet",
     "title": "Sheet",
     "category": "Оверлеи",
-    "summary": "Боковая или нижняя панель поверх текущего контекста.",
+    "summary": "Открывает боковую или нижнюю панель для дополнительного сценария поверх экрана.",
     "exports": [
       "Sheet",
       "SheetBody",
@@ -733,13 +2448,44 @@
       "SheetPortal",
       "SheetTitle",
       "SheetTrigger"
+    ],
+    "related": [
+      "dialog",
+      "drawer",
+      "sidebar"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "sidebar",
     "title": "Sidebar",
     "category": "Навигация",
-    "summary": "Адаптивный каркас навигационной боковой панели.",
+    "summary": "Формирует адаптивный каркас боковой навигации и связанных панелей.",
     "exports": [
       "Sidebar",
       "SidebarContent",
@@ -756,59 +2502,240 @@
       "SidebarProvider",
       "SidebarSeparator",
       "SidebarTrigger"
+    ],
+    "related": [
+      "navigation-menu",
+      "resizable",
+      "sheet"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "skeleton",
     "title": "Skeleton",
     "category": "Компоновка",
-    "summary": "Нейтральная заглушка на время загрузки содержимого.",
+    "summary": "Резервирует место и обозначает загрузку содержимого без ложного результата.",
     "exports": [
       "Skeleton",
       "SkeletonGroup"
+    ],
+    "related": [
+      "spinner",
+      "empty"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "slider",
     "title": "Slider",
     "category": "Формы",
-    "summary": "Настройка приблизительного значения или числового диапазона.",
+    "summary": "Позволяет настроить приблизительное значение или выбрать числовой диапазон.",
     "exports": [
       "Slider"
+    ],
+    "related": [
+      "input",
+      "field"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "sonner",
     "title": "Sonner",
     "category": "Обратная связь",
-    "summary": "Ненавязчивые кратковременные уведомления.",
+    "summary": "Показывает краткие ненавязчивые уведомления поверх текущего интерфейса.",
     "exports": [
       "Toaster"
+    ],
+    "related": [
+      "toast",
+      "alert"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "spinner",
     "title": "Spinner",
     "category": "Компоновка",
-    "summary": "Индикатор процесса неизвестной длительности.",
+    "summary": "Обозначает процесс неизвестной длительности, пока результат ещё не готов.",
     "exports": [
       "Spinner"
+    ],
+    "related": [
+      "skeleton",
+      "progress"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "switch",
     "title": "Switch",
     "category": "Формы",
-    "summary": "Переключатель настройки, которая применяется сразу.",
+    "summary": "Мгновенно включает или отключает настройку с двоичным состоянием.",
     "exports": [
       "Switch"
+    ],
+    "related": [
+      "choice",
+      "checkbox"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "table",
     "title": "Table",
     "category": "Данные",
-    "summary": "Семантическая таблица без встроенной логики сортировки.",
+    "summary": "Показывает табличные данные с семантической разметкой без логики сортировки.",
     "exports": [
       "Table",
       "TableBody",
@@ -821,34 +2748,124 @@
       "TableLoading",
       "TableRow",
       "TableDensity"
+    ],
+    "related": [
+      "data-table",
+      "pagination"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "tabs",
     "title": "Tabs",
     "category": "Навигация",
-    "summary": "Переключение между равнозначными представлениями.",
+    "summary": "Переключает равнозначные представления, сохраняя их в одном пространстве.",
     "exports": [
       "Tabs",
       "TabsContent",
       "TabsList",
       "TabsTrigger"
+    ],
+    "related": [
+      "accordion",
+      "navigation-menu"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "textarea",
     "title": "Textarea",
     "category": "Формы",
-    "summary": "Многострочное поле для свободного текста.",
+    "summary": "Принимает многострочный свободный текст с настройкой размера и состояния.",
     "exports": [
       "Textarea"
+    ],
+    "related": [
+      "input",
+      "field"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "toast",
     "title": "Toast",
     "category": "Оверлеи",
-    "summary": "Составные примитивы для короткого уведомления.",
+    "summary": "Сообщает о кратком результате действия и может предложить дополнительный шаг.",
     "exports": [
       "Toast",
       "ToastAction",
@@ -857,58 +2874,238 @@
       "ToastProvider",
       "ToastTitle",
       "ToastViewport"
+    ],
+    "related": [
+      "sonner",
+      "alert"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "toggle-group",
     "title": "ToggleGroup",
     "category": "Действия",
-    "summary": "Группа переключаемых действий с выбором одного или нескольких.",
+    "summary": "Объединяет кнопки-переключатели для одиночного или множественного выбора.",
     "exports": [
       "ToggleGroup",
       "ToggleGroupItem"
+    ],
+    "related": [
+      "toggle",
+      "button-group"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "toggle",
     "title": "Toggle",
     "category": "Действия",
-    "summary": "Кнопка-переключатель с доступным состоянием pressed.",
+    "summary": "Переключает состояние действия и сообщает его через доступный pressed-state.",
     "exports": [
       "Toggle"
+    ],
+    "related": [
+      "toggle-group",
+      "button"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "tooltip",
     "title": "Tooltip",
     "category": "Оверлеи",
-    "summary": "Короткая подсказка при наведении и клавиатурном фокусе.",
+    "summary": "Поясняет элемент при наведении или фокусе, не заменяя постоянную подпись.",
     "exports": [
       "Tooltip",
       "TooltipArrow",
       "TooltipContent",
       "TooltipProvider",
       "TooltipTrigger"
+    ],
+    "related": [
+      "popover",
+      "hover-card"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "trace",
     "title": "Trace",
     "category": "AI и сообщения",
-    "summary": "Сворачиваемая трассировка шагов и вызовов инструментов.",
+    "summary": "Сворачивает шаги, вызовы инструментов и результаты в последовательную трассировку.",
     "exports": [
       "Trace",
       "TraceHeader",
       "TraceStep"
+    ],
+    "related": [
+      "message",
+      "code-block"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   },
   {
     "slug": "typography",
     "title": "Typography",
     "category": "Бренд и типографика",
-    "summary": "Типографические стили с контролируемой семантикой.",
+    "summary": "Показывает типографические роли и их семантическое применение в интерфейсе.",
     "exports": [
       "Typography"
+    ],
+    "related": [
+      "color-palette",
+      "brand-mark"
+    ],
+    "sections": [
+      {
+        "id": "installation",
+        "label": "Установка"
+      },
+      {
+        "id": "usage",
+        "label": "Использование"
+      },
+      {
+        "id": "variants",
+        "label": "Варианты"
+      },
+      {
+        "id": "api",
+        "label": "API"
+      },
+      {
+        "id": "accessibility",
+        "label": "Доступность"
+      },
+      {
+        "id": "related",
+        "label": "Связанные компоненты"
+      }
     ]
   }
 ]

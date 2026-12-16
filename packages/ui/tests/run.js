@@ -540,9 +540,9 @@ test('BrandShader подхватывает фон активной темы', ()
   assert(/background: themeBackground \? "var\(--background\)" : BRAND_CONFIG\.background/.test(shader), 'WebGL-градиент не использует токен фона темы')
   assert(/const fallbackBackground = themeBackground \? "var\(--background\)" : "var\(--shader-bg\)"/.test(shader), 'CSS-фолбэк не следует фону темы')
   const hero = home.slice(home.indexOf('className="home-hero'), home.indexOf('</section>', home.indexOf('className="home-hero')))
-  assert(/<BrandShader themeBackground paused/.test(hero), 'главный hero продолжает создавать WebGL-канвас вместо статичного фолбэка')
-  assert(/\.home-hero-shader\s*\{\s*opacity:\s*0\.38/.test(demoStyles), 'hero-градиент не смягчён для контрастного текста')
-  assert(/text-foreground\/80/.test(hero), 'текст hero не настроен для контраста поверх градиента')
+  assert(!/<BrandShader\b/.test(hero), 'shadcn-style hero должен оставаться редакционным заголовком, а не WebGL-поверхностью')
+  assert(!/home-hero-shader/.test(demoStyles), 'hero больше не должен резервировать фон для шейдера')
+  assert(/text-muted-foreground/.test(hero), 'описание hero должно использовать токен обычного текста')
 })
 
 test('шейдер не переписывает буфер канваса — размером владеет hazeglow', () => {
@@ -1290,19 +1290,21 @@ test('Мобильная навигация следует паттерну shad
   assert(!/mobile-bottom-nav|mobile-drawer-content/.test(css), 'CSS оставил стили удалённого нижнего меню')
 })
 
-test('Индекс каталога отделяет метаданные от Markdown Wiki', () => {
+test('Индекс каталога отделяет метаданные от MDX-страниц', () => {
   const app = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'App.tsx'), 'utf8')
   const index = JSON.parse(fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'lib', 'component-doc-index.json'), 'utf8'))
   const indexSource = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'lib', 'component-doc-index.ts'), 'utf8')
   const docs = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'lib', 'component-docs.ts'), 'utf8')
+  const vite = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'vite.config.ts'), 'utf8')
   const generator = fs.readFileSync(path.join(ROOT, '..', '..', 'scripts', 'generate-component-doc-index.mjs'), 'utf8')
   const packageJson = JSON.parse(fs.readFileSync(path.join(ROOT, '..', '..', 'package.json'), 'utf8'))
 
-  assert(index.length === 73 && index.every((doc) => doc.slug && doc.title && doc.category && doc.summary), 'индекс не содержит метаданные всех 73 компонентов')
-  assert(/component-doc-index/.test(app) && !/from "\.\/lib\/component-docs"/.test(app), 'оболочка загружает Markdown Wiki вместо компактного каталога')
+  assert(index.length === 73 && index.every((doc) => doc.slug && doc.title && doc.category && doc.summary && doc.related?.length && doc.sections?.length), 'индекс не содержит метаданные и связи всех 73 компонентов')
+  assert(/component-doc-index/.test(app) && !/from "\.\/lib\/component-docs"/.test(app), 'оболочка загружает MDX-страницы вместо компактного каталога')
   assert(/COMPONENT_DOCS_BY_SLUG/.test(indexSource) && /componentDocIndex/.test(indexSource), 'каталог не строится из сгенерированных метаданных')
-  assert(/import\.meta\.glob\("\.\.\/\.\.\/wiki\/components\/\*\.md"/.test(docs) && !/eager:\s*true/.test(docs), 'Markdown Wiki снова попадает в стартовый чанк')
-  assert(/export async function loadComponentDoc/.test(docs) && /await loadSource\(\)/.test(docs), 'Markdown страницы не загружается по запросу')
+  assert(/import\.meta\.glob\("\.\.\/\.\.\/wiki\/components\/\*\.mdx"\)/.test(docs) && !/eager:\s*true/.test(docs), 'MDX-страницы снова попадают в стартовый чанк')
+  assert(/export async function loadComponentDoc/.test(docs) && /await loadSource\(\)/.test(docs) && /default: Content/.test(docs), 'MDX-страница не компилируется и не загружается по запросу')
+  assert(/@mdx-js\/rollup/.test(vite) && /remarkFrontmatter/.test(vite) && /remarkGfm/.test(vite), 'Vite не компилирует MDX/frontmatter/GFM')
   assert(/--check/.test(generator) && packageJson.scripts['docs:index'] && /generate-component-doc-index\.mjs --check/.test(packageJson.scripts['docs:check']), 'индекс нельзя проверить и обновить командами документации')
 })
 
@@ -1346,9 +1348,10 @@ test('Главная — hero и мозаика собраны из компон
   const homeChart = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'components', 'HomeActivityChart.tsx'), 'utf8')
   const homeShaderDemo = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'components', 'HomeBrandShaderDemo.tsx'), 'utf8')
   const css = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'styles.css'), 'utf8')
-  assert(/Фундамент для вашей дизайн-системы/.test(home), 'пропал hero-заголовок')
+  assert(/Основа для вашей дизайн-системы/.test(home), 'пропал hero-заголовок')
+  assert(/Начать работу/.test(home) && /Смотреть компоненты/.test(home) && /home-showcase-title/.test(home), 'hero потерял shadcn-порядок заголовка, действий и каталога')
   assert(/<Card/.test(home) && /<Button/.test(home) && /ChartContainer/.test(homeChart), 'мозаика не использует @trikern/ui')
-  assert(/BrandShader themeBackground paused/.test(home) && /ResizableCodePreview/.test(homeShaderDemo), 'статичный Hero или отложенный live preview градиента пропали')
+  assert(/HomeBrandShaderDemoSlot/.test(home) && /BrandShader/.test(homeShaderDemo) && /ResizableCodePreview/.test(homeShaderDemo), 'отложенное демонстрационное превью градиента пропало')
   const chart = fs.readFileSync(path.join(UI, 'chart.tsx'), 'utf8')
   assert(/flex min-w-0 aspect-video/.test(chart), 'ChartContainer не сжимается в узкой сетке')
   assert(/min-w-0 overflow-hidden/.test(home) && /grid-cols-\[minmax\(0,1fr\)\]/.test(home), 'график может вытолкнуть соседнюю карточку')
@@ -1366,7 +1369,7 @@ test('Страница бренда нейтральна; градиент по�
   assert(!/<BrandShader\b|<BrandSection\b/.test(jsx), 'страница бренда начала рендерить градиент')
   assert(/BrandShader.*BrandSection/s.test(brand), 'описание API BrandShader / BrandSection пропало')
   assert(/не отображается/.test(brand), 'не указано, почему нет визуального превью градиента')
-  assert(/BrandShader/.test(home) && /ResizableCodePreview/.test(shaderDemo), 'градиент отсутствует в hero-демо с разделителем')
+  assert(/HomeBrandShaderDemoSlot/.test(home) && /BrandShader/.test(shaderDemo) && /ResizableCodePreview/.test(shaderDemo), 'градиент отсутствует в отложенной демонстрации на главной')
 })
 
 test('Sheet скругляет только внутреннюю кромку и держит фокус', () => {

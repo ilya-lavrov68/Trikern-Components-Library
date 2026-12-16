@@ -1,0 +1,50 @@
+---
+slug: separator
+title: "Separator"
+category: "Компоновка"
+summary: "Визуально и семантически разделяет соседние группы содержимого."
+exports: "Separator"
+related: "button-group, card"
+---
+<Preview slug="separator" />
+
+## Установка
+
+<Installation />
+
+## Использование
+
+```tsx
+import { Separator } from "@trikern/ui"
+
+export function SeparatorExample() {
+  return (<div><div className="flex justify-between"><span>Общие настройки</span><span>Команда</span></div><Separator className="my-4" /><p>Параметры видны участникам.</p></div>)
+}
+```
+
+## Варианты
+
+Вариации и режимы задаются props экспортируемых частей:
+
+- `Separator.orientation?`: `"vertical" | "horizontal"`.
+
+## API
+
+- Экспорты модуля: `Separator`.
+
+### Props компонентов
+
+- `Separator.orientation?`: `"vertical" | "horizontal"`.
+- `Separator.asChild?`: `boolean`.
+
+### Экспорты модуля
+
+- `Separator` — корневой компонент.
+
+## Доступность
+
+Сохраняйте семантическую роль элемента, видимый фокус и достаточный текстовый контраст. Иконкам без текста задавайте доступное имя.
+
+## Связанные компоненты
+
+<RelatedComponents />
