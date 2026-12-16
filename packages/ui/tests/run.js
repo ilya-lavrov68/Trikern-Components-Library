@@ -481,9 +481,9 @@ test('состояния :active нет нигде — отклик держат
 
 test('градиент бренда — конфиг владельца из генератора hazeglow', () => {
   // Владелец собрал градиент в hazeglow.dev/generator и прислал share-ссылку
-  // #c=<base64>. Строка хранится как есть и разворачивается decodeConfig
-  // из пакета; поля руками не пишутся (hazeglow: «pick a config, don't
-  // write one field by field»).
+  // #c=<base64>. Строка хранится как есть и декодируется из Base64url JSON;
+  // поля руками не пишутся (hazeglow: «pick a config, don't write one field
+  // by field»). WebGL-движок можно подключать отдельно по требованию.
   //
   // Раньше здесь стоял самодельный конфиг shape:"mesh" с пустым mesh:
   // у mesh цвета берутся из точек mesh, palette игнорируется — на экране
@@ -504,7 +504,7 @@ test('градиент бренда — конфиг владельца из г�
     'shape "mesh" без точек: цвета берутся из mesh, palette игнорируется — пустой холст',
   )
   assert(Array.isArray(config.palette) && config.palette.length >= 2, 'палитра пуста')
-  assert(shader.includes('decodeConfig'), 'конфиг не разворачивается через decodeConfig')
+  assert(/atob\(padded\)/.test(shader) && /JSON\.parse/.test(shader), 'share-строка не декодируется без загрузки WebGL-ядра')
   // Строка каноническая: encodeConfig возвращает ту же, значит градиент
   // открывается в генераторе обратно без потерь.
   assert(
@@ -535,10 +535,11 @@ test('BrandShader подхватывает фон активной темы', ()
   const home = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'pages', 'Home.tsx'), 'utf8')
   const demoStyles = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'styles.css'), 'utf8')
   assert(/themeBackground\?: boolean/.test(shader), 'нет опции themeBackground')
+  assert(/import type \{ GradientConfig \} from "hazeglow"/.test(shader) && /import\("hazeglow"\)/.test(shader), 'WebGL-движок hazeglow не отложен до первого активного шейдера')
   assert(/background: themeBackground \? "var\(--background\)" : BRAND_CONFIG\.background/.test(shader), 'WebGL-градиент не использует токен фона темы')
   assert(/const fallbackBackground = themeBackground \? "var\(--background\)" : "var\(--shader-bg\)"/.test(shader), 'CSS-фолбэк не следует фону темы')
   const hero = home.slice(home.indexOf('className="home-hero'), home.indexOf('</section>', home.indexOf('className="home-hero')))
-  assert(/<BrandShader themeBackground/.test(hero), 'главный hero не использует адаптивный фирменный градиент')
+  assert(/<BrandShader themeBackground paused/.test(hero), 'главный hero продолжает создавать WebGL-канвас вместо статичного фолбэка')
   assert(/\.home-hero-shader\s*\{\s*opacity:\s*0\.38/.test(demoStyles), 'hero-градиент не смягчён для контрастного текста')
   assert(/text-foreground\/80/.test(hero), 'текст hero не настроен для контраста поверх градиента')
 })
@@ -1258,19 +1259,24 @@ test('Мобильная навигация следует паттерну shad
   }
   assert(/!isHome && \([\s\S]*?<aside\b/.test(app), 'боковая навигация документации скрыта или показана на главной')
 
-  assert(/<Popover open=\{mobileMenuOpen\} onOpenChange=\{setMobileMenuOpen\}>/.test(app), 'мобильное меню не управляется Popover')
-  assert(/<PopoverTrigger asChild>/.test(app) && /<PopoverContent/.test(app), 'у мобильного меню нет триггера или панели')
-  assert(/<span>Меню<\/span>/.test(app) && /mobileMenuOpen \? "rotate-45"/.test(app), 'нет текстового триггера и анимации гамбургера')
+  assert(/<Sheet open=\{mobileMenuOpen\} onOpenChange=\{setMobileMenuOpen\}>/.test(app), 'мобильное меню не управляется Sheet')
+  assert(/<SheetTrigger asChild>/.test(app) && /<SheetContent/.test(app), 'у мобильного меню нет триггера или панели')
+  assert(/<SheetContent\s+side="left"/.test(app), 'мобильная панель не выезжает слева')
+  assert(/<span>Меню<\/span>/.test(app) && /-translate-y-1\.5/.test(app) && /translate-y-1\.5/.test(app), 'у гамбургера нет трёх неподвижных полос')
+  assert(!/mobileMenuOpen \? "rotate-45"|mobileMenuOpen \? "-rotate-45"/.test(app), 'крестик всё ещё рисуется в шапке вместо панели')
   assert(/aria-expanded=\{mobileMenuOpen\}/.test(app) && /aria-haspopup="dialog"/.test(app), 'состояние меню не объявлено доступно')
-  assert(/h-\(--radix-popper-available-height\)/.test(app) && /w-\[calc\(100vw-2rem\)\]/.test(app), 'Popover не занимает доступную высоту и ширину экрана')
-  assert(/surface-glass/.test(app) && /safe-area-inset-bottom/.test(app), 'панель не использует поверхности Trikern или не учитывает safe area')
+  assert(/<SheetTitle>Мобильная навигация Trikern UI<\/SheetTitle>/.test(app), 'у Sheet нет доступного заголовка')
+  assert(/overlayClassName="mobile-nav-overlay"/.test(app) && /className="mobile-nav-panel/.test(app), 'у панели нет оптимизированных поверхностей')
+  assert(/\.mobile-nav-overlay\s*\{[^}]*backdrop-filter:\s*none/s.test(css) && /\.mobile-nav-panel\s*\{[^}]*backdrop-filter:\s*none/s.test(css), 'мобильный Sheet продолжает размывать весь экран')
   for (const title of ['Меню', 'Разделы', 'Компоненты']) {
     assert(app.includes(`>${title}</h2>`), `в мобильном меню нет группы ${title}`)
   }
   assert(/MOBILE_SECTIONS = NAV_SECTIONS/.test(app) && /MOBILE_SECTIONS\.map/.test(app), 'разделы не сгруппированы по текущей навигации')
   assert(/componentGroups\.map/.test(app) && /COMPONENT_CATEGORIES\.map/.test(app), 'страницы Wiki не сгруппированы по категориям')
+  assert(/function MobileNavigationContent/.test(app) && /React\.useMemo/.test(app), 'список из 73 компонентов пересоздаётся при каждом рендере оболочки')
+  assert(/safe-area-inset-top/.test(app) && /safe-area-inset-bottom/.test(app) && /safe-area-inset-top/.test(css), 'панель или крестик не учитывают safe areas')
   assert(/text-h2 font-medium tracking-tight/.test(app) && /aria-current=\{isActive \? "page" : undefined\}/.test(app), 'ссылки не получили шрифт и состояние текущей страницы')
-  assert(/const openRoute = \(id: string\) => \{[\s\S]*?setMobileMenuOpen\(false\)/.test(app), 'переход из меню не закрывает Popover')
+  assert(/const openRoute = \(id: string\) => \{[\s\S]*?setMobileMenuOpen\(false\)/.test(app), 'переход из меню не закрывает Sheet')
   assert(!/MOBILE_TABS|mobile-bottom-nav|sectionsQuery|Найти раздел или компонент|<Drawer\b/.test(app), 'осталась старая нижняя навигация или встроенный фильтр')
   assert(!/mobile-bottom-nav|mobile-drawer-content/.test(css), 'CSS оставил стили удалённого нижнего меню')
 })
@@ -1306,8 +1312,11 @@ test('Страницы, поиск и график загружаются по �
   assert(/from "\.\/lib\/routing"/.test(app) && !/from "\.\/lib\/ui"/.test(app) && /export function useHashRoute/.test(routing), 'оболочка маршрутов всё ещё тянет тяжёлую библиотеку примеров')
   assert(/loadComponentDoc\(slug\)/.test(docsPage) && /role="status"/.test(docsPage) && /setRetryCount/.test(docsPage), 'страница Wiki не показывает загрузку и возможность повтора')
   assert(/React\.lazy\(\(\) => import\("\.\.\/components\/HomeActivityChart"\)\)/.test(home), 'график главной не вынесен в отдельный чанк')
-  assert(/new IntersectionObserver/.test(home) && /rootMargin: "160px"/.test(home), 'график не ждёт приближения к экрану')
+  assert(/function useNearViewport/.test(home) && /new IntersectionObserver/.test(home) && /scheduleWhenIdle/.test(home), 'видимые по прокрутке модули не ждут idle перед монтированием')
+  assert(/useNearViewport<HTMLDivElement>\("0px"\)/.test(home), 'график начинает загружаться до попадания во viewport')
   assert(/className="h-44 min-w-0 overflow-hidden"/.test(home) && /bg-muted\/40/.test(home), 'для графика нет заглушки фиксированной высоты')
+  assert(/React\.lazy\(\(\) => import\("\.\.\/components\/HomeDatePicker"\)\)/.test(home) && /React\.lazy\(\(\) => import\("\.\.\/components\/HomeBrandShaderDemo"\)\)/.test(home), 'тяжёлые элементы домашней мозаики загружаются сразу')
+  assert(/useNearViewport<HTMLDivElement>\("160px"\)/.test(home) && /<HomeDatePicker/.test(home) && /<HomeBrandShaderDemo/.test(home), 'DatePicker и shader preview не откладываются до прокрутки')
   assert(!/from "recharts"/.test(home) && /from "recharts"/.test(chart), 'Recharts попал в чанк главной')
   assert(/manualChunks\(id\)/.test(vite) && /id\.includes\("@tanstack"\)/.test(vite) && /id\.includes\("react-day-picker"\)/.test(vite) && !/id\.includes\("recharts"\)/.test(vite), 'ручные группы чанков удалены или Recharts привязан к стартовой оболочке')
   assert(/React\.lazy\(\(\) => import\("\.\/components\/ComponentSearchDialog"\)\)/.test(app) && /searchOpen && \([\s\S]*?<ComponentSearchDialog/.test(app), 'палитра поиска загружается вместе со стартовой оболочкой')
@@ -1318,10 +1327,11 @@ test('Страницы, поиск и график загружаются по �
 test('Главная — hero и мозаика собраны из компонентов библиотеки', () => {
   const home = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'pages', 'Home.tsx'), 'utf8')
   const homeChart = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'components', 'HomeActivityChart.tsx'), 'utf8')
+  const homeShaderDemo = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'components', 'HomeBrandShaderDemo.tsx'), 'utf8')
   const css = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'styles.css'), 'utf8')
   assert(/Фундамент для вашей дизайн-системы/.test(home), 'пропал hero-заголовок')
   assert(/<Card/.test(home) && /<Button/.test(home) && /ChartContainer/.test(homeChart), 'мозаика не использует @trikern/ui')
-  assert(/BrandShader/.test(home) && /ResizableCodePreview/.test(home), 'градиент не показан в live preview/code панели')
+  assert(/BrandShader themeBackground paused/.test(home) && /ResizableCodePreview/.test(homeShaderDemo), 'статичный Hero или отложенный live preview градиента пропали')
   const chart = fs.readFileSync(path.join(UI, 'chart.tsx'), 'utf8')
   assert(/flex min-w-0 aspect-video/.test(chart), 'ChartContainer не сжимается в узкой сетке')
   assert(/min-w-0 overflow-hidden/.test(home) && /grid-cols-\[minmax\(0,1fr\)\]/.test(home), 'график может вытолкнуть соседнюю карточку')
@@ -1333,12 +1343,13 @@ test('Главная — hero и мозаика собраны из компон
 test('Страница бренда нейтральна; градиент показан на главной', () => {
   const brand = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'pages', 'BrandPage.tsx'), 'utf8')
   const home = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'pages', 'Home.tsx'), 'utf8')
+  const shaderDemo = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'components', 'HomeBrandShaderDemo.tsx'), 'utf8')
   assert(/BrandMark/.test(brand), 'страница бренда потеряла логотип')
   const jsx = brand.replace(/`[\s\S]*?`/g, '``')
   assert(!/<BrandShader\b|<BrandSection\b/.test(jsx), 'страница бренда начала рендерить градиент')
   assert(/BrandShader.*BrandSection/s.test(brand), 'описание API BrandShader / BrandSection пропало')
   assert(/не отображается/.test(brand), 'не указано, почему нет визуального превью градиента')
-  assert(/BrandShader/.test(home) && /ResizableCodePreview/.test(home), 'градиент отсутствует в hero-демо с разделителем')
+  assert(/BrandShader/.test(home) && /ResizableCodePreview/.test(shaderDemo), 'градиент отсутствует в hero-демо с разделителем')
 })
 
 test('Sheet скругляет только внутреннюю кромку и держит фокус', () => {
@@ -1355,11 +1366,13 @@ test('Sheet скругляет только внутреннюю кромку и
   // Прокрутка принадлежит телу
   assert(/data-slot="sheet-body"/.test(sh), 'нет SheetBody')
   assert(/onOpenAutoFocus/.test(sh) && /preventDefault/.test(sh), 'фокус не перехвачен на панель')
+  assert(/overlayClassName\?:\s*string/.test(sh) && /<SheetOverlay className=\{overlayClassName\}/.test(sh), 'нельзя отключить дорогой blur подложки для полноэкранной навигации')
 
   // busy: ни Esc, ни клик мимо, ни крестик
   assert(/busy\?:\s*boolean/.test(sh), 'нет пропа busy')
   assert((sh.match(/if \(busy\) event\.preventDefault\(\)/g) || []).length === 2, 'Esc и клик мимо не блокируются')
   assert(/showCloseButton && !busy/.test(sh), 'крестик виден во время запроса')
+  assert(/data-slot="sheet-close"/.test(sh) && /absolute top-5 right-5/.test(sh), 'крестик закрытия не находится внутри панели')
 
   // Тени не нужны
   assert(!/shadow-/.test(sh), 'у панели появилась тень')
@@ -1547,7 +1560,7 @@ test('витрина не дублирует значения токенов х�
 
 test('шейдеры не пишутся вручную: GLSL только через hazeglow', () => {
   const shader = fs.readFileSync(path.join(UI, 'brand-shader.tsx'), 'utf8')
-  assert(/from\s+["']hazeglow["']/.test(shader), 'brand-shader не импортирует hazeglow')
+  assert(/import\s+type\s+\{\s*GradientConfig\s*\}\s+from\s+["']hazeglow["']/.test(shader) && /import\(["']hazeglow["']\)/.test(shader), 'brand-shader не типизирует конфиг или не откладывает WebGL-движок hazeglow')
   assert(!/gl_FragColor|precision mediump|attribute vec2|uniform sampler2D/.test(shader), 'в исходнике остался свой GLSL')
   const all = readUi().filter(({ file }) => file !== 'brand-shader.tsx')
   for (const { file, text } of all) {

@@ -28,6 +28,29 @@
   box-shadow: none;
 }
 
+/* Мобильная панель занимает большую часть экрана: непрозрачные токены
+   сохраняют контраст без постоянного пересчёта blur под оверлеем. */
+.mobile-nav-overlay {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.mobile-nav-panel {
+  background-color: var(--surface-container);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.mobile-nav-panel [data-slot="sheet-close"] {
+  top: calc(env(safe-area-inset-top, 0px) + 1.25rem);
+}
+
+@media (forced-colors: active) {
+  .mobile-nav-panel {
+    background-color: Canvas;
+  }
+}
+
 .home-hero {
   padding-block: 4.25rem 3.5rem;
 }

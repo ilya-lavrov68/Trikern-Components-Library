@@ -3,9 +3,11 @@ import {
   BrandMark,
   Button,
   Input,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
   Toaster,
   cn,
 } from "@trikern/ui"
@@ -103,6 +105,122 @@ function handleNavigationLink(event: React.MouseEvent<HTMLAnchorElement>, naviga
   navigateTo()
 }
 
+function isTopLinkActive(id: PageId, pageId: PageId, componentArea: boolean) {
+  if (id === "components") return componentArea
+  if (id === "docs") return pageId === "docs" || (pageId !== "home" && !componentArea && !TOP_LINKS.some((link) => link.id === pageId))
+  return pageId === id
+}
+
+function MobileNavigationContent({
+  pageId,
+  componentSlug,
+  componentArea,
+  onNavigate,
+}: {
+  pageId: PageId
+  componentSlug: string | undefined
+  componentArea: boolean
+  onNavigate: (id: string) => void
+}) {
+  const componentGroups = React.useMemo(
+    () => COMPONENT_CATEGORIES.map((category) => ({
+      category,
+      items: COMPONENT_DOCS.filter((doc) => doc.category === category),
+    })),
+    [],
+  )
+
+  const topLinkIsActive = (id: PageId) => isTopLinkActive(id, pageId, componentArea)
+
+  return (
+    <>
+      <SheetHeader className="sr-only">
+        <SheetTitle>Мобильная навигация Trikern UI</SheetTitle>
+      </SheetHeader>
+      <div className="h-full min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-[calc(env(safe-area-inset-top,0px)+1.5rem)] pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] sm:px-8">
+        <div className="flex flex-col gap-10 sm:gap-12">
+          <section className="flex flex-col gap-4">
+            <h2 className="text-small font-medium text-muted-foreground">Меню</h2>
+            <nav aria-label="Основные ссылки" className="flex flex-col gap-3">
+              {TOP_LINKS.map((item) => (
+                <a
+                  key={item.id}
+                  href={`#/${item.id}`}
+                  onClick={(event) => handleNavigationLink(event, () => onNavigate(item.id))}
+                  aria-current={topLinkIsActive(item.id) ? "page" : undefined}
+                  className={cn(
+                    "flex min-h-9 items-center text-h2 font-medium tracking-tight outline-none transition-colors focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
+                    topLinkIsActive(item.id) ? "font-semibold text-brand-700 dark:text-brand-300" : "text-foreground hover:text-muted-foreground",
+                  )}
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+          </section>
+
+          <section className="flex flex-col gap-8">
+            <h2 className="text-small font-medium text-muted-foreground">Разделы</h2>
+            {MOBILE_SECTIONS.map((section) => (
+              <div key={section.title} className="flex flex-col gap-4">
+                <h3 className="text-small font-medium text-muted-foreground">{section.title}</h3>
+                <nav aria-label={`Разделы: ${section.title}`} className="flex flex-col gap-3">
+                  {section.items.map((id) => {
+                    const item = NAV_BY_ID[id]
+                    const isActive = pageId === item.id
+                    return (
+                      <a
+                        key={item.id}
+                        href={`#/${item.id}`}
+                        onClick={(event) => handleNavigationLink(event, () => onNavigate(item.id))}
+                        aria-current={isActive ? "page" : undefined}
+                        className={cn(
+                          "flex min-h-9 items-center text-h3 font-medium tracking-tight outline-none transition-colors focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
+                          isActive ? "font-semibold text-brand-700 dark:text-brand-300" : "text-foreground hover:text-muted-foreground",
+                        )}
+                      >
+                        {item.title}
+                      </a>
+                    )
+                  })}
+                </nav>
+              </div>
+            ))}
+          </section>
+
+          <section className="flex flex-col gap-6">
+            <h2 className="text-small font-medium text-muted-foreground">Компоненты</h2>
+            {componentGroups.map((group) => (
+              <div key={group.category} className="flex flex-col gap-3">
+                <h3 className="text-small font-medium text-muted-foreground">{group.category}</h3>
+                <nav aria-label={`Компоненты: ${group.category}`} className="grid grid-cols-2 gap-x-5 gap-y-2 sm:grid-cols-3">
+                  {group.items.map((doc) => {
+                    const isActive = componentArea && componentSlug === doc.slug
+                    return (
+                      <a
+                        key={doc.slug}
+                        href={`#/components/${doc.slug}`}
+                        onClick={(event) => handleNavigationLink(event, () => onNavigate(`components/${doc.slug}`))}
+                        aria-current={isActive ? "page" : undefined}
+                        className={cn(
+                          "min-w-0 truncate py-1 text-small outline-none transition-colors focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
+                          isActive ? "font-semibold text-brand-700 dark:text-brand-300" : "text-foreground hover:text-muted-foreground",
+                        )}
+                      >
+                        {doc.title}
+                      </a>
+                    )
+                  })}
+                </nav>
+              </div>
+            ))}
+          </section>
+        </div>
+      </div>
+    </>
+  )
+}
+
 function PageLoading() {
   return (
     <div role="status" aria-live="polite" className="grid min-h-28 place-items-center py-8 text-small text-muted-foreground">
@@ -157,16 +275,7 @@ export default function App() {
     setSearchOpen(true)
   }
 
-  const topLinkIsActive = (id: PageId) => {
-    if (id === "components") return componentArea
-    if (id === "docs") return pageId === "docs" || (!isHome && !componentArea && !TOP_LINKS.some((link) => link.id === pageId))
-    return pageId === id
-  }
-
-  const componentGroups = COMPONENT_CATEGORIES.map((category) => ({
-    category,
-    items: COMPONENT_DOCS.filter((doc) => doc.category === category),
-  }))
+  const topLinkIsActive = (id: PageId) => isTopLinkActive(id, pageId, componentArea)
 
   const pageTitle = componentPage
     ? COMPONENT_DOCS.find((doc) => doc.slug === componentSlug)?.title ?? "Компонент"
@@ -176,119 +285,37 @@ export default function App() {
     <div className="min-h-dvh bg-background text-foreground">
       <header className="demo-topbar surface-glass-bar sticky top-0 z-40 border-b border-border/70 dark:border-b-0">
         <div className="mx-auto flex h-14 w-full max-w-[1600px] items-center gap-3 px-4 sm:gap-5 sm:px-6 lg:px-8">
-          <Popover open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-            <PopoverTrigger asChild>
+          <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+            <SheetTrigger asChild>
               <button
                 type="button"
-                aria-label={mobileMenuOpen ? "Закрыть меню" : "Открыть меню"}
+                aria-label="Открыть меню"
                 aria-expanded={mobileMenuOpen}
                 aria-haspopup="dialog"
                 className="inline-flex h-9 shrink-0 items-center gap-2 rounded-[var(--radius-control)] px-2 text-small font-medium outline-none transition-colors hover:bg-muted focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color) lg:hidden"
               >
                 <span className="relative grid size-4 shrink-0 place-items-center" aria-hidden="true">
-                  <span
-                    className={cn(
-                      "absolute h-0.5 w-4 rounded-full bg-current transition-transform duration-[var(--motion-fast)]",
-                      mobileMenuOpen ? "rotate-45" : "-translate-y-1",
-                    )}
-                  />
-                  <span
-                    className={cn(
-                      "absolute h-0.5 w-4 rounded-full bg-current transition-transform duration-[var(--motion-fast)]",
-                      mobileMenuOpen ? "-rotate-45" : "translate-y-1",
-                    )}
-                  />
+                  <span className="absolute h-0.5 w-4 -translate-y-1.5 rounded-full bg-current" />
+                  <span className="absolute h-0.5 w-4 rounded-full bg-current" />
+                  <span className="absolute h-0.5 w-4 translate-y-1.5 rounded-full bg-current" />
                 </span>
                 <span>Меню</span>
               </button>
-            </PopoverTrigger>
-            <PopoverContent
-              align="start"
-              side="bottom"
-              sideOffset={8}
-              aria-label="Мобильная навигация Trikern UI"
-              className="h-(--radix-popper-available-height) w-[calc(100vw-2rem)] max-w-none overflow-hidden rounded-[var(--radius-panel)] surface-glass p-0 text-foreground lg:hidden"
+            </SheetTrigger>
+            <SheetContent
+              side="left"
+              size="default"
+              overlayClassName="mobile-nav-overlay"
+              className="mobile-nav-panel overflow-hidden p-0 text-foreground lg:hidden"
             >
-              <div className="flex h-full flex-col gap-10 overflow-y-auto overscroll-contain px-6 py-6 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] sm:gap-12 sm:px-8">
-                <section className="flex flex-col gap-4">
-                  <h2 className="text-small font-medium text-muted-foreground">Меню</h2>
-                  <nav aria-label="Основные ссылки" className="flex flex-col gap-3">
-                    {TOP_LINKS.map((item) => (
-                      <a
-                        key={item.id}
-                        href={`#/${item.id}`}
-                        onClick={(event) => handleNavigationLink(event, () => openRoute(item.id))}
-                        aria-current={topLinkIsActive(item.id) ? "page" : undefined}
-                        className={cn(
-                          "flex min-h-9 items-center text-h2 font-medium tracking-tight outline-none transition-colors focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
-                          topLinkIsActive(item.id) ? "font-semibold text-brand-700 dark:text-brand-300" : "text-foreground hover:text-muted-foreground",
-                        )}
-                      >
-                        {item.label}
-                      </a>
-                    ))}
-                  </nav>
-                </section>
-
-                <section className="flex flex-col gap-8">
-                  <h2 className="text-small font-medium text-muted-foreground">Разделы</h2>
-                  {MOBILE_SECTIONS.map((section) => (
-                    <div key={section.title} className="flex flex-col gap-4">
-                      <h3 className="text-small font-medium text-muted-foreground">{section.title}</h3>
-                      <nav aria-label={`Разделы: ${section.title}`} className="flex flex-col gap-3">
-                        {section.items.map((id) => {
-                          const item = NAV_BY_ID[id]
-                          const isActive = pageId === item.id
-                          return (
-                            <a
-                              key={item.id}
-                              href={`#/${item.id}`}
-                              onClick={(event) => handleNavigationLink(event, () => openRoute(item.id))}
-                              aria-current={isActive ? "page" : undefined}
-                              className={cn(
-                                "flex min-h-9 items-center text-h3 font-medium tracking-tight outline-none transition-colors focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
-                                isActive ? "font-semibold text-brand-700 dark:text-brand-300" : "text-foreground hover:text-muted-foreground",
-                              )}
-                            >
-                              {item.title}
-                            </a>
-                          )
-                        })}
-                      </nav>
-                    </div>
-                  ))}
-                </section>
-
-                <section className="flex flex-col gap-6">
-                  <h2 className="text-small font-medium text-muted-foreground">Компоненты</h2>
-                  {componentGroups.map((group) => (
-                    <div key={group.category} className="flex flex-col gap-3">
-                      <h3 className="text-small font-medium text-muted-foreground">{group.category}</h3>
-                      <nav aria-label={`Компоненты: ${group.category}`} className="grid grid-cols-2 gap-x-5 gap-y-2 sm:grid-cols-3">
-                        {group.items.map((doc) => {
-                          const isActive = componentArea && componentSlug === doc.slug
-                          return (
-                            <a
-                              key={doc.slug}
-                              href={`#/components/${doc.slug}`}
-                              onClick={(event) => handleNavigationLink(event, () => openRoute(`components/${doc.slug}`))}
-                              aria-current={isActive ? "page" : undefined}
-                              className={cn(
-                                "min-w-0 truncate py-1 text-small outline-none transition-colors focus-visible:ring-(length:--focus-ring-width) focus-visible:ring-(--focus-ring-color)",
-                                isActive ? "font-semibold text-brand-700 dark:text-brand-300" : "text-foreground hover:text-muted-foreground",
-                              )}
-                            >
-                              {doc.title}
-                            </a>
-                          )
-                        })}
-                      </nav>
-                    </div>
-                  ))}
-                </section>
-              </div>
-            </PopoverContent>
-          </Popover>
+              <MobileNavigationContent
+                pageId={pageId}
+                componentSlug={componentSlug}
+                componentArea={componentArea}
+                onNavigate={openRoute}
+              />
+            </SheetContent>
+          </Sheet>
 
           <a
             href="#/home"
