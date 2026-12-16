@@ -77,7 +77,7 @@ function DataTable<TData, TValue>({
   })
 
   return (
-    <div className={cn("space-y-3", className)}>
+    <div className={cn("min-w-0 space-y-3", className)}>
       {searchKey && (
         <Input
           placeholder={searchPlaceholder}
@@ -172,32 +172,34 @@ function DataTable<TData, TValue>({
         </Table>
       </div>
 
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-micro text-muted-foreground">
+      <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
+        <p className="min-w-0 text-micro text-muted-foreground">
           Выбрано {table.getFilteredSelectedRowModel().rows.length} из {table.getFilteredRowModel().rows.length}
         </p>
-        <div className="flex items-center gap-2">
-          <span className="text-micro text-muted-foreground">
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 sm:justify-end">
+          <span className="min-w-0 text-micro text-muted-foreground">
             Страница {table.getState().pagination.pageIndex + 1} из {Math.max(1, table.getPageCount())}
           </span>
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => table.previousPage()}
-            disabled={!table.getCanPreviousPage()}
-            aria-label="Предыдущая страница"
-          >
-            <AltArrowLeftIcon className="size-4" />
-          </Button>
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => table.nextPage()}
-            disabled={!table.getCanNextPage()}
-            aria-label="Следующая страница"
-          >
-            <AltArrowRightIcon className="size-4" />
-          </Button>
+          <div className="flex shrink-0 items-center gap-2">
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => table.previousPage()}
+              disabled={!table.getCanPreviousPage()}
+              aria-label="Предыдущая страница"
+            >
+              <AltArrowLeftIcon className="size-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => table.nextPage()}
+              disabled={!table.getCanNextPage()}
+              aria-label="Следующая страница"
+            >
+              <AltArrowRightIcon className="size-4" />
+            </Button>
+          </div>
         </div>
       </div>
     </div>

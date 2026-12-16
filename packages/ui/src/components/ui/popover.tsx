@@ -44,7 +44,7 @@ function PopoverContent({
         sideOffset={sideOffset}
         className={cn(
           "font-ui",
-          "z-50 w-72 origin-[var(--radix-popover-content-transform-origin)]",
+          "z-50 w-72 max-w-[calc(100vw-2rem)] origin-[var(--radix-popover-content-transform-origin)]",
           "rounded-[var(--radius-panel)] surface-glass p-4 text-foreground",
           "outline-none",
           "motion-safe:duration-[var(--motion-fast)] motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in-0 motion-safe:data-[state=open]:slide-in-from-top-1",

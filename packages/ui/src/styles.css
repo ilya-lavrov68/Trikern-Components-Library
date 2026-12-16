@@ -993,6 +993,36 @@ html body[data-scroll-locked] {
   }
 }
 
+/* CSS-приближение BrandShader двигается только после отказа WebGL2, не под
+   работающим canvas. Это ambient-градиент, не UI-переход: 14-секундный drift
+   остаётся плавным, но движение заметно при обычном просмотре превью. */
+@keyframes trikern-brand-shader-fallback-drift {
+  0% {
+    transform: translate3d(-5%, -2%, 0) scale(1.02);
+  }
+  50% {
+    transform: translate3d(4%, 3%, 0) scale(1.12);
+  }
+  100% {
+    transform: translate3d(-2%, 4%, 0) scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="brand-shader-fallback"][data-animated="true"] {
+    animation: trikern-brand-shader-fallback-drift 14s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="brand-shader-fallback"] {
+    animation: none;
+    transform: none;
+    will-change: auto;
+  }
+}
+
 /* ── Печать ────────────────────────────────────────────────────────────────
    На бумаге стекло превращается в серый прямоугольник, шейдер — в чёрный
    кадр, а анимации застревают в первом кадре. Всё это снимаем. */

@@ -539,6 +539,8 @@ test('BrandShader подхватывает фон активной темы', ()
   assert(/class ShaderFallbackBoundary extends React\.Component/.test(shader) && /<ShaderFallbackBoundary key=\{runId\} onError=\{handleUnsupported\}>[\s\S]*?<LazyHazeglow[\s\S]*?onUnsupported=\{handleUnsupported\}/.test(shader), 'ошибка WebGL не переводит шейдер на CSS-фолбэк')
   assert(/background: themeBackground \? "var\(--background\)" : BRAND_CONFIG\.background/.test(shader), 'WebGL-градиент не использует токен фона темы')
   assert(/const fallbackBackground = themeBackground \? "var\(--background\)" : "var\(--shader-bg\)"/.test(shader), 'CSS-фолбэк не следует фону темы')
+  assert(/data-slot="brand-shader-fallback"/.test(shader) && /data-animated=\{unsupported && !paused && safeSpeed > 0 \? "true" : undefined\}/.test(shader), 'CSS-фолбэк не двигается при неподдерживаемом WebGL и доступном движении')
+  assert(/@keyframes trikern-brand-shader-fallback-drift/.test(styles) && /prefers-reduced-motion: reduce/.test(styles), 'drift-фолбэк не уважает prefers-reduced-motion')
   const hero = home.slice(home.indexOf('className="home-hero'), home.indexOf('</section>', home.indexOf('className="home-hero')))
   assert(!/<BrandShader\b/.test(hero), 'shadcn-style hero должен оставаться редакционным заголовком, а не WebGL-поверхностью')
   assert(!/home-hero-shader/.test(demoStyles), 'hero больше не должен резервировать фон для шейдера')
@@ -875,6 +877,23 @@ test('Calendar говорит по-русски по умолчанию, а не
   const dp = fs.readFileSync(path.join(UI, 'date-picker.tsx'), 'utf8')
   assert(/import \{ ru as dateFnsRu \} from "date-fns\/locale"/.test(dp), 'DatePicker: локаль date-fns не переименована')
   assert(!/\{ locale: ru \}/.test(dp), 'DatePicker ссылается на необъявленный ru')
+})
+
+test('поповеры, календарь и таблицы ужимаются на узких экранах', () => {
+  const calendar = fs.readFileSync(path.join(UI, 'calendar.tsx'), 'utf8')
+  assert(/"size-7 p-0 font-normal sm:size-9"/.test(calendar), 'ячейки календаря не уменьшаются на телефоне')
+
+  for (const file of ['popover.tsx', 'hover-card.tsx', 'dropdown-menu.tsx', 'context-menu.tsx', 'menubar.tsx']) {
+    const source = fs.readFileSync(path.join(UI, file), 'utf8')
+    assert(/max-w-\[calc\(100vw-2rem\)\]/.test(source), `${file}: контент может выйти за ширину экрана`)
+  }
+
+  const dataTable = fs.readFileSync(path.join(UI, 'data-table.tsx'), 'utf8')
+  assert(/flex min-w-0 flex-col gap-3 sm:flex-row/.test(dataTable), 'DataTable footer не перестраивается в колонку на мобильном')
+  assert(/flex min-w-0 flex-wrap items-center justify-between gap-2/.test(dataTable), 'элементы пагинации DataTable не переносятся')
+
+  const pagination = fs.readFileSync(path.join(UI, 'pagination.tsx'), 'utf8')
+  assert(/flex max-w-full flex-row flex-wrap items-center justify-center gap-1/.test(pagination), 'Pagination не переносит элементы на узком экране')
 })
 
 test('кнопка знает свои состояния, а не только вид', () => {
@@ -1370,6 +1389,13 @@ test('Страница бренда нейтральна; градиент по�
   assert(/BrandShader.*BrandSection/s.test(brand), 'описание API BrandShader / BrandSection пропало')
   assert(/не отображается/.test(brand), 'не указано, почему нет визуального превью градиента')
   assert(/HomeBrandShaderDemoSlot/.test(home) && /BrandShader/.test(shaderDemo) && /ResizableCodePreview/.test(shaderDemo), 'градиент отсутствует в отложенной демонстрации на главной')
+})
+
+test('Витрина использует SVG-логотипы для шапки и темы футера', () => {
+  const app = fs.readFileSync(path.join(ROOT, '..', 'ui-demo', 'src', 'App.tsx'), 'utf8')
+  assert(/import\.meta\.env\.BASE_URL/.test(app), 'логотипы не учитывают подпуть GitHub Pages')
+  assert(/logos\/WebsiteHeaderLogo\.svg/.test(app), 'в шапке не используется WebsiteHeaderLogo.svg')
+  assert(/dark \? "WhiteTextTrikern\.svg" : "BlackTextTrikern\.svg"/.test(app), 'футер не выбирает светлый/тёмный логотип по теме')
 })
 
 test('Sheet скругляет только внутреннюю кромку и держит фокус', () => {

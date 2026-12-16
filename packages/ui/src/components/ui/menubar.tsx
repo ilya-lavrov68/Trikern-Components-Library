@@ -74,7 +74,7 @@ function MenubarContent({ className, align = "start", alignOffset = -4, sideOffs
         alignOffset={alignOffset}
         sideOffset={sideOffset}
         className={cn(
-          "z-50 min-w-[12rem] overflow-hidden rounded-[var(--radius-panel)] surface-glass p-1 text-foreground font-ui",
+          "z-50 min-w-[12rem] max-w-[calc(100vw-2rem)] overflow-hidden rounded-[var(--radius-panel)] surface-glass p-1 text-foreground font-ui",
           // Вход и выход — как у DropdownMenu: меню — прямой отклик на клик,
           // fast на открытие и instant на закрытие, с гашением в reduced-motion.
           "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.98]",
@@ -190,7 +190,7 @@ function MenubarSubContent({ className, ...props }: React.ComponentProps<typeof 
     <MenubarPrimitive.SubContent
       data-slot="menubar-sub-content"
       className={cn(
-        "z-50 min-w-[8rem] overflow-hidden rounded-[var(--radius-panel)] surface-glass p-1 text-foreground",
+        "z-50 min-w-[8rem] max-w-[calc(100vw-2rem)] overflow-hidden rounded-[var(--radius-panel)] surface-glass p-1 text-foreground",
         "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.98]",
         "data-[state=open]:duration-[var(--motion-fast)] data-[state=open]:ease-[var(--ease-brand)]",
         "motion-reduce:animate-none",
