@@ -2,7 +2,7 @@
 
 Открытая библиотека React-компонентов и документация на русском языке. Компоненты можно изучать в живых примерах, добавлять в свой проект и адаптировать под собственную дизайн-систему.
 
-**Сайт:** [ilya-lavrov68.github.io/Trikern-Components-Library](https://ilya-lavrov68.github.io/Trikern-Components-Library/)
+**Сайт:** [ilya-lavrov68.github.io/trikern-ui](https://ilya-lavrov68.github.io/trikern-ui/)
 
 ## Возможности
 
@@ -62,4 +62,4 @@ corepack pnpm dlx shadcn@latest add button --base ui-sdk -c apps/web
 
 ## Публикация
 
-GitHub Actions собирает `apps/web` и публикует содержимое `apps/web/dist` в GitHub Pages. Для Pages Vite получает базовый URL `/Trikern-Components-Library/`; локальная разработка использует `/`.
+GitHub Actions собирает `apps/web` и публикует содержимое `apps/web/dist` в GitHub Pages. Для Pages Vite получает базовый URL `/trikern-ui/`; локальная разработка использует `/`.
