@@ -16,10 +16,11 @@
 @layer components {
   .site-shell {
     min-height: 100vh;
+    min-height: 100svh;
   }
 
   .site-container {
-    width: min(100% - 2.5rem, 1280px);
+    width: min(100% - 3rem, 1280px);
     margin-inline: auto;
   }
 
@@ -56,25 +57,9 @@
     scrollbar-color: var(--border) transparent;
   }
 
-  .quiet-grid {
-    background-image:
-      linear-gradient(
-        to right,
-        color-mix(in oklab, var(--border) 52%, transparent) 1px,
-        transparent 1px
-      ),
-      linear-gradient(
-        to bottom,
-        color-mix(in oklab, var(--border) 52%, transparent) 1px,
-        transparent 1px
-      );
-    background-size: 36px 36px;
-    mask-image: linear-gradient(to bottom, black, transparent 88%);
-  }
-
   @media (max-width: 640px) {
     .site-container {
-      width: min(100% - 1.5rem, 1280px);
+      width: min(100% - 2rem, 1280px);
     }
   }
 }

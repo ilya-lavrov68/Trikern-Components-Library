@@ -4,6 +4,10 @@ import { RiArrowRightLine, RiSearchLine, RiStackLine } from "@remixicon/react"
 import { Badge } from "@trikern/ui/components/badge"
 import { Card } from "@trikern/ui/components/card"
 import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@trikern/ui/components/native-select"
+import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
@@ -78,8 +82,26 @@ export function ComponentsPage() {
         </p>
       </header>
 
-      <div className="mt-9 flex flex-col gap-4 border-b pb-5 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex gap-1.5 overflow-x-auto pb-1">
+      <div className="mt-9 grid gap-4 border-b pb-5 lg:flex lg:items-center lg:justify-between">
+        <div className="lg:hidden">
+          <label htmlFor="component-category" className="sr-only">
+            Фильтр по категории
+          </label>
+          <NativeSelect
+            id="component-category"
+            aria-label="Фильтр по категории"
+            value={currentCategory}
+            className="w-full"
+            onChange={(event) => selectCategory(event.currentTarget.value)}
+          >
+            {["Все компоненты", ...componentCategories].map((category) => (
+              <NativeSelectOption key={category} value={category}>
+                {category}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </div>
+        <div className="hidden flex-wrap gap-1.5 lg:flex">
           {["Все компоненты", ...componentCategories].map((category) => {
             const active = currentCategory === category
             return (
@@ -88,7 +110,7 @@ export function ComponentsPage() {
                 type="button"
                 onClick={() => selectCategory(category)}
                 aria-pressed={active}
-                className={`shrink-0 rounded-lg px-3 py-2 text-xs transition-colors ${active ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+                className={`shrink-0 rounded-md px-3 py-2 text-xs transition-colors ${active ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
               >
                 {category}
               </button>
