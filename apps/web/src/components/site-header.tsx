@@ -1,20 +1,21 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react"
-import { NavLink } from "react-router-dom"
+import { lazy, Suspense, useEffect, useState } from "react"
+import { Link, NavLink } from "react-router-dom"
 import {
-  RiBarChartLine,
-  RiBookOpenLine,
-  RiCloseLine,
   RiGithubFill,
-  RiLayoutGridLine,
   RiMenuLine,
   RiMoonLine,
-  RiPaletteLine,
   RiSearchLine,
-  RiStackLine,
   RiSunLine,
 } from "@remixicon/react"
 import { Button } from "@trikern/ui/components/button"
+import { Separator } from "@trikern/ui/components/separator"
 import { useTheme } from "@/components/theme-provider"
+
+const MobileNav = lazy(() =>
+  import("@/components/mobile-nav").then((module) => ({
+    default: module.MobileNav,
+  }))
+)
 
 const SiteSearchDialog = lazy(() =>
   import("@/components/site-search-dialog").then((module) => ({
@@ -23,67 +24,94 @@ const SiteSearchDialog = lazy(() =>
 )
 
 const navItems = [
-  { label: "Документация", to: "/docs", icon: RiBookOpenLine },
-  { label: "Компоненты", to: "/components", icon: RiStackLine },
-  { label: "Blocks", to: "/blocks", icon: RiLayoutGridLine },
-  { label: "Charts", to: "/charts", icon: RiBarChartLine },
-  { label: "Темы", to: "/themes", icon: RiPaletteLine },
+  { label: "Документация", to: "/docs" },
+  { label: "Компоненты", to: "/components" },
+  { label: "Blocks", to: "/blocks" },
+  { label: "Charts", to: "/charts" },
+  { label: "Темы", to: "/themes" },
 ]
 
 const base = import.meta.env.BASE_URL
 const asset = (path: string) => `${base}${path.replace(/^\//, "")}`
 
+function isEditableTarget(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) return false
+  if (target.isContentEditable) return true
+  return Boolean(
+    target.closest("input, textarea, select, [contenteditable='true']")
+  )
+}
+
 export function SiteHeader() {
   const [searchOpen, setSearchOpen] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [isMobileLayout, setIsMobileLayout] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(max-width: 1023px)").matches
+  )
   const { theme, setTheme } = useTheme()
-  const menuButtonRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 1023px)")
+    const handleChange = (event: MediaQueryListEvent) => {
+      setIsMobileLayout(event.matches)
+      if (!event.matches) setMobileMenuOpen(false)
+    }
+
+    mediaQuery.addEventListener("change", handleChange)
+    return () => mediaQuery.removeEventListener("change", handleChange)
+  }, [])
 
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      if (isEditableTarget(event.target)) return
+
+      const key = event.key.toLowerCase()
+      if (((event.metaKey || event.ctrlKey) && key === "k") || key === "/") {
         event.preventDefault()
         setMobileMenuOpen(false)
         setSearchOpen((open) => !open)
       }
     }
-    window.addEventListener("keydown", handleShortcut)
-    return () => window.removeEventListener("keydown", handleShortcut)
+
+    document.addEventListener("keydown", handleShortcut)
+    return () => document.removeEventListener("keydown", handleShortcut)
   }, [])
 
-  useEffect(() => {
-    if (!mobileMenuOpen) return
-
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setMobileMenuOpen(false)
-        menuButtonRef.current?.focus()
-      }
-    }
-
-    window.addEventListener("keydown", closeOnEscape)
-    return () => window.removeEventListener("keydown", closeOnEscape)
-  }, [mobileMenuOpen])
-
-  const navClass = ({ isActive }: { isActive: boolean }) =>
-    `inline-flex h-9 shrink-0 items-center gap-2 rounded-md px-3 text-sm transition-colors ${
-      isActive
-        ? "bg-muted text-foreground"
-        : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
-    }`
-
-  const mobileNavClass = ({ isActive }: { isActive: boolean }) =>
-    `flex min-h-11 items-center gap-3 rounded-md px-3 text-sm transition-colors ${
-      isActive
-        ? "bg-muted font-medium text-foreground"
-        : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
-    }`
+  const search = () => {
+    setMobileMenuOpen(false)
+    setSearchOpen(true)
+  }
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/85">
-        <div className="site-container flex h-14 items-center gap-2 sm:h-16 sm:gap-5">
-          <NavLink
+      <header className="sticky top-0 z-50 w-full border-b bg-background">
+        <div className="site-container flex h-14 items-center gap-4 sm:h-16">
+          {isMobileLayout && (
+            <Suspense
+              fallback={
+                <Button
+                  variant="ghost"
+                  className="h-9 items-center justify-start gap-2.5 px-0 hover:bg-transparent"
+                  onClick={() => setMobileMenuOpen(true)}
+                  aria-label="Открыть меню"
+                >
+                  <RiMenuLine aria-hidden="true" className="size-4" />
+                  Меню
+                </Button>
+              }
+            >
+              <MobileNav
+                items={navItems}
+                open={mobileMenuOpen}
+                onOpenChange={setMobileMenuOpen}
+                onSearch={search}
+              />
+            </Suspense>
+          )}
+
+          <Link
             to="/"
             aria-label="Trikern UI — на главную"
             className="shrink-0"
@@ -93,38 +121,53 @@ export function SiteHeader() {
               alt="Trikern UI"
               className="h-8 w-auto max-w-[118px] object-contain sm:h-10 sm:max-w-[154px]"
             />
-          </NavLink>
+          </Link>
 
           <nav
             aria-label="Основная навигация"
-            className="hidden min-w-0 items-center gap-1 xl:flex"
+            className="hidden min-w-0 items-center gap-0 lg:flex"
           >
-            {navItems.map(({ label, to, icon: Icon }) => (
-              <NavLink key={to} to={to} className={navClass}>
-                <Icon aria-hidden="true" className="size-4" />
+            {navItems.map(({ label, to }) => (
+              <NavLink
+                key={to}
+                to={to}
+                className={({ isActive }) =>
+                  `inline-flex h-9 shrink-0 items-center rounded-md px-2.5 text-sm transition-colors ${isActive ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"}`
+                }
+              >
                 {label}
               </NavLink>
             ))}
           </nav>
 
-          <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false)
-                setSearchOpen(true)
-              }}
-              className="inline-flex size-9 items-center justify-center gap-2 rounded-md border bg-background px-2.5 text-sm text-muted-foreground shadow-xs transition-colors hover:bg-muted/70 hover:text-foreground sm:min-w-[196px] sm:justify-between"
-              aria-label="Открыть поиск"
+          <div className="ml-auto flex shrink-0 items-center gap-2 md:flex-1 md:justify-end">
+            <Button
+              variant="outline"
+              className="hidden h-9 w-full justify-start rounded-lg border-none bg-muted px-3 text-left text-sm font-normal text-muted-foreground shadow-none transition-colors hover:bg-muted/70 hover:text-foreground md:flex md:w-44 lg:w-56"
+              onClick={search}
+              aria-label="Поиск по документации"
             >
-              <span className="inline-flex items-center gap-2">
-                <RiSearchLine aria-hidden="true" className="size-4 shrink-0" />
-                <span className="hidden sm:inline">Поиск по документации…</span>
-              </span>
-              <kbd className="hidden rounded border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:inline-flex">
+              <RiSearchLine aria-hidden="true" className="size-4 shrink-0" />
+              <span className="min-w-0 flex-1 truncate">Поиск...</span>
+              <kbd className="ml-auto shrink-0 rounded border bg-background px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
                 ⌘ K
               </kbd>
-            </button>
+            </Button>
+            <Separator
+              orientation="vertical"
+              className="ml-1 hidden h-4 lg:block"
+            />
+            <a
+              href="https://github.com/ilya-lavrov68/Trikern-Components-Library"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground"
+              aria-label="Репозиторий Trikern UI на GitHub"
+              title="GitHub"
+            >
+              <RiGithubFill aria-hidden="true" className="size-4" />
+            </a>
+            <Separator orientation="vertical" className="h-4" />
             <Button
               variant="ghost"
               size="icon-sm"
@@ -142,66 +185,9 @@ export function SiteHeader() {
                 <RiMoonLine aria-hidden="true" />
               )}
             </Button>
-            <a
-              href="https://github.com/ilya-lavrov68/Trikern-Components-Library"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground"
-              aria-label="Репозиторий Trikern UI на GitHub"
-            >
-              <RiGithubFill aria-hidden="true" className="size-4" />
-            </a>
-            <Button
-              ref={menuButtonRef}
-              variant="ghost"
-              size="icon-sm"
-              className="xl:hidden"
-              onClick={() => setMobileMenuOpen((open) => !open)}
-              aria-label={mobileMenuOpen ? "Закрыть меню" : "Открыть меню"}
-              aria-expanded={mobileMenuOpen}
-              aria-controls="mobile-primary-navigation"
-            >
-              {mobileMenuOpen ? (
-                <RiCloseLine aria-hidden="true" />
-              ) : (
-                <RiMenuLine aria-hidden="true" />
-              )}
-            </Button>
           </div>
         </div>
-
-        <nav
-          id="mobile-primary-navigation"
-          aria-label="Навигация"
-          hidden={!mobileMenuOpen}
-          className="absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-b bg-background shadow-sm sm:max-h-[calc(100dvh-4rem)] xl:hidden"
-        >
-          <div className="site-container grid gap-1 py-3">
-            {navItems.map(({ label, to, icon: Icon }) => (
-              <NavLink
-                key={to}
-                to={to}
-                className={mobileNavClass}
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                <Icon aria-hidden="true" className="size-4" />
-                {label}
-              </NavLink>
-            ))}
-          </div>
-        </nav>
       </header>
-
-      {mobileMenuOpen && (
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-label="Закрыть меню"
-          onClick={() => setMobileMenuOpen(false)}
-          className="fixed inset-x-0 top-14 z-30 cursor-default bg-background/70 backdrop-blur-[2px] sm:top-16 xl:hidden"
-          style={{ bottom: 0 }}
-        />
-      )}
 
       {searchOpen && (
         <Suspense fallback={null}>

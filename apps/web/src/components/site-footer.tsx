@@ -17,7 +17,13 @@ export function SiteFooter() {
             <img
               src={asset("logos/WhiteTextTrikern.svg")}
               alt="Trikern UI"
-              className="h-10 w-auto"
+              className="h-10 w-auto dark:hidden"
+            />
+            <img
+              src={asset("logos/BlackTextTrikern.svg")}
+              alt=""
+              aria-hidden="true"
+              className="hidden h-10 w-auto dark:block"
             />
           </Link>
           <p className="mt-4 max-w-xs text-sm leading-6 text-background/65">
