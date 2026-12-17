@@ -1,14 +1,9 @@
 import { lazy, Suspense, useEffect, useState } from "react"
-import { Link, NavLink } from "react-router-dom"
-import {
-  RiGithubFill,
-  RiMenuLine,
-  RiMoonLine,
-  RiSearchLine,
-  RiSunLine,
-} from "@remixicon/react"
+import { Link, NavLink, useLocation } from "react-router-dom"
+import { RiGithubFill, RiMoonLine, RiSunLine } from "@remixicon/react"
 import { Button } from "@trikern/ui/components/button"
 import { Separator } from "@trikern/ui/components/separator"
+import { cn } from "@trikern/ui/lib/utils"
 import { useTheme } from "@/components/theme-provider"
 
 const MobileNav = lazy(() =>
@@ -34,6 +29,10 @@ const navItems = [
 const base = import.meta.env.BASE_URL
 const asset = (path: string) => `${base}${path.replace(/^\//, "")}`
 
+function isNavItemActive(pathname: string, to: string) {
+  return pathname === to || (to !== "/" && pathname.startsWith(`${to}/`))
+}
+
 function isEditableTarget(target: EventTarget | null) {
   if (!(target instanceof HTMLElement)) return false
   if (target.isContentEditable) return true
@@ -42,7 +41,30 @@ function isEditableTarget(target: EventTarget | null) {
   )
 }
 
+function MenuGlyph({ open }: { open: boolean }) {
+  return (
+    <span className="relative flex h-8 w-4 items-center justify-center">
+      <span className="relative size-4">
+        <span
+          className={cn(
+            "absolute left-0 block h-0.5 w-4 bg-foreground transition-all duration-100",
+            open ? "top-[0.4rem] -rotate-45" : "top-1"
+          )}
+        />
+        <span
+          className={cn(
+            "absolute left-0 block h-0.5 w-4 bg-foreground transition-all duration-100",
+            open ? "top-[0.4rem] rotate-45" : "top-2.5"
+          )}
+        />
+      </span>
+      <span className="sr-only">Переключить меню</span>
+    </span>
+  )
+}
+
 export function SiteHeader() {
+  const { pathname } = useLocation()
   const [searchOpen, setSearchOpen] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [isMobileLayout, setIsMobileLayout] = useState(
@@ -79,112 +101,126 @@ export function SiteHeader() {
     return () => document.removeEventListener("keydown", handleShortcut)
   }, [])
 
-  const search = () => {
+  const openSearch = () => {
     setMobileMenuOpen(false)
     setSearchOpen(true)
   }
 
   return (
     <>
-      <header className="sticky top-0 z-50 w-full border-b bg-background">
-        <div className="site-container flex h-14 items-center gap-4 sm:h-16">
-          {isMobileLayout && (
-            <Suspense
-              fallback={
-                <Button
-                  variant="ghost"
-                  className="h-9 items-center justify-start gap-2.5 px-0 hover:bg-transparent"
-                  onClick={() => setMobileMenuOpen(true)}
-                  aria-label="Открыть меню"
-                >
-                  <RiMenuLine aria-hidden="true" className="size-4" />
-                  Меню
-                </Button>
-              }
-            >
-              <MobileNav
-                items={navItems}
-                open={mobileMenuOpen}
-                onOpenChange={setMobileMenuOpen}
-                onSearch={search}
-              />
-            </Suspense>
-          )}
-
-          <Link
-            to="/"
-            aria-label="Trikern UI — на главную"
-            className="shrink-0"
-          >
-            <img
-              src={asset("logos/WebsiteHeaderLogo.svg")}
-              alt="Trikern UI"
-              className="h-8 w-auto max-w-[118px] object-contain sm:h-10 sm:max-w-[154px]"
-            />
-          </Link>
-
-          <nav
-            aria-label="Основная навигация"
-            className="hidden min-w-0 items-center gap-0 lg:flex"
-          >
-            {navItems.map(({ label, to }) => (
-              <NavLink
-                key={to}
-                to={to}
-                className={({ isActive }) =>
-                  `inline-flex h-9 shrink-0 items-center rounded-md px-2.5 text-sm transition-colors ${isActive ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"}`
+      <header className="sticky top-0 z-50 w-full bg-background">
+        <div className="site-container">
+          <div className="flex h-14 items-center gap-4 sm:h-16">
+            {isMobileLayout && (
+              <Suspense
+                fallback={
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="touch-manipulation items-center justify-start gap-2.5 p-0 lg:hidden"
+                    onClick={() => setMobileMenuOpen(true)}
+                    aria-label="Открыть меню"
+                  >
+                    <MenuGlyph open={mobileMenuOpen} />
+                    <span className="flex h-8 items-center text-lg leading-none font-medium">
+                      Меню
+                    </span>
+                  </Button>
                 }
               >
-                {label}
-              </NavLink>
-            ))}
-          </nav>
+                <MobileNav
+                  items={navItems}
+                  open={mobileMenuOpen}
+                  onOpenChange={setMobileMenuOpen}
+                  className="flex lg:hidden"
+                />
+              </Suspense>
+            )}
 
-          <div className="ml-auto flex shrink-0 items-center gap-2 md:flex-1 md:justify-end">
-            <Button
-              variant="outline"
-              className="hidden h-9 w-full justify-start rounded-lg border-none bg-muted px-3 text-left text-sm font-normal text-muted-foreground shadow-none transition-colors hover:bg-muted/70 hover:text-foreground md:flex md:w-44 lg:w-56"
-              onClick={search}
-              aria-label="Поиск по документации"
+            <Link
+              to="/"
+              aria-label="Trikern UI — на главную"
+              className="shrink-0"
             >
-              <RiSearchLine aria-hidden="true" className="size-4 shrink-0" />
-              <span className="min-w-0 flex-1 truncate">Поиск...</span>
-              <kbd className="ml-auto shrink-0 rounded border bg-background px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
-                ⌘ K
-              </kbd>
-            </Button>
-            <Separator
-              orientation="vertical"
-              className="ml-1 hidden h-4 lg:block"
-            />
-            <a
-              href="https://github.com/ilya-lavrov68/trikern-ui"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground"
-              aria-label="Репозиторий Trikern UI на GitHub"
-              title="GitHub"
+              <img
+                src={asset("logos/WebsiteHeaderLogo.svg")}
+                alt="Trikern UI"
+                className="h-8 w-auto max-w-[118px] object-contain sm:h-10 sm:max-w-[154px]"
+              />
+            </Link>
+
+            <nav
+              aria-label="Основная навигация"
+              className="hidden min-w-0 items-center gap-0 lg:flex"
             >
-              <RiGithubFill aria-hidden="true" className="size-4" />
-            </a>
-            <Separator orientation="vertical" className="h-4" />
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-              aria-label={
-                theme === "dark"
-                  ? "Включить светлую тему"
-                  : "Включить тёмную тему"
-              }
-              title={theme === "dark" ? "Светлая тема" : "Тёмная тема"}
-            >
-              {theme === "dark" ? (
-                <RiSunLine aria-hidden="true" />
-              ) : (
-                <RiMoonLine aria-hidden="true" />
-              )}
-            </Button>
+              {navItems.map(({ label, to }) => (
+                <Button
+                  key={to}
+                  variant={
+                    isNavItemActive(pathname, to) ? "secondary" : "ghost"
+                  }
+                  size="sm"
+                  className="px-2.5"
+                  render={<NavLink to={to} end={to === "/"} />}
+                >
+                  {label}
+                </Button>
+              ))}
+            </nav>
+
+            <div className="ml-auto flex items-center gap-2 md:flex-1 md:justify-end">
+              <div className="hidden w-full flex-1 md:flex md:w-auto md:flex-none">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="w-full justify-start rounded-lg md:w-48 lg:w-40 xl:w-64"
+                  onClick={openSearch}
+                  aria-label="Поиск по документации"
+                >
+                  <span className="hidden xl:inline-flex">
+                    Поиск по документации…
+                  </span>
+                  <span className="inline-flex xl:hidden">Поиск…</span>
+                </Button>
+              </div>
+              <Separator
+                orientation="vertical"
+                className="ml-2 hidden h-4 lg:block"
+              />
+              <Button
+                render={
+                  <a
+                    href="https://github.com/ilya-lavrov68/trikern-ui"
+                    target="_blank"
+                    rel="noreferrer"
+                  />
+                }
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Репозиторий Trikern UI на GitHub"
+                title="GitHub"
+              >
+                <RiGithubFill aria-hidden="true" className="size-4" />
+              </Button>
+              <Separator orientation="vertical" className="h-4" />
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                aria-label={
+                  theme === "dark"
+                    ? "Включить светлую тему"
+                    : "Включить тёмную тему"
+                }
+                title={theme === "dark" ? "Светлая тема" : "Тёмная тема"}
+              >
+                {theme === "dark" ? (
+                  <RiSunLine aria-hidden="true" />
+                ) : (
+                  <RiMoonLine aria-hidden="true" />
+                )}
+              </Button>
+            </div>
           </div>
         </div>
       </header>
