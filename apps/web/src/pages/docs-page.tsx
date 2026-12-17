@@ -341,7 +341,7 @@ export function DocsPage() {
               Не нашли ответ? Посмотрите исходники проекта.
             </span>
             <a
-              href="https://github.com/ilya-lavrov68/Trikern-Components-Library"
+              href="https://github.com/ilya-lavrov68/trikern-ui"
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 text-xs font-medium underline underline-offset-4"

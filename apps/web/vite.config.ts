@@ -5,7 +5,7 @@ import { defineConfig } from "vite"
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: process.env.GITHUB_ACTIONS ? "/Trikern-Components-Library/" : "/",
+  base: process.env.GITHUB_ACTIONS ? "/trikern-ui/" : "/",
   plugins: [react(), tailwindcss()],
   server: {
     allowedHosts: [".e2b.app"],

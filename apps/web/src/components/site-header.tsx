@@ -158,7 +158,7 @@ export function SiteHeader() {
               className="ml-1 hidden h-4 lg:block"
             />
             <a
-              href="https://github.com/ilya-lavrov68/Trikern-Components-Library"
+              href="https://github.com/ilya-lavrov68/trikern-ui"
               target="_blank"
               rel="noreferrer"
               className="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground"

@@ -108,7 +108,7 @@ export function SiteFooter() {
         <div>
           <h2 className="mb-3 text-sm font-semibold">Проект</h2>
           <a
-            href="https://github.com/ilya-lavrov68/Trikern-Components-Library"
+            href="https://github.com/ilya-lavrov68/trikern-ui"
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-2 text-sm text-background/65 transition-colors hover:text-background"

@@ -29,8 +29,8 @@ corepack pnpm --filter @trikern/web build
 
 ## Обязательные соглашения
 
-- Веб-приложение использует **HashRouter**: GitHub Pages не поддерживает серверный rewrite для вложенных путей. Сохраняйте маршрутизацию вида `https://ilya-lavrov68.github.io/Trikern-Components-Library/#/components/button`.
-- Сохраняйте Pages base `/Trikern-Components-Library/` в CI и публичный адрес `https://ilya-lavrov68.github.io/Trikern-Components-Library/`.
+- Веб-приложение использует **HashRouter**: GitHub Pages не поддерживает серверный rewrite для вложенных путей. Сохраняйте маршрутизацию вида `https://ilya-lavrov68.github.io/trikern-ui/#/components/button`.
+- Сохраняйте Pages base `/trikern-ui/` в CI и публичный адрес `https://ilya-lavrov68.github.io/trikern-ui/`.
 - Не заменяйте `@trikern/ui` на alias к демо-копиям: общие компоненты живут в `packages/ui/src`.
 - Корень приложения обёрнут в `.style-maia`; при переносе компонентов убедитесь, что Maia-селекторы остаются внутри этого scope.
 - Стили UI SDK импортируются из `@trikern/ui/globals.css`; сайт-стили — из `apps/web/src/site.css`.
@@ -50,4 +50,4 @@ corepack pnpm --filter @trikern/web build
 
 ## GitHub Pages
 
-Публикуемый адрес фиксирован: `https://ilya-lavrov68.github.io/Trikern-Components-Library/`. Vite использует `/Trikern-Components-Library/` при `GITHUB_ACTIONS`, локально — `/`. Workflow собирает `apps/web`, создаёт `404.html` fallback и загружает `apps/web/dist`.
+Публикуемый адрес фиксирован: `https://ilya-lavrov68.github.io/trikern-ui/`. Vite использует `/trikern-ui/` при `GITHUB_ACTIONS`, локально — `/`. Workflow собирает `apps/web`, создаёт `404.html` fallback и загружает `apps/web/dist`.
