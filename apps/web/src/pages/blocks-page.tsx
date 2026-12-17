@@ -109,7 +109,7 @@ export function BlocksPage() {
         </Badge>
       </header>
 
-      <div className="my-6 flex gap-1.5 overflow-x-auto pb-1">
+      <div className="my-6 flex flex-wrap gap-1.5">
         {categories.map((item) => (
           <button
             key={item}

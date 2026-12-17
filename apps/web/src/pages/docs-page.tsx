@@ -1,4 +1,10 @@
-import { Link, NavLink, useLocation, useParams } from "react-router-dom"
+import {
+  Link,
+  NavLink,
+  useLocation,
+  useNavigate,
+  useParams,
+} from "react-router-dom"
 import {
   RiArrowRightLine,
   RiBookOpenLine,
@@ -14,6 +20,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@trikern/ui/components/card"
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@trikern/ui/components/native-select"
 import { Separator } from "@trikern/ui/components/separator"
 import { CodePanel } from "@/components/code-panel"
 
@@ -186,6 +196,7 @@ type DocSlug = keyof typeof copy
 export function DocsPage() {
   const params = useParams()
   const location = useLocation()
+  const navigate = useNavigate()
   const slug = (params.slug ??
     (location.pathname === "/installation"
       ? "installation"
@@ -204,11 +215,34 @@ export function DocsPage() {
       </div>
       <div className="grid min-w-0 gap-10 lg:grid-cols-[220px_minmax(0,1fr)] xl:gap-16">
         <aside className="min-w-0">
+          <div className="lg:hidden">
+            <label htmlFor="docs-page-navigation" className="sr-only">
+              Раздел документации
+            </label>
+            <NativeSelect
+              id="docs-page-navigation"
+              aria-label="Раздел документации"
+              value={page.slug}
+              className="w-full"
+              onChange={(event) => {
+                const selectedPage = pages.find(
+                  (item) => item.slug === event.currentTarget.value
+                )
+                if (selectedPage) navigate(selectedPage.to)
+              }}
+            >
+              {pages.map((item) => (
+                <NativeSelectOption key={item.slug} value={item.slug}>
+                  {item.title}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </div>
           <nav
             aria-label="Разделы документации"
-            className="sticky top-24 flex gap-1 overflow-x-auto pb-2 lg:grid lg:gap-1.5 lg:overflow-visible lg:pb-0"
+            className="sticky top-24 hidden gap-1.5 lg:grid"
           >
-            <p className="hidden px-3 pb-2 text-[11px] font-semibold tracking-[0.13em] text-muted-foreground uppercase lg:block">
+            <p className="px-3 pb-2 text-xs font-medium text-muted-foreground">
               Руководства
             </p>
             {pages.map((item) => (
@@ -217,25 +251,25 @@ export function DocsPage() {
                 to={item.to}
                 end={item.to === "/docs"}
                 className={({ isActive }) =>
-                  `shrink-0 rounded-lg px-3 py-2.5 text-sm transition-colors ${isActive ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`
+                  `rounded-md px-3 py-2.5 text-sm transition-colors ${isActive ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`
                 }
               >
                 {item.title}
               </NavLink>
             ))}
-            <Separator className="my-3 hidden lg:block" />
-            <p className="hidden px-3 pb-2 text-[11px] font-semibold tracking-[0.13em] text-muted-foreground uppercase lg:block">
+            <Separator className="my-3" />
+            <p className="px-3 pb-2 text-xs font-medium text-muted-foreground">
               Библиотека
             </p>
             <NavLink
               to="/components"
-              className="hidden rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground lg:block"
+              className="rounded-md px-3 py-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
             >
               Каталог компонентов
             </NavLink>
             <NavLink
               to="/blocks"
-              className="hidden rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground lg:block"
+              className="rounded-md px-3 py-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
             >
               Blocks
             </NavLink>
