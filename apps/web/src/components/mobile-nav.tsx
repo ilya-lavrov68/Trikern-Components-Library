@@ -1,8 +1,10 @@
+import { useEffect, useState } from "react"
 import { NavLink } from "react-router-dom"
 import { Button } from "@trikern/ui/components/button"
 import {
   Popover,
   PopoverContent,
+  PopoverTitle,
   PopoverTrigger,
 } from "@trikern/ui/components/popover"
 import { cn } from "@trikern/ui/lib/utils"
@@ -25,8 +27,25 @@ export function MobileNav({
   onOpenChange,
   className,
 }: MobileNavProps) {
+  const [alignOffset, setAlignOffset] = useState(() =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(max-width: 640px)").matches
+      ? -16
+      : -24
+  )
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 640px)")
+    const handleChange = (event: MediaQueryListEvent) => {
+      setAlignOffset(event.matches ? -16 : -24)
+    }
+
+    mediaQuery.addEventListener("change", handleChange)
+    return () => mediaQuery.removeEventListener("change", handleChange)
+  }, [])
+
   return (
-    <Popover open={open} onOpenChange={onOpenChange}>
+    <Popover modal open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger
         render={
           <Button
@@ -64,11 +83,12 @@ export function MobileNav({
       <PopoverContent
         align="start"
         side="bottom"
-        alignOffset={-16}
-        sideOffset={14}
-        className="no-scrollbar h-(--available-height) w-(--available-width) max-w-(--available-width) overflow-y-auto rounded-none border-none bg-background/90 p-0 shadow-none ring-0 backdrop-blur duration-100 lg:hidden data-open:animate-none"
+        alignOffset={alignOffset}
+        sideOffset={12}
+        className="no-scrollbar h-[calc(100dvh_-_3.5rem)] w-screen max-w-none overflow-y-auto overscroll-contain rounded-none border-none bg-background p-0 shadow-none ring-0 duration-100 lg:hidden data-open:animate-none"
       >
-        <div className="flex flex-col gap-12 overflow-auto px-6 py-6">
+        <PopoverTitle className="sr-only">Навигационное меню</PopoverTitle>
+        <div className="flex min-h-full flex-col gap-12 px-6 py-6">
           <div className="flex flex-col gap-4">
             <div className="text-sm font-medium text-muted-foreground">
               Меню

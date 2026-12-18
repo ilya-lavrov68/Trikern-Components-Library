@@ -63,6 +63,14 @@ function MenuGlyph({ open }: { open: boolean }) {
   )
 }
 
+function HeaderDivider({ className }: { className?: string }) {
+  return (
+    <div className={cn("flex h-4 shrink-0", className)}>
+      <Separator orientation="vertical" className="h-full" />
+    </div>
+  )
+}
+
 export function SiteHeader() {
   const { pathname } = useLocation()
   const [searchOpen, setSearchOpen] = useState(false)
@@ -110,7 +118,7 @@ export function SiteHeader() {
     <>
       <header className="sticky top-0 z-50 w-full bg-background">
         <div className="site-container">
-          <div className="flex h-14 items-center gap-4 sm:h-16">
+          <div className="flex h-14 items-center gap-4">
             {isMobileLayout && (
               <Suspense
                 fallback={
@@ -183,10 +191,7 @@ export function SiteHeader() {
                   <span className="inline-flex xl:hidden">Поиск…</span>
                 </Button>
               </div>
-              <Separator
-                orientation="vertical"
-                className="ml-2 hidden h-4 lg:block"
-              />
+              <HeaderDivider className="ml-2 hidden lg:flex" />
               <Button
                 render={
                   <a
@@ -202,7 +207,7 @@ export function SiteHeader() {
               >
                 <RiGithubFill aria-hidden="true" className="size-4" />
               </Button>
-              <Separator orientation="vertical" className="h-4" />
+              <HeaderDivider />
               <Button
                 variant="ghost"
                 size="icon-sm"
