@@ -2,10 +2,10 @@
 
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "@trikern/ui/lib/utils"
+import { cn } from "../lib/utils"
 
-import { Button } from "@trikern/ui/components/button"
-import { IconPlaceholder } from "@trikern/ui/components/icon-placeholder"
+import { Button } from "./button"
+import { IconPlaceholder } from "./icon-placeholder"
 
 const codeBlockVariants = cva(
   "cn-code-block group/code-block relative flex w-full min-w-0 flex-col overflow-hidden",
@@ -110,8 +110,8 @@ function CodeBlockCopyButton({
         size={size}
         aria-label={copied ? "Copied" : "Copy"}
         className={cn("cn-code-block-copy-button", className)}
-        onClick={(event, details) => {
-          onClick?.(event, details)
+        onClick={(event) => {
+          onClick?.(event)
           navigator.clipboard
             .writeText(value)
             .then(() => setCopied(true))
@@ -120,21 +120,9 @@ function CodeBlockCopyButton({
         {...props}
       >
         {copied ? (
-          <IconPlaceholder
-            lucide="CheckIcon"
-            tabler="IconCheck"
-            hugeicons="Tick02Icon"
-            phosphor="CheckIcon"
-            remixicon="RiCheckLine"
-          />
+          <IconPlaceholder lucide="CheckIcon" />
         ) : (
-          <IconPlaceholder
-            lucide="CopyIcon"
-            tabler="IconCopy"
-            hugeicons="Copy01Icon"
-            phosphor="CopyIcon"
-            remixicon="RiFileCopyLine"
-          />
+          <IconPlaceholder lucide="CopyIcon" />
         )}
       </Button>
       <span aria-live="polite" className="sr-only">

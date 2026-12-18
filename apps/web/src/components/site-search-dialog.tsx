@@ -1,4 +1,4 @@
-import { RiBookOpenLine, RiLayoutGridLine, RiStackLine } from "@remixicon/react"
+import { BookOpen, LayoutGrid, Layers3 } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 import {
   Command,
@@ -37,7 +37,7 @@ const documentationItems: SearchItem[] = [
     keywords: ["install", "setup", "cli"],
   },
   {
-    title: "Переход с shadcn/ui",
+    title: "Переход на Base UI",
     path: "/docs/migration",
     group: "Документация",
     description: "Перенесите компоненты постепенно.",
@@ -107,10 +107,10 @@ const searchGroups: { name: SearchGroupName; items: SearchItem[] }[] = [
 function SearchGroupIcon({ group }: { group: SearchGroupName }) {
   const Icon =
     group === "Документация"
-      ? RiBookOpenLine
+      ? BookOpen
       : group === "Разделы"
-        ? RiLayoutGridLine
-        : RiStackLine
+        ? LayoutGrid
+        : Layers3
 
   return <Icon aria-hidden="true" className="size-4 text-muted-foreground" />
 }
@@ -130,15 +130,11 @@ export function SiteSearchDialog({ onClose }: { onClose: () => void }) {
       className="top-[15%] max-h-[70vh] sm:max-w-xl"
     >
       <Command
-        autoHighlight
+        label="Поиск по документации и компонентам"
         loop
-        onAction={(path) => {
-          navigate(path)
-          onClose()
-        }}
         className="h-[min(70vh,460px)] rounded-xl bg-transparent p-0"
       >
-        <div className="border-b px-3 pr-12">
+        <div className="shrink-0 border-b px-3 pr-12">
           <CommandInput
             autoFocus
             aria-label="Поиск по документации и компонентам"
@@ -148,14 +144,17 @@ export function SiteSearchDialog({ onClose }: { onClose: () => void }) {
         <CommandEmpty className="px-4 py-10 text-center text-sm text-muted-foreground">
           Ничего не найдено. Проверьте запрос или введите другое слово.
         </CommandEmpty>
-        <CommandList className="max-h-[min(55vh,380px)] p-2">
+        <CommandList className="min-h-0 flex-1 p-2">
           {searchGroups.map(({ name, items }) => (
             <CommandGroup key={name} heading={name}>
               {items.map((item) => (
                 <CommandItem
                   key={item.path}
                   value={item.path}
-                  label={item.title}
+                  onSelect={() => {
+                    navigate(item.path)
+                    onClose()
+                  }}
                   keywords={[
                     item.title,
                     item.group,
@@ -177,7 +176,7 @@ export function SiteSearchDialog({ onClose }: { onClose: () => void }) {
             </CommandGroup>
           ))}
         </CommandList>
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t bg-muted/30 px-4 py-3 text-[11px] text-muted-foreground">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t bg-muted/30 px-4 py-3 text-[11px] text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
             <kbd className="rounded border bg-background px-1.5 py-0.5 font-sans text-[10px]">
               ↑↓

@@ -2,11 +2,11 @@
 
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "@trikern/ui/lib/utils"
+import { cn } from "../lib/utils"
 
-import { Button } from "@trikern/ui/components/button"
-import { Input } from "@trikern/ui/components/input"
-import { Textarea } from "@trikern/ui/components/textarea"
+import { Button } from "./button"
+import { Input } from "./input"
+import { Textarea } from "./textarea"
 
 function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
@@ -53,14 +53,7 @@ function InputGroupAddon({
       data-align={align}
       className={cn(inputGroupAddonVariants({ align }), className)}
       onClick={(e) => {
-        const target = e.target as HTMLElement
-        if (target.closest("button")) {
-          return
-        }
-        // Popups render in place, so clicks inside one opened from this
-        // addon bubble here. Leave them to the popup.
-        const popup = target.closest("[popover]")
-        if (popup && e.currentTarget.contains(popup)) {
+        if ((e.target as HTMLElement).closest("button")) {
           return
         }
         e.currentTarget.parentElement?.querySelector("input")?.focus()
@@ -123,11 +116,10 @@ function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
 function InputGroupInput({
   className,
   ...props
-}: React.ComponentProps<typeof Input>) {
+}: React.ComponentProps<"input">) {
   return (
     <Input
-      // The group's focus and invalid styles find its control by this slot.
-      render={<input data-slot="input-group-control" />}
+      data-slot="input-group-control"
       className={cn("cn-input-group-input flex-1", className)}
       {...props}
     />

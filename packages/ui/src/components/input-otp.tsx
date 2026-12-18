@@ -1,27 +1,28 @@
 "use client"
 
 import * as React from "react"
-import * as OTPInputPrimitive from "@ui-sdk/react/otp-input"
-import { cn } from "@trikern/ui/lib/utils"
+import { cn } from "../lib/utils"
+import { OTPInput, OTPInputContext } from "input-otp"
 
-import { IconPlaceholder } from "@trikern/ui/components/icon-placeholder"
-
-const REGEXP_ONLY_DIGITS = /^\d+$/
-const REGEXP_ONLY_CHARS = /^[a-zA-Z]+$/
-const REGEXP_ONLY_DIGITS_AND_CHARS = /^[a-zA-Z0-9]+$/
+import { IconPlaceholder } from "./icon-placeholder"
 
 function InputOTP({
   className,
   containerClassName,
   ...props
-}: React.ComponentProps<typeof OTPInputPrimitive.OTPInput> & {
+}: React.ComponentProps<typeof OTPInput> & {
   containerClassName?: string
 }) {
   return (
-    <OTPInputPrimitive.OTPInput
+    <OTPInput
+      data-slot="input-otp"
+      containerClassName={cn(
+        "cn-input-otp flex items-center has-disabled:opacity-50",
+        containerClassName
+      )}
+      spellCheck={false}
       className={cn(
-        "cn-input-otp flex items-center has-disabled:opacity-50 data-disabled:cursor-not-allowed data-disabled:opacity-50",
-        containerClassName,
+        "cn-input-otp-input disabled:cursor-not-allowed",
         className
       )}
       {...props}
@@ -29,12 +30,10 @@ function InputOTP({
   )
 }
 
-function InputOTPGroup({
-  className,
-  ...props
-}: React.ComponentProps<typeof OTPInputPrimitive.OTPInputGroup>) {
+function InputOTPGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <OTPInputPrimitive.OTPInputGroup
+    <div
+      data-slot="input-otp-group"
       className={cn("cn-input-otp-group flex items-center", className)}
       {...props}
     />
@@ -42,59 +41,46 @@ function InputOTPGroup({
 }
 
 function InputOTPSlot({
+  index,
   className,
   ...props
-}: React.ComponentProps<typeof OTPInputPrimitive.OTPInputSlot>) {
+}: React.ComponentProps<"div"> & {
+  index: number
+}) {
+  const inputOTPContext = React.useContext(OTPInputContext)
+  const { char, hasFakeCaret, isActive } = inputOTPContext?.slots[index] ?? {}
+
   return (
-    <OTPInputPrimitive.OTPInputSlot
+    <div
+      data-slot="input-otp-slot"
+      data-active={isActive}
       className={cn(
         "cn-input-otp-slot relative flex items-center justify-center data-[active=true]:z-10",
         className
       )}
-      render={(slotProps, state) => (
-        <div {...slotProps} data-active={state.active ? "true" : undefined} />
-      )}
       {...props}
     >
-      {(state) => (
-        <>
-          {state.char}
-          {state.hasFakeCaret && (
-            <div className="cn-input-otp-caret pointer-events-none absolute inset-0 flex items-center justify-center">
-              <div className="cn-input-otp-caret-line" />
-            </div>
-          )}
-        </>
+      {char}
+      {hasFakeCaret && (
+        <div className="cn-input-otp-caret pointer-events-none absolute inset-0 flex items-center justify-center">
+          <div className="cn-input-otp-caret-line" />
+        </div>
       )}
-    </OTPInputPrimitive.OTPInputSlot>
+    </div>
   )
 }
 
-function InputOTPSeparator({
-  ...props
-}: React.ComponentProps<typeof OTPInputPrimitive.OTPInputSeparator>) {
+function InputOTPSeparator({ ...props }: React.ComponentProps<"div">) {
   return (
-    <OTPInputPrimitive.OTPInputSeparator
+    <div
+      data-slot="input-otp-separator"
       className="cn-input-otp-separator flex items-center"
+      role="separator"
       {...props}
     >
-      <IconPlaceholder
-        lucide="MinusIcon"
-        tabler="IconMinus"
-        hugeicons="MinusSignIcon"
-        phosphor="MinusIcon"
-        remixicon="RiSubtractLine"
-      />
-    </OTPInputPrimitive.OTPInputSeparator>
+      <IconPlaceholder lucide="MinusIcon" />
+    </div>
   )
 }
 
-export {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSlot,
-  InputOTPSeparator,
-  REGEXP_ONLY_CHARS,
-  REGEXP_ONLY_DIGITS,
-  REGEXP_ONLY_DIGITS_AND_CHARS,
-}
+export { InputOTP, InputOTPGroup, InputOTPSlot, InputOTPSeparator }

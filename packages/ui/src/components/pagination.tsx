@@ -1,8 +1,8 @@
 import * as React from "react"
-import { cn } from "@trikern/ui/lib/utils"
+import { cn } from "../lib/utils"
 
-import { Button } from "@trikern/ui/components/button"
-import { IconPlaceholder } from "@trikern/ui/components/icon-placeholder"
+import { Button } from "./button"
+import { IconPlaceholder } from "./icon-placeholder"
 
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
   return (
@@ -52,6 +52,7 @@ function PaginationLink({
       variant={isActive ? "outline" : "ghost"}
       size={size}
       className={cn("cn-pagination-link", className)}
+      nativeButton={false}
       render={
         <a
           aria-current={isActive ? "page" : undefined}
@@ -71,17 +72,13 @@ function PaginationPrevious({
 }: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
   return (
     <PaginationLink
-      aria-label={text}
+      aria-label="Go to previous page"
       size="default"
       className={cn("cn-pagination-previous", className)}
       {...props}
     >
       <IconPlaceholder
         lucide="ChevronLeftIcon"
-        tabler="IconChevronLeft"
-        hugeicons="ArrowLeft01Icon"
-        phosphor="CaretLeftIcon"
-        remixicon="RiArrowLeftSLine"
         data-icon="inline-start"
         className="cn-rtl-flip"
       />
@@ -99,7 +96,7 @@ function PaginationNext({
 }: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
   return (
     <PaginationLink
-      aria-label={text}
+      aria-label="Go to next page"
       size="default"
       className={cn("cn-pagination-next", className)}
       {...props}
@@ -107,10 +104,6 @@ function PaginationNext({
       <span className="cn-pagination-next-text hidden sm:block">{text}</span>
       <IconPlaceholder
         lucide="ChevronRightIcon"
-        tabler="IconChevronRight"
-        hugeicons="ArrowRight01Icon"
-        phosphor="CaretRightIcon"
-        remixicon="RiArrowRightSLine"
         data-icon="inline-end"
         className="cn-rtl-flip"
       />
@@ -132,13 +125,7 @@ function PaginationEllipsis({
       )}
       {...props}
     >
-      <IconPlaceholder
-        lucide="MoreHorizontalIcon"
-        tabler="IconDots"
-        hugeicons="MoreHorizontalCircle01Icon"
-        phosphor="DotsThreeIcon"
-        remixicon="RiMoreLine"
-      />
+      <IconPlaceholder lucide="MoreHorizontalIcon" />
       <span className="sr-only">More pages</span>
     </span>
   )

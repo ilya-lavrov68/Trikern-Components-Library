@@ -1,34 +1,32 @@
 @layer base {
   :root {
-    --site-accent: oklch(0.54 0.12 185);
+    color-scheme: light;
   }
 
   .dark {
-    --site-accent: oklch(0.76 0.12 185);
+    color-scheme: dark;
   }
 
   html {
-    scroll-padding-top: 5rem;
+    min-width: 320px;
+    scroll-padding-top: var(--header-height);
   }
 
   body {
     min-width: 320px;
   }
-
-  button,
-  a {
-    -webkit-tap-highlight-color: transparent;
-  }
 }
 
 @layer components {
   .site-shell {
+    display: flex;
     min-height: 100vh;
     min-height: 100svh;
+    flex-direction: column;
   }
 
   .site-container {
-    width: min(100% - 3rem, 1280px);
+    width: min(100% - 2rem, 1400px);
     margin-inline: auto;
   }
 
@@ -65,151 +63,9 @@
     scrollbar-color: var(--border) transparent;
   }
 
-  .site-header-surface {
-    border-bottom: 1px solid color-mix(in oklab, var(--border) 72%, transparent);
-    background: color-mix(in oklab, var(--background) 84%, transparent);
-    backdrop-filter: saturate(1.2) blur(16px);
-    -webkit-backdrop-filter: saturate(1.2) blur(16px);
-  }
-
-  .site-route {
-    animation: site-route-enter 280ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
-  }
-
-  .home-hero {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    background-image: linear-gradient(
-      112deg,
-      color-mix(in oklab, var(--site-accent) 4%, var(--background)),
-      var(--background) 52%,
-      color-mix(in oklab, var(--site-accent) 5%, var(--background))
-    );
-  }
-
-  .home-hero-grid {
-    position: absolute;
-    z-index: -1;
-    inset: 0 0 0 42%;
-    background-image: radial-gradient(
-      color-mix(in oklab, var(--site-accent) 20%, transparent) 1px,
-      transparent 1px
-    );
-    background-size: 22px 22px;
-    mask-image: linear-gradient(90deg, transparent, black 45%, transparent);
-    opacity: 0.34;
-  }
-
-  .home-hero-window {
-    border-color: color-mix(in oklab, var(--site-accent) 12%, var(--border));
-    background: var(--card);
-    box-shadow:
-      0 20px 48px -34px color-mix(in oklab, var(--foreground) 22%, transparent),
-      0 1px 2px color-mix(in oklab, var(--foreground) 6%, transparent);
-    transition:
-      box-shadow 220ms ease,
-      border-color 220ms ease;
-  }
-
-  .home-hero-window:hover {
-    border-color: color-mix(in oklab, var(--site-accent) 26%, var(--border));
-    box-shadow:
-      0 24px 58px -34px color-mix(in oklab, var(--foreground) 26%, transparent),
-      0 4px 12px -8px color-mix(in oklab, var(--foreground) 10%, transparent);
-  }
-
-  .home-hero-float {
-    animation: home-hero-float 6s ease-in-out infinite;
-  }
-
-  .site-preview-surface {
-    background-color: color-mix(in oklab, var(--card) 94%, var(--site-accent));
-    background-image:
-      radial-gradient(
-        ellipse at 100% 0%,
-        color-mix(in oklab, var(--site-accent) 9%, transparent),
-        transparent 28rem
-      ),
-      radial-gradient(
-        color-mix(in oklab, var(--border) 70%, transparent) 0.7px,
-        transparent 0.7px
-      );
-    background-size:
-      auto,
-      16px 16px;
-  }
-
-  .site-card-interactive {
-    transition:
-      border-color 180ms ease,
-      box-shadow 180ms ease,
-      background-color 180ms ease;
-  }
-
-  .site-card-interactive:hover {
-    border-color: color-mix(in oklab, var(--site-accent) 22%, var(--border));
-    box-shadow: 0 8px 24px -18px
-      color-mix(in oklab, var(--foreground) 18%, transparent);
-  }
-
-  .site-card-interactive:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 3px;
-  }
-
-  .site-cta-surface {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    background-image: linear-gradient(
-      115deg,
-      color-mix(in oklab, var(--primary) 94%, black),
-      var(--primary) 62%,
-      color-mix(in oklab, var(--primary) 76%, var(--site-accent))
-    );
-    box-shadow: 0 16px 42px -32px
-      color-mix(in oklab, var(--foreground) 50%, transparent);
-  }
-
-  @keyframes site-route-enter {
-    from {
-      opacity: 0;
-      transform: translateY(7px);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes home-hero-float {
-    0%,
-    100% {
-      transform: translateY(0);
-    }
-
-    50% {
-      transform: translateY(-5px);
-    }
-  }
-
-  @media (max-width: 640px) {
+  @media (min-width: 1024px) {
     .site-container {
-      width: min(100% - 2rem, 1280px);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .site-route,
-    .home-hero-float {
-      animation: none;
-    }
-
-    .home-hero-window,
-    .site-card-interactive {
-      transition: none;
+      width: min(100% - 4rem, 1400px);
     }
   }
 }

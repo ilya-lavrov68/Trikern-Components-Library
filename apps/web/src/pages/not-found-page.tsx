@@ -1,12 +1,12 @@
 import { Link } from "react-router-dom"
-import { RiArrowLeftLine, RiCompass3Line } from "@remixicon/react"
+import { ArrowLeft, Compass } from "lucide-react"
 import { Button } from "@trikern/ui/components/button"
 
 export function NotFoundPage() {
   return (
     <div className="site-container grid min-h-[55vh] content-center justify-items-start py-16">
       <div className="flex size-12 items-center justify-center rounded-2xl border bg-muted/40">
-        <RiCompass3Line className="size-5 text-muted-foreground" />
+        <Compass className="size-5 text-muted-foreground" />
       </div>
       <p className="mt-6 font-mono text-xs text-muted-foreground">ОШИБКА 404</p>
       <h1 className="mt-2 font-heading text-4xl font-semibold tracking-tight sm:text-5xl">
@@ -18,7 +18,7 @@ export function NotFoundPage() {
       </p>
       <div className="mt-6 flex flex-wrap gap-2">
         <Button render={<Link to="/" />}>
-          <RiArrowLeftLine className="size-4" />
+          <ArrowLeft className="size-4" />
           На главную
         </Button>
         <Button render={<Link to="/components" />} variant="outline">

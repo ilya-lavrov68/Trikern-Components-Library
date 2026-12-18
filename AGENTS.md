@@ -5,7 +5,7 @@
 Trikern UI — монорепозиторий с React-компонентами и русскоязычным сайтом-документацией.
 
 - `apps/web/` — Vite, React 19, React Router, Tailwind CSS v4; главная, документация, каталог компонентов, Blocks, Charts и темы.
-- `packages/ui/src/components/` — исходники общих UI-компонентов на ui-sdk.
+- `packages/ui/src/components/` — исходники общих компонентов на Base UI.
 - `packages/ui/src/styles/globals.css` — CSS-слои, базовые переменные и imports; `style-maia.css` содержит Maia-компонентные стили.
 - `apps/web/src/lib/catalog.ts` — каталог, описания, категории и команды установки для сайта.
 - `apps/web/src/components/component-showcase.tsx` — интерактивные примеры компонентов.
@@ -33,7 +33,7 @@ corepack pnpm --filter @trikern/web build
 - Сохраняйте Pages base `/trikern-ui/` в CI и публичный адрес `https://ilya-lavrov68.github.io/trikern-ui/`.
 - Не заменяйте `@trikern/ui` на alias к демо-копиям: общие компоненты живут в `packages/ui/src`.
 - Корень приложения обёрнут в `.style-maia`; при переносе компонентов убедитесь, что Maia-селекторы остаются внутри этого scope.
-- Стили UI SDK импортируются из `@trikern/ui/globals.css`; сайт-стили — из `apps/web/src/site.css`.
+- Стили Base UI импортируются из `@trikern/ui/globals.css`; сайт-стили — из `apps/web/src/site.css`.
 - Не удаляйте, не переименовывайте и не перемещайте уже существующие проектные assets без необходимости. Статические логотипы лежат в `apps/web/public/logos/`.
 - Не добавляйте в Git `node_modules`, build-выходы или крупные сгенерированные артефакты.
 
@@ -46,7 +46,7 @@ corepack pnpm --filter @trikern/web build
 3. Обновите `apps/web/src/lib/catalog.ts`, если компонент должен отображаться в документации.
 4. Запустите typecheck пакета и сайта, затем production build.
 
-`Form` в каталоге — руководство по нативным HTML-формам и `Field`, а не отдельный компонент ui-sdk.
+`Form` в каталоге — руководство по нативным HTML-формам и `Field`, а не отдельный компонент Base UI.
 
 ## GitHub Pages
 

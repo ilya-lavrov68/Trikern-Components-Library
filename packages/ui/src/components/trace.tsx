@@ -1,12 +1,12 @@
 import * as React from "react"
-import { cn } from "@trikern/ui/lib/utils"
+import { cn } from "../lib/utils"
 
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@trikern/ui/components/collapsible"
-import { IconPlaceholder } from "@trikern/ui/components/icon-placeholder"
+} from "./collapsible"
+import { IconPlaceholder } from "./icon-placeholder"
 
 function Trace({ className, ...props }: React.ComponentProps<"div">) {
   return (
@@ -113,9 +113,7 @@ function TraceCollapsibleTrigger({
   className,
   children,
   ...props
-}: Omit<React.ComponentProps<typeof CollapsibleTrigger>, "children"> & {
-  children?: React.ReactNode
-}) {
+}: React.ComponentProps<typeof CollapsibleTrigger>) {
   return (
     <CollapsibleTrigger
       data-slot="trace-collapsible-trigger"
@@ -127,13 +125,7 @@ function TraceCollapsibleTrigger({
     >
       {children}
       <TraceIcon className="transition-transform group-aria-expanded/trace-collapsible-trigger:rotate-90">
-        <IconPlaceholder
-          lucide="ChevronRightIcon"
-          tabler="IconChevronRight"
-          hugeicons="ArrowRight01Icon"
-          phosphor="CaretRightIcon"
-          remixicon="RiArrowRightSLine"
-        />
+        <IconPlaceholder lucide="ChevronRightIcon" />
       </TraceIcon>
     </CollapsibleTrigger>
   )
@@ -143,9 +135,7 @@ function TraceCollapsibleContent({
   className,
   children,
   ...props
-}: Omit<React.ComponentProps<typeof CollapsibleContent>, "children"> & {
-  children?: React.ReactNode
-}) {
+}: React.ComponentProps<typeof CollapsibleContent>) {
   return (
     <CollapsibleContent
       data-slot="trace-collapsible-content"

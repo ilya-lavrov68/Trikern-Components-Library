@@ -1,11 +1,8 @@
 import * as React from "react"
-import {
-  mergeProps,
-  renderElement,
-  type RenderProp,
-} from "@ui-sdk/react/primitive"
+import { mergeProps } from "@base-ui/react/merge-props"
+import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "@trikern/ui/lib/utils"
+import { cn } from "../lib/utils"
 
 const markerVariants = cva(
   "cn-marker group/marker relative flex w-full items-center",
@@ -25,20 +22,21 @@ function Marker({
   variant = "default",
   render,
   ...props
-}: React.ComponentProps<"div"> & { render?: RenderProp } & VariantProps<
-    typeof markerVariants
-  >) {
-  return renderElement(
-    "div",
-    mergeProps(
-      { "data-slot": "marker", "data-variant": variant },
+}: useRender.ComponentProps<"div"> & VariantProps<typeof markerVariants>) {
+  return useRender({
+    defaultTagName: "div",
+    props: mergeProps<"div">(
       {
         className: cn(markerVariants({ variant, className })),
       },
       props
     ),
-    render
-  )
+    render,
+    state: {
+      slot: "marker",
+      variant,
+    },
+  })
 }
 
 function MarkerIcon({ className, ...props }: React.ComponentProps<"span">) {

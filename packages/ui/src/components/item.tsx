@@ -1,13 +1,10 @@
 import * as React from "react"
-import {
-  mergeProps,
-  renderElement,
-  type RenderProp,
-} from "@ui-sdk/react/primitive"
+import { mergeProps } from "@base-ui/react/merge-props"
+import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "@trikern/ui/lib/utils"
+import { cn } from "../lib/utils"
 
-import { Separator } from "@trikern/ui/components/separator"
+import { Separator } from "./separator"
 
 function ItemGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
@@ -65,20 +62,22 @@ function Item({
   size = "default",
   render,
   ...props
-}: React.ComponentProps<"div"> & { render?: RenderProp } & VariantProps<
-    typeof itemVariants
-  >) {
-  return renderElement(
-    "div",
-    mergeProps(
-      { "data-slot": "item", "data-variant": variant, "data-size": size },
+}: useRender.ComponentProps<"div"> & VariantProps<typeof itemVariants>) {
+  return useRender({
+    defaultTagName: "div",
+    props: mergeProps<"div">(
       {
         className: cn(itemVariants({ variant, size, className })),
       },
       props
     ),
-    render
-  )
+    render,
+    state: {
+      slot: "item",
+      variant,
+      size,
+    },
+  })
 }
 
 const itemMediaVariants = cva(

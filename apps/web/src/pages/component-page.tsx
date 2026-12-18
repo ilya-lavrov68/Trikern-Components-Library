@@ -1,12 +1,6 @@
 import { lazy, Suspense } from "react"
 import { Link, useParams } from "react-router-dom"
-import {
-  RiArrowLeftLine,
-  RiArrowRightLine,
-  RiCodeSSlashLine,
-  RiExternalLinkLine,
-  RiKeyboardLine,
-} from "@remixicon/react"
+import { ArrowLeft, ChevronRight, ExternalLink } from "lucide-react"
 import { Badge } from "@trikern/ui/components/badge"
 import { Button } from "@trikern/ui/components/button"
 import { Card, CardHeader, CardTitle } from "@trikern/ui/components/card"
@@ -41,7 +35,7 @@ export function ComponentPage() {
           из списка.
         </p>
         <Button render={<Link to="/components" />} className="mt-6">
-          К каталогу <RiArrowRightLine />
+          К каталогу <ChevronRight />
         </Button>
       </div>
     )
@@ -77,7 +71,7 @@ export function ComponentPage() {
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="secondary">{component.category}</Badge>
               <Badge variant="outline">
-                {component.base === "guide" ? "Руководство" : "ui-sdk"}
+                {component.base === "guide" ? "Руководство" : "Base UI"}
               </Badge>
             </div>
             <h1 className="mt-4 font-heading text-4xl font-semibold tracking-tight sm:text-5xl">
@@ -89,13 +83,10 @@ export function ComponentPage() {
           </header>
 
           <section className="scroll-mt-24" id="preview">
-            <div className="mb-3 flex items-center gap-2">
-              <span className="flex size-7 items-center justify-center rounded-lg bg-muted">
-                <RiCodeSSlashLine className="size-4" />
-              </span>
-              <h2 className="font-heading text-lg font-semibold">Пример</h2>
-            </div>
-            <div className="site-preview-surface flex min-h-[220px] items-center justify-center overflow-hidden rounded-3xl border border-border/70 p-5 shadow-inner shadow-foreground/5 sm:min-h-[260px] sm:p-8">
+            <h2 className="mb-3 text-xl font-semibold tracking-tight">
+              Пример
+            </h2>
+            <div className="flex min-h-[220px] items-center justify-center overflow-hidden rounded-xl border bg-muted/20 p-5 sm:min-h-[260px] sm:p-8">
               <div className="flex w-full max-w-2xl items-center justify-center">
                 <Suspense
                   fallback={
@@ -115,14 +106,9 @@ export function ComponentPage() {
           </section>
 
           <section className="grid gap-3" id="install">
-            <div className="flex items-center gap-2">
-              <span className="flex size-7 items-center justify-center rounded-lg bg-muted">
-                <RiArrowRightLine className="size-4" />
-              </span>
-              <h2 className="font-heading text-lg font-semibold">Установка</h2>
-            </div>
+            <h2 className="text-xl font-semibold tracking-tight">Установка</h2>
             {component.base === "guide" ? (
-              <Card className="border-teal-700/15 bg-teal-50/40 dark:border-teal-300/15 dark:bg-teal-950/15">
+              <Card className="border-dashed bg-muted/20">
                 <CardHeader className="gap-2">
                   <CardTitle className="text-sm">
                     Отдельный пакет не нужен
@@ -143,12 +129,7 @@ export function ComponentPage() {
           </section>
 
           <section className="grid gap-3" id="usage">
-            <div className="flex items-center gap-2">
-              <span className="flex size-7 items-center justify-center rounded-lg bg-muted">
-                <RiCodeSSlashLine className="size-4" />
-              </span>
-              <h2 className="font-heading text-lg font-semibold">Импорт</h2>
-            </div>
+            <h2 className="text-xl font-semibold tracking-tight">Импорт</h2>
             <CodePanel code={importCode} title={`${component.slug}.tsx`} />
             <p className="text-xs leading-5 text-muted-foreground">
               Используйте только нужные exports. Все пропсы доступны из
@@ -157,12 +138,7 @@ export function ComponentPage() {
           </section>
 
           <section className="grid gap-4" id="api">
-            <div className="flex items-center gap-2">
-              <span className="flex size-7 items-center justify-center rounded-lg bg-muted">
-                <RiKeyboardLine className="size-4" />
-              </span>
-              <h2 className="font-heading text-lg font-semibold">Экспорты</h2>
-            </div>
+            <h2 className="text-xl font-semibold tracking-tight">Экспорты</h2>
             <div className="overflow-hidden rounded-xl border bg-card">
               {component.exports.map((name, exportIndex) => (
                 <div
@@ -183,7 +159,7 @@ export function ComponentPage() {
                 rel="noreferrer"
                 className="inline-flex w-fit items-center gap-1.5 text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
               >
-                Справочник ui-sdk <RiExternalLinkLine className="size-3.5" />
+                Документация Base UI <ExternalLink className="size-3.5" />
               </a>
             )}
           </section>
@@ -194,9 +170,9 @@ export function ComponentPage() {
           >
             <Link
               to={`/components/${previous.slug}`}
-              className="site-card-interactive group flex items-center gap-3 rounded-2xl border border-border/70 bg-card/75 p-4 shadow-sm shadow-foreground/5"
+              className="group flex items-center gap-3 rounded-lg border px-4 py-3 transition-colors hover:bg-muted/50"
             >
-              <RiArrowLeftLine className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-x-0.5" />
+              <ArrowLeft className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-x-0.5" />
               <span className="min-w-0">
                 <span className="block text-[10px] text-muted-foreground">
                   Предыдущий
@@ -208,7 +184,7 @@ export function ComponentPage() {
             </Link>
             <Link
               to={`/components/${next.slug}`}
-              className="site-card-interactive group flex items-center justify-end gap-3 rounded-2xl border border-border/70 bg-card/75 p-4 text-right shadow-sm shadow-foreground/5"
+              className="group flex items-center justify-end gap-3 rounded-lg border px-4 py-3 text-right transition-colors hover:bg-muted/50"
             >
               <span className="min-w-0">
                 <span className="block text-[10px] text-muted-foreground">
@@ -218,7 +194,7 @@ export function ComponentPage() {
                   {next.name}
                 </span>
               </span>
-              <RiArrowRightLine className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+              <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
             </Link>
           </nav>
         </article>
@@ -254,9 +230,9 @@ export function ComponentPage() {
             <Separator className="my-3" />
             <Link
               to="/components"
-              className="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium text-teal-700 hover:underline dark:text-teal-300"
+              className="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-medium text-muted-foreground hover:text-foreground"
             >
-              Все компоненты <RiArrowRightLine className="size-3.5" />
+              Все компоненты <ChevronRight className="size-3.5" />
             </Link>
           </nav>
         </aside>

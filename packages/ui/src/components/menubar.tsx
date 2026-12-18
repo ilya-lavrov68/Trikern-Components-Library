@@ -1,9 +1,9 @@
 "use client"
 
 import * as React from "react"
-import * as MenuPrimitive from "@ui-sdk/react/menu"
-import { Menubar as MenubarPrimitive } from "@ui-sdk/react/menubar"
-import { cn } from "@trikern/ui/lib/utils"
+import { Menu as MenuPrimitive } from "@base-ui/react/menu"
+import { Menubar as MenubarPrimitive } from "@base-ui/react/menubar"
+import { cn } from "../lib/utils"
 
 import {
   DropdownMenu,
@@ -11,6 +11,7 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuPortal,
   DropdownMenuRadioGroup,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
@@ -18,15 +19,13 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@trikern/ui/components/dropdown-menu"
-import { IconPlaceholder } from "@trikern/ui/components/icon-placeholder"
+} from "./dropdown-menu"
+import { IconPlaceholder } from "./icon-placeholder"
 
-function Menubar({
-  className,
-  ...props
-}: React.ComponentProps<typeof MenubarPrimitive>) {
+function Menubar({ className, ...props }: MenubarPrimitive.Props) {
   return (
     <MenubarPrimitive
+      data-slot="menubar"
       className={cn("cn-menubar flex items-center", className)}
       {...props}
     />
@@ -41,6 +40,12 @@ function MenubarGroup({
   ...props
 }: React.ComponentProps<typeof DropdownMenuGroup>) {
   return <DropdownMenuGroup data-slot="menubar-group" {...props} />
+}
+
+function MenubarPortal({
+  ...props
+}: React.ComponentProps<typeof DropdownMenuPortal>) {
+  return <DropdownMenuPortal data-slot="menubar-portal" {...props} />
 }
 
 function MenubarTrigger({
@@ -73,7 +78,7 @@ function MenubarContent({
       alignOffset={alignOffset}
       sideOffset={sideOffset}
       className={cn(
-        "cn-menubar-content cn-menu-target cn-menu-translucent",
+        "cn-menubar-content cn-menubar-content-logical cn-menu-target cn-menu-translucent",
         className
       )}
       {...props}
@@ -103,21 +108,13 @@ function MenubarCheckboxItem({
   children,
   checked,
   inset,
-  value,
   ...props
-}: Omit<
-  React.ComponentProps<typeof MenuPrimitive.MenuCheckboxItem>,
-  "children" | "value"
-> & {
-  children?: React.ReactNode
+}: MenuPrimitive.CheckboxItem.Props & {
   inset?: boolean
-  value?: string
 }) {
-  const id = React.useId()
-
   return (
-    <MenuPrimitive.MenuCheckboxItem
-      value={value ?? id}
+    <MenuPrimitive.CheckboxItem
+      data-slot="menubar-checkbox-item"
       data-inset={inset}
       className={cn(
         "cn-menubar-checkbox-item relative flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
@@ -127,18 +124,12 @@ function MenubarCheckboxItem({
       {...props}
     >
       <span className="cn-menubar-checkbox-item-indicator pointer-events-none absolute flex items-center justify-center">
-        <MenuPrimitive.MenuItemIndicator>
-          <IconPlaceholder
-            lucide="CheckIcon"
-            tabler="IconCheck"
-            hugeicons="Tick02Icon"
-            phosphor="CheckIcon"
-            remixicon="RiCheckLine"
-          />
-        </MenuPrimitive.MenuItemIndicator>
+        <MenuPrimitive.CheckboxItemIndicator>
+          <IconPlaceholder lucide="CheckIcon" />
+        </MenuPrimitive.CheckboxItemIndicator>
       </span>
       {children}
-    </MenuPrimitive.MenuCheckboxItem>
+    </MenuPrimitive.CheckboxItem>
   )
 }
 
@@ -153,15 +144,12 @@ function MenubarRadioItem({
   children,
   inset,
   ...props
-}: Omit<
-  React.ComponentProps<typeof MenuPrimitive.MenuRadioItem>,
-  "children"
-> & {
-  children?: React.ReactNode
+}: MenuPrimitive.RadioItem.Props & {
   inset?: boolean
 }) {
   return (
-    <MenuPrimitive.MenuRadioItem
+    <MenuPrimitive.RadioItem
+      data-slot="menubar-radio-item"
       data-inset={inset}
       className={cn(
         "cn-menubar-radio-item relative flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0",
@@ -170,18 +158,12 @@ function MenubarRadioItem({
       {...props}
     >
       <span className="cn-menubar-radio-item-indicator pointer-events-none absolute flex items-center justify-center">
-        <MenuPrimitive.MenuItemIndicator>
-          <IconPlaceholder
-            lucide="CheckIcon"
-            tabler="IconCheck"
-            hugeicons="Tick02Icon"
-            phosphor="CheckIcon"
-            remixicon="RiCheckLine"
-          />
-        </MenuPrimitive.MenuItemIndicator>
+        <MenuPrimitive.RadioItemIndicator>
+          <IconPlaceholder lucide="CheckIcon" />
+        </MenuPrimitive.RadioItemIndicator>
       </span>
       {children}
-    </MenuPrimitive.MenuRadioItem>
+    </MenuPrimitive.RadioItem>
   )
 }
 
@@ -269,6 +251,7 @@ function MenubarSubContent({
 
 export {
   Menubar,
+  MenubarPortal,
   MenubarMenu,
   MenubarTrigger,
   MenubarContent,

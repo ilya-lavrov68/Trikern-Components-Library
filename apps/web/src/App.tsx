@@ -83,7 +83,7 @@ function RouteContent() {
   const { pathname } = useLocation()
 
   return (
-    <div key={pathname} className="site-route">
+    <div key={pathname}>
       <Suspense fallback={<PageLoading />}>
         <Routes>
           <Route path="/" element={<HomePage />} />
@@ -115,11 +115,7 @@ export function App() {
         </button>
         <RouteEffects />
         <SiteHeader />
-        <main
-          id="main-content"
-          className="min-h-[58vh] outline-none"
-          tabIndex={-1}
-        >
+        <main id="main-content" className="flex-1 outline-none" tabIndex={-1}>
           <RouteContent />
         </main>
         <SiteFooter />

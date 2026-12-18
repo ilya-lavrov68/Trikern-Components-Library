@@ -7,10 +7,10 @@ import {
   useMessageScrollerScrollable,
   useMessageScrollerVisibility,
 } from "@shadcn/react/message-scroller"
-import { cn } from "@trikern/ui/lib/utils"
+import { cn } from "../lib/utils"
 
-import { Button } from "@trikern/ui/components/button"
-import { IconPlaceholder } from "@trikern/ui/components/icon-placeholder"
+import { Button } from "./button"
+import { IconPlaceholder } from "./icon-placeholder"
 
 function MessageScrollerProvider(
   props: React.ComponentProps<typeof MessageScrollerPrimitive.Provider>
@@ -110,13 +110,7 @@ function MessageScrollerButton({
     >
       {children ?? (
         <>
-          <IconPlaceholder
-            lucide="ArrowDownIcon"
-            tabler="IconArrowDown"
-            hugeicons="ArrowDown02Icon"
-            phosphor="ArrowDownIcon"
-            remixicon="RiArrowDownLine"
-          />
+          <IconPlaceholder lucide="ArrowDownIcon" />
           <span className="sr-only">
             {direction === "end" ? "Scroll to end" : "Scroll to start"}
           </span>

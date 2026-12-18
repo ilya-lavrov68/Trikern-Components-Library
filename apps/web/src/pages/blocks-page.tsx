@@ -1,13 +1,6 @@
 import { useMemo, useState } from "react"
 import { Link } from "react-router-dom"
-import {
-  RiArrowRightLine,
-  RiCheckboxCircleLine,
-  RiLayoutGridLine,
-  RiMoreLine,
-  RiShieldCheckLine,
-  RiUserAddLine,
-} from "@remixicon/react"
+import { ChevronRight, CircleCheck, ShieldCheck, UserPlus } from "lucide-react"
 import {
   Avatar,
   AvatarFallback,
@@ -88,25 +81,16 @@ export function BlocksPage() {
   )
 
   return (
-    <div className="site-container py-10 sm:py-14">
-      <header className="grid gap-5 border-b pb-8 sm:grid-cols-[1fr_auto] sm:items-end">
-        <div className="max-w-3xl">
-          <div className="flex items-center gap-2 text-xs font-medium text-teal-700 dark:text-teal-300">
-            <RiLayoutGridLine className="size-4" />
-            Паттерны интерфейса
-          </div>
-          <h1 className="mt-4 font-heading text-4xl font-semibold tracking-tight sm:text-5xl">
-            Blocks
-          </h1>
-          <p className="mt-4 text-base leading-7 text-muted-foreground">
-            Готовые композиции из компонентов Trikern UI. Копируйте основу в
-            проект и адаптируйте её для своего продукта.
-          </p>
-        </div>
-        <Badge variant="outline" className="w-fit gap-1.5">
-          <RiShieldCheckLine className="size-3.5" />
-          Открытый исходный код
-        </Badge>
+    <div className="site-container py-8 md:py-12">
+      <header className="max-w-3xl border-b pb-6">
+        <p className="text-sm text-muted-foreground">Trikern UI / Примеры</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+          Blocks
+        </h1>
+        <p className="mt-3 text-base leading-7 text-muted-foreground">
+          Композиции из компонентов Base UI. Используйте их как отправную точку
+          для собственного интерфейса.
+        </p>
       </header>
 
       <div className="my-6 flex flex-wrap gap-1.5">
@@ -114,7 +98,7 @@ export function BlocksPage() {
           <Button
             key={item}
             type="button"
-            variant={category === item ? "default" : "ghost"}
+            variant={category === item ? "secondary" : "ghost"}
             size="sm"
             onClick={() => setCategory(item)}
             aria-pressed={category === item}
@@ -129,7 +113,7 @@ export function BlocksPage() {
         {visibleBlocks.map((block) => (
           <article
             key={block.id}
-            className="site-card-interactive overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm shadow-foreground/5"
+            className="overflow-hidden rounded-xl border bg-card"
           >
             <div className="flex items-start justify-between gap-4 border-b px-5 py-4">
               <div>
@@ -146,21 +130,14 @@ export function BlocksPage() {
                   {block.description}
                 </p>
               </div>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label={`Дополнительные действия: ${block.title}`}
-              >
-                <RiMoreLine />
-              </Button>
             </div>
-            <div className="site-preview-surface flex min-h-[330px] items-center justify-center p-5 sm:p-8">
+            <div className="flex min-h-[300px] items-center justify-center border-y bg-muted/20 p-5 sm:p-8">
               <BlockPreview id={block.id} />
             </div>
             <details className="border-t">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground">
                 <span className="inline-flex items-center gap-2">
-                  <RiCodeSSlashLineIcon />
+                  <CodeMark />
                   Показать код
                 </span>
                 <span className="text-[10px]">tsx</span>
@@ -173,7 +150,7 @@ export function BlocksPage() {
         ))}
       </div>
 
-      <section className="mt-14 rounded-2xl border bg-muted/25 p-6 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-8">
+      <section className="mt-10 flex flex-col gap-4 border-t pt-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="font-heading text-lg font-semibold">
             Нужны базовые элементы?
@@ -188,7 +165,7 @@ export function BlocksPage() {
           variant="outline"
           className="mt-4 w-fit sm:mt-0"
         >
-          Открыть каталог <RiArrowRightLine />
+          Открыть каталог <ChevronRight />
         </Button>
       </section>
     </div>
@@ -198,10 +175,10 @@ export function BlocksPage() {
 function BlockPreview({ id }: { id: string }) {
   if (id === "sign-in") {
     return (
-      <Card className="w-full max-w-sm rounded-xl shadow-sm">
+      <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
           <div className="mx-auto mb-1 flex size-10 items-center justify-center rounded-xl bg-foreground text-background">
-            <RiShieldCheckLine className="size-5" />
+            <ShieldCheck className="size-5" />
           </div>
           <CardTitle className="text-lg">С возвращением</CardTitle>
           <CardDescription>Войдите в свой аккаунт</CardDescription>
@@ -247,10 +224,10 @@ function BlockPreview({ id }: { id: string }) {
   }
   if (id === "invite") {
     return (
-      <Card className="w-full max-w-md rounded-xl shadow-sm">
+      <Card className="w-full max-w-md">
         <CardHeader>
           <div className="flex size-10 items-center justify-center rounded-xl bg-muted">
-            <RiUserAddLine className="size-5" />
+            <UserPlus className="size-5" />
           </div>
           <CardTitle className="mt-2 text-lg">Пригласите команду</CardTitle>
           <CardDescription>
@@ -291,14 +268,14 @@ function BlockPreview({ id }: { id: string }) {
   }
   if (id === "workspace") {
     return (
-      <Card className="w-full max-w-md rounded-xl shadow-sm">
+      <Card className="w-full max-w-md">
         <CardHeader className="flex-row items-start justify-between gap-3">
           <div>
             <CardDescription>Рабочее пространство</CardDescription>
             <CardTitle className="mt-1 text-xl">Orchid Studio</CardTitle>
           </div>
           <Badge variant="secondary" className="gap-1">
-            <span className="size-1.5 rounded-full bg-emerald-500" />
+            <span className="size-1.5 rounded-full bg-primary" />
             Активно
           </Badge>
         </CardHeader>
@@ -346,14 +323,14 @@ function BlockPreview({ id }: { id: string }) {
         </CardContent>
         <CardFooter>
           <Button variant="outline" className="w-full">
-            Открыть проект <RiArrowRightLine />
+            Открыть проект <ChevronRight />
           </Button>
         </CardFooter>
       </Card>
     )
   }
   return (
-    <Card className="w-full max-w-sm rounded-xl shadow-sm">
+    <Card className="w-full max-w-sm">
       <CardHeader>
         <Badge className="w-fit">Рекомендуем</Badge>
         <CardTitle className="mt-3 text-xl">Команда</CardTitle>
@@ -369,29 +346,29 @@ function BlockPreview({ id }: { id: string }) {
         <Separator className="my-5" />
         <ul className="grid gap-3 text-sm">
           <li className="flex gap-2">
-            <RiCheckboxCircleLine className="size-4 text-teal-600" />
+            <CircleCheck className="size-4 text-muted-foreground" />
             До 10 участников
           </li>
           <li className="flex gap-2">
-            <RiCheckboxCircleLine className="size-4 text-teal-600" />
+            <CircleCheck className="size-4 text-muted-foreground" />
             Неограниченные проекты
           </li>
           <li className="flex gap-2">
-            <RiCheckboxCircleLine className="size-4 text-teal-600" />
+            <CircleCheck className="size-4 text-muted-foreground" />
             Общие компоненты
           </li>
         </ul>
       </CardContent>
       <CardFooter>
         <Button className="w-full">
-          Выбрать план <RiArrowRightLine />
+          Выбрать план <ChevronRight />
         </Button>
       </CardFooter>
     </Card>
   )
 }
 
-function RiCodeSSlashLineIcon() {
+function CodeMark() {
   return (
     <span aria-hidden="true" className="font-mono text-[10px]">
       &lt;/&gt;

@@ -85,7 +85,7 @@ export function MobileNav({
         side="bottom"
         alignOffset={alignOffset}
         sideOffset={12}
-        className="no-scrollbar h-[calc(100dvh_-_3.5rem)] w-screen max-w-none overflow-y-auto overscroll-contain rounded-none border-none bg-background p-0 shadow-none ring-0 duration-100 lg:hidden data-open:animate-none"
+        className="no-scrollbar h-[calc(100dvh_-_3.5rem)] w-[calc(100vw_-_1rem)] max-w-none overflow-y-auto overscroll-contain rounded-none border-none bg-background p-0 shadow-none ring-0 duration-100 lg:hidden data-open:animate-none"
       >
         <PopoverTitle className="sr-only">Навигационное меню</PopoverTitle>
         <div className="flex min-h-full flex-col gap-12 px-6 py-6">

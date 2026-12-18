@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { RiCheckLine, RiFileCopyLine } from "@remixicon/react"
+import { Copy, CopyCheck } from "lucide-react"
 
 export function CopyButton({
   value,
@@ -40,9 +40,9 @@ export function CopyButton({
       className={`inline-flex h-8 items-center gap-1.5 rounded-md border bg-background px-2.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground ${className}`}
     >
       {copied ? (
-        <RiCheckLine aria-hidden="true" className="size-3.5 text-emerald-600" />
+        <CopyCheck aria-hidden="true" className="size-3.5 text-emerald-600" />
       ) : (
-        <RiFileCopyLine aria-hidden="true" className="size-3.5" />
+        <Copy aria-hidden="true" className="size-3.5" />
       )}
       <span>{copied ? "Скопировано" : label}</span>
     </button>

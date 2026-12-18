@@ -1,7 +1,7 @@
 import * as React from "react"
-import { cn } from "@trikern/ui/lib/utils"
+import { cn } from "../lib/utils"
 
-import { IconPlaceholder } from "@trikern/ui/components/icon-placeholder"
+import { IconPlaceholder } from "./icon-placeholder"
 
 type NativeSelectProps = Omit<React.ComponentProps<"select">, "size"> & {
   size?: "sm" | "default"
@@ -29,10 +29,6 @@ function NativeSelect({
       />
       <IconPlaceholder
         lucide="ChevronDownIcon"
-        tabler="IconSelector"
-        hugeicons="UnfoldMoreIcon"
-        phosphor="CaretDownIcon"
-        remixicon="RiArrowDownSLine"
         className="cn-native-select-icon pointer-events-none absolute select-none"
         aria-hidden="true"
         data-slot="native-select-icon"

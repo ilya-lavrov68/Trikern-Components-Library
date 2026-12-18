@@ -1,23 +1,16 @@
 "use client"
 
-import * as React from "react"
-import {
-  HoverCardContent as HoverCardContentPrimitive,
-  HoverCard as HoverCardPrimitive,
-  HoverCardTrigger as HoverCardTriggerPrimitive,
-} from "@ui-sdk/react/hover-card"
-import { cn } from "@trikern/ui/lib/utils"
+import { PreviewCard as PreviewCardPrimitive } from "@base-ui/react/preview-card"
+import { cn } from "../lib/utils"
 
-function HoverCard({
-  ...props
-}: React.ComponentProps<typeof HoverCardPrimitive>) {
-  return <HoverCardPrimitive {...props} />
+function HoverCard({ ...props }: PreviewCardPrimitive.Root.Props) {
+  return <PreviewCardPrimitive.Root data-slot="hover-card" {...props} />
 }
 
-function HoverCardTrigger({
-  ...props
-}: React.ComponentProps<typeof HoverCardTriggerPrimitive>) {
-  return <HoverCardTriggerPrimitive {...props} />
+function HoverCardTrigger({ ...props }: PreviewCardPrimitive.Trigger.Props) {
+  return (
+    <PreviewCardPrimitive.Trigger data-slot="hover-card-trigger" {...props} />
+  )
 }
 
 function HoverCardContent({
@@ -27,19 +20,30 @@ function HoverCardContent({
   align = "center",
   alignOffset = 4,
   ...props
-}: React.ComponentProps<typeof HoverCardContentPrimitive>) {
+}: PreviewCardPrimitive.Popup.Props &
+  Pick<
+    PreviewCardPrimitive.Positioner.Props,
+    "align" | "alignOffset" | "side" | "sideOffset"
+  >) {
   return (
-    <HoverCardContentPrimitive
-      align={align}
-      alignOffset={alignOffset}
-      side={side}
-      sideOffset={sideOffset}
-      className={cn(
-        "cn-hover-card-content origin-(--transform-origin) outline-hidden",
-        className
-      )}
-      {...props}
-    />
+    <PreviewCardPrimitive.Portal data-slot="hover-card-portal">
+      <PreviewCardPrimitive.Positioner
+        align={align}
+        alignOffset={alignOffset}
+        side={side}
+        sideOffset={sideOffset}
+        className="isolate z-50"
+      >
+        <PreviewCardPrimitive.Popup
+          data-slot="hover-card-content"
+          className={cn(
+            "cn-hover-card-content cn-hover-card-content-logical z-50 origin-(--transform-origin) outline-hidden",
+            className
+          )}
+          {...props}
+        />
+      </PreviewCardPrimitive.Positioner>
+    </PreviewCardPrimitive.Portal>
   )
 }
 

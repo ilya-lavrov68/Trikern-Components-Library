@@ -10,7 +10,7 @@
 - Документация по установке, темизации и доступности.
 - Blocks — композиции из нескольких компонентов.
 - Charts — графики с токенами темы.
-- Maia, Tailwind CSS v4, Figtree, Outfit и Remix Icon.
+- Maia, Tailwind CSS v4, Geist и Lucide; интерактивные основы — Base UI.
 - Светлая/тёмная тема, командный поиск и copy-to-clipboard.
 
 ## Структура репозитория
@@ -43,6 +43,7 @@ corepack pnpm --filter @trikern/ui lint
 corepack pnpm --filter @trikern/web lint
 corepack pnpm --filter @trikern/ui typecheck
 corepack pnpm --filter @trikern/web typecheck
+corepack pnpm --filter @trikern/web test
 corepack pnpm --filter @trikern/web build
 ```
 
@@ -52,10 +53,10 @@ corepack pnpm --filter @trikern/web build
 
 Компоненты хранятся в `packages/ui/src/components/`, а список и описания для сайта — в `apps/web/src/lib/catalog.ts`. После добавления обновите каталог и пример в `apps/web/src/components/component-showcase.tsx`, если он нужен.
 
-Готовый компонент из ui-sdk можно добавить через shadcn CLI из корня проекта:
+Для добавления Base UI-компонента в приложение используйте shadcn CLI из корня проекта:
 
 ```bash
-corepack pnpm dlx shadcn@latest add button --base ui-sdk -c apps/web
+corepack pnpm dlx shadcn@latest add button --base base -c apps/web
 ```
 
 Настройки генератора находятся в `apps/web/components.json`; приложение импортирует исходники пакета через workspace `@trikern/ui`.

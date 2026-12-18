@@ -1,20 +1,19 @@
 import { useState } from "react"
-
-const demoAvatarSrc = `${import.meta.env.BASE_URL}avatars/anna-kim.svg`
 import {
-  RiAddLine,
-  RiArrowRightLine,
-  RiBookOpenLine,
-  RiFileCopyLine,
-  RiFileLine,
-  RiLayoutGridLine,
-  RiMoreLine,
-  RiSearchLine,
-  RiSettings3Line,
-  RiSparklingLine,
-  RiStarLine,
-  RiThumbUpLine,
-} from "@remixicon/react"
+  BadgeCheck,
+  Bold,
+  Bookmark,
+  BookOpen,
+  ChevronRight,
+  Copy,
+  File,
+  LayoutGrid,
+  MoreHorizontal,
+  Plus,
+  Search,
+  Settings2,
+  ThumbsUp,
+} from "lucide-react"
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts"
 import {
   Accordion,
@@ -341,6 +340,8 @@ import {
   TraceTitle,
 } from "@trikern/ui/components/trace"
 
+const demoAvatarSrc = `${import.meta.env.BASE_URL}avatars/anna-kim.svg`
+
 const activity = [
   { name: "Пн", value: 24 },
   { name: "Вт", value: 38 },
@@ -356,11 +357,12 @@ const revenueConfig = {
 }
 
 const sampleFiles = ["button.tsx", "dialog.tsx", "select.tsx"]
+const carouselSlides = ["Основы", "Композиция", "Темизация"]
 
 export function ComponentShowcase({ slug }: { slug: string }) {
   const [checked, setChecked] = useState(true)
   const [liked, setLiked] = useState(false)
-  const [celebrated, setCelebrated] = useState(false)
+  const [saved, setSaved] = useState(false)
   const [value, setValue] = useState("standard")
   const [query, setQuery] = useState("")
   const [notice, setNotice] = useState("Ничего не выбрано")
@@ -380,8 +382,8 @@ export function ComponentShowcase({ slug }: { slug: string }) {
           <AccordionItem value="accessibility">
             <AccordionTrigger>Что с доступностью?</AccordionTrigger>
             <AccordionContent>
-              Поведение и семантика построены на ui-sdk: управление клавиатурой,
-              фокус и ARIA-состояния уже предусмотрены.
+              Поведение и семантика построены на Base UI: управление
+              клавиатурой, фокус и ARIA-состояния уже предусмотрены.
             </AccordionContent>
           </AccordionItem>
         </Accordion>
@@ -389,7 +391,7 @@ export function ComponentShowcase({ slug }: { slug: string }) {
     case "alert":
       return (
         <Alert className="max-w-xl">
-          <RiSparklingLine aria-hidden="true" className="size-4" />
+          <BadgeCheck aria-hidden="true" className="size-4" />
           <AlertTitle>Изменения сохранены</AlertTitle>
           <AlertDescription>
             Настройки обновлены. Можно продолжить работу.
@@ -426,7 +428,7 @@ export function ComponentShowcase({ slug }: { slug: string }) {
             className="overflow-hidden rounded-xl border bg-muted"
           >
             <div className="flex size-full flex-col items-center justify-center bg-[linear-gradient(135deg,var(--muted),var(--background))]">
-              <RiLayoutGridLine
+              <LayoutGrid
                 aria-hidden="true"
                 className="mb-2 size-8 text-muted-foreground"
               />
@@ -510,7 +512,7 @@ export function ComponentShowcase({ slug }: { slug: string }) {
           </ButtonGroup>
           <ButtonGroup>
             <Button variant="outline" size="icon" aria-label="Добавить">
-              <RiAddLine />
+              <Plus />
             </Button>
             <ButtonGroupSeparator orientation="vertical" />
             <ButtonGroupText>2 выбранных</ButtonGroupText>
@@ -519,7 +521,11 @@ export function ComponentShowcase({ slug }: { slug: string }) {
       )
     case "calendar":
       return (
-        <Calendar defaultValue="2026-12-11" className="rounded-xl border" />
+        <Calendar
+          mode="single"
+          selected={new Date(2026, 11, 11)}
+          className="rounded-xl border"
+        />
       )
     case "card":
       return (
@@ -548,13 +554,16 @@ export function ComponentShowcase({ slug }: { slug: string }) {
       )
     case "carousel":
       return (
-        <Carousel className="w-full max-w-md overflow-hidden">
+        <Carousel
+          aria-label="Пример карусели"
+          className="w-full max-w-md overflow-hidden"
+        >
           <CarouselContent>
-            {["Основы", "Композиция", "Темизация"].map((item, index) => (
+            {carouselSlides.map((item, index) => (
               <CarouselItem key={item}>
                 <div className="rounded-xl border bg-card p-6">
                   <span className="font-mono text-xs text-muted-foreground">
-                    0{index + 1} / 03
+                    0{index + 1} / 0{carouselSlides.length}
                   </span>
                   <h3 className="mt-3 font-heading text-lg font-medium">
                     {item}
@@ -566,8 +575,14 @@ export function ComponentShowcase({ slug }: { slug: string }) {
               </CarouselItem>
             ))}
           </CarouselContent>
-          <CarouselPrevious className="top-3 right-11 bottom-auto left-auto z-10 my-0" />
-          <CarouselNext className="top-3 right-3 bottom-auto left-auto z-10 my-0" />
+          <CarouselPrevious
+            aria-label="Предыдущий слайд"
+            className="top-3 right-11 bottom-auto left-auto z-10 my-0"
+          />
+          <CarouselNext
+            aria-label="Следующий слайд"
+            className="top-3 right-3 bottom-auto left-auto z-10 my-0"
+          />
         </Carousel>
       )
     case "chart":
@@ -635,7 +650,7 @@ export function ComponentShowcase({ slug }: { slug: string }) {
             <span>Получать дайджест раз в неделю</span>
           </label>
           <label className="flex items-center gap-3 text-sm">
-            <Checkbox checked="indeterminate" />
+            <Checkbox indeterminate />
             <span>Выбрать все вложенные пункты</span>
           </label>
         </div>
@@ -647,13 +662,13 @@ export function ComponentShowcase({ slug }: { slug: string }) {
           className="w-full max-w-md rounded-xl border px-4"
         >
           <CollapsibleTrigger className="flex w-full items-center justify-between py-3 text-sm font-medium">
-            Последние файлы <RiArrowRightLine className="size-4" />
+            Последние файлы <ChevronRight className="size-4" />
           </CollapsibleTrigger>
           <CollapsibleContent className="pb-3">
             <ul className="grid gap-2 border-t pt-3 text-sm text-muted-foreground">
               {sampleFiles.map((file) => (
                 <li key={file} className="flex items-center gap-2">
-                  <RiFileLine className="size-4" />
+                  <File className="size-4" />
                   {file}
                 </li>
               ))}
@@ -693,15 +708,15 @@ export function ComponentShowcase({ slug }: { slug: string }) {
           <CommandList className="max-h-52 p-2">
             <CommandGroup heading="Предложения">
               <CommandItem value="Создать проект">
-                <RiAddLine className="size-4" />
+                <Plus className="size-4" />
                 Создать проект
               </CommandItem>
               <CommandItem value="Настройки">
-                <RiSettings3Line className="size-4" />
+                <Settings2 className="size-4" />
                 Настройки
               </CommandItem>
               <CommandItem value="Избранное">
-                <RiStarLine className="size-4" />
+                <Bookmark className="size-4" />
                 Избранное
               </CommandItem>
             </CommandGroup>
@@ -719,15 +734,15 @@ export function ComponentShowcase({ slug }: { slug: string }) {
           </ContextMenuTrigger>
           <ContextMenuContent>
             <ContextMenuItem>
-              <RiFileLine className="size-4" />
+              <File className="size-4" />
               Открыть
             </ContextMenuItem>
             <ContextMenuItem>
-              <RiFileCopyLine className="size-4" />
+              <Copy className="size-4" />
               Копировать
             </ContextMenuItem>
             <ContextMenuItem>
-              <RiMoreLine className="size-4" />
+              <MoreHorizontal className="size-4" />
               Другие действия
             </ContextMenuItem>
           </ContextMenuContent>
@@ -791,16 +806,16 @@ export function ComponentShowcase({ slug }: { slug: string }) {
       return (
         <DropdownMenu>
           <DropdownMenuTrigger render={<Button variant="outline" />}>
-            Действия <RiMoreLine className="ml-2 size-4" />
+            Действия <MoreHorizontal className="ml-2 size-4" />
           </DropdownMenuTrigger>
           <DropdownMenuContent>
             <DropdownMenuLabel>Проект</DropdownMenuLabel>
             <DropdownMenuItem>
-              <RiFileLine className="size-4" />
+              <File className="size-4" />
               Открыть
             </DropdownMenuItem>
             <DropdownMenuItem>
-              <RiFileCopyLine className="size-4" />
+              <Copy className="size-4" />
               Дублировать
             </DropdownMenuItem>
             <DropdownMenuSeparator />
@@ -813,7 +828,7 @@ export function ComponentShowcase({ slug }: { slug: string }) {
         <Empty className="min-h-60 max-w-lg rounded-xl border border-dashed">
           <EmptyHeader>
             <EmptyMedia variant="icon">
-              <RiSearchLine className="size-5" />
+              <Search className="size-5" />
             </EmptyMedia>
             <EmptyTitle>Ничего не найдено</EmptyTitle>
             <EmptyDescription>
@@ -822,7 +837,7 @@ export function ComponentShowcase({ slug }: { slug: string }) {
           </EmptyHeader>
           <EmptyContent>
             <Button variant="outline" size="sm">
-              <RiAddLine className="size-4" />
+              <Plus className="size-4" />
               Создать запись
             </Button>
           </EmptyContent>
@@ -915,7 +930,7 @@ export function ComponentShowcase({ slug }: { slug: string }) {
           <FieldLabel htmlFor="search-field">Поиск в библиотеке</FieldLabel>
           <InputGroup>
             <InputGroupAddon>
-              <RiSearchLine className="size-4" />
+              <Search className="size-4" />
             </InputGroupAddon>
             <InputGroupInput
               id="search-field"
@@ -962,7 +977,7 @@ export function ComponentShowcase({ slug }: { slug: string }) {
       return (
         <Item variant="outline" className="w-full max-w-md">
           <ItemMedia variant="icon">
-            <RiFileLine className="size-5" />
+            <File className="size-5" />
           </ItemMedia>
           <ItemContent>
             <ItemTitle>Design tokens.md</ItemTitle>
@@ -974,7 +989,7 @@ export function ComponentShowcase({ slug }: { slug: string }) {
               size="icon-sm"
               aria-label="Дополнительные действия"
             >
-              <RiMoreLine />
+              <MoreHorizontal />
             </Button>
           </ItemMedia>
         </Item>
@@ -1248,7 +1263,11 @@ export function ComponentShowcase({ slug }: { slug: string }) {
         <div className="grid w-full max-w-xs gap-2">
           <FieldLabel htmlFor="showcase-plan">План</FieldLabel>
           <Select
-            items={["Free", "Pro", "Team"]}
+            items={[
+              { label: "Free", value: "Free" },
+              { label: "Pro", value: "Pro" },
+              { label: "Team", value: "Team" },
+            ]}
             defaultValue="Pro"
             onValueChange={(next) => next && setValue(next)}
           >
@@ -1321,19 +1340,19 @@ export function ComponentShowcase({ slug }: { slug: string }) {
                   <SidebarMenu>
                     <SidebarMenuItem>
                       <SidebarMenuButton isActive>
-                        <RiBookOpenLine />
+                        <BookOpen />
                         Начало
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                     <SidebarMenuItem>
                       <SidebarMenuButton>
-                        <RiLayoutGridLine />
+                        <LayoutGrid />
                         Компоненты
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                     <SidebarMenuItem>
                       <SidebarMenuButton>
-                        <RiSettings3Line />
+                        <Settings2 />
                         Настройки
                       </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -1510,7 +1529,9 @@ export function ComponentShowcase({ slug }: { slug: string }) {
         <div className="flex flex-wrap items-center gap-2">
           <Button
             onClick={() =>
-              toast.success("Изменения сохранены", {
+              toast.add({
+                type: "success",
+                title: "Изменения сохранены",
                 description: "Ваш проект обновлён.",
               })
             }
@@ -1519,13 +1540,17 @@ export function ComponentShowcase({ slug }: { slug: string }) {
           </Button>
           <Button
             variant="outline"
-            onClick={() => toast.info("Новая версия доступна")}
+            onClick={() =>
+              toast.add({ type: "info", title: "Новая версия доступна" })
+            }
           >
             Информация
           </Button>
           <Button
             variant="destructive"
-            onClick={() => toast.error("Не удалось сохранить")}
+            onClick={() =>
+              toast.add({ type: "error", title: "Не удалось сохранить" })
+            }
           >
             Ошибка
           </Button>
@@ -1535,7 +1560,7 @@ export function ComponentShowcase({ slug }: { slug: string }) {
       return (
         <div className="flex items-center gap-4">
           <Toggle aria-label="Выделить жирным" variant="outline" defaultPressed>
-            <RiSparklingLine className="size-4" />
+            <Bold className="size-4" />
           </Toggle>
           <span className="text-sm text-muted-foreground">
             Текущий toggle включён
@@ -1576,7 +1601,7 @@ export function ComponentShowcase({ slug }: { slug: string }) {
       return (
         <Attachment className="w-full max-w-sm">
           <AttachmentMedia variant="icon">
-            <RiFileLine className="size-5" />
+            <File className="size-5" />
           </AttachmentMedia>
           <AttachmentContent>
             <AttachmentTitle>design-system.pdf</AttachmentTitle>
@@ -1585,7 +1610,7 @@ export function ComponentShowcase({ slug }: { slug: string }) {
             </AttachmentDescription>
           </AttachmentContent>
           <AttachmentAction aria-label="Действия с вложением">
-            <RiMoreLine />
+            <MoreHorizontal />
           </AttachmentAction>
         </Attachment>
       )
@@ -1604,18 +1629,18 @@ export function ComponentShowcase({ slug }: { slug: string }) {
                 onClick={() => setLiked((isLiked) => !isLiked)}
                 className={`inline-flex items-center justify-center gap-1 rounded-full border px-2 py-1 text-xs leading-none transition-colors hover:bg-muted motion-reduce:transition-none ${liked ? "border-primary/30 bg-primary/10 text-primary" : "bg-background"}`}
               >
-                <RiThumbUpLine aria-hidden="true" className="size-3.5" />
+                <ThumbsUp aria-hidden="true" className="size-3.5" />
                 {2 + Number(liked)}
               </button>
               <button
                 type="button"
-                aria-label={`Отметить звездой: ${Number(celebrated)}`}
-                aria-pressed={celebrated}
-                onClick={() => setCelebrated((isCelebrated) => !isCelebrated)}
-                className={`inline-flex items-center justify-center gap-1 rounded-full border px-2 py-1 text-xs leading-none transition-colors hover:bg-muted motion-reduce:transition-none ${celebrated ? "border-primary/30 bg-primary/10 text-primary" : "bg-background"}`}
+                aria-label={`Сохранить сообщение: ${Number(saved)}`}
+                aria-pressed={saved}
+                onClick={() => setSaved((isCelebrated) => !isCelebrated)}
+                className={`inline-flex items-center justify-center gap-1 rounded-full border px-2 py-1 text-xs leading-none transition-colors hover:bg-muted motion-reduce:transition-none ${saved ? "border-primary/30 bg-primary/10 text-primary" : "bg-background"}`}
               >
-                <RiStarLine aria-hidden="true" className="size-3.5" />
-                {Number(celebrated)}
+                <Bookmark aria-hidden="true" className="size-3.5" />
+                {Number(saved)}
               </button>
             </BubbleReactions>
           </Bubble>

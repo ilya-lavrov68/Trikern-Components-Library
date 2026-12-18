@@ -13,11 +13,11 @@ export type ComponentEntry = {
   category: ComponentCategory
   description: string
   exports: string[]
-  base: "ui-sdk" | "guide"
+  base: "base" | "guide"
   docsUrl?: string
 }
 
-const sdk = "https://ui-sdk.dev/docs/react/components"
+const baseDocs = "https://base-ui.com/react/components"
 
 export const components: ComponentEntry[] = [
   {
@@ -32,8 +32,8 @@ export const components: ComponentEntry[] = [
       "AccordionTrigger",
       "AccordionContent",
     ],
-    base: "ui-sdk",
-    docsUrl: `${sdk}/accordion`,
+    base: "base",
+    docsUrl: `${baseDocs}/accordion`,
   },
   {
     slug: "alert",
@@ -42,7 +42,7 @@ export const components: ComponentEntry[] = [
     description:
       "Контекстное сообщение: подсказка, предупреждение или важное состояние.",
     exports: ["Alert", "AlertTitle", "AlertDescription", "AlertAction"],
-    base: "ui-sdk",
+    base: "base",
   },
   {
     slug: "alert-dialog",
@@ -57,8 +57,8 @@ export const components: ComponentEntry[] = [
       "AlertDialogAction",
       "AlertDialogCancel",
     ],
-    base: "ui-sdk",
-    docsUrl: `${sdk}/alert-dialog`,
+    base: "base",
+    docsUrl: `${baseDocs}/alert-dialog`,
   },
   {
     slug: "aspect-ratio",
@@ -66,7 +66,7 @@ export const components: ComponentEntry[] = [
     category: "Основы",
     description: "Сохраняет заданные пропорции блока при изменении ширины.",
     exports: ["AspectRatio"],
-    base: "ui-sdk",
+    base: "base",
   },
   {
     slug: "avatar",
@@ -75,8 +75,8 @@ export const components: ComponentEntry[] = [
     description:
       "Изображение пользователя с надёжным fallback, пока ресурс загружается или недоступен.",
     exports: ["Avatar", "AvatarImage", "AvatarFallback", "AvatarGroup"],
-    base: "ui-sdk",
-    docsUrl: `${sdk}/avatar`,
+    base: "base",
+    docsUrl: `${baseDocs}/avatar`,
   },
   {
     slug: "badge",
@@ -84,7 +84,7 @@ export const components: ComponentEntry[] = [
     category: "Обратная связь",
     description: "Компактная метка для статуса, категории или счётчика.",
     exports: ["Badge"],
-    base: "ui-sdk",
+    base: "base",
   },
   {
     slug: "breadcrumb",
@@ -99,7 +99,7 @@ export const components: ComponentEntry[] = [
       "BreadcrumbPage",
       "BreadcrumbSeparator",
     ],
-    base: "ui-sdk",
+    base: "base",
   },
   {
     slug: "button",
@@ -108,8 +108,8 @@ export const components: ComponentEntry[] = [
     description:
       "Базовое действие с вариантами, размерами, состояниями и доступной клавиатурной навигацией.",
     exports: ["Button", "buttonVariants"],
-    base: "ui-sdk",
-    docsUrl: `${sdk}/button`,
+    base: "base",
+    docsUrl: `${baseDocs}/button`,
   },
   {
     slug: "button-group",
@@ -118,7 +118,7 @@ export const components: ComponentEntry[] = [
     description:
       "Объединяет связанные действия в компактную горизонтальную или вертикальную группу.",
     exports: ["ButtonGroup", "ButtonGroupSeparator", "ButtonGroupText"],
-    base: "ui-sdk",
+    base: "base",
   },
   {
     slug: "calendar",
@@ -126,9 +126,9 @@ export const components: ComponentEntry[] = [
     category: "Формы",
     description:
       "Календарная сетка для выбора дат, диапазонов и навигации по месяцам.",
-    exports: ["Calendar", "CalendarDay"],
-    base: "ui-sdk",
-    docsUrl: `${sdk}/calendar`,
+    exports: ["Calendar", "CalendarDayButton"],
+    base: "base",
+    docsUrl: `${baseDocs}/calendar`,
   },
   {
     slug: "card",
@@ -144,7 +144,7 @@ export const components: ComponentEntry[] = [
       "CardContent",
       "CardFooter",
     ],
-    base: "ui-sdk",
+    base: "base",
   },
   {
     slug: "carousel",
@@ -159,8 +159,8 @@ export const components: ComponentEntry[] = [
       "CarouselPrevious",
       "CarouselNext",
     ],
-    base: "ui-sdk",
-    docsUrl: `${sdk}/carousel`,
+    base: "base",
+    docsUrl: `${baseDocs}/carousel`,
   },
   {
     slug: "chart",
@@ -175,7 +175,7 @@ export const components: ComponentEntry[] = [
       "ChartLegend",
       "ChartLegendContent",
     ],
-    base: "ui-sdk",
+    base: "base",
   },
   {
     slug: "checkbox",
@@ -184,8 +184,8 @@ export const components: ComponentEntry[] = [
     description:
       "Выбор независимых параметров с поддержкой смешанного состояния.",
     exports: ["Checkbox"],
-    base: "ui-sdk",
-    docsUrl: `${sdk}/checkbox`,
+    base: "base",
+    docsUrl: `${baseDocs}/checkbox`,
   },
   {
     slug: "collapsible",
@@ -193,8 +193,8 @@ export const components: ComponentEntry[] = [
     category: "Основы",
     description: "Показывает и скрывает локальную область содержимого.",
     exports: ["Collapsible", "CollapsibleTrigger", "CollapsibleContent"],
-    base: "ui-sdk",
-    docsUrl: `${sdk}/collapsible`,
+    base: "base",
+    docsUrl: `${baseDocs}/collapsible`,
   },
   {
     slug: "combobox",
@@ -208,8 +208,8 @@ export const components: ComponentEntry[] = [
       "ComboboxList",
       "ComboboxItem",
     ],
-    base: "ui-sdk",
-    docsUrl: `${sdk}/combobox`,
+    base: "base",
+    docsUrl: `${baseDocs}/combobox`,
   },
   {
     slug: "command",
@@ -223,8 +223,8 @@ export const components: ComponentEntry[] = [
       "CommandItem",
       "CommandDialog",
     ],
-    base: "ui-sdk",
-    docsUrl: `${sdk}/command`,
+    base: "base",
+    docsUrl: `${baseDocs}/command`,
   },
   {
     slug: "context-menu",
@@ -238,7 +238,7 @@ export const components: ComponentEntry[] = [
       "ContextMenuContent",
       "ContextMenuItem",
     ],
-    base: "ui-sdk",
+    base: "base",
   },
   {
     slug: "dialog",
@@ -254,8 +254,8 @@ export const components: ComponentEntry[] = [
       "DialogDescription",
       "DialogClose",
     ],
-    base: "ui-sdk",
-    docsUrl: `${sdk}/dialog`,
+    base: "base",
+    docsUrl: `${baseDocs}/dialog`,
   },
   {
     slug: "drawer",
@@ -271,7 +271,7 @@ export const components: ComponentEntry[] = [
       "DrawerTitle",
       "DrawerClose",
     ],
-    base: "ui-sdk",
+    base: "base",
   },
   {
     slug: "dropdown-menu",
@@ -285,8 +285,8 @@ export const components: ComponentEntry[] = [
       "DropdownMenuContent",
       "DropdownMenuItem",
     ],
-    base: "ui-sdk",
-    docsUrl: `${sdk}/menu`,
+    base: "base",
+    docsUrl: `${baseDocs}/menu`,
   },
   {
     slug: "empty",
@@ -302,7 +302,7 @@ export const components: ComponentEntry[] = [
       "EmptyContent",
       "EmptyMedia",
     ],
-    base: "ui-sdk",
+    base: "base",
   },
   {
     slug: "field",
@@ -318,18 +318,18 @@ export const components: ComponentEntry[] = [
       "FieldGroup",
       "FieldSet",
     ],
-    base: "ui-sdk",
-    docsUrl: `${sdk}/field`,
+    base: "base",
+    docsUrl: `${baseDocs}/field`,
   },
   {
     slug: "form",
     name: "Form",
     category: "Формы",
     description:
-      "Руководство по нативным HTML-формам и компонентам Field. Отдельного файла Form в registry ui-sdk нет.",
+      "Руководство по нативным HTML-формам и компонентам Field. Отдельного компонента Form в registry нет.",
     exports: ["HTMLFormElement", "Field", "FieldError"],
     base: "guide",
-    docsUrl: `${sdk}/field`,
+    docsUrl: `${baseDocs}/field`,
   },
   {
     slug: "hover-card",
@@ -338,8 +338,8 @@ export const components: ComponentEntry[] = [
     description:
       "Ненавязчивый предварительный просмотр ссылки при наведении или фокусе.",
     exports: ["HoverCard", "HoverCardTrigger", "HoverCardContent"],
-    base: "ui-sdk",
-    docsUrl: `${sdk}/hover-card`,
+    base: "base",
+    docsUrl: `${baseDocs}/hover-card`,
   },
   {
     slug: "input",
@@ -348,8 +348,8 @@ export const components: ComponentEntry[] = [
     description:
       "Поле ввода с нативными атрибутами, состояниями и интеграцией с Field.",
     exports: ["Input"],
-    base: "ui-sdk",
-    docsUrl: `${sdk}/input`,
+    base: "base",
+    docsUrl: `${baseDocs}/input`,
   },
   {
     slug: "input-group",
@@ -364,7 +364,7 @@ export const components: ComponentEntry[] = [
       "InputGroupText",
       "InputGroupInput",
     ],
-    base: "ui-sdk",
+    base: "base",
   },
   {
     slug: "input-otp",
@@ -372,7 +372,7 @@ export const components: ComponentEntry[] = [
     category: "Формы",
     description: "Ввод одноразового кода с отдельными визуальными ячейками.",
     exports: ["InputOTP", "InputOTPGroup", "InputOTPSlot", "InputOTPSeparator"],
-    base: "ui-sdk",
+    base: "base",
   },
   {
     slug: "item",
@@ -388,7 +388,7 @@ export const components: ComponentEntry[] = [
       "ItemTitle",
       "ItemDescription",
     ],
-    base: "ui-sdk",
+    base: "base",
   },
   {
     slug: "kbd",
@@ -396,7 +396,7 @@ export const components: ComponentEntry[] = [
     category: "Обратная связь",
     description: "Визуально оформляет обозначения клавиш и сочетаний.",
     exports: ["Kbd", "KbdGroup"],
-    base: "ui-sdk",
+    base: "base",
   },
   {
     slug: "label",
@@ -404,8 +404,8 @@ export const components: ComponentEntry[] = [
     category: "Формы",
     description: "Доступное текстовое имя для поля или управляющего элемента.",
     exports: ["Label"],
-    base: "ui-sdk",
-    docsUrl: `${sdk}/label`,
+    base: "base",
+    docsUrl: `${baseDocs}/label`,
   },
   {
     slug: "menubar",
@@ -420,8 +420,8 @@ export const components: ComponentEntry[] = [
       "MenubarContent",
       "MenubarItem",
     ],
-    base: "ui-sdk",
-    docsUrl: `${sdk}/menubar`,
+    base: "base",
+    docsUrl: `${baseDocs}/menubar`,
   },
   {
     slug: "navigation-menu",
@@ -437,7 +437,7 @@ export const components: ComponentEntry[] = [
       "NavigationMenuContent",
       "NavigationMenuLink",
     ],
-    base: "ui-sdk",
+    base: "base",
   },
   {
     slug: "pagination",
@@ -453,7 +453,7 @@ export const components: ComponentEntry[] = [
       "PaginationPrevious",
       "PaginationNext",
     ],
-    base: "ui-sdk",
+    base: "base",
   },
   {
     slug: "popover",
@@ -468,8 +468,8 @@ export const components: ComponentEntry[] = [
       "PopoverTitle",
       "PopoverDescription",
     ],
-    base: "ui-sdk",
-    docsUrl: `${sdk}/popover`,
+    base: "base",
+    docsUrl: `${baseDocs}/popover`,
   },
   {
     slug: "progress",
@@ -483,8 +483,8 @@ export const components: ComponentEntry[] = [
       "ProgressLabel",
       "ProgressValue",
     ],
-    base: "ui-sdk",
-    docsUrl: `${sdk}/progress`,
+    base: "base",
+    docsUrl: `${baseDocs}/progress`,
   },
   {
     slug: "radio-group",
@@ -493,7 +493,7 @@ export const components: ComponentEntry[] = [
     description:
       "Выбор одного значения из группы взаимно исключающих вариантов.",
     exports: ["RadioGroup", "RadioGroupItem"],
-    base: "ui-sdk",
+    base: "base",
   },
   {
     slug: "resizable",
@@ -502,7 +502,7 @@ export const components: ComponentEntry[] = [
     description:
       "Изменение размеров смежных панелей мышью, касанием и клавиатурой.",
     exports: ["ResizablePanelGroup", "ResizablePanel", "ResizableHandle"],
-    base: "ui-sdk",
+    base: "base",
   },
   {
     slug: "scroll-area",
@@ -510,8 +510,8 @@ export const components: ComponentEntry[] = [
     category: "Основы",
     description: "Прокручиваемая область с единым видом полос прокрутки.",
     exports: ["ScrollArea", "ScrollBar"],
-    base: "ui-sdk",
-    docsUrl: `${sdk}/scroll-area`,
+    base: "base",
+    docsUrl: `${baseDocs}/scroll-area`,
   },
   {
     slug: "select",
@@ -525,8 +525,8 @@ export const components: ComponentEntry[] = [
       "SelectContent",
       "SelectItem",
     ],
-    base: "ui-sdk",
-    docsUrl: `${sdk}/select`,
+    base: "base",
+    docsUrl: `${baseDocs}/select`,
   },
   {
     slug: "separator",
@@ -534,7 +534,7 @@ export const components: ComponentEntry[] = [
     category: "Основы",
     description: "Визуально и семантически отделяет соседние группы контента.",
     exports: ["Separator"],
-    base: "ui-sdk",
+    base: "base",
   },
   {
     slug: "sheet",
@@ -549,7 +549,7 @@ export const components: ComponentEntry[] = [
       "SheetTitle",
       "SheetClose",
     ],
-    base: "ui-sdk",
+    base: "base",
   },
   {
     slug: "sidebar",
@@ -565,7 +565,7 @@ export const components: ComponentEntry[] = [
       "SidebarMenu",
       "SidebarTrigger",
     ],
-    base: "ui-sdk",
+    base: "base",
   },
   {
     slug: "skeleton",
@@ -574,7 +574,7 @@ export const components: ComponentEntry[] = [
     description:
       "Нейтральная заглушка, повторяющая форму загружаемого контента.",
     exports: ["Skeleton"],
-    base: "ui-sdk",
+    base: "base",
   },
   {
     slug: "slider",
@@ -583,8 +583,8 @@ export const components: ComponentEntry[] = [
     description:
       "Регулятор одного значения или диапазона с клавиатурным управлением.",
     exports: ["Slider"],
-    base: "ui-sdk",
-    docsUrl: `${sdk}/slider`,
+    base: "base",
+    docsUrl: `${baseDocs}/slider`,
   },
   {
     slug: "spinner",
@@ -592,7 +592,7 @@ export const components: ComponentEntry[] = [
     category: "Обратная связь",
     description: "Индикатор неопределённой загрузки или ожидания.",
     exports: ["Spinner"],
-    base: "ui-sdk",
+    base: "base",
   },
   {
     slug: "switch",
@@ -600,8 +600,8 @@ export const components: ComponentEntry[] = [
     category: "Формы",
     description: "Включает или выключает настройку одним действием.",
     exports: ["Switch"],
-    base: "ui-sdk",
-    docsUrl: `${sdk}/switch`,
+    base: "base",
+    docsUrl: `${baseDocs}/switch`,
   },
   {
     slug: "table",
@@ -619,7 +619,7 @@ export const components: ComponentEntry[] = [
       "TableCell",
       "TableCaption",
     ],
-    base: "ui-sdk",
+    base: "base",
   },
   {
     slug: "tabs",
@@ -628,8 +628,8 @@ export const components: ComponentEntry[] = [
     description:
       "Переключает связанные панели, сохраняя один активный tab stop.",
     exports: ["Tabs", "TabsList", "TabsTrigger", "TabsContent"],
-    base: "ui-sdk",
-    docsUrl: `${sdk}/tabs`,
+    base: "base",
+    docsUrl: `${baseDocs}/tabs`,
   },
   {
     slug: "textarea",
@@ -637,8 +637,8 @@ export const components: ComponentEntry[] = [
     category: "Формы",
     description: "Многострочное поле для текста и развёрнутых комментариев.",
     exports: ["Textarea"],
-    base: "ui-sdk",
-    docsUrl: `${sdk}/textarea`,
+    base: "base",
+    docsUrl: `${baseDocs}/textarea`,
   },
   {
     slug: "toast",
@@ -654,8 +654,8 @@ export const components: ComponentEntry[] = [
       "ToastAction",
       "toast",
     ],
-    base: "ui-sdk",
-    docsUrl: `${sdk}/toast`,
+    base: "base",
+    docsUrl: `${baseDocs}/toast`,
   },
   {
     slug: "toggle",
@@ -664,8 +664,8 @@ export const components: ComponentEntry[] = [
     description:
       "Кнопка-переключатель с доступным объявлением состояния pressed.",
     exports: ["Toggle", "toggleVariants"],
-    base: "ui-sdk",
-    docsUrl: `${sdk}/toggle`,
+    base: "base",
+    docsUrl: `${baseDocs}/toggle`,
   },
   {
     slug: "toggle-group",
@@ -673,7 +673,7 @@ export const components: ComponentEntry[] = [
     category: "Формы",
     description: "Группа переключателей с одиночным или множественным выбором.",
     exports: ["ToggleGroup", "ToggleGroupItem"],
-    base: "ui-sdk",
+    base: "base",
   },
   {
     slug: "tooltip",
@@ -681,8 +681,8 @@ export const components: ComponentEntry[] = [
     category: "Обратная связь",
     description: "Короткое пояснение при наведении или клавиатурном фокусе.",
     exports: ["Tooltip", "TooltipTrigger", "TooltipContent"],
-    base: "ui-sdk",
-    docsUrl: `${sdk}/tooltip`,
+    base: "base",
+    docsUrl: `${baseDocs}/tooltip`,
   },
   {
     slug: "native-select",
@@ -691,7 +691,7 @@ export const components: ComponentEntry[] = [
     description:
       "Стилизованный нативный select с сохранением поведения браузера и формы.",
     exports: ["NativeSelect", "NativeSelectOption", "NativeSelectOptGroup"],
-    base: "ui-sdk",
+    base: "base",
   },
   {
     slug: "attachment",
@@ -707,7 +707,7 @@ export const components: ComponentEntry[] = [
       "AttachmentDescription",
       "AttachmentAction",
     ],
-    base: "ui-sdk",
+    base: "base",
   },
   {
     slug: "bubble",
@@ -715,7 +715,7 @@ export const components: ComponentEntry[] = [
     category: "AI-интерфейсы",
     description: "Контейнер сообщения с реакциями и вариантами выравнивания.",
     exports: ["BubbleGroup", "Bubble", "BubbleContent", "BubbleReactions"],
-    base: "ui-sdk",
+    base: "base",
   },
   {
     slug: "message-scroller",
@@ -730,7 +730,7 @@ export const components: ComponentEntry[] = [
       "MessageScrollerItem",
       "MessageScrollerButton",
     ],
-    base: "ui-sdk",
+    base: "base",
   },
   {
     slug: "questionnaire",
@@ -747,7 +747,7 @@ export const components: ComponentEntry[] = [
       "QuestionnairePrevious",
       "QuestionnaireSubmit",
     ],
-    base: "ui-sdk",
+    base: "base",
   },
   {
     slug: "marker",
@@ -756,7 +756,7 @@ export const components: ComponentEntry[] = [
     description:
       "Составная метка для источников, статусов и структурированных данных.",
     exports: ["Marker", "MarkerIcon", "MarkerContent"],
-    base: "ui-sdk",
+    base: "base",
   },
   {
     slug: "trace",
@@ -770,7 +770,7 @@ export const components: ComponentEntry[] = [
       "TraceDescription",
       "TraceCollapsible",
     ],
-    base: "ui-sdk",
+    base: "base",
   },
   {
     slug: "code-block",
@@ -783,7 +783,7 @@ export const components: ComponentEntry[] = [
       "CodeBlockContent",
       "CodeBlockCopyButton",
     ],
-    base: "ui-sdk",
+    base: "base",
   },
   {
     slug: "message",
@@ -799,7 +799,7 @@ export const components: ComponentEntry[] = [
       "MessageHeader",
       "MessageFooter",
     ],
-    base: "ui-sdk",
+    base: "base",
   },
 ]
 
@@ -820,7 +820,7 @@ export function getComponent(slug: string | undefined) {
 export function componentInstallCommand(component: ComponentEntry) {
   if (component.base === "guide")
     return "<!-- Form — встроенный элемент HTML, отдельная установка не нужна. -->"
-  return `pnpm dlx shadcn@latest add ${component.slug} --base ui-sdk`
+  return `pnpm dlx shadcn@latest add ${component.slug} --base base`
 }
 
 export function componentImport(component: ComponentEntry) {
