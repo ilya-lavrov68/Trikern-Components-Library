@@ -2,10 +2,10 @@
 
 import * as React from "react"
 import { Questionnaire as QuestionnairePrimitive } from "@shadcn/react/questionnaire"
-import { cn } from "@trikern/ui/lib/utils"
+import { cn } from "../lib/utils"
 
-import { buttonVariants, type Button } from "@trikern/ui/components/button"
-import { IconPlaceholder } from "@trikern/ui/components/icon-placeholder"
+import { buttonVariants, type Button } from "./button"
+import { IconPlaceholder } from "./icon-placeholder"
 
 function Questionnaire({
   className,
@@ -132,10 +132,6 @@ function QuestionnaireChoice({
           data-slot="questionnaire-choice-indicator-check"
           className="cn-questionnaire-choice-indicator-check hidden group-data-[type=radio]/questionnaire-choice:hidden group-data-checked/questionnaire-choice:block"
           lucide="CheckIcon"
-          tabler="IconCheck"
-          hugeicons="Tick02Icon"
-          phosphor="CheckIcon"
-          remixicon="RiCheckLine"
         />
       </span>
       <QuestionnairePrimitive.ChoiceLabel

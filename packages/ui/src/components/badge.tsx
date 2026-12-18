@@ -1,11 +1,7 @@
-import type * as React from "react"
-import {
-  mergeProps,
-  renderElement,
-  type RenderProp,
-} from "@ui-sdk/react/primitive"
+import { mergeProps } from "@base-ui/react/merge-props"
+import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "@trikern/ui/lib/utils"
+import { cn } from "../lib/utils"
 
 const badgeVariants = cva(
   "cn-badge group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none",
@@ -31,20 +27,21 @@ function Badge({
   variant = "default",
   render,
   ...props
-}: React.ComponentProps<"span"> & { render?: RenderProp } & VariantProps<
-    typeof badgeVariants
-  >) {
-  return renderElement(
-    "span",
-    mergeProps(
-      { "data-slot": "badge", "data-variant": variant },
+}: useRender.ComponentProps<"span"> & VariantProps<typeof badgeVariants>) {
+  return useRender({
+    defaultTagName: "span",
+    props: mergeProps<"span">(
       {
         className: cn(badgeVariants({ variant }), className),
       },
       props
     ),
-    render
-  )
+    render,
+    state: {
+      slot: "badge",
+      variant,
+    },
+  })
 }
 
 export { Badge, badgeVariants }

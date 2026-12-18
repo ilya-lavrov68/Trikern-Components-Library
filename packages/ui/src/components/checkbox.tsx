@@ -1,36 +1,27 @@
 "use client"
 
-import * as React from "react"
-import {
-  CheckboxIndicator,
-  Checkbox as CheckboxPrimitive,
-} from "@ui-sdk/react/checkbox"
-import { cn } from "@trikern/ui/lib/utils"
+import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox"
+import { cn } from "../lib/utils"
 
-import { IconPlaceholder } from "@trikern/ui/components/icon-placeholder"
+import { IconPlaceholder } from "./icon-placeholder"
 
-function Checkbox({
-  className,
-  ...props
-}: React.ComponentProps<typeof CheckboxPrimitive>) {
+function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
   return (
-    <CheckboxPrimitive
+    <CheckboxPrimitive.Root
+      data-slot="checkbox"
       className={cn(
         "cn-checkbox peer relative shrink-0 outline-none after:absolute after:-inset-x-3 after:-inset-y-2 disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}
       {...props}
     >
-      <CheckboxIndicator className="cn-checkbox-indicator grid place-content-center text-current transition-none">
-        <IconPlaceholder
-          lucide="CheckIcon"
-          tabler="IconCheck"
-          hugeicons="Tick02Icon"
-          phosphor="CheckIcon"
-          remixicon="RiCheckLine"
-        />
-      </CheckboxIndicator>
-    </CheckboxPrimitive>
+      <CheckboxPrimitive.Indicator
+        data-slot="checkbox-indicator"
+        className="cn-checkbox-indicator grid place-content-center text-current transition-none"
+      >
+        <IconPlaceholder lucide="CheckIcon" />
+      </CheckboxPrimitive.Indicator>
+    </CheckboxPrimitive.Root>
   )
 }
 

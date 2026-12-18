@@ -1,13 +1,8 @@
 import { useMemo, useState } from "react"
 import { Link, useSearchParams } from "react-router-dom"
-import { RiArrowRightLine, RiSearchLine, RiStackLine } from "@remixicon/react"
+import { Search } from "lucide-react"
 import { Badge } from "@trikern/ui/components/badge"
 import { Button } from "@trikern/ui/components/button"
-import { Card } from "@trikern/ui/components/card"
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@trikern/ui/components/native-select"
 import {
   InputGroup,
   InputGroupAddon,
@@ -19,36 +14,30 @@ import {
   type ComponentCategory,
 } from "@/lib/catalog"
 
-const categoryIcon: Record<ComponentCategory, string> = {
-  Основы: "01",
-  Формы: "02",
-  Навигация: "03",
-  Оверлеи: "04",
-  "Обратная связь": "05",
-  Данные: "06",
-  "AI-интерфейсы": "07",
-}
-
 export function ComponentsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [query, setQuery] = useState("")
   const currentCategory = searchParams.get("category") ?? "Все компоненты"
+
   const filteredComponents = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase("ru")
+
     return components.filter((component) => {
       const matchesCategory =
         currentCategory === "Все компоненты" ||
-        component.category === currentCategory
+        component.category === (currentCategory as ComponentCategory)
       const haystack =
         `${component.name} ${component.slug} ${component.category} ${component.description}`.toLocaleLowerCase(
           "ru"
         )
+
       return (
         matchesCategory &&
         (!normalizedQuery || haystack.includes(normalizedQuery))
       )
     })
   }, [currentCategory, query])
+
   const grouped = useMemo(
     () =>
       componentCategories
@@ -63,70 +52,49 @@ export function ComponentsPage() {
   )
 
   function selectCategory(category: string) {
-    if (category === "Все компоненты") setSearchParams({})
-    else setSearchParams({ category })
+    setSearchParams(category === "Все компоненты" ? {} : { category })
   }
 
   return (
-    <div className="site-container py-10 sm:py-14">
-      <header className="max-w-3xl">
-        <div className="flex items-center gap-2 text-xs font-medium text-teal-700 dark:text-teal-300">
-          <RiStackLine className="size-4" />
-          Библиотека интерфейсов
-        </div>
-        <h1 className="mt-4 font-heading text-4xl font-semibold tracking-tight sm:text-5xl">
+    <div className="site-container py-8 md:py-12">
+      <header className="max-w-3xl border-b pb-6">
+        <p className="text-sm text-muted-foreground">Trikern UI / Библиотека</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
           Компоненты
         </h1>
-        <p className="mt-4 text-base leading-7 text-muted-foreground">
-          Изучайте живые примеры, смотрите API и добавляйте только нужные части.
-          Компоненты остаются в вашем проекте и готовы к настройке.
+        <p className="mt-3 text-base leading-7 text-muted-foreground">
+          Компоненты и примеры на Base UI. Изучайте API, смотрите состояния и
+          добавляйте в проект только нужные файлы.
         </p>
       </header>
 
-      <div className="mt-9 grid gap-4 border-b pb-5 lg:flex lg:items-center lg:justify-between">
-        <div className="lg:hidden">
-          <label htmlFor="component-category" className="sr-only">
-            Фильтр по категории
-          </label>
-          <NativeSelect
-            id="component-category"
-            aria-label="Фильтр по категории"
-            value={currentCategory}
-            className="w-full"
-            onChange={(event) => selectCategory(event.currentTarget.value)}
-          >
-            {["Все компоненты", ...componentCategories].map((category) => (
-              <NativeSelectOption key={category} value={category}>
-                {category}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </div>
-        <div className="hidden flex-wrap gap-1.5 lg:flex">
+      <div className="grid gap-4 border-b py-4 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-center">
+        <div className="flex gap-1 overflow-x-auto pb-1 lg:flex-wrap lg:overflow-visible">
           {["Все компоненты", ...componentCategories].map((category) => {
             const active = currentCategory === category
             return (
               <Button
                 key={category}
                 type="button"
-                variant={active ? "default" : "ghost"}
+                variant={active ? "secondary" : "ghost"}
                 size="sm"
                 onClick={() => selectCategory(category)}
                 aria-pressed={active}
-                className="shrink-0 rounded-lg px-3"
+                className="shrink-0"
               >
                 {category}
               </Button>
             )
           })}
         </div>
-        <InputGroup className="w-full lg:max-w-xs">
+
+        <InputGroup>
           <InputGroupAddon>
-            <RiSearchLine className="size-4" />
+            <Search aria-hidden="true" className="size-4" />
           </InputGroupAddon>
           <InputGroupInput
             aria-label="Поиск компонентов"
-            placeholder="Найти компонент…"
+            placeholder="Поиск компонентов…"
             value={query}
             onChange={(event) => setQuery(event.currentTarget.value)}
           />
@@ -137,7 +105,6 @@ export function ComponentsPage() {
                 variant="ghost"
                 size="xs"
                 onClick={() => setQuery("")}
-                className="h-7 rounded-lg px-2 text-xs"
               >
                 Очистить
               </Button>
@@ -146,88 +113,64 @@ export function ComponentsPage() {
         </InputGroup>
       </div>
 
-      <div className="mt-6 flex items-center justify-between gap-3 text-xs text-muted-foreground">
+      <div className="flex items-center justify-between gap-3 py-4 text-sm text-muted-foreground">
         <span>
           {filteredComponents.length} из {components.length} компонентов
-        </span>
-        <span className="hidden sm:inline">
-          Нажмите на карточку, чтобы открыть пример и API
         </span>
       </div>
 
       {grouped.length === 0 ? (
-        <div className="mt-8 rounded-2xl border border-dashed px-6 py-14 text-center">
+        <div className="rounded-lg border border-dashed px-6 py-12 text-center">
           <p className="font-medium">Ничего не найдено</p>
           <p className="mt-2 text-sm text-muted-foreground">
-            Попробуйте изменить запрос или категорию.
+            Измените поисковый запрос или категорию.
           </p>
-          <button
+          <Button
             type="button"
+            variant="link"
+            size="sm"
+            className="mt-2"
             onClick={() => {
               setQuery("")
               selectCategory("Все компоненты")
             }}
-            className="mt-4 inline-flex items-center justify-center text-sm leading-none font-medium underline underline-offset-4"
           >
             Сбросить фильтры
-          </button>
+          </Button>
         </div>
       ) : (
-        <div className="mt-5 grid gap-10">
+        <div className="grid gap-8">
           {grouped.map(({ category, items }) => (
             <section key={category} aria-labelledby={`category-${category}`}>
-              <div className="mb-4 flex items-end justify-between gap-3">
-                <div>
-                  <p className="font-mono text-[10px] text-muted-foreground">
-                    {categoryIcon[category]} / 07
-                  </p>
-                  <h2
-                    id={`category-${category}`}
-                    className="mt-1 font-heading text-xl font-semibold tracking-tight"
-                  >
-                    {category}
-                  </h2>
-                </div>
+              <div className="mb-3 flex items-center justify-between border-b pb-2">
+                <h2
+                  id={`category-${category}`}
+                  className="text-lg font-semibold tracking-tight"
+                >
+                  {category}
+                </h2>
                 <span className="text-xs text-muted-foreground">
-                  {items.length} {items.length === 1 ? "элемент" : "элементов"}
+                  {items.length}
                 </span>
               </div>
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                {items.map((component, index) => (
+              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {items.map((component) => (
                   <Link
                     key={component.slug}
                     to={`/components/${component.slug}`}
-                    className="group block rounded-2xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    className="group flex min-h-24 flex-col justify-between gap-3 rounded-lg border p-4 transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   >
-                    <Card className="site-card-interactive h-full min-h-[178px] rounded-2xl border-border/70 p-4 shadow-sm shadow-foreground/5">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex size-10 items-center justify-center rounded-xl border bg-muted/50 font-mono text-xs font-medium text-muted-foreground transition-colors group-hover:bg-foreground group-hover:text-background">
-                          {String(index + 1).padStart(2, "0")}
-                        </div>
-                        <Badge
-                          variant={
-                            component.base === "guide" ? "outline" : "secondary"
-                          }
-                          className="text-[10px]"
-                        >
-                          {component.base === "guide" ? "Гайд" : "Компонент"}
-                        </Badge>
-                      </div>
-                      <div className="mt-5 flex items-end justify-between gap-3">
-                        <div className="min-w-0">
-                          <h3 className="truncate font-medium tracking-tight">
-                            {component.name}
-                          </h3>
-                          <p className="mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground">
-                            {component.description}
-                          </p>
-                        </div>
-                        <RiArrowRightLine
-                          aria-hidden="true"
-                          className="mb-0.5 size-4 shrink-0 -translate-x-1 text-muted-foreground opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100"
-                        />
-                      </div>
-                    </Card>
+                    <div className="flex items-start justify-between gap-3">
+                      <h3 className="font-medium tracking-tight">
+                        {component.name}
+                      </h3>
+                      {component.base === "guide" && (
+                        <Badge variant="outline">Guide</Badge>
+                      )}
+                    </div>
+                    <p className="text-sm leading-5 text-muted-foreground">
+                      {component.description}
+                    </p>
                   </Link>
                 ))}
               </div>

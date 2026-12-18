@@ -1,31 +1,28 @@
 "use client"
 
-import * as React from "react"
-import {
-  ScrollAreaCorner,
-  ScrollArea as ScrollAreaRoot,
-  ScrollAreaScrollbar,
-  ScrollAreaThumb,
-  ScrollAreaViewport,
-} from "@ui-sdk/react/scroll-area"
-import { cn } from "@trikern/ui/lib/utils"
+import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react/scroll-area"
+import { cn } from "../lib/utils"
 
 function ScrollArea({
   className,
   children,
   ...props
-}: React.ComponentProps<typeof ScrollAreaRoot>) {
+}: ScrollAreaPrimitive.Root.Props) {
   return (
-    <ScrollAreaRoot
+    <ScrollAreaPrimitive.Root
+      data-slot="scroll-area"
       className={cn("cn-scroll-area relative", className)}
       {...props}
     >
-      <ScrollAreaViewport className="cn-scroll-area-viewport size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1">
+      <ScrollAreaPrimitive.Viewport
+        data-slot="scroll-area-viewport"
+        className="cn-scroll-area-viewport size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1"
+      >
         {children}
-      </ScrollAreaViewport>
+      </ScrollAreaPrimitive.Viewport>
       <ScrollBar />
-      <ScrollAreaCorner />
-    </ScrollAreaRoot>
+      <ScrollAreaPrimitive.Corner />
+    </ScrollAreaPrimitive.Root>
   )
 }
 
@@ -33,9 +30,11 @@ function ScrollBar({
   className,
   orientation = "vertical",
   ...props
-}: React.ComponentProps<typeof ScrollAreaScrollbar>) {
+}: ScrollAreaPrimitive.Scrollbar.Props) {
   return (
-    <ScrollAreaScrollbar
+    <ScrollAreaPrimitive.Scrollbar
+      data-slot="scroll-area-scrollbar"
+      data-orientation={orientation}
       orientation={orientation}
       className={cn(
         "cn-scroll-area-scrollbar flex touch-none p-px transition-colors select-none",
@@ -43,8 +42,11 @@ function ScrollBar({
       )}
       {...props}
     >
-      <ScrollAreaThumb className="cn-scroll-area-thumb relative flex-1 bg-border" />
-    </ScrollAreaScrollbar>
+      <ScrollAreaPrimitive.Thumb
+        data-slot="scroll-area-thumb"
+        className="cn-scroll-area-thumb relative flex-1 bg-border"
+      />
+    </ScrollAreaPrimitive.Scrollbar>
   )
 }
 

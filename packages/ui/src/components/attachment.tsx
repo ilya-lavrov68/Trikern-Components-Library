@@ -1,13 +1,10 @@
 import * as React from "react"
-import {
-  mergeProps,
-  renderElement,
-  type RenderProp,
-} from "@ui-sdk/react/primitive"
+import { mergeProps } from "@base-ui/react/merge-props"
+import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "@trikern/ui/lib/utils"
+import { cn } from "../lib/utils"
 
-import { Button } from "@trikern/ui/components/button"
+import { Button } from "./button"
 
 const attachmentVariants = cva(
   "cn-attachment group/attachment relative flex max-w-full min-w-0 shrink-0 flex-wrap border bg-card text-card-foreground transition-colors has-[>a,>button]:hover:bg-muted/50 data-[state=error]:border-destructive/30 data-[state=idle]:border-dashed",
@@ -166,11 +163,10 @@ function AttachmentTrigger({
   render,
   type,
   ...props
-}: React.ComponentProps<"button"> & { render?: RenderProp }) {
-  return renderElement(
-    "button",
-    mergeProps(
-      { "data-slot": "attachment-trigger" },
+}: useRender.ComponentProps<"button">) {
+  return useRender({
+    defaultTagName: "button",
+    props: mergeProps<"button">(
       {
         type: render ? type : (type ?? "button"),
         className: cn(
@@ -180,8 +176,11 @@ function AttachmentTrigger({
       },
       props
     ),
-    render
-  )
+    render,
+    state: {
+      slot: "attachment-trigger",
+    },
+  })
 }
 
 function AttachmentGroup({ className, ...props }: React.ComponentProps<"div">) {

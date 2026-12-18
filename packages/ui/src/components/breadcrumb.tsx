@@ -1,12 +1,9 @@
 import * as React from "react"
-import {
-  mergeProps,
-  renderElement,
-  type RenderProp,
-} from "@ui-sdk/react/primitive"
-import { cn } from "@trikern/ui/lib/utils"
+import { mergeProps } from "@base-ui/react/merge-props"
+import { useRender } from "@base-ui/react/use-render"
+import { cn } from "../lib/utils"
 
-import { IconPlaceholder } from "@trikern/ui/components/icon-placeholder"
+import { IconPlaceholder } from "./icon-placeholder"
 
 function Breadcrumb({ className, ...props }: React.ComponentProps<"nav">) {
   return (
@@ -46,18 +43,20 @@ function BreadcrumbLink({
   className,
   render,
   ...props
-}: React.ComponentProps<"a"> & { render?: RenderProp }) {
-  return renderElement(
-    "a",
-    mergeProps(
-      { "data-slot": "breadcrumb-link" },
+}: useRender.ComponentProps<"a">) {
+  return useRender({
+    defaultTagName: "a",
+    props: mergeProps<"a">(
       {
         className: cn("cn-breadcrumb-link", className),
       },
       props
     ),
-    render
-  )
+    render,
+    state: {
+      slot: "breadcrumb-link",
+    },
+  })
 }
 
 function BreadcrumbPage({ className, ...props }: React.ComponentProps<"span">) {
@@ -87,14 +86,7 @@ function BreadcrumbSeparator({
       {...props}
     >
       {children ?? (
-        <IconPlaceholder
-          lucide="ChevronRightIcon"
-          tabler="IconChevronRight"
-          hugeicons="ArrowRight01Icon"
-          phosphor="CaretRightIcon"
-          remixicon="RiArrowRightSLine"
-          className="cn-rtl-flip"
-        />
+        <IconPlaceholder lucide="ChevronRightIcon" className="cn-rtl-flip" />
       )}
     </li>
   )
@@ -115,13 +107,7 @@ function BreadcrumbEllipsis({
       )}
       {...props}
     >
-      <IconPlaceholder
-        lucide="MoreHorizontalIcon"
-        tabler="IconDots"
-        hugeicons="MoreHorizontalCircle01Icon"
-        phosphor="DotsThreeIcon"
-        remixicon="RiMoreLine"
-      />
+      <IconPlaceholder lucide="MoreHorizontalIcon" />
       <span className="sr-only">More</span>
     </span>
   )

@@ -1,15 +1,11 @@
-import { cn } from "@trikern/ui/lib/utils"
+import { cn } from "../lib/utils"
 
-import { IconPlaceholder } from "@trikern/ui/components/icon-placeholder"
+import { IconPlaceholder } from "./icon-placeholder"
 
 function Spinner({ className, ...props }: React.ComponentProps<"svg">) {
   return (
     <IconPlaceholder
       lucide="Loader2Icon"
-      tabler="IconLoader"
-      hugeicons="Loading03Icon"
-      phosphor="SpinnerIcon"
-      remixicon="RiLoaderLine"
       data-slot="spinner"
       role="status"
       aria-label="Loading"

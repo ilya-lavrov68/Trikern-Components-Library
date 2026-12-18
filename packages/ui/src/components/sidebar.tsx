@@ -1,32 +1,25 @@
 "use client"
 
 import * as React from "react"
-import {
-  mergeProps,
-  renderElement,
-  type RenderProp,
-} from "@ui-sdk/react/primitive"
+import { mergeProps } from "@base-ui/react/merge-props"
+import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "@trikern/ui/lib/utils"
+import { cn } from "../lib/utils"
 
-import { useIsMobile } from "@trikern/ui/hooks/use-mobile"
-import { Button } from "@trikern/ui/components/button"
-import { Input } from "@trikern/ui/components/input"
-import { Separator } from "@trikern/ui/components/separator"
+import { useIsMobile } from "../hooks/use-mobile"
+import { Button } from "./button"
+import { Input } from "./input"
+import { Separator } from "./separator"
 import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from "@trikern/ui/components/sheet"
-import { Skeleton } from "@trikern/ui/components/skeleton"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@trikern/ui/components/tooltip"
-import { IconPlaceholder } from "@trikern/ui/components/icon-placeholder"
+} from "./sheet"
+import { Skeleton } from "./skeleton"
+import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip"
+import { IconPlaceholder } from "./icon-placeholder"
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state"
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
@@ -268,20 +261,13 @@ function SidebarTrigger({
       variant="ghost"
       size="icon-sm"
       className={cn("cn-sidebar-trigger", className)}
-      onClick={(event, details) => {
-        onClick?.(event, details)
+      onClick={(event) => {
+        onClick?.(event)
         toggleSidebar()
       }}
       {...props}
     >
-      <IconPlaceholder
-        lucide="PanelLeftIcon"
-        tabler="IconLayoutSidebar"
-        hugeicons="SidebarLeftIcon"
-        phosphor="SidebarIcon"
-        remixicon="RiSideBarLine"
-        className="cn-rtl-flip"
-      />
+      <IconPlaceholder lucide="PanelLeftIcon" className="cn-rtl-flip" />
       <span className="sr-only">Toggle Sidebar</span>
     </Button>
   )
@@ -407,13 +393,10 @@ function SidebarGroupLabel({
   className,
   render,
   ...props
-}: React.ComponentProps<"div"> & {
-  render?: RenderProp
-} & React.ComponentProps<"div">) {
-  return renderElement(
-    "div",
-    mergeProps(
-      { "data-slot": "sidebar-group-label", "data-sidebar": "group-label" },
+}: useRender.ComponentProps<"div"> & React.ComponentProps<"div">) {
+  return useRender({
+    defaultTagName: "div",
+    props: mergeProps<"div">(
       {
         className: cn(
           "cn-sidebar-group-label flex shrink-0 items-center outline-hidden [&>svg]:shrink-0",
@@ -422,21 +405,22 @@ function SidebarGroupLabel({
       },
       props
     ),
-    render
-  )
+    render,
+    state: {
+      slot: "sidebar-group-label",
+      sidebar: "group-label",
+    },
+  })
 }
 
 function SidebarGroupAction({
   className,
   render,
   ...props
-}: React.ComponentProps<"button"> & {
-  render?: RenderProp
-} & React.ComponentProps<"button">) {
-  return renderElement(
-    "button",
-    mergeProps(
-      { "data-slot": "sidebar-group-action", "data-sidebar": "group-action" },
+}: useRender.ComponentProps<"button"> & React.ComponentProps<"button">) {
+  return useRender({
+    defaultTagName: "button",
+    props: mergeProps<"button">(
       {
         className: cn(
           "cn-sidebar-group-action flex aspect-square items-center justify-center outline-hidden transition-transform group-data-[collapsible=icon]:hidden after:absolute after:-inset-2 md:after:hidden [&>svg]:shrink-0",
@@ -445,8 +429,12 @@ function SidebarGroupAction({
       },
       props
     ),
-    render
-  )
+    render,
+    state: {
+      slot: "sidebar-group-action",
+      sidebar: "group-action",
+    },
+  })
 }
 
 function SidebarGroupContent({
@@ -514,37 +502,28 @@ function SidebarMenuButton({
   tooltip,
   className,
   ...props
-}: React.ComponentProps<"button"> & {
-  render?: RenderProp
-} & React.ComponentProps<"button"> & {
+}: useRender.ComponentProps<"button"> &
+  React.ComponentProps<"button"> & {
     isActive?: boolean
     tooltip?: string | React.ComponentProps<typeof TooltipContent>
   } & VariantProps<typeof sidebarMenuButtonVariants>) {
   const { isMobile, state } = useSidebar()
-  const [tooltipOpen, setTooltipOpen] = React.useState(false)
-  const tooltipDisabled = state !== "collapsed" || isMobile
-
-  // A disabled tooltip stays open, so close it when the sidebar expands.
-  if (tooltipDisabled && tooltipOpen) {
-    setTooltipOpen(false)
-  }
-
-  const comp = renderElement(
-    "button",
-    mergeProps(
-      {
-        "data-slot": "sidebar-menu-button",
-        "data-sidebar": "menu-button",
-        "data-size": size,
-        "data-active": isActive ? "" : undefined,
-      },
+  const comp = useRender({
+    defaultTagName: "button",
+    props: mergeProps<"button">(
       {
         className: cn(sidebarMenuButtonVariants({ variant, size }), className),
       },
       props
     ),
-    !tooltip ? render : <TooltipTrigger render={render} />
-  )
+    render: !tooltip ? render : <TooltipTrigger render={render} />,
+    state: {
+      slot: "sidebar-menu-button",
+      sidebar: "menu-button",
+      size,
+      active: isActive,
+    },
+  })
 
   if (!tooltip) {
     return comp
@@ -557,13 +536,14 @@ function SidebarMenuButton({
   }
 
   return (
-    <Tooltip
-      disabled={tooltipDisabled}
-      open={tooltipOpen}
-      onOpenChange={setTooltipOpen}
-    >
+    <Tooltip>
       {comp}
-      <TooltipContent side="right" align="center" {...tooltip} />
+      <TooltipContent
+        side="right"
+        align="center"
+        hidden={state !== "collapsed" || isMobile}
+        {...tooltip}
+      />
     </Tooltip>
   )
 }
@@ -573,15 +553,13 @@ function SidebarMenuAction({
   render,
   showOnHover = false,
   ...props
-}: React.ComponentProps<"button"> & {
-  render?: RenderProp
-} & React.ComponentProps<"button"> & {
+}: useRender.ComponentProps<"button"> &
+  React.ComponentProps<"button"> & {
     showOnHover?: boolean
   }) {
-  return renderElement(
-    "button",
-    mergeProps(
-      { "data-slot": "sidebar-menu-action", "data-sidebar": "menu-action" },
+  return useRender({
+    defaultTagName: "button",
+    props: mergeProps<"button">(
       {
         className: cn(
           "cn-sidebar-menu-action flex items-center justify-center outline-hidden transition-transform group-data-[collapsible=icon]:hidden after:absolute after:-inset-2 md:after:hidden [&>svg]:shrink-0",
@@ -592,8 +570,12 @@ function SidebarMenuAction({
       },
       props
     ),
-    render
-  )
+    render,
+    state: {
+      slot: "sidebar-menu-action",
+      sidebar: "menu-action",
+    },
+  })
 }
 
 function SidebarMenuBadge({
@@ -682,21 +664,14 @@ function SidebarMenuSubButton({
   isActive = false,
   className,
   ...props
-}: React.ComponentProps<"a"> & {
-  render?: RenderProp
-} & React.ComponentProps<"a"> & {
+}: useRender.ComponentProps<"a"> &
+  React.ComponentProps<"a"> & {
     size?: "sm" | "md"
     isActive?: boolean
   }) {
-  return renderElement(
-    "a",
-    mergeProps(
-      {
-        "data-slot": "sidebar-menu-sub-button",
-        "data-sidebar": "menu-sub-button",
-        "data-size": size,
-        "data-active": isActive ? "" : undefined,
-      },
+  return useRender({
+    defaultTagName: "a",
+    props: mergeProps<"a">(
       {
         className: cn(
           "cn-sidebar-menu-sub-button flex min-w-0 -translate-x-px items-center overflow-hidden outline-hidden group-data-[collapsible=icon]:hidden disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&>span:last-child]:truncate [&>svg]:shrink-0",
@@ -705,8 +680,14 @@ function SidebarMenuSubButton({
       },
       props
     ),
-    render
-  )
+    render,
+    state: {
+      slot: "sidebar-menu-sub-button",
+      sidebar: "menu-sub-button",
+      size,
+      active: isActive,
+    },
+  })
 }
 
 export {

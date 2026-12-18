@@ -1,6 +1,6 @@
 {
   "$schema": "https://ui.shadcn.com/schema.json",
-  "style": "ui-sdk-maia",
+  "style": "base-maia",
   "rsc": false,
   "tsx": true,
   "tailwind": {
@@ -9,7 +9,7 @@
     "baseColor": "zinc",
     "cssVariables": true
   },
-  "iconLibrary": "remixicon",
+  "iconLibrary": "lucide",
   "aliases": {
     "components": "@trikern/ui/components",
     "hooks": "@trikern/ui/hooks",

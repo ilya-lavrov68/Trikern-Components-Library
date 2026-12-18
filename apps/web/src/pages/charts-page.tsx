@@ -1,9 +1,5 @@
 import { useMemo, useState } from "react"
-import {
-  RiBarChartGroupedLine,
-  RiDownloadLine,
-  RiLineChartLine,
-} from "@remixicon/react"
+import { Download, ChartNoAxesCombined } from "lucide-react"
 import {
   Area,
   AreaChart,
@@ -74,21 +70,18 @@ export function ChartsPage() {
     <div className="site-container py-10 sm:py-14">
       <header className="flex flex-col justify-between gap-6 border-b pb-8 sm:flex-row sm:items-end">
         <div className="max-w-3xl">
-          <div className="flex items-center gap-2 text-xs font-medium text-teal-700 dark:text-teal-300">
-            <RiBarChartGroupedLine className="size-4" />
-            Данные и аналитика
-          </div>
-          <h1 className="mt-4 font-heading text-4xl font-semibold tracking-tight sm:text-5xl">
+          <p className="text-sm text-muted-foreground">Trikern UI / Данные</p>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
             Charts
           </h1>
-          <p className="mt-4 text-base leading-7 text-muted-foreground">
-            Графики Recharts с общей системой цветов, темизацией и
-            tooltip-компонентами из Trikern UI.
+          <p className="mt-3 text-base leading-7 text-muted-foreground">
+            Примеры графиков Recharts с цветами и tooltip-компонентами Trikern
+            UI.
           </p>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => window.print()}>
-            <RiDownloadLine className="size-4" />
+            <Download className="size-4" />
             Экспорт
           </Button>
           <div className="flex rounded-lg border bg-card p-1">
@@ -118,7 +111,7 @@ export function ChartsPage() {
           { label: "Среднее время", value: "4:38", change: "+4,2%" },
           { label: "Конверсия", value: "6,24%", change: "+0,8%" },
         ].map((metric) => (
-          <Card key={metric.label} className="rounded-xl">
+          <Card key={metric.label}>
             <CardContent className="p-4">
               <p className="text-xs text-muted-foreground">{metric.label}</p>
               <div className="mt-2 flex items-baseline justify-between gap-3">
@@ -135,11 +128,11 @@ export function ChartsPage() {
       </section>
 
       <div className="mt-4 grid gap-4 xl:grid-cols-[1.35fr_0.65fr]">
-        <Card className="rounded-2xl">
+        <Card>
           <CardHeader className="flex-row items-start justify-between gap-4">
             <div>
               <CardTitle className="flex items-center gap-2 text-base">
-                <RiLineChartLine className="size-4 text-muted-foreground" />
+                <ChartNoAxesCombined className="size-4 text-muted-foreground" />
                 Аудитория
               </CardTitle>
               <CardDescription className="mt-1">
@@ -221,7 +214,7 @@ export function ChartsPage() {
           </CardContent>
         </Card>
 
-        <Card className="rounded-2xl">
+        <Card>
           <CardHeader>
             <CardTitle className="text-base">Источники трафика</CardTitle>
             <CardDescription>Доля от всех переходов</CardDescription>
@@ -278,7 +271,7 @@ export function ChartsPage() {
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <Card className="rounded-2xl">
+        <Card>
           <CardHeader>
             <CardTitle className="text-base">Сравнение платформ</CardTitle>
             <CardDescription>Переходы по дням и устройствам</CardDescription>
@@ -315,7 +308,7 @@ export function ChartsPage() {
             </ChartContainer>
           </CardContent>
         </Card>
-        <Card className="rounded-2xl">
+        <Card>
           <CardHeader>
             <CardTitle className="text-base">Конверсия по неделям</CardTitle>
             <CardDescription>

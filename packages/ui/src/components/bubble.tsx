@@ -1,11 +1,8 @@
 import * as React from "react"
-import {
-  mergeProps,
-  renderElement,
-  type RenderProp,
-} from "@ui-sdk/react/primitive"
+import { mergeProps } from "@base-ui/react/merge-props"
+import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "@trikern/ui/lib/utils"
+import { cn } from "../lib/utils"
 
 function BubbleGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
@@ -61,11 +58,10 @@ function BubbleContent({
   className,
   render,
   ...props
-}: React.ComponentProps<"div"> & { render?: RenderProp }) {
-  return renderElement(
-    "div",
-    mergeProps(
-      { "data-slot": "bubble-content" },
+}: useRender.ComponentProps<"div">) {
+  return useRender({
+    defaultTagName: "div",
+    props: mergeProps<"div">(
       {
         className: cn(
           "cn-bubble-content w-fit max-w-full min-w-0 overflow-hidden wrap-break-word [button]:text-left [button,a]:transition-colors",
@@ -74,8 +70,11 @@ function BubbleContent({
       },
       props
     ),
-    render
-  )
+    render,
+    state: {
+      slot: "bubble-content",
+    },
+  })
 }
 
 const bubbleReactionsVariants = cva(

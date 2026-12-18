@@ -1,11 +1,6 @@
 import { useMemo, useState, type CSSProperties } from "react"
 import { Link } from "react-router-dom"
-import {
-  RiContrast2Line,
-  RiMoonLine,
-  RiPaintBrushLine,
-  RiSunLine,
-} from "@remixicon/react"
+import { Contrast } from "lucide-react"
 import { Badge } from "@trikern/ui/components/badge"
 import { Button } from "@trikern/ui/components/button"
 import {
@@ -27,32 +22,32 @@ const palettes = [
     id: "zinc",
     name: "Zinc",
     label: "Спокойная основа",
-    primary: "oklch(0.21 0.006 285.885)",
+    primary: "oklch(0% 0 0)",
     foreground: "oklch(0.985 0 0)",
-    ring: "oklch(0.705 0.015 286.067)",
-    preview: "#27272a",
+    ring: "oklch(0.708 0 0)",
+    preview: "#000000",
     charts: [
-      "oklch(0.855 0.138 181.071)",
-      "oklch(0.704 0.14 182.503)",
-      "oklch(0.6 0.118 184.704)",
-      "oklch(0.511 0.096 186.391)",
-      "oklch(0.437 0.078 188.216)",
+      "var(--color-blue-300)",
+      "var(--color-blue-500)",
+      "var(--color-blue-600)",
+      "var(--color-blue-700)",
+      "var(--color-blue-800)",
     ],
   },
   {
-    id: "teal",
-    name: "Teal",
-    label: "Свежий акцент",
-    primary: "oklch(0.45 0.10 185)",
-    foreground: "oklch(0.99 0.01 180)",
-    ring: "oklch(0.65 0.12 185)",
-    preview: "#0f766e",
+    id: "slate",
+    name: "Slate",
+    label: "Нейтральная палитра",
+    primary: "oklch(0.28 0.04 257.3)",
+    foreground: "oklch(0.98 0.01 257.3)",
+    ring: "oklch(0.55 0.04 257.3)",
+    preview: "#475569",
     charts: [
-      "oklch(0.83 0.12 183)",
-      "oklch(0.7 0.12 185)",
-      "oklch(0.58 0.11 186)",
-      "oklch(0.48 0.1 188)",
-      "oklch(0.4 0.08 190)",
+      "oklch(0.83 0.06 257.3)",
+      "oklch(0.71 0.07 257.3)",
+      "oklch(0.59 0.06 257.3)",
+      "oklch(0.47 0.05 257.3)",
+      "oklch(0.35 0.04 257.3)",
     ],
   },
   {
@@ -106,7 +101,7 @@ const palettes = [
 ]
 
 export function ThemesPage() {
-  const [selected, setSelected] = useState("teal")
+  const [selected, setSelected] = useState("zinc")
   const current = useMemo(
     () => palettes.find((palette) => palette.id === selected) ?? palettes[0],
     [selected]
@@ -125,17 +120,14 @@ export function ThemesPage() {
 
   return (
     <div className="site-container py-10 sm:py-14">
-      <header className="max-w-3xl border-b pb-8">
-        <div className="flex items-center gap-2 text-xs font-medium text-teal-700 dark:text-teal-300">
-          <RiPaintBrushLine className="size-4" />
-          Токены дизайн-системы
-        </div>
-        <h1 className="mt-4 font-heading text-4xl font-semibold tracking-tight sm:text-5xl">
+      <header className="max-w-3xl border-b pb-6">
+        <p className="text-sm text-muted-foreground">Trikern UI / Дизайн</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
           Темы
         </h1>
-        <p className="mt-4 text-base leading-7 text-muted-foreground">
-          Начните с Maia и настройте палитру под свой продукт. Изменения через
-          CSS-переменные обновят всю систему компонентов.
+        <p className="mt-3 text-base leading-7 text-muted-foreground">
+          Настройте CSS-токены shadcn/ui и проверьте цвета на компонентах Base
+          UI.
         </p>
       </header>
 
@@ -160,7 +152,7 @@ export function ThemesPage() {
                 type="button"
                 onClick={() => setSelected(palette.id)}
                 aria-pressed={selected === palette.id}
-                className={`group/palette flex items-center gap-3 rounded-2xl border bg-background/75 p-3.5 text-left transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${selected === palette.id ? "border-primary/40 bg-primary/5 shadow-sm shadow-primary/10" : "border-border/70 hover:border-primary/25 hover:bg-muted/40"}`}
+                className={`group/palette flex items-center gap-3 rounded-lg border p-3 text-left transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${selected === palette.id ? "border-primary bg-muted/50" : "hover:border-ring/50"}`}
               >
                 <span
                   className="flex size-10 items-center justify-center rounded-lg border"
@@ -206,10 +198,10 @@ export function ThemesPage() {
             <Badge variant="secondary">{current.id}</Badge>
           </div>
           <div
-            className="rounded-2xl border bg-muted/30 p-3 sm:p-5"
+            className="rounded-xl border bg-muted/20 p-3 sm:p-5"
             style={themeStyle}
           >
-            <Card className="mx-auto max-w-md rounded-2xl shadow-sm">
+            <Card className="mx-auto max-w-md">
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <Badge className="gap-1.5">
@@ -250,7 +242,7 @@ export function ThemesPage() {
                   variant="outline"
                   aria-label="Показать контраст"
                 >
-                  <RiContrast2Line className="size-4" />
+                  <Contrast className="size-4" />
                 </Button>
               </CardFooter>
             </Card>
@@ -278,19 +270,9 @@ export function ThemesPage() {
               шапке меняет оформление сайта, сохраняя выбранную системную
               настройку.
             </p>
-            <div className="mt-4 flex gap-2">
-              <Button variant="outline" size="sm">
-                <RiSunLine className="size-4" />
-                Светлая
-              </Button>
-              <Button variant="outline" size="sm">
-                <RiMoonLine className="size-4" />
-                Тёмная
-              </Button>
-            </div>
             <Link
               to="/docs/theming"
-              className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-teal-700 underline underline-offset-4 dark:text-teal-300"
+              className="mt-3 inline-flex items-center gap-1 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
             >
               Подробнее о темизации
             </Link>

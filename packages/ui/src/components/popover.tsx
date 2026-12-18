@@ -1,23 +1,15 @@
 "use client"
 
 import * as React from "react"
-import {
-  PopoverContent as PopoverContentPrimitive,
-  PopoverDescription as PopoverDescriptionPrimitive,
-  Popover as PopoverPrimitive,
-  PopoverTitle as PopoverTitlePrimitive,
-  PopoverTrigger as PopoverTriggerPrimitive,
-} from "@ui-sdk/react/popover"
-import { cn } from "@trikern/ui/lib/utils"
+import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
+import { cn } from "../lib/utils"
 
-function Popover({ ...props }: React.ComponentProps<typeof PopoverPrimitive>) {
-  return <PopoverPrimitive {...props} />
+function Popover({ ...props }: PopoverPrimitive.Root.Props) {
+  return <PopoverPrimitive.Root data-slot="popover" {...props} />
 }
 
-function PopoverTrigger({
-  ...props
-}: React.ComponentProps<typeof PopoverTriggerPrimitive>) {
-  return <PopoverTriggerPrimitive {...props} />
+function PopoverTrigger({ ...props }: PopoverPrimitive.Trigger.Props) {
+  return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />
 }
 
 function PopoverContent({
@@ -27,19 +19,30 @@ function PopoverContent({
   side = "bottom",
   sideOffset = 4,
   ...props
-}: React.ComponentProps<typeof PopoverContentPrimitive>) {
+}: PopoverPrimitive.Popup.Props &
+  Pick<
+    PopoverPrimitive.Positioner.Props,
+    "align" | "alignOffset" | "side" | "sideOffset"
+  >) {
   return (
-    <PopoverContentPrimitive
-      align={align}
-      alignOffset={alignOffset}
-      side={side}
-      sideOffset={sideOffset}
-      className={cn(
-        "cn-popover-content w-72 origin-(--transform-origin) outline-hidden data-starting-style:opacity-0 data-closed:fill-mode-forwards",
-        className
-      )}
-      {...props}
-    />
+    <PopoverPrimitive.Portal>
+      <PopoverPrimitive.Positioner
+        align={align}
+        alignOffset={alignOffset}
+        side={side}
+        sideOffset={sideOffset}
+        className="isolate z-50"
+      >
+        <PopoverPrimitive.Popup
+          data-slot="popover-content"
+          className={cn(
+            "cn-popover-content cn-popover-content-logical z-50 w-72 origin-(--transform-origin) outline-hidden",
+            className
+          )}
+          {...props}
+        />
+      </PopoverPrimitive.Positioner>
+    </PopoverPrimitive.Portal>
   )
 }
 
@@ -53,12 +56,10 @@ function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-function PopoverTitle({
-  className,
-  ...props
-}: React.ComponentProps<typeof PopoverTitlePrimitive>) {
+function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
   return (
-    <PopoverTitlePrimitive
+    <PopoverPrimitive.Title
+      data-slot="popover-title"
       className={cn("cn-popover-title", className)}
       {...props}
     />
@@ -68,9 +69,10 @@ function PopoverTitle({
 function PopoverDescription({
   className,
   ...props
-}: React.ComponentProps<typeof PopoverDescriptionPrimitive>) {
+}: PopoverPrimitive.Description.Props) {
   return (
-    <PopoverDescriptionPrimitive
+    <PopoverPrimitive.Description
+      data-slot="popover-description"
       className={cn("cn-popover-description", className)}
       {...props}
     />

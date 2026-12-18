@@ -1,36 +1,32 @@
 "use client"
 
 import * as React from "react"
-import * as SheetPrimitive from "@ui-sdk/react/dialog"
-import { cn } from "@trikern/ui/lib/utils"
+import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
+import { cn } from "../lib/utils"
 
-import { Button } from "@trikern/ui/components/button"
-import { IconPlaceholder } from "@trikern/ui/components/icon-placeholder"
+import { Button } from "./button"
+import { IconPlaceholder } from "./icon-placeholder"
 
-function Sheet({
-  ...props
-}: React.ComponentProps<typeof SheetPrimitive.Dialog>) {
-  return <SheetPrimitive.Dialog {...props} />
+function Sheet({ ...props }: SheetPrimitive.Root.Props) {
+  return <SheetPrimitive.Root data-slot="sheet" {...props} />
 }
 
-function SheetTrigger({
-  ...props
-}: React.ComponentProps<typeof SheetPrimitive.DialogTrigger>) {
-  return <SheetPrimitive.DialogTrigger {...props} />
+function SheetTrigger({ ...props }: SheetPrimitive.Trigger.Props) {
+  return <SheetPrimitive.Trigger data-slot="sheet-trigger" {...props} />
 }
 
-function SheetClose({
-  ...props
-}: React.ComponentProps<typeof SheetPrimitive.DialogClose>) {
-  return <SheetPrimitive.DialogClose {...props} />
+function SheetClose({ ...props }: SheetPrimitive.Close.Props) {
+  return <SheetPrimitive.Close data-slot="sheet-close" {...props} />
 }
 
-function SheetOverlay({
-  className,
-  ...props
-}: React.ComponentProps<typeof SheetPrimitive.DialogBackdrop>) {
+function SheetPortal({ ...props }: SheetPrimitive.Portal.Props) {
+  return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />
+}
+
+function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
   return (
-    <SheetPrimitive.DialogBackdrop
+    <SheetPrimitive.Backdrop
+      data-slot="sheet-overlay"
       className={cn(
         "cn-sheet-overlay fixed inset-0 z-50 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0",
         className
@@ -46,19 +42,15 @@ function SheetContent({
   side = "right",
   showCloseButton = true,
   ...props
-}: Omit<
-  React.ComponentProps<typeof SheetPrimitive.DialogContent>,
-  "children"
-> & {
-  children?: React.ReactNode
-} & {
+}: SheetPrimitive.Popup.Props & {
   side?: "top" | "right" | "bottom" | "left"
   showCloseButton?: boolean
 }) {
   return (
-    <>
+    <SheetPortal>
       <SheetOverlay />
-      <SheetPrimitive.DialogContent
+      <SheetPrimitive.Popup
+        data-slot="sheet-content"
         data-side={side}
         className={cn(
           "cn-sheet-content data-ending-style:opacity-0 data-starting-style:opacity-0 data-[side=bottom]:data-ending-style:translate-y-[2.5rem] data-[side=bottom]:data-starting-style:translate-y-[2.5rem] data-[side=left]:data-ending-style:translate-x-[-2.5rem] data-[side=left]:data-starting-style:translate-x-[-2.5rem] data-[side=right]:data-ending-style:translate-x-[2.5rem] data-[side=right]:data-starting-style:translate-x-[2.5rem] data-[side=top]:data-ending-style:translate-y-[-2.5rem] data-[side=top]:data-starting-style:translate-y-[-2.5rem]",
@@ -68,7 +60,8 @@ function SheetContent({
       >
         {children}
         {showCloseButton && (
-          <SheetPrimitive.DialogClose
+          <SheetPrimitive.Close
+            data-slot="sheet-close"
             render={
               <Button
                 variant="ghost"
@@ -77,18 +70,12 @@ function SheetContent({
               />
             }
           >
-            <IconPlaceholder
-              lucide="XIcon"
-              tabler="IconX"
-              hugeicons="Cancel01Icon"
-              phosphor="XIcon"
-              remixicon="RiCloseLine"
-            />
+            <IconPlaceholder lucide="XIcon" />
             <span className="sr-only">Close</span>
-          </SheetPrimitive.DialogClose>
+          </SheetPrimitive.Close>
         )}
-      </SheetPrimitive.DialogContent>
-    </>
+      </SheetPrimitive.Popup>
+    </SheetPortal>
   )
 }
 
@@ -112,12 +99,10 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-function SheetTitle({
-  className,
-  ...props
-}: React.ComponentProps<typeof SheetPrimitive.DialogTitle>) {
+function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
   return (
-    <SheetPrimitive.DialogTitle
+    <SheetPrimitive.Title
+      data-slot="sheet-title"
       className={cn("cn-sheet-title cn-font-heading", className)}
       {...props}
     />
@@ -127,9 +112,10 @@ function SheetTitle({
 function SheetDescription({
   className,
   ...props
-}: React.ComponentProps<typeof SheetPrimitive.DialogDescription>) {
+}: SheetPrimitive.Description.Props) {
   return (
-    <SheetPrimitive.DialogDescription
+    <SheetPrimitive.Description
+      data-slot="sheet-description"
       className={cn("cn-sheet-description", className)}
       {...props}
     />

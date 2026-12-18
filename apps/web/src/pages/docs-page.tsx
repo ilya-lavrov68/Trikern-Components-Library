@@ -5,12 +5,7 @@ import {
   useNavigate,
   useParams,
 } from "react-router-dom"
-import {
-  RiArrowRightLine,
-  RiBookOpenLine,
-  RiCheckLine,
-  RiExternalLinkLine,
-} from "@remixicon/react"
+import { ChevronRight, BookOpen, BadgeCheck, ExternalLink } from "lucide-react"
 import { Badge } from "@trikern/ui/components/badge"
 import { Button } from "@trikern/ui/components/button"
 import {
@@ -42,7 +37,7 @@ const pages = [
   },
   {
     slug: "migration",
-    title: "Переход с shadcn/ui",
+    title: "Переход на Base UI",
     to: "/docs/migration",
     eyebrow: "Руководство",
   },
@@ -61,10 +56,12 @@ const pages = [
 ]
 
 const commands = {
-  start: `pnpm dlx shadcn@latest add button --base ui-sdk\n\nimport { Button } from "@/components/ui/button"`,
-  installation: `pnpm dlx shadcn@latest add button input field --base ui-sdk\n\n# Для проекта с Remix Icon\npnpm add @remixicon/react`,
-  migration: `// components.json\n{\n  "style": "maia",\n  "iconLibrary": "remixicon",\n  "aliases": {\n    "components": "@/components",\n    "ui": "@/components/ui"\n  }\n}`,
-  theming: `@import "tailwindcss";\n@import "tw-animate-css";\n@import "shadcn/tailwind.css";\n\n@custom-variant dark (&:is(.dark *));\n\n:root {\n  --primary: oklch(0.48 0.12 185);\n  --radius: 0.75rem;\n}`,
+  start: `pnpm dlx shadcn@latest add button --base base\n\nimport { Button } from "@/components/ui/button"`,
+  installation: `pnpm dlx shadcn@latest add button input field --base base\n\n# Для примеров с Lucide\npnpm add lucide-react`,
+  // avoid-ai-design-ignore: K1 — the example retains shadcn’s default zinc base.
+  migration: `// components.json\n{\n  "style": "base-maia",\n  "rsc": false,\n  "tsx": true,\n  "tailwind": {\n    "config": "",\n    "css": "src/app.css",\n    "baseColor": "zinc",\n    "cssVariables": true\n  },\n  "iconLibrary": "lucide",\n  "aliases": {\n    "components": "@/components",\n    "utils": "@/lib/utils",\n    "ui": "@/components/ui"\n  }\n}`,
+  // avoid-ai-design-ignore: K1, K8 — the snippet mirrors the upstream Maia tokens.
+  theming: `@import "tailwindcss";\n@import "tw-animate-css";\n@import "shadcn/tailwind.css";\n\n@custom-variant dark (&:is(.dark *));\n\n:root {\n  --radius: 0.625rem;\n  --background: oklch(1 0 0);\n  --foreground: oklch(0% 0 0);\n  --primary: oklch(0% 0 0);\n}\n\n.dark {\n  --background: oklch(0.145 0 0);\n  --foreground: oklch(0.985 0 0);\n  --primary: oklch(0.922 0 0);\n}`,
   accessibility: `// Use a visible label and an accessible name\n<Field>\n  <FieldLabel htmlFor="email">Email</FieldLabel>\n  <Input id="email" type="email" autoComplete="email" />\n  <FieldDescription>We will only use this to contact you.</FieldDescription>\n</Field>`,
 }
 
@@ -80,7 +77,7 @@ const copy = {
       {
         id: "requirements",
         title: "Перед началом",
-        text: "Понадобится приложение на React, Tailwind CSS v4 и Node.js 20.19 или новее. Для готовых иконок проект использует Remix Icon.",
+        text: "Понадобится приложение на React, Tailwind CSS v4 и Node.js 20.19 или новее. Для примеров используется Lucide.",
       },
       {
         id: "first-component",
@@ -100,7 +97,7 @@ const copy = {
       {
         id: "prepare",
         title: "Подготовьте проект",
-        text: "Установите Tailwind CSS v4 и настройте алиасы TypeScript. В components.json выберите базу ui-sdk, стиль Maia и свою библиотеку иконок.",
+        text: "Установите Tailwind CSS v4 и настройте алиасы TypeScript. Укажите в components.json стиль base-maia; нужную базу Base UI передавайте CLI через --base base.",
       },
       {
         id: "cli",
@@ -110,7 +107,7 @@ const copy = {
       {
         id: "icons",
         title: "Иконки",
-        text: "В пресете Trikern UI используется Remix Icon. Если в вашем проекте уже подключена другая библиотека, замените iconLibrary в components.json и используйте соответствующие имена иконок.",
+        text: "В примерах Trikern UI используется Lucide. Если в вашем проекте уже подключена другая библиотека, замените iconLibrary в components.json и используйте соответствующие имена иконок.",
       },
       {
         id: "verify",
@@ -120,12 +117,12 @@ const copy = {
     ],
   },
   migration: {
-    lead: "Переходите постепенно: текущие shadcn/ui компоненты могут остаться рядом, а новые можно добавлять на базе ui-sdk.",
+    lead: "Переходите постепенно: текущие shadcn/ui компоненты могут остаться рядом, а новые можно добавлять на базе Base UI.",
     sections: [
       {
         id: "config",
         title: "1. Проверьте конфигурацию",
-        text: "Укажите base ui-sdk и выберите стиль. Компоненты генерируются через CLI в те же папки проекта, что и привычные файлы shadcn/ui.",
+        text: "Укажите в components.json стиль base-maia, а при добавлении передавайте CLI флаг --base base. Компоненты создаются в папках проекта и остаются доступными для редактирования.",
       },
       {
         id: "imports",
@@ -150,7 +147,7 @@ const copy = {
       {
         id: "css",
         title: "Подключите тему",
-        text: "Сначала импортируйте слои UI SDK, Tailwind и shadcn. Для компонентных стилей Maia оберните приложение в контейнер с классом style-maia.",
+        text: "Сначала импортируйте слои Tailwind CSS, tw-animate-css и shadcn/tailwind.css. Для компонентных стилей Maia оберните приложение в контейнер с классом style-maia.",
       },
       {
         id: "tokens",
@@ -208,7 +205,7 @@ export function DocsPage() {
   return (
     <div className="site-container py-8 sm:py-12">
       <div className="mb-7 flex items-center gap-2 text-xs text-muted-foreground">
-        <RiBookOpenLine className="size-4" />
+        <BookOpen className="size-4" />
         <span>{page.eyebrow}</span>
         <span aria-hidden="true">/</span>
         <span className="text-foreground">{page.title}</span>
@@ -319,10 +316,10 @@ export function DocsPage() {
             ))}
           </div>
           {page.slug === "start" && (
-            <Card className="border-teal-700/15 bg-teal-50/45 dark:border-teal-300/15 dark:bg-teal-950/15">
+            <Card className="border-dashed bg-muted/30">
               <CardHeader className="gap-2">
                 <CardTitle className="flex items-center gap-2 text-base">
-                  <RiCheckLine className="size-4 text-teal-700 dark:text-teal-300" />
+                  <BadgeCheck className="size-4 text-muted-foreground" />
                   Готовы посмотреть примеры?
                 </CardTitle>
                 <CardDescription>
@@ -331,7 +328,7 @@ export function DocsPage() {
               </CardHeader>
               <CardContent>
                 <Button render={<Link to="/components" />} size="sm">
-                  Открыть каталог <RiArrowRightLine />
+                  Открыть каталог <ChevronRight />
                 </Button>
               </CardContent>
             </Card>
@@ -346,7 +343,7 @@ export function DocsPage() {
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 text-xs font-medium underline underline-offset-4"
             >
-              GitHub <RiExternalLinkLine className="size-3.5" />
+              GitHub <ExternalLink className="size-3.5" />
             </a>
           </div>
         </article>
