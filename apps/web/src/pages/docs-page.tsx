@@ -64,7 +64,7 @@ const commands = {
   start: `pnpm dlx shadcn@latest add button --base ui-sdk\n\nimport { Button } from "@/components/ui/button"`,
   installation: `pnpm dlx shadcn@latest add button input field --base ui-sdk\n\n# Для проекта с Remix Icon\npnpm add @remixicon/react`,
   migration: `// components.json\n{\n  "style": "maia",\n  "iconLibrary": "remixicon",\n  "aliases": {\n    "components": "@/components",\n    "ui": "@/components/ui"\n  }\n}`,
-  theming: `@import "tailwindcss";\n@import "tw-animate-css";\n@import "shadcn/tailwind.css";\n\n@custom-variant dark (&:is(.dark *));\n\n:root {\n  --primary: oklch(0.48 0.12 185);\n  --radius: 0.625rem;\n}`,
+  theming: `@import "tailwindcss";\n@import "tw-animate-css";\n@import "shadcn/tailwind.css";\n\n@custom-variant dark (&:is(.dark *));\n\n:root {\n  --primary: oklch(0.48 0.12 185);\n  --radius: 0.75rem;\n}`,
   accessibility: `// Use a visible label and an accessible name\n<Field>\n  <FieldLabel htmlFor="email">Email</FieldLabel>\n  <Input id="email" type="email" autoComplete="email" />\n  <FieldDescription>We will only use this to contact you.</FieldDescription>\n</Field>`,
 }
 

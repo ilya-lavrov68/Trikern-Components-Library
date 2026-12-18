@@ -2,6 +2,7 @@ import { useMemo, useState } from "react"
 import { Link, useSearchParams } from "react-router-dom"
 import { RiArrowRightLine, RiSearchLine, RiStackLine } from "@remixicon/react"
 import { Badge } from "@trikern/ui/components/badge"
+import { Button } from "@trikern/ui/components/button"
 import { Card } from "@trikern/ui/components/card"
 import {
   NativeSelect,
@@ -105,15 +106,17 @@ export function ComponentsPage() {
           {["Все компоненты", ...componentCategories].map((category) => {
             const active = currentCategory === category
             return (
-              <button
+              <Button
                 key={category}
                 type="button"
+                variant={active ? "default" : "ghost"}
+                size="sm"
                 onClick={() => selectCategory(category)}
                 aria-pressed={active}
-                className={`shrink-0 rounded-md px-3 py-2 text-xs transition-colors ${active ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+                className="shrink-0 rounded-lg px-3"
               >
                 {category}
-              </button>
+              </Button>
             )
           })}
         </div>
@@ -128,14 +131,16 @@ export function ComponentsPage() {
             onChange={(event) => setQuery(event.currentTarget.value)}
           />
           {query && (
-            <InputGroupAddon align="inline-end">
-              <button
+            <InputGroupAddon align="inline-end" className="py-1">
+              <Button
                 type="button"
+                variant="ghost"
+                size="xs"
                 onClick={() => setQuery("")}
-                className="text-xs text-muted-foreground hover:text-foreground"
+                className="h-7 rounded-lg px-2 text-xs"
               >
                 Очистить
-              </button>
+              </Button>
             </InputGroupAddon>
           )}
         </InputGroup>
@@ -162,7 +167,7 @@ export function ComponentsPage() {
               setQuery("")
               selectCategory("Все компоненты")
             }}
-            className="mt-4 text-sm font-medium underline underline-offset-4"
+            className="mt-4 inline-flex items-center justify-center text-sm leading-none font-medium underline underline-offset-4"
           >
             Сбросить фильтры
           </button>
@@ -194,7 +199,7 @@ export function ComponentsPage() {
                     to={`/components/${component.slug}`}
                     className="group block rounded-2xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                   >
-                    <Card className="h-full min-h-[178px] rounded-2xl p-4 transition-all group-hover:-translate-y-0.5 group-hover:border-foreground/20 group-hover:shadow-md group-hover:shadow-black/[0.03]">
+                    <Card className="site-card-interactive h-full min-h-[178px] rounded-2xl border-border/70 p-4 shadow-sm shadow-foreground/5">
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex size-10 items-center justify-center rounded-xl border bg-muted/50 font-mono text-xs font-medium text-muted-foreground transition-colors group-hover:bg-foreground group-hover:text-background">
                           {String(index + 1).padStart(2, "0")}

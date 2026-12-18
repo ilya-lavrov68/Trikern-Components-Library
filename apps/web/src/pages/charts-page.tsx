@@ -93,15 +93,17 @@ export function ChartsPage() {
           </Button>
           <div className="flex rounded-lg border bg-card p-1">
             {["7 дней", "6 месяцев"].map((item) => (
-              <button
+              <Button
                 key={item}
                 type="button"
+                variant={range === item ? "secondary" : "ghost"}
+                size="xs"
                 onClick={() => setRange(item)}
                 aria-pressed={range === item}
-                className={`rounded-md px-2.5 py-1.5 text-xs transition-colors ${range === item ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                className="rounded-md"
               >
                 {item}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
