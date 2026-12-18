@@ -1,4 +1,6 @@
 import { useState } from "react"
+
+const demoAvatarSrc = `${import.meta.env.BASE_URL}avatars/anna-kim.svg`
 import {
   RiAddLine,
   RiArrowRightLine,
@@ -11,6 +13,7 @@ import {
   RiSettings3Line,
   RiSparklingLine,
   RiStarLine,
+  RiThumbUpLine,
 } from "@remixicon/react"
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts"
 import {
@@ -191,8 +194,10 @@ import {
 } from "@trikern/ui/components/message"
 import {
   MessageScroller,
+  MessageScrollerButton,
   MessageScrollerContent,
   MessageScrollerItem,
+  MessageScrollerProvider,
   MessageScrollerViewport,
 } from "@trikern/ui/components/message-scroller"
 import {
@@ -354,6 +359,8 @@ const sampleFiles = ["button.tsx", "dialog.tsx", "select.tsx"]
 
 export function ComponentShowcase({ slug }: { slug: string }) {
   const [checked, setChecked] = useState(true)
+  const [liked, setLiked] = useState(false)
+  const [celebrated, setCelebrated] = useState(false)
   const [value, setValue] = useState("standard")
   const [query, setQuery] = useState("")
   const [notice, setNotice] = useState("Ничего не выбрано")
@@ -436,8 +443,8 @@ export function ComponentShowcase({ slug }: { slug: string }) {
         <div className="flex items-center gap-5">
           <Avatar className="size-12">
             <AvatarImage
-              src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=96&h=96&fit=crop&crop=faces"
-              alt="Аватар пользователя"
+              src={demoAvatarSrc}
+              alt="Иллюстрированный аватар Анны"
             />
             <AvatarFallback>ИК</AvatarFallback>
           </Avatar>
@@ -541,7 +548,7 @@ export function ComponentShowcase({ slug }: { slug: string }) {
       )
     case "carousel":
       return (
-        <Carousel className="w-full max-w-md px-11">
+        <Carousel className="w-full max-w-md overflow-hidden">
           <CarouselContent>
             {["Основы", "Композиция", "Темизация"].map((item, index) => (
               <CarouselItem key={item}>
@@ -559,8 +566,8 @@ export function ComponentShowcase({ slug }: { slug: string }) {
               </CarouselItem>
             ))}
           </CarouselContent>
-          <CarouselPrevious />
-          <CarouselNext />
+          <CarouselPrevious className="top-3 right-11 bottom-auto left-auto z-10 my-0" />
+          <CarouselNext className="top-3 right-3 bottom-auto left-auto z-10 my-0" />
         </Carousel>
       )
     case "chart":
@@ -684,9 +691,6 @@ export function ComponentShowcase({ slug }: { slug: string }) {
             />
           </div>
           <CommandList className="max-h-52 p-2">
-            <CommandEmpty className="py-6 text-center text-sm text-muted-foreground">
-              Команды не найдены.
-            </CommandEmpty>
             <CommandGroup heading="Предложения">
               <CommandItem value="Создать проект">
                 <RiAddLine className="size-4" />
@@ -702,6 +706,9 @@ export function ComponentShowcase({ slug }: { slug: string }) {
               </CommandItem>
             </CommandGroup>
           </CommandList>
+          <CommandEmpty className="py-6 text-center text-sm text-muted-foreground">
+            Команды не найдены.
+          </CommandEmpty>
         </Command>
       )
     case "context-menu":
@@ -1239,13 +1246,13 @@ export function ComponentShowcase({ slug }: { slug: string }) {
     case "select":
       return (
         <div className="grid w-full max-w-xs gap-2">
-          <FieldLabel>План</FieldLabel>
+          <FieldLabel htmlFor="showcase-plan">План</FieldLabel>
           <Select
             items={["Free", "Pro", "Team"]}
             defaultValue="Pro"
             onValueChange={(next) => next && setValue(next)}
           >
-            <SelectTrigger>
+            <SelectTrigger id="showcase-plan" aria-label="План">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -1449,10 +1456,26 @@ export function ComponentShowcase({ slug }: { slug: string }) {
     case "tabs":
       return (
         <Tabs defaultValue="overview" className="w-full max-w-md">
-          <TabsList>
-            <TabsTrigger value="overview">Обзор</TabsTrigger>
-            <TabsTrigger value="usage">Использование</TabsTrigger>
-            <TabsTrigger value="settings">Настройки</TabsTrigger>
+          <TabsList className="w-full">
+            <TabsTrigger
+              value="overview"
+              className="min-w-0 px-1 text-xs sm:px-2 sm:text-sm"
+            >
+              Обзор
+            </TabsTrigger>
+            <TabsTrigger
+              value="usage"
+              className="min-w-0 px-1 text-xs sm:px-2 sm:text-sm"
+            >
+              <span className="sm:hidden">Пример</span>
+              <span className="hidden sm:inline">Использование</span>
+            </TabsTrigger>
+            <TabsTrigger
+              value="settings"
+              className="min-w-0 px-1 text-xs sm:px-2 sm:text-sm"
+            >
+              Настройки
+            </TabsTrigger>
           </TabsList>
           <TabsContent
             value="overview"
@@ -1522,15 +1545,9 @@ export function ComponentShowcase({ slug }: { slug: string }) {
     case "toggle-group":
       return (
         <ToggleGroup defaultValue={["left"]} aria-label="Выравнивание">
-          <ToggleGroupItem value="left" aria-label="По левому краю">
-            Слева
-          </ToggleGroupItem>
-          <ToggleGroupItem value="center" aria-label="По центру">
-            По центру
-          </ToggleGroupItem>
-          <ToggleGroupItem value="right" aria-label="По правому краю">
-            Справа
-          </ToggleGroupItem>
+          <ToggleGroupItem value="left">Слева</ToggleGroupItem>
+          <ToggleGroupItem value="center">По центру</ToggleGroupItem>
+          <ToggleGroupItem value="right">Справа</ToggleGroupItem>
         </ToggleGroup>
       )
     case "tooltip":
@@ -1582,15 +1599,23 @@ export function ComponentShowcase({ slug }: { slug: string }) {
             <BubbleReactions>
               <button
                 type="button"
-                className="rounded-full border bg-background px-2 py-1 text-xs"
+                aria-label={`Нравится, отметок: ${2 + Number(liked)}`}
+                aria-pressed={liked}
+                onClick={() => setLiked((isLiked) => !isLiked)}
+                className={`inline-flex items-center justify-center gap-1 rounded-full border px-2 py-1 text-xs leading-none transition-colors hover:bg-muted motion-reduce:transition-none ${liked ? "border-primary/30 bg-primary/10 text-primary" : "bg-background"}`}
               >
-                👍 2
+                <RiThumbUpLine aria-hidden="true" className="size-3.5" />
+                {2 + Number(liked)}
               </button>
               <button
                 type="button"
-                className="rounded-full border bg-background px-2 py-1 text-xs"
+                aria-label={`Отметить звездой: ${Number(celebrated)}`}
+                aria-pressed={celebrated}
+                onClick={() => setCelebrated((isCelebrated) => !isCelebrated)}
+                className={`inline-flex items-center justify-center gap-1 rounded-full border px-2 py-1 text-xs leading-none transition-colors hover:bg-muted motion-reduce:transition-none ${celebrated ? "border-primary/30 bg-primary/10 text-primary" : "bg-background"}`}
               >
-                ✨
+                <RiStarLine aria-hidden="true" className="size-3.5" />
+                {Number(celebrated)}
               </button>
             </BubbleReactions>
           </Bubble>
@@ -1601,35 +1626,38 @@ export function ComponentShowcase({ slug }: { slug: string }) {
       )
     case "message-scroller":
       return (
-        <MessageScroller className="h-56 w-full max-w-md rounded-xl border p-3">
-          <MessageScrollerViewport>
-            <MessageScrollerContent className="justify-end gap-3">
-              <MessageScrollerItem>
-                <Message align="start">
-                  <MessageAvatar className="size-7 text-[10px]">
-                    АК
-                  </MessageAvatar>
-                  <MessageContent>
-                    <MessageHeader>Анна · 10:41</MessageHeader>
-                    <div className="w-fit rounded-2xl bg-muted px-3 py-2 text-sm">
-                      Состояние прокрутки сохраняется у последнего сообщения.
-                    </div>
-                  </MessageContent>
-                </Message>
-              </MessageScrollerItem>
-              <MessageScrollerItem>
-                <Message align="end">
-                  <MessageContent>
-                    <div className="w-fit rounded-2xl bg-primary px-3 py-2 text-sm text-primary-foreground">
-                      Можно вернуться к новым сообщениям кнопкой.
-                    </div>
-                    <MessageFooter>Прочитано</MessageFooter>
-                  </MessageContent>
-                </Message>
-              </MessageScrollerItem>
-            </MessageScrollerContent>
-          </MessageScrollerViewport>
-        </MessageScroller>
+        <MessageScrollerProvider defaultScrollPosition="end">
+          <MessageScroller className="h-56 w-full max-w-md rounded-2xl border p-3">
+            <MessageScrollerViewport aria-label="Сообщения команды">
+              <MessageScrollerContent className="justify-end gap-3">
+                <MessageScrollerItem>
+                  <Message align="start">
+                    <MessageAvatar className="size-7 text-[10px]">
+                      АК
+                    </MessageAvatar>
+                    <MessageContent>
+                      <MessageHeader>Анна · 10:41</MessageHeader>
+                      <div className="w-fit rounded-2xl bg-muted px-3 py-2 text-sm">
+                        Состояние прокрутки сохраняется у последнего сообщения.
+                      </div>
+                    </MessageContent>
+                  </Message>
+                </MessageScrollerItem>
+                <MessageScrollerItem>
+                  <Message align="end">
+                    <MessageContent>
+                      <div className="w-fit rounded-2xl bg-primary px-3 py-2 text-sm text-primary-foreground">
+                        Можно вернуться к новым сообщениям кнопкой.
+                      </div>
+                      <MessageFooter>Прочитано</MessageFooter>
+                    </MessageContent>
+                  </Message>
+                </MessageScrollerItem>
+              </MessageScrollerContent>
+            </MessageScrollerViewport>
+            <MessageScrollerButton direction="end" />
+          </MessageScroller>
+        </MessageScrollerProvider>
       )
     case "questionnaire":
       return (

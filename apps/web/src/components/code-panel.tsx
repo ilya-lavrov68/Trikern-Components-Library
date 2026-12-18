@@ -32,7 +32,10 @@ export function CodePanel({
           <CopyButton value={code} label="Копировать" className="h-7 px-2" />
         </div>
       </div>
-      <pre className="demo-scrollbar max-h-[420px] overflow-auto bg-muted/25 p-4 text-[12px] leading-6 text-foreground sm:p-5 sm:text-[13px]">
+      <pre
+        tabIndex={0}
+        className="demo-scrollbar max-h-[420px] overflow-auto bg-muted/25 p-4 text-[12px] leading-6 text-foreground focus-visible:ring-2 focus-visible:ring-ring/70 focus-visible:outline-none focus-visible:ring-inset sm:p-5 sm:text-[13px]"
+      >
         <code>{code}</code>
       </pre>
     </section>

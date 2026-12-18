@@ -116,7 +116,7 @@ export function SiteHeader() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 w-full bg-background">
+      <header className="site-header-surface sticky top-0 z-50 w-full">
         <div className="site-container">
           <div className="flex h-14 items-center gap-4">
             {isMobileLayout && (

@@ -139,8 +139,8 @@ export function ThemesPage() {
         </p>
       </header>
 
-      <div className="mt-8 grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(320px,0.8fr)]">
-        <section className="grid content-start gap-6">
+      <div className="mt-8 grid min-w-0 gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(320px,0.8fr)] [&>*]:min-w-0">
+        <section className="grid min-w-0 content-start gap-6 [&>*]:min-w-0">
           <div>
             <div className="mb-3 flex items-center justify-between">
               <h2 className="font-heading text-lg font-semibold">
@@ -160,7 +160,7 @@ export function ThemesPage() {
                 type="button"
                 onClick={() => setSelected(palette.id)}
                 aria-pressed={selected === palette.id}
-                className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-all ${selected === palette.id ? "border-foreground/40 bg-muted/50 shadow-sm" : "hover:bg-muted/40"}`}
+                className={`group/palette flex items-center gap-3 rounded-2xl border bg-background/75 p-3.5 text-left transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${selected === palette.id ? "border-primary/40 bg-primary/5 shadow-sm shadow-primary/10" : "border-border/70 hover:border-primary/25 hover:bg-muted/40"}`}
               >
                 <span
                   className="flex size-10 items-center justify-center rounded-lg border"
@@ -216,13 +216,7 @@ export function ThemesPage() {
                     <span className="size-1.5 rounded-full bg-primary-foreground/80" />
                     В работе
                   </Badge>
-                  <button
-                    type="button"
-                    aria-label="Переключить уведомления"
-                    className="rounded-md p-1"
-                  >
-                    <Switch defaultChecked aria-label="Уведомления" />
-                  </button>
+                  <Switch defaultChecked aria-label="Уведомления" />
                 </div>
                 <CardTitle className="mt-4 text-xl">Запуск продукта</CardTitle>
                 <CardDescription>
@@ -235,7 +229,7 @@ export function ThemesPage() {
                     <span>Готовность проекта</span>
                     <span className="text-muted-foreground">72%</span>
                   </div>
-                  <Progress value={72} />
+                  <Progress value={72} aria-label="Готовность проекта" />
                 </div>
                 <Field>
                   <FieldLabel>Email команды</FieldLabel>

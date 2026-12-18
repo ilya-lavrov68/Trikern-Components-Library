@@ -111,6 +111,7 @@ function ComboboxInput({
         {showTrigger && (
           <ComboboxPrimitive.ComboboxTrigger
             render={<InputGroupButton size="icon-xs" variant="ghost" />}
+            aria-label="Показать варианты"
             className="cn-combobox-trigger group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent"
             disabled={disabled}
           >

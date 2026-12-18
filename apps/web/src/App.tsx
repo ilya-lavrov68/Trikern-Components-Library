@@ -79,6 +79,29 @@ function PageLoading() {
   )
 }
 
+function RouteContent() {
+  const { pathname } = useLocation()
+
+  return (
+    <div key={pathname} className="site-route">
+      <Suspense fallback={<PageLoading />}>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/docs" element={<DocsPage />} />
+          <Route path="/docs/:slug" element={<DocsPage />} />
+          <Route path="/installation" element={<DocsPage />} />
+          <Route path="/components" element={<ComponentsPage />} />
+          <Route path="/components/:slug" element={<ComponentPage />} />
+          <Route path="/blocks" element={<BlocksPage />} />
+          <Route path="/charts" element={<ChartsPage />} />
+          <Route path="/themes" element={<ThemesPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </Suspense>
+    </div>
+  )
+}
+
 export function App() {
   return (
     <HashRouter>
@@ -97,20 +120,7 @@ export function App() {
           className="min-h-[58vh] outline-none"
           tabIndex={-1}
         >
-          <Suspense fallback={<PageLoading />}>
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/docs" element={<DocsPage />} />
-              <Route path="/docs/:slug" element={<DocsPage />} />
-              <Route path="/installation" element={<DocsPage />} />
-              <Route path="/components" element={<ComponentsPage />} />
-              <Route path="/components/:slug" element={<ComponentPage />} />
-              <Route path="/blocks" element={<BlocksPage />} />
-              <Route path="/charts" element={<ChartsPage />} />
-              <Route path="/themes" element={<ThemesPage />} />
-              <Route path="*" element={<NotFoundPage />} />
-            </Routes>
-          </Suspense>
+          <RouteContent />
         </main>
         <SiteFooter />
         <Toaster />

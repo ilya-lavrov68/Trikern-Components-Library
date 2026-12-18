@@ -71,7 +71,7 @@ function PaginationPrevious({
 }: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
   return (
     <PaginationLink
-      aria-label="Go to previous page"
+      aria-label={text}
       size="default"
       className={cn("cn-pagination-previous", className)}
       {...props}
@@ -99,7 +99,7 @@ function PaginationNext({
 }: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
   return (
     <PaginationLink
-      aria-label="Go to next page"
+      aria-label={text}
       size="default"
       className={cn("cn-pagination-next", className)}
       {...props}

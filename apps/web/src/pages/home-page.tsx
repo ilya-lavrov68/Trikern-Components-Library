@@ -1,19 +1,15 @@
 import { Link } from "react-router-dom"
 import {
   RiArrowRightLine,
+  RiCheckLine,
   RiCommandLine,
   RiContrast2Line,
+  RiEyeLine,
   RiLayoutGridLine,
   RiStackLine,
 } from "@remixicon/react"
+import { Badge } from "@trikern/ui/components/badge"
 import { Button } from "@trikern/ui/components/button"
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@trikern/ui/components/card"
-import { CopyButton } from "@/components/copy-button"
 import { CodePanel } from "@/components/code-panel"
 import { components, componentCategories } from "@/lib/catalog"
 
@@ -49,63 +45,176 @@ const categoryIcons = [
 export function HomePage() {
   return (
     <div>
-      <section className="border-b">
-        <div className="site-container flex flex-col items-center py-16 text-center sm:py-24">
-          <p className="text-sm font-medium text-muted-foreground">
-            Открытая библиотека React-компонентов
-          </p>
-          <h1 className="mt-5 max-w-4xl font-heading text-4xl leading-tight font-semibold tracking-tight text-balance sm:text-6xl sm:leading-[1.05]">
-            Компоненты, которые становятся частью вашего кода
-          </h1>
-          <p className="mt-6 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-            Trikern UI — открытая библиотека компонентов для React. Добавляйте
-            нужное через shadcn CLI, меняйте исходники и собирайте интерфейс в
-            собственном стиле.
-          </p>
-          <div className="mt-8 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
-            <Button
-              render={<Link to="/docs" />}
-              className="h-10 w-full px-5 sm:w-auto"
-            >
-              Начать работу <RiArrowRightLine aria-hidden="true" />
-            </Button>
-            <Button
-              render={<Link to="/components" />}
-              variant="outline"
-              className="h-10 w-full px-5 sm:w-auto"
-            >
-              Все компоненты
-            </Button>
+      <section className="home-hero border-b">
+        <div aria-hidden="true" className="home-hero-grid" />
+        <div className="site-container grid gap-12 py-14 sm:py-20 lg:min-h-[620px] lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-center lg:gap-14">
+          <div className="relative z-10 max-w-2xl">
+            <p className="inline-flex items-center gap-2 rounded-full border border-teal-700/15 bg-background/75 px-3 py-1.5 text-xs font-semibold tracking-wide text-teal-700 dark:text-teal-300">
+              <span className="size-2 rounded-full bg-teal-700 shadow-[0_0_0_4px_color-mix(in_oklab,var(--site-accent)_12%,transparent)] dark:bg-teal-300" />
+              Открытая библиотека React-компонентов
+            </p>
+            <h1 className="mt-6 max-w-2xl font-heading text-4xl leading-[1.04] font-semibold tracking-tight text-balance sm:text-6xl xl:text-7xl">
+              Интерфейс — ваш.
+              <br />
+              До последней строки.
+            </h1>
+            <p className="mt-6 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
+              Trikern UI — открытые React-компоненты с понятными исходниками.
+              Установите нужное, измените поведение и соберите систему под свой
+              продукт — без чёрного ящика.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Button
+                render={<Link to="/docs" />}
+                className="h-11 w-full px-5 sm:w-auto"
+              >
+                Начать работу <RiArrowRightLine aria-hidden="true" />
+              </Button>
+              <Button
+                render={<Link to="/components" />}
+                variant="outline"
+                className="h-11 w-full px-5 sm:w-auto"
+              >
+                Смотреть компоненты
+              </Button>
+            </div>
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5">
+                <RiCheckLine
+                  aria-hidden="true"
+                  className="size-3.5 text-teal-700 dark:text-teal-300"
+                />
+                Исходники остаются у вас
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <RiCheckLine
+                  aria-hidden="true"
+                  className="size-3.5 text-teal-700 dark:text-teal-300"
+                />
+                Готово к клавиатуре
+              </span>
+            </div>
           </div>
-          <div className="mt-8 flex w-full max-w-xl items-center gap-2 rounded-lg border bg-muted/30 p-2 sm:gap-3 sm:p-3">
-            <code
-              aria-label="Команда установки кнопки"
-              tabIndex={0}
-              className="demo-scrollbar min-w-0 flex-1 overflow-x-auto px-2 py-1 font-mono text-xs whitespace-nowrap text-foreground sm:text-sm"
-            >
-              {install}
-            </code>
-            <CopyButton
-              value={install}
-              label="Копировать"
-              className="shrink-0"
-            />
-          </div>
-          <div
-            role="group"
-            aria-label="Примеры вариантов кнопки"
-            className="mt-8 flex flex-wrap justify-center gap-2"
-          >
-            <Button size="sm">Сохранить</Button>
-            <Button size="sm" variant="secondary">
-              Вторичная
-            </Button>
-            <Button size="sm" variant="outline">
-              Контурная
-            </Button>
-            <Button size="sm" variant="ghost">
-              Призрачная
-            </Button>
+
+          <div className="relative mx-auto w-full max-w-[34rem] px-1 pb-5 sm:px-3">
+            <div className="home-hero-window relative rounded-3xl border p-2">
+              <div className="flex items-center justify-between gap-3 px-3 py-2.5 sm:px-4">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span className="flex gap-1.5" aria-hidden="true">
+                    <span className="size-2 rounded-full bg-rose-400/80" />
+                    <span className="size-2 rounded-full bg-amber-400/80" />
+                    <span className="size-2 rounded-full bg-emerald-500/80" />
+                  </span>
+                  <span className="truncate font-mono text-[11px] text-muted-foreground">
+                    workspace / overview
+                  </span>
+                </div>
+                <Badge
+                  variant="secondary"
+                  className="shrink-0 gap-1.5 text-[10px]"
+                >
+                  <RiEyeLine aria-hidden="true" className="size-3.5" />
+                  Live preview
+                </Badge>
+              </div>
+
+              <div className="rounded-2xl border bg-background/90 p-4 sm:p-5">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-medium text-muted-foreground">
+                      Рабочее пространство
+                    </p>
+                    <h2 className="mt-1 font-heading text-lg font-semibold tracking-tight sm:text-xl">
+                      Панель продукта
+                    </h2>
+                  </div>
+                  <RiLayoutGridLine
+                    aria-hidden="true"
+                    className="size-5 text-teal-700 dark:text-teal-300"
+                  />
+                </div>
+
+                <div className="mt-5 rounded-2xl border bg-muted/25 p-4 sm:p-5">
+                  <div className="flex items-center justify-between gap-3 text-xs">
+                    <span className="font-medium">Прогресс внедрения</span>
+                    <span className="font-mono text-muted-foreground">72%</span>
+                  </div>
+                  <div
+                    role="progressbar"
+                    aria-label="Прогресс внедрения"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={72}
+                    className="mt-2 h-2 overflow-hidden rounded-full bg-muted"
+                  >
+                    <div className="h-full w-[72%] rounded-full bg-teal-700 dark:bg-teal-300" />
+                  </div>
+
+                  <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                    <div className="flex min-w-0 items-center gap-3 rounded-xl border bg-background p-3">
+                      <RiStackLine
+                        aria-hidden="true"
+                        className="size-4 shrink-0 text-teal-700 dark:text-teal-300"
+                      />
+                      <span className="min-w-0">
+                        <span className="block truncate text-xs font-semibold">
+                          Компоненты
+                        </span>
+                        <span className="mt-0.5 block truncate text-[10px] text-muted-foreground">
+                          Исходники под контролем
+                        </span>
+                      </span>
+                      <RiCheckLine
+                        aria-hidden="true"
+                        className="ml-auto size-4 shrink-0 text-teal-700 dark:text-teal-300"
+                      />
+                    </div>
+                    <div className="flex min-w-0 items-center gap-3 rounded-xl border bg-background p-3">
+                      <RiContrast2Line
+                        aria-hidden="true"
+                        className="size-4 shrink-0 text-teal-700 dark:text-teal-300"
+                      />
+                      <span className="min-w-0">
+                        <span className="block truncate text-xs font-semibold">
+                          Тема Maia
+                        </span>
+                        <span className="mt-0.5 block truncate text-[10px] text-muted-foreground">
+                          Контраст и состояния
+                        </span>
+                      </span>
+                      <RiCheckLine
+                        aria-hidden="true"
+                        className="ml-auto size-4 shrink-0 text-teal-700 dark:text-teal-300"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                  <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <span className="size-1.5 rounded-full bg-emerald-500" />8
+                    компонентов готовы
+                  </span>
+                  <Button size="sm" className="gap-1.5">
+                    Продолжить <RiArrowRightLine aria-hidden="true" />
+                  </Button>
+                </div>
+              </div>
+            </div>
+
+            <div className="home-hero-float absolute -bottom-0.5 -left-2 z-10 flex items-center gap-2.5 rounded-2xl border border-border/70 bg-card px-3 py-2.5 shadow-lg shadow-foreground/10 sm:-left-4">
+              <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-sm font-semibold text-primary-foreground">
+                Aa
+              </span>
+              <span>
+                <span className="block text-xs font-semibold">
+                  Выверенная типографика
+                </span>
+                <span className="mt-0.5 block text-[10px] text-muted-foreground">
+                  Единая система размеров
+                </span>
+              </span>
+            </div>
           </div>
         </div>
       </section>
@@ -125,26 +234,24 @@ export function HomePage() {
             под задачу. Вы управляете исходниками и внешним видом.
           </p>
         </div>
-        <div className="mt-8 grid gap-3 md:grid-cols-3">
+        <ul className="mt-8 divide-y border-y">
           {advantages.map(({ icon: Icon, title, description }) => (
-            <Card
-              key={title}
-              className="group rounded-lg transition-colors hover:bg-muted/30"
-            >
-              <CardHeader className="gap-4">
-                <div className="flex size-9 items-center justify-center rounded-md border bg-muted text-muted-foreground transition-colors group-hover:text-foreground">
-                  <Icon aria-hidden="true" className="size-4" />
-                </div>
-                <div>
-                  <CardTitle className="text-base">{title}</CardTitle>
-                  <CardDescription className="mt-2 text-sm leading-6">
-                    {description}
-                  </CardDescription>
-                </div>
-              </CardHeader>
-            </Card>
+            <li key={title}>
+              <div className="grid grid-cols-[minmax(0,1fr)_1.25rem] items-start gap-x-4 gap-y-1 py-5 sm:grid-cols-[minmax(0,0.75fr)_minmax(0,1fr)_1.25rem] sm:items-center">
+                <h3 className="font-heading text-base font-semibold tracking-tight">
+                  {title}
+                </h3>
+                <p className="max-w-prose text-sm leading-6 text-muted-foreground sm:col-start-2">
+                  {description}
+                </p>
+                <Icon
+                  aria-hidden="true"
+                  className="col-start-2 row-start-1 mt-1 size-4 text-muted-foreground/70 sm:col-start-3 sm:row-start-1 sm:mt-0"
+                />
+              </div>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
       <section className="border-y bg-muted/20">
@@ -202,7 +309,7 @@ export function HomePage() {
               <Link
                 key={category}
                 to={`/components?category=${encodeURIComponent(category)}`}
-                className="group rounded-lg border bg-card p-4 transition-colors hover:bg-muted/40"
+                className="site-card-interactive group rounded-2xl border-border/70 bg-card/85 p-4 shadow-sm shadow-foreground/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
                 <div className="flex items-center justify-between">
                   <span className="flex size-9 items-center justify-center rounded-md bg-muted text-muted-foreground group-hover:text-foreground">
@@ -229,18 +336,25 @@ export function HomePage() {
       </section>
 
       <section className="site-container pb-14 sm:pb-20">
-        <div className="flex flex-col justify-between gap-5 border-t pt-7 sm:flex-row sm:items-center">
-          <div className="max-w-xl">
-            <h2 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
-              Создайте интерфейс в своём стиле
+        <div className="site-cta-surface flex flex-col justify-between gap-6 rounded-3xl border border-primary/20 px-6 py-8 text-primary-foreground sm:flex-row sm:items-center sm:px-10 sm:py-9">
+          <div className="relative z-10 max-w-xl">
+            <p className="text-xs font-semibold tracking-[0.14em] text-primary-foreground/65 uppercase">
+              Готовы начать?
+            </p>
+            <h2 className="mt-3 font-heading text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
+              Соберите систему, которая звучит как ваш продукт
             </h2>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              Выберите компонент, скопируйте исходник и адаптируйте под свой
-              продукт.
+            <p className="mt-2 text-sm leading-6 text-primary-foreground/75">
+              Выберите компонент, скопируйте исходник и адаптируйте его под свои
+              правила.
             </p>
           </div>
-          <Button render={<Link to="/components" />} className="w-fit">
-            Перейти к каталогу <RiArrowRightLine aria-hidden="true" />
+          <Button
+            render={<Link to="/components" />}
+            variant="secondary"
+            className="relative z-10 w-fit shrink-0"
+          >
+            Открыть каталог <RiArrowRightLine aria-hidden="true" />
           </Button>
         </div>
       </section>

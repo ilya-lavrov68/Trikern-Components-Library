@@ -8,14 +8,23 @@ import {
 } from "@ui-sdk/react/slider"
 import { cn } from "@trikern/ui/lib/utils"
 
+type SliderProps = React.ComponentProps<typeof SliderRoot> & {
+  /** Accessible names for individual thumbs in a multi-thumb slider. */
+  thumbLabels?: Array<string | undefined>
+}
+
 function Slider({
   className,
   defaultValue,
   value,
   min = 0,
   max = 100,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
+  "aria-describedby": ariaDescribedBy,
+  thumbLabels,
   ...props
-}: React.ComponentProps<typeof SliderRoot>) {
+}: SliderProps) {
   const _values = Array.isArray(value)
     ? value
     : Array.isArray(defaultValue)
@@ -40,6 +49,9 @@ function Slider({
           <SliderThumb
             key={index}
             index={index}
+            aria-label={thumbLabels?.[index] || ariaLabel}
+            aria-labelledby={thumbLabels?.[index] ? undefined : ariaLabelledBy}
+            aria-describedby={ariaDescribedBy}
             className="cn-slider-thumb block shrink-0 select-none disabled:pointer-events-none disabled:opacity-50"
           />
         ))}

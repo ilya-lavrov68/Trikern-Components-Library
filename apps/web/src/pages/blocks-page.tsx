@@ -111,15 +111,17 @@ export function BlocksPage() {
 
       <div className="my-6 flex flex-wrap gap-1.5">
         {categories.map((item) => (
-          <button
+          <Button
             key={item}
             type="button"
+            variant={category === item ? "default" : "ghost"}
+            size="sm"
             onClick={() => setCategory(item)}
             aria-pressed={category === item}
-            className={`shrink-0 rounded-lg px-3 py-2 text-xs transition-colors ${category === item ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+            className="shrink-0 rounded-lg px-3"
           >
             {item}
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -127,7 +129,7 @@ export function BlocksPage() {
         {visibleBlocks.map((block) => (
           <article
             key={block.id}
-            className="overflow-hidden rounded-2xl border bg-card"
+            className="site-card-interactive overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm shadow-foreground/5"
           >
             <div className="flex items-start justify-between gap-4 border-b px-5 py-4">
               <div>
@@ -152,7 +154,7 @@ export function BlocksPage() {
                 <RiMoreLine />
               </Button>
             </div>
-            <div className="flex min-h-[330px] items-center justify-center bg-[radial-gradient(var(--border)_0.7px,transparent_0.7px)] bg-[length:16px_16px] p-5 sm:p-8">
+            <div className="site-preview-surface flex min-h-[330px] items-center justify-center p-5 sm:p-8">
               <BlockPreview id={block.id} />
             </div>
             <details className="border-t">
@@ -334,7 +336,7 @@ function BlockPreview({ id }: { id: string }) {
               <span>Прогресс запуска</span>
               <span className="text-muted-foreground">72%</span>
             </div>
-            <Progress value={72} />
+            <Progress value={72} aria-label="Прогресс запуска" />
           </div>
           <Separator />
           <div className="flex items-center justify-between text-xs text-muted-foreground">
