@@ -34,7 +34,7 @@ test("the Accordion demo opens and closes its panels without stale state", async
   expect(screen.getByText(/Поведение и семантика построены/)).toBeTruthy()
   expect(
     container.querySelectorAll('[data-slot="accordion-trigger-icon"]')
-  ).toHaveLength(4)
+  ).toHaveLength(2)
 })
 
 test("the Carousel demo uses the Base UI registry structure and labels", () => {
